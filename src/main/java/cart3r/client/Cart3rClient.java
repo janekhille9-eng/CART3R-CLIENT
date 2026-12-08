@@ -17,6 +17,7 @@ public class Cart3rClient implements ClientModInitializer {
 
     private static KeyBinding openMenuKey;
     private static KeyBinding toggleHudKey;
+    private static KeyBinding toggleChinaHatKey;
 
     @Override
     public void onInitializeClient() {
@@ -38,6 +39,13 @@ public class Cart3rClient implements ClientModInitializer {
                 "category.cart3r"
         ));
 
+        toggleChinaHatKey = KeyBindingHelper.registerKeyBinding(new KeyBinding(
+                "key.cart3r.toggle_china_hat",
+                InputUtil.Type.KEYSYM,
+                GLFW.GLFW_KEY_V,
+                "category.cart3r"
+        ));
+
         ClientTickEvents.END_CLIENT_TICK.register(client -> {
             while (openMenuKey.wasPressed()) {
                 if (client.currentScreen == null) {
@@ -50,6 +58,10 @@ public class Cart3rClient implements ClientModInitializer {
                 Cart3rHUD.enabled = !Cart3rHUD.enabled;
                 Cart3rClickScreen.saveSettings();
             }
+            while (toggleChinaHatKey.wasPressed()) {
+                ChinaHatRenderer.enabled = !ChinaHatRenderer.enabled;
+                Cart3rClickScreen.saveSettings();
+            }
         });
 
         System.out.println("================================");
@@ -57,6 +69,8 @@ public class Cart3rClient implements ClientModInitializer {
         System.out.println("       COSMIC GLASS 1.2.0");
         System.out.println("       Minecraft 1.21.4");
         System.out.println("       P: MENU");
+        System.out.println("       H: HUD ON/OFF");
+        System.out.println("       V: CHINA HAT ON/OFF");
         System.out.println("================================");
     }
 }
