@@ -11,10 +11,6 @@ import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.util.math.Vec3d;
 import org.joml.Matrix4f;
 
-import java.util.HashMap;
-import java.util.Map;
-import java.util.UUID;
-
 /**
  * Client-side cosmetic China Hat and movement swoosh.
  * It only adds geometry to the world render; it does not change player
@@ -27,8 +23,6 @@ public final class ChinaHatRenderer {
     private static final double BRIM_RADIUS = 0.62;
     private static final double INNER_RADIUS = 0.15;
     private static final double CONE_HEIGHT = 0.43;
-    private static final Map<UUID, Vec3d> LAST_POSITIONS = new HashMap<>();
-
     private ChinaHatRenderer() {}
 
     public static void register() {
@@ -50,10 +44,6 @@ public final class ChinaHatRenderer {
             if (player.isInvisible() || player.isSpectator()) continue;
             if (player.squaredDistanceTo(camera) > 64.0 * 64.0) continue;
 
-            Vec3d position = player.getPos();
-            Vec3d previous = LAST_POSITIONS.put(player.getUuid(), position);
-            Vec3d movement = previous == null ? Vec3d.ZERO : position.subtract(previous);
-
             matrices.push();
             matrices.translate(
                     player.getX() - camera.x,
@@ -62,17 +52,16 @@ public final class ChinaHatRenderer {
             );
             drawHat(vertices, matrices);
 
-            // A floating violet swoosh appears only while the player is moving.
+            // Use entity velocity rather than per-render position deltas:
+            // render-frame deltas become zero on most frames and make the
+            // swoosh flicker at ordinary frame rates.
+            Vec3d movement = player.getVelocity();
             double horizontalSpeed = Math.sqrt(movement.x * movement.x + movement.z * movement.z);
             if (horizontalSpeed > 0.0025) {
                 drawMovementSwoosh(vertices, matrices, movement, horizontalSpeed);
             }
             matrices.pop();
         }
-
-        // Avoid retaining entries for players who left the world.
-        LAST_POSITIONS.keySet().removeIf(uuid ->
-                client.world.getPlayers().stream().noneMatch(player -> player.getUuid().equals(uuid)));
     }
 
     private static void drawHat(VertexConsumer out, MatrixStack matrices) {
