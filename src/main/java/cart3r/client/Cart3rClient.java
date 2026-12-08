@@ -27,7 +27,7 @@ public class Cart3rClient implements ClientModInitializer {
         openMenuKey = KeyBindingHelper.registerKeyBinding(new KeyBinding(
                 "key.cart3r.open_menu",
                 InputUtil.Type.KEYSYM,
-                GLFW.GLFW_KEY_RIGHT_SHIFT,
+                GLFW.GLFW_KEY_P,
                 "category.cart3r"
         ));
 
@@ -45,7 +45,7 @@ public class Cart3rClient implements ClientModInitializer {
         System.out.println("       CART3R CLIENT");
         System.out.println("       COSMIC GLASS 1.2.0");
         System.out.println("       Minecraft 1.21.4");
-        System.out.println("       RIGHT SHIFT: MENU");
+        System.out.println("       P: MENU");
         System.out.println("================================");
     }
 }
