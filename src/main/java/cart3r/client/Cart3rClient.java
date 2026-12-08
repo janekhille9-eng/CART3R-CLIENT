@@ -2,6 +2,8 @@ package cart3r.client;
 
 import cart3r.client.gui.Cart3rClickScreen;
 import cart3r.client.hud.Cart3rHUD;
+import cart3r.client.hud.CPSCounter;
+import cart3r.client.visuals.ChinaHatRenderer;
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.keybinding.v1.KeyBindingHelper;
@@ -17,12 +19,15 @@ public class Cart3rClient implements ClientModInitializer {
 
     @Override
     public void onInitializeClient() {
+        Cart3rClickScreen.loadSettings();
         Cart3rHUD.register();
+        CPSCounter.register();
+        ChinaHatRenderer.register();
 
         openMenuKey = KeyBindingHelper.registerKeyBinding(new KeyBinding(
                 "key.cart3r.open_menu",
                 InputUtil.Type.KEYSYM,
-                GLFW.GLFW_KEY_RIGHT_SHIFT,
+                GLFW.GLFW_KEY_P,
                 "category.cart3r"
         ));
 
@@ -40,7 +45,7 @@ public class Cart3rClient implements ClientModInitializer {
         System.out.println("       CART3R CLIENT");
         System.out.println("       COSMIC GLASS 1.2.0");
         System.out.println("       Minecraft 1.21.4");
-        System.out.println("       RIGHT SHIFT: MENU");
+        System.out.println("       P: MENU");
         System.out.println("================================");
     }
 }

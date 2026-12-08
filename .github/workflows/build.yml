@@ -5,6 +5,7 @@ on:
   push:
     branches:
       - main
+      - feature/china-hat
 
 jobs:
   build:
@@ -25,8 +26,11 @@ jobs:
         with:
           gradle-version: 8.11.1
 
-      - name: Build CART3R CLIENT
-        run: gradle build
+      - name: Clean and build CART3R CLIENT
+        run: gradle --no-daemon clean build
+
+      - name: Verify packaged mod JAR
+        run: test -n "$(find build/libs -maxdepth 1 -type f -name '*.jar' -print -quit)"
 
       - name: Upload CART3R CLIENT
         uses: actions/upload-artifact@v4

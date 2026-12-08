@@ -1,18 +1,25 @@
 package cart3r.client.hud;
 
+import cart3r.client.gui.Cart3rClickScreen;
 import net.fabricmc.fabric.api.client.rendering.v1.HudLayerRegistrationCallback;
 import net.fabricmc.fabric.api.client.rendering.v1.IdentifiedLayer;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.gui.DrawContext;
 import net.minecraft.client.network.PlayerListEntry;
+import net.minecraft.item.ItemStack;
 import net.minecraft.text.Text;
 import net.minecraft.util.Identifier;
+
+import java.util.ArrayList;
+import java.util.List;
 
 public final class Cart3rHUD {
     public static boolean enabled = true;
     public static boolean showCoordinates = true;
     public static boolean showKeystrokes = true;
     public static boolean showPing = true;
+    public static boolean showCPS = true;
+    public static boolean showArmor = true;
 
     private static final int TEXT = 0xFFF4F0FF;
     private static final int MUTED = 0xFFB7A9C9;
@@ -32,11 +39,63 @@ public final class Cart3rHUD {
         MinecraftClient client = MinecraftClient.getInstance();
         if (!enabled || client.player == null || client.world == null || client.options.hudHidden) return;
 
+        List<String> lines = new ArrayList<>();
+        List<Integer> colors = new ArrayList<>();
+        lines.add(Cart3rClickScreen.tr("FPS  ", "FPS  ") + client.getCurrentFps());
+        colors.add(TEXT);
+
+        if (showCoordinates) {
+            lines.add(String.format(java.util.Locale.ROOT, Cart3rClickScreen.tr("XYZ  %.1f  /  %.1f  /  %.1f", "XYZ  %.1f  /  %.1f  /  %.1f"),
+                    client.player.getX(), client.player.getY(), client.player.getZ()));
+            colors.add(MUTED);
+        }
+
+        if (showPing) {
+            PlayerListEntry entry = client.getNetworkHandler() == null ? null
+                    : client.getNetworkHandler().getPlayerListEntry(client.player.getUuid());
+            lines.add(entry == null ? "PING  --" : "PING  " + entry.getLatency() + " ms");
+            colors.add(MUTED);
+        }
+
+        if (showCPS) {
+            lines.add(Cart3rClickScreen.tr("CPS  L ", "CPS  L ") + CPSCounter.getLeftCps() + Cart3rClickScreen.tr("  /  R ", "  /  P ") + CPSCounter.getRightCps());
+            colors.add(0xFFD4B2FF);
+        }
+
+        // Size the card from its actual contents so long coordinates and ping
+        // values never spill outside the background on different GUI scales.
+        int width = 166;
+        for (String line : lines) width = Math.max(width, client.textRenderer.getWidth(line) + 18);
+        width = Math.min(width, Math.max(166, client.getWindow().getScaledWidth() - 20));
         int x = 10;
         int y = 10;
-        int width = 166;
-        int height = 48 + (showCoordinates ? 14 : 0) + (showPing ? 14 : 0);
+        int height = 48 + lines.size() * 14;
 
+        drawPanel(context, x, y, width, height);
+        context.drawTextWithShadow(client.textRenderer, Text.literal("CART3R"), x + 9, y + 7, 0xFFC9A3FF);
+        context.drawTextWithShadow(client.textRenderer, Text.literal("COSMIC GLASS  /  1.2"), x + 73, y + 7, MUTED);
+        context.fill(x + 8, y + 20, x + width - 8, y + 21, EDGE);
+
+        int lineY = y + 27;
+        for (int i = 0; i < lines.size(); i++) {
+            context.drawTextWithShadow(client.textRenderer, Text.literal(lines.get(i)), x + 9, lineY, colors.get(i));
+            lineY += 14;
+        }
+
+        if (showKeystrokes) {
+            int kx = x + width + 8;
+            drawKey(context, client, kx + 18, y, 24, 16, "W", client.options.forwardKey.isPressed());
+            drawKey(context, client, kx, y + 18, 24, 16, "A", client.options.leftKey.isPressed());
+            drawKey(context, client, kx + 18, y + 18, 24, 16, "S", client.options.backKey.isPressed());
+            drawKey(context, client, kx + 36, y + 18, 24, 16, "D", client.options.rightKey.isPressed());
+            drawKey(context, client, kx, y + 36, 34, 14, "SHIFT", client.options.sneakKey.isPressed());
+            drawKey(context, client, kx + 36, y + 36, 24, 14, "JUMP", client.options.jumpKey.isPressed());
+        }
+
+        if (showArmor) drawArmor(context, client);
+    }
+
+    private static void drawPanel(DrawContext context, int x, int y, int width, int height) {
         context.fill(x + 3, y, x + width - 3, y + height, DEEP);
         context.fill(x + 1, y + 2, x + 3, y + height - 2, DEEP);
         context.fill(x + width - 3, y + 2, x + width - 1, y + height - 2, DEEP);
@@ -44,39 +103,78 @@ public final class Cart3rHUD {
         context.fill(x + 3, y + height - 1, x + width - 3, y + height, EDGE);
         context.fill(x, y + 4, x + 1, y + height - 4, EDGE);
         context.fill(x + width - 1, y + 4, x + width, y + height - 4, EDGE);
+    }
 
-        context.drawTextWithShadow(client.textRenderer, Text.literal("CART3R"), x + 9, y + 7, 0xFFC9A3FF);
-        context.drawTextWithShadow(client.textRenderer, Text.literal("COSMIC GLASS  /  1.2"), x + 73, y + 7, MUTED);
-        context.fill(x + 8, y + 20, x + width - 8, y + 21, EDGE);
-        context.drawTextWithShadow(client.textRenderer, Text.literal("FPS  " + client.getCurrentFps()), x + 9, y + 27, TEXT);
+    /** Draws equipped armor with animated accents and exact remaining durability percentages. */
+    private static void drawArmor(DrawContext context, MinecraftClient client) {
+        int slotWidth = 26;
+        int slotHeight = 39;
+        int gap = 4;
+        int panelWidth = slotWidth * 4 + gap * 3 + 12;
+        int panelHeight = 48;
+        int panelX = (client.getWindow().getScaledWidth() - panelWidth) / 2;
+        int panelY = client.getWindow().getScaledHeight() - panelHeight - 34;
 
-        int lineY = y + 42;
-        if (showCoordinates) {
-            String xyz = String.format("XYZ  %.1f  /  %.1f  /  %.1f",
-                    client.player.getX(), client.player.getY(), client.player.getZ());
-            context.drawTextWithShadow(client.textRenderer, Text.literal(xyz), x + 9, lineY, MUTED);
-            lineY += 14;
-        }
+        long now = System.currentTimeMillis();
+        double pulse = (Math.sin(now / 420.0) + 1.0) * 0.5;
+        int glowAlpha = 90 + (int) (90 * pulse);
 
-        if (showPing) {
-            PlayerListEntry entry = client.getNetworkHandler() == null ? null
-                    : client.getNetworkHandler().getPlayerListEntry(client.player.getUuid());
-            String ping = entry == null ? "PING  --" : "PING  " + entry.getLatency() + " ms";
-            context.drawTextWithShadow(client.textRenderer, Text.literal(ping), x + 9, lineY, MUTED);
-        }
+        context.fill(panelX + 3, panelY, panelX + panelWidth - 3, panelY + panelHeight, 0xE9090810);
+        context.fill(panelX, panelY + 3, panelX + 3, panelY + panelHeight - 3, 0xE9090810);
+        context.fill(panelX + panelWidth - 3, panelY + 3, panelX + panelWidth, panelY + panelHeight - 3, 0xE9090810);
+        context.fill(panelX + 3, panelY, panelX + panelWidth - 3, panelY + 1, 0xFF8D55C7);
+        context.fill(panelX + 3, panelY + panelHeight - 1, panelX + panelWidth - 3, panelY + panelHeight, EDGE);
 
-        if (showKeystrokes) {
-            int kx = x + width + 8;
-            drawKey(context, client, kx + 18, y, "W", client.options.forwardKey.isPressed());
-            drawKey(context, client, kx, y + 18, "A", client.options.leftKey.isPressed());
-            drawKey(context, client, kx + 18, y + 18, "S", client.options.backKey.isPressed());
-            drawKey(context, client, kx + 36, y + 18, "D", client.options.rightKey.isPressed());
+        // Inventory armor order is boots, leggings, chestplate, helmet; display helmet first.
+        for (int visualSlot = 0; visualSlot < 4; visualSlot++) {
+            int armorIndex = 3 - visualSlot;
+            ItemStack stack = client.player.getInventory().getArmorStack(armorIndex);
+            int slotX = panelX + 6 + visualSlot * (slotWidth + gap);
+            int slotY = panelY + 4;
+
+            context.fill(slotX, slotY, slotX + slotWidth, slotY + slotHeight, 0xB51C1426);
+            context.fill(slotX, slotY, slotX + slotWidth, slotY + 1, (glowAlpha << 24) | 0x00A978D8);
+
+            if (!stack.isEmpty()) {
+                context.drawItem(stack, slotX + 5, slotY + 2);
+                context.drawStackOverlay(client.textRenderer, stack, slotX + 5, slotY + 2);
+
+                if (stack.isDamageable()) {
+                    double remaining = Math.max(0.0, Math.min(1.0,
+                            1.0 - (double) stack.getDamage() / stack.getMaxDamage()));
+                    int percent = (int) Math.round(remaining * 100.0);
+                    int barWidth = (int) Math.round(20 * remaining);
+                    int color = remaining > 0.5 ? 0xFF9BDB9B : remaining > 0.2 ? 0xFFE6C16D : 0xFFE87591;
+
+                    context.fill(slotX + 3, slotY + 22, slotX + 23, slotY + 24, 0xFF30283A);
+                    if (barWidth > 0) {
+                        context.fill(slotX + 3, slotY + 22, slotX + 3 + barWidth, slotY + 24, color);
+                    }
+                    if (remaining <= 0.2) {
+                        int warningAlpha = 130 + (int) (125 * pulse);
+                        context.fill(slotX, slotY, slotX + 1, slotY + slotHeight,
+                                (warningAlpha << 24) | 0x00E87591);
+                    }
+                    context.drawCenteredTextWithShadow(client.textRenderer, Text.literal(percent + "%"),
+                            slotX + slotWidth / 2, slotY + 28, color);
+                } else {
+                    context.drawCenteredTextWithShadow(client.textRenderer, Text.literal("∞"),
+                            slotX + slotWidth / 2, slotY + 28, 0xFFC9A3FF);
+                }
+            } else {
+                context.drawCenteredTextWithShadow(client.textRenderer, Text.literal("—"),
+                        slotX + slotWidth / 2, slotY + 12, 0xFF756782);
+                context.drawCenteredTextWithShadow(client.textRenderer, Text.literal(Cart3rClickScreen.tr("EMPTY", "PUSTE")),
+                        slotX + slotWidth / 2, slotY + 28, 0xFF756782);
+            }
         }
     }
 
-    private static void drawKey(DrawContext context, MinecraftClient client, int x, int y, String label, boolean pressed) {
-        context.fill(x, y, x + 16, y + 16, pressed ? 0xE94C286B : 0xD90B0912);
-        context.fill(x, y, x + 16, y + 1, pressed ? 0xFFD8B5FF : EDGE);
-        context.drawCenteredTextWithShadow(client.textRenderer, Text.literal(label), x + 8, y + 4, TEXT);
+    private static void drawKey(DrawContext context, MinecraftClient client, int x, int y,
+                                int width, int height, String label, boolean pressed) {
+        context.fill(x, y, x + width, y + height, pressed ? 0xE94C286B : 0xD90B0912);
+        context.fill(x, y, x + width, y + 1, pressed ? 0xFFD8B5FF : EDGE);
+        context.drawCenteredTextWithShadow(client.textRenderer, Text.literal(label),
+                x + width / 2, y + (height - 8) / 2, TEXT);
     }
 }
