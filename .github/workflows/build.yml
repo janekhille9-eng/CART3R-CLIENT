@@ -41,7 +41,7 @@ jobs:
           jar tf "$JAR" | grep -Fxq 'cart3r/client/hud/Cart3rHUD.class'
           jar tf "$JAR" | grep -Fxq 'cart3r/client/hud/CPSCounter.class'
           jar tf "$JAR" | grep -Fxq 'cart3r/client/visuals/ChinaHatRenderer.class'
-          python -c "import json, zipfile; z=zipfile.ZipFile('$JAR'); json.load(z.open('fabric.mod.json')); json.load(z.open('assets/cart3r/lang/en_us.json'))"
+          python -c "import json, zipfile; z=zipfile.ZipFile('$JAR'); json.load(z.open('fabric.mod.json')); json.load(z.open('assets/cart3r/lang/en_us.json')); json.load(z.open('assets/cart3r/lang/pl_pl.json'))"
 
       - name: Upload CART3R CLIENT
         uses: actions/upload-artifact@v4
