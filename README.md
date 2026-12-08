@@ -10,7 +10,7 @@ A client-side Fabric mod for **Minecraft Java 1.21.4**.
 - Client-side China Hat cosmetic with a movement trail (64-block render range).
 - Click GUI with toggles for HUD modules and visuals.
 - Draggable aspect-ratio slider from 21:9 through 16:9 to 4:3; resizes the game window in windowed mode. HUD toggles, visual toggles and the selected ratio are saved in `config/cart3r-client.properties` and loaded on startup.
-- Open/close the menu with **Right Shift**.
+- Open/close the menu with **P**.
 - Client-side only; no server-side installation is required.
 
 ## Requirements
@@ -27,7 +27,7 @@ A client-side Fabric mod for **Minecraft Java 1.21.4**.
 3. Download the JAR from the latest successful GitHub Actions build artifact.
 4. Put the JAR in your Minecraft `.minecraft/mods` folder.
 5. Start the game using the Fabric 1.21.4 profile.
-6. Press **Right Shift** in-game to open the CART3R menu.
+6. Press **P** in-game to open the CART3R menu.
 
 ## Aspect ratio
 
