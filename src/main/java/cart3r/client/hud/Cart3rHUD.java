@@ -5,6 +5,7 @@ import net.fabricmc.fabric.api.client.rendering.v1.IdentifiedLayer;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.gui.DrawContext;
 import net.minecraft.client.network.PlayerListEntry;
+import net.minecraft.item.ItemStack;
 import net.minecraft.text.Text;
 import net.minecraft.util.Identifier;
 
@@ -14,6 +15,7 @@ public final class Cart3rHUD {
     public static boolean showKeystrokes = true;
     public static boolean showPing = true;
     public static boolean showCPS = true;
+    public static boolean showArmor = true;
 
     private static final int TEXT = 0xFFF4F0FF;
     private static final int MUTED = 0xFFB7A9C9;
@@ -78,6 +80,51 @@ public final class Cart3rHUD {
             drawKey(context, client, kx, y + 18, "A", client.options.leftKey.isPressed());
             drawKey(context, client, kx + 18, y + 18, "S", client.options.backKey.isPressed());
             drawKey(context, client, kx + 36, y + 18, "D", client.options.rightKey.isPressed());
+        }
+
+        if (showArmor) drawArmor(context, client);
+    }
+
+    /** Draws equipped armor in a compact bottom-center glass panel. */
+    private static void drawArmor(DrawContext context, MinecraftClient client) {
+        int slotSize = 22;
+        int gap = 3;
+        int panelWidth = slotSize * 4 + gap * 3 + 12;
+        int panelHeight = 34;
+        int panelX = (client.getWindow().getScaledWidth() - panelWidth) / 2;
+        int panelY = client.getWindow().getScaledHeight() - panelHeight - 12;
+
+        context.fill(panelX + 3, panelY, panelX + panelWidth - 3, panelY + panelHeight, 0xD9090810);
+        context.fill(panelX, panelY + 3, panelX + 3, panelY + panelHeight - 3, 0xD9090810);
+        context.fill(panelX + panelWidth - 3, panelY + 3, panelX + panelWidth, panelY + panelHeight - 3, 0xD9090810);
+        context.fill(panelX + 3, panelY, panelX + panelWidth - 3, panelY + 1, PURPLE);
+        context.fill(panelX + 3, panelY + panelHeight - 1, panelX + panelWidth - 3, panelY + panelHeight, EDGE);
+
+        // Inventory armor order is boots, leggings, chestplate, helmet; display helmet first.
+        for (int visualSlot = 0; visualSlot < 4; visualSlot++) {
+            int armorIndex = 3 - visualSlot;
+            ItemStack stack = client.player.getInventory().getArmorStack(armorIndex);
+            int slotX = panelX + 6 + visualSlot * (slotSize + gap);
+            int slotY = panelY + 3;
+
+            context.fill(slotX, slotY, slotX + slotSize, slotY + slotSize, 0xA51C1426);
+            context.fill(slotX, slotY, slotX + slotSize, slotY + 1, 0xFF49305F);
+
+            if (!stack.isEmpty()) {
+                context.drawItem(stack, slotX + 3, slotY + 1);
+                context.drawStackOverlay(client.textRenderer, stack, slotX + 3, slotY + 1);
+
+                if (stack.isDamageable()) {
+                    double remaining = 1.0 - (double) stack.getDamage() / stack.getMaxDamage();
+                    int barWidth = (int) Math.round(16 * Math.max(0.0, remaining));
+                    int color = remaining > 0.5 ? 0xFF9BDB9B : remaining > 0.2 ? 0xFFE6C16D : 0xFFE87591;
+                    context.fill(slotX + 3, slotY + 19, slotX + 19, slotY + 21, 0xFF30283A);
+                    if (barWidth > 0) context.fill(slotX + 3, slotY + 19, slotX + 3 + barWidth, slotY + 21, color);
+                }
+            } else {
+                context.drawCenteredTextWithShadow(client.textRenderer, Text.literal("—"),
+                        slotX + slotSize / 2, slotY + 7, 0xFF756782);
+            }
         }
     }
 
