@@ -1,6 +1,6 @@
 package cart3r.client.hud;
 
-import net.fabricmc.fabric.api.client.rendering.v1.HudLayerRegistrationCallback;
+import cart3r.client.gui.Cart3rClickScreen;\nimport net.fabricmc.fabric.api.client.rendering.v1.HudLayerRegistrationCallback;
 import net.fabricmc.fabric.api.client.rendering.v1.IdentifiedLayer;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.gui.DrawContext;
@@ -40,11 +40,11 @@ public final class Cart3rHUD {
 
         List<String> lines = new ArrayList<>();
         List<Integer> colors = new ArrayList<>();
-        lines.add("FPS  " + client.getCurrentFps());
+        lines.add(Cart3rClickScreen.tr("FPS  ", "FPS  ") + client.getCurrentFps());
         colors.add(TEXT);
 
         if (showCoordinates) {
-            lines.add(String.format(java.util.Locale.ROOT, "XYZ  %.1f  /  %.1f  /  %.1f",
+            lines.add(String.format(java.util.Locale.ROOT, Cart3rClickScreen.tr("XYZ  %.1f  /  %.1f  /  %.1f", "XYZ  %.1f  /  %.1f  /  %.1f"),
                     client.player.getX(), client.player.getY(), client.player.getZ()));
             colors.add(MUTED);
         }
@@ -57,7 +57,7 @@ public final class Cart3rHUD {
         }
 
         if (showCPS) {
-            lines.add("CPS  L " + CPSCounter.getLeftCps() + "  /  R " + CPSCounter.getRightCps());
+            lines.add(Cart3rClickScreen.tr("CPS  L ", "CPS  L ") + CPSCounter.getLeftCps() + Cart3rClickScreen.tr("  /  R ", "  /  P ") + CPSCounter.getRightCps());
             colors.add(0xFFD4B2FF);
         }
 
@@ -163,7 +163,7 @@ public final class Cart3rHUD {
             } else {
                 context.drawCenteredTextWithShadow(client.textRenderer, Text.literal("—"),
                         slotX + slotWidth / 2, slotY + 12, 0xFF756782);
-                context.drawCenteredTextWithShadow(client.textRenderer, Text.literal("EMPTY"),
+                context.drawCenteredTextWithShadow(client.textRenderer, Text.literal(Cart3rClickScreen.tr("EMPTY", "PUSTE")),
                         slotX + slotWidth / 2, slotY + 28, 0xFF756782);
             }
         }
