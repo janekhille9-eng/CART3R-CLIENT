@@ -1,0 +1,96 @@
+package cart3r.client.visuals;
+
+import net.fabricmc.fabric.api.client.rendering.v1.WorldRenderContext;
+import net.fabricmc.fabric.api.client.rendering.v1.WorldRenderEvents;
+import net.minecraft.client.MinecraftClient;
+import net.minecraft.client.render.RenderLayer;
+import net.minecraft.client.render.VertexConsumer;
+import net.minecraft.client.render.VertexConsumerProvider;
+import net.minecraft.client.util.math.MatrixStack;
+import net.minecraft.entity.player.PlayerEntity;
+import net.minecraft.util.math.Vec3d;
+import org.joml.Matrix4f;
+
+/**
+ * Client-side cosmetic China Hat. It only adds geometry to the world render;
+ * it does not change player movement, hitboxes, packets, or server state.
+ */
+public final class ChinaHatRenderer {
+    public static boolean enabled = true;
+
+    private static final int SEGMENTS = 48;
+    private static final double BRIM_RADIUS = 0.62;
+    private static final double INNER_RADIUS = 0.15;
+    private static final double CONE_HEIGHT = 0.43;
+
+    private ChinaHatRenderer() {}
+
+    public static void register() {
+        WorldRenderEvents.AFTER_ENTITIES.register(ChinaHatRenderer::render);
+    }
+
+    private static void render(WorldRenderContext context) {
+        MinecraftClient client = MinecraftClient.getInstance();
+        if (!enabled || client.world == null || client.player == null) return;
+
+        MatrixStack matrices = context.matrixStack();
+        VertexConsumerProvider consumers = context.consumers();
+        if (matrices == null || consumers == null) return;
+
+        Vec3d camera = context.camera().getPos();
+        VertexConsumer vertices = consumers.getBuffer(RenderLayer.getDebugQuads());
+
+        for (PlayerEntity player : client.world.getPlayers()) {
+            if (player.isInvisible() || player.isSpectator()) continue;
+            if (player.squaredDistanceTo(camera) > 64.0 * 64.0) continue;
+
+            matrices.push();
+            matrices.translate(
+                    player.getX() - camera.x,
+                    player.getY() + player.getHeight() + 0.12 - camera.y,
+                    player.getZ() - camera.z
+            );
+            drawHat(vertices, matrices);
+            matrices.pop();
+        }
+    }
+
+    private static void drawHat(VertexConsumer out, MatrixStack matrices) {
+        MatrixStack.Entry entry = matrices.peek();
+        Matrix4f matrix = entry.getPositionMatrix();
+
+        // Wide, slightly raised brim: a purple outer ring with a dark inner edge.
+        for (int i = 0; i < SEGMENTS; i++) {
+            double a0 = Math.PI * 2.0 * i / SEGMENTS;
+            double a1 = Math.PI * 2.0 * (i + 1) / SEGMENTS;
+            float outerY = 0.025f;
+            float innerY = 0.045f;
+            int shade = (i % 4 == 0) ? 177 : 145;
+
+            vertex(out, matrix, BRIM_RADIUS * Math.cos(a0), outerY, BRIM_RADIUS * Math.sin(a0), 91, 48, shade, 220);
+            vertex(out, matrix, BRIM_RADIUS * Math.cos(a1), outerY, BRIM_RADIUS * Math.sin(a1), 91, 48, shade, 220);
+            vertex(out, matrix, INNER_RADIUS * Math.cos(a1), innerY, INNER_RADIUS * Math.sin(a1), 35, 20, 52, 235);
+            vertex(out, matrix, INNER_RADIUS * Math.cos(a0), innerY, INNER_RADIUS * Math.sin(a0), 35, 20, 52, 235);
+        }
+
+        // Tapered cone. Alternating violet facets give the hat a subtle glass-like sheen.
+        for (int i = 0; i < SEGMENTS; i++) {
+            double a0 = Math.PI * 2.0 * i / SEGMENTS;
+            double a1 = Math.PI * 2.0 * (i + 1) / SEGMENTS;
+            int side = (i % 2 == 0) ? 202 : 157;
+
+            vertex(out, matrix, INNER_RADIUS * Math.cos(a0), 0.035, INNER_RADIUS * Math.sin(a0), 105, 61, side, 225);
+            vertex(out, matrix, INNER_RADIUS * Math.cos(a1), 0.035, INNER_RADIUS * Math.sin(a1), 105, 61, side, 225);
+            vertex(out, matrix, 0.0, CONE_HEIGHT, 0.0, 211, 176, 255, 235);
+            vertex(out, matrix, 0.0, CONE_HEIGHT, 0.0, 211, 176, 255, 235);
+        }
+    }
+
+    private static void vertex(VertexConsumer out, Matrix4f matrix,
+                               double x, double y, double z,
+                               int red, int green, int blue, int alpha) {
+        out.vertex(matrix, (float) x, (float) y, (float) z)
+                .color(red, green, blue, alpha)
+                .normal(0.0f, 1.0f, 0.0f);
+    }
+}
