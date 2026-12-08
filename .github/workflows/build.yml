@@ -7,9 +7,14 @@ on:
       - main
       - feature/china-hat
 
+concurrency:
+  group: cart3r-build-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   build:
     runs-on: ubuntu-latest
+    timeout-minutes: 20
 
     steps:
       - name: Checkout
@@ -30,21 +35,12 @@ jobs:
         run: gradle --no-daemon clean build
 
       - name: Verify packaged mod JAR
-        shell: bash
-        run: |
-          set -euo pipefail
-          JAR="$(find build/libs -maxdepth 1 -type f -name '*.jar' ! -name '*-sources.jar' -print -quit)"
-          test -n "$JAR"
-          jar tf "$JAR" | grep -Fxq 'fabric.mod.json'
-          jar tf "$JAR" | grep -Fxq 'cart3r/client/Cart3rClient.class'
-          jar tf "$JAR" | grep -Fxq 'cart3r/client/gui/Cart3rClickScreen.class'
-          jar tf "$JAR" | grep -Fxq 'cart3r/client/hud/Cart3rHUD.class'
-          jar tf "$JAR" | grep -Fxq 'cart3r/client/hud/CPSCounter.class'
-          jar tf "$JAR" | grep -Fxq 'cart3r/client/visuals/ChinaHatRenderer.class'
-          python -c "import json, zipfile; z=zipfile.ZipFile('$JAR'); json.load(z.open('fabric.mod.json')); json.load(z.open('assets/cart3r/lang/en_us.json')); json.load(z.open('assets/cart3r/lang/pl_pl.json'))"
+        run: python3 .github/scripts/verify-mod.py
 
       - name: Upload CART3R CLIENT
         uses: actions/upload-artifact@v4
         with:
           name: CART3R-CLIENT-1.21.4
           path: build/libs/*.jar
+          if-no-files-found: error
+          retention-days: 14
