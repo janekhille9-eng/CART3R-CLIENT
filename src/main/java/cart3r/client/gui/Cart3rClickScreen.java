@@ -128,11 +128,17 @@ public final class Cart3rClickScreen extends Screen {
     public void render(DrawContext context, int mouseX, int mouseY, float delta) {
         context.fill(0, 0, width, height, 0xB9000000);
 
+        // Subtle animated starfield: deterministic positions avoid per-frame
+        // allocations while slow drift and twinkle keep the menu feeling alive.
+        long animationTime = System.currentTimeMillis();
         for (int i = 0; i < 72; i++) {
-            int sx = Math.floorMod(i * 97 + 31, Math.max(1, width));
-            int sy = Math.floorMod(i * 53 + 17, Math.max(1, height));
+            int sx = Math.floorMod(i * 97 + 31 + (int) (animationTime / (i % 3 == 0 ? 180L : 320L)), Math.max(1, width));
+            int sy = Math.floorMod(i * 53 + 17 + (int) (animationTime / (i % 4 == 0 ? 520L : 900L)), Math.max(1, height));
             int size = (i % 9 == 0) ? 2 : 1;
-            context.fill(sx, sy, sx + size, sy + size, i % 4 == 0 ? 0x887D58A8 : 0x557F6A99);
+            double pulse = (Math.sin(animationTime / 420.0 + i * 1.7) + 1.0) * 0.5;
+            int alpha = 55 + (int) (105 * pulse);
+            int rgb = i % 4 == 0 ? 0x7D58A8 : 0x7F6A99;
+            context.fill(sx, sy, sx + size, sy + size, (alpha << 24) | rgb);
         }
 
         float uiScale = Math.min(1.0f, Math.min(width / 410.0f, height / 420.0f));
@@ -189,7 +195,7 @@ public final class Cart3rClickScreen extends Screen {
 
         String aspectHint = fullscreen ? tr("EXIT FULLSCREEN TO CHANGE RATIO", "WYŁĄCZ PEŁNY EKRAN, ABY ZMIENIĆ") : tr("WINDOWED MODE  •  DRAG TO ADJUST", "TRYB OKIENKOWY  •  PRZECIĄGNIJ");
         context.drawTextWithShadow(textRenderer, Text.literal(aspectHint), left + 18, top + 370, MUTED);
-        context.drawTextWithShadow(textRenderer, Text.literal(tr("BUILD 1.2.0", "WERSJA 1.2.0")), left + panelW - 100, top + 370, 0xFF806B94);
+        context.drawTextWithShadow(textRenderer, Text.literal(tr("BUILD 1.2.1", "WERSJA 1.2.1")), left + panelW - 100, top + 370, 0xFF806B94);
         context.getMatrices().pop();
         super.render(context, mouseX, mouseY, delta);
     }
