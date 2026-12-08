@@ -28,7 +28,7 @@ A client-side Fabric mod for **Minecraft Java 1.21.4**.
 3. Download the JAR from the latest successful GitHub Actions build artifact.
 4. Put the JAR in your Minecraft `.minecraft/mods` folder.
 5. Start the game using the Fabric 1.21.4 profile.
-6. Press **P** in-game to open the CART3R menu.
+6. Press **P** in-game to open the CART3R menu. Press **H** to toggle the HUD or **V** to toggle the China Hat without opening the menu.
 
 ## Controls
 
@@ -36,6 +36,7 @@ A client-side Fabric mod for **Minecraft Java 1.21.4**.
 | --- | --- |
 | **P** | Open or close the CART3R Click GUI |
 | **H** | Toggle the main HUD |
+| **V** | Toggle the China Hat cosmetic |
 
 ## Aspect ratio
 
