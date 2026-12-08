@@ -48,6 +48,7 @@ public class Cart3rClient implements ClientModInitializer {
             }
             while (toggleHudKey.wasPressed()) {
                 Cart3rHUD.enabled = !Cart3rHUD.enabled;
+                Cart3rClickScreen.saveSettings();
             }
         });
 
