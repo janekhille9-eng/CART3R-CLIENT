@@ -1,6 +1,7 @@
 package cart3r.client.gui;
 
 import cart3r.client.hud.Cart3rHUD;
+import cart3r.client.visuals.ChinaHatRenderer;
 import net.minecraft.client.gui.DrawContext;
 import net.minecraft.client.gui.screen.Screen;
 import net.minecraft.text.Text;
@@ -28,7 +29,7 @@ public final class Cart3rClickScreen extends Screen {
         }
 
         int panelW = 360;
-        int panelH = 258;
+        int panelH = 286;
         int left = (width - panelW) / 2;
         int top = (height - panelH) / 2;
 
@@ -50,8 +51,11 @@ public final class Cart3rClickScreen extends Screen {
         drawOption(context, left + 18, top + 144, "Keystrokes", Cart3rHUD.showKeystrokes);
         drawOption(context, left + 18, top + 172, "Ping", Cart3rHUD.showPing);
 
-        context.drawTextWithShadow(textRenderer, Text.literal("CLICK TO TOGGLE  •  ESC TO CLOSE"), left + 18, top + 222, MUTED);
-        context.drawTextWithShadow(textRenderer, Text.literal("BUILD 1.2.0"), left + panelW - 100, top + 222, 0xFF806B94);
+        context.drawTextWithShadow(textRenderer, Text.literal("VISUALS"), left + 18, top + 200, PURPLE);
+        drawOption(context, left + 18, top + 220, "China Hat", ChinaHatRenderer.enabled);
+
+        context.drawTextWithShadow(textRenderer, Text.literal("CLICK TO TOGGLE  •  ESC TO CLOSE"), left + 18, top + 258, MUTED);
+        context.drawTextWithShadow(textRenderer, Text.literal("BUILD 1.2.0"), left + panelW - 100, top + 258, 0xFF806B94);
         super.render(context, mouseX, mouseY, delta);
     }
 
@@ -68,7 +72,7 @@ public final class Cart3rClickScreen extends Screen {
         if (button != 0) return super.mouseClicked(mouseX, mouseY, button);
 
         int left = (width - 360) / 2;
-        int top = (height - 258) / 2;
+        int top = (height - 286) / 2;
         if (mouseX < left + 18 || mouseX > left + 335) return super.mouseClicked(mouseX, mouseY, button);
 
         if (mouseY >= top + 84 && mouseY <= top + 106) {
@@ -85,6 +89,10 @@ public final class Cart3rClickScreen extends Screen {
         }
         if (mouseY >= top + 168 && mouseY <= top + 190) {
             Cart3rHUD.showPing = !Cart3rHUD.showPing;
+            return true;
+        }
+        if (mouseY >= top + 216 && mouseY <= top + 238) {
+            ChinaHatRenderer.enabled = !ChinaHatRenderer.enabled;
             return true;
         }
         return super.mouseClicked(mouseX, mouseY, button);
