@@ -13,6 +13,7 @@ public final class Cart3rHUD {
     public static boolean showCoordinates = true;
     public static boolean showKeystrokes = true;
     public static boolean showPing = true;
+    public static boolean showCPS = true;
 
     private static final int TEXT = 0xFFF4F0FF;
     private static final int MUTED = 0xFFB7A9C9;
@@ -35,7 +36,7 @@ public final class Cart3rHUD {
         int x = 10;
         int y = 10;
         int width = 166;
-        int height = 48 + (showCoordinates ? 14 : 0) + (showPing ? 14 : 0);
+        int height = 48 + (showCoordinates ? 14 : 0) + (showPing ? 14 : 0) + (showCPS ? 14 : 0);
 
         context.fill(x + 3, y, x + width - 3, y + height, DEEP);
         context.fill(x + 1, y + 2, x + 3, y + height - 2, DEEP);
@@ -63,6 +64,12 @@ public final class Cart3rHUD {
                     : client.getNetworkHandler().getPlayerListEntry(client.player.getUuid());
             String ping = entry == null ? "PING  --" : "PING  " + entry.getLatency() + " ms";
             context.drawTextWithShadow(client.textRenderer, Text.literal(ping), x + 9, lineY, MUTED);
+            lineY += 14;
+        }
+
+        if (showCPS) {
+            String cps = "CPS  L " + CPSCounter.getLeftCps() + "  /  R " + CPSCounter.getRightCps();
+            context.drawTextWithShadow(client.textRenderer, Text.literal(cps), x + 9, lineY, 0xFFD4B2FF);
         }
 
         if (showKeystrokes) {
