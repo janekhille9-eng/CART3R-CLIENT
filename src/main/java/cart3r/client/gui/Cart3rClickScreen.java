@@ -49,14 +49,28 @@ public final class Cart3rClickScreen extends Screen {
             if (Float.isFinite(stored)) {
                 aspectRatio = Math.max(MIN_ASPECT, Math.min(MAX_ASPECT, stored));
             }
+            Cart3rHUD.enabled = Boolean.parseBoolean(properties.getProperty("hud.enabled", "true"));
+            Cart3rHUD.showCoordinates = Boolean.parseBoolean(properties.getProperty("hud.coordinates", "true"));
+            Cart3rHUD.showKeystrokes = Boolean.parseBoolean(properties.getProperty("hud.keystrokes", "true"));
+            Cart3rHUD.showPing = Boolean.parseBoolean(properties.getProperty("hud.ping", "true"));
+            Cart3rHUD.showCPS = Boolean.parseBoolean(properties.getProperty("hud.cps", "true"));
+            Cart3rHUD.showArmor = Boolean.parseBoolean(properties.getProperty("hud.armor", "true"));
+            ChinaHatRenderer.enabled = Boolean.parseBoolean(properties.getProperty("visual.chinaHat", "true"));
         } catch (IOException | NumberFormatException ignored) {
             aspectRatio = 16.0f / 9.0f;
         }
     }
 
-    private static void saveAspectRatio() {
+    private static void saveSettings() {
         Properties properties = new Properties();
         properties.setProperty("aspectRatio", Float.toString(aspectRatio));
+        properties.setProperty("hud.enabled", Boolean.toString(Cart3rHUD.enabled));
+        properties.setProperty("hud.coordinates", Boolean.toString(Cart3rHUD.showCoordinates));
+        properties.setProperty("hud.keystrokes", Boolean.toString(Cart3rHUD.showKeystrokes));
+        properties.setProperty("hud.ping", Boolean.toString(Cart3rHUD.showPing));
+        properties.setProperty("hud.cps", Boolean.toString(Cart3rHUD.showCPS));
+        properties.setProperty("hud.armor", Boolean.toString(Cart3rHUD.showArmor));
+        properties.setProperty("visual.chinaHat", Boolean.toString(ChinaHatRenderer.enabled));
         Path path = configPath();
         try {
             Files.createDirectories(path.getParent());
@@ -208,30 +222,37 @@ public final class Cart3rClickScreen extends Screen {
 
         if (scaledMouseY >= top + 84 && scaledMouseY <= top + 106) {
             Cart3rHUD.enabled = !Cart3rHUD.enabled;
+            saveSettings();
             return true;
         }
         if (scaledMouseY >= top + 112 && scaledMouseY <= top + 134) {
             Cart3rHUD.showCoordinates = !Cart3rHUD.showCoordinates;
+            saveSettings();
             return true;
         }
         if (scaledMouseY >= top + 140 && scaledMouseY <= top + 162) {
             Cart3rHUD.showKeystrokes = !Cart3rHUD.showKeystrokes;
+            saveSettings();
             return true;
         }
         if (scaledMouseY >= top + 168 && scaledMouseY <= top + 190) {
             Cart3rHUD.showPing = !Cart3rHUD.showPing;
+            saveSettings();
             return true;
         }
         if (scaledMouseY >= top + 196 && scaledMouseY <= top + 218) {
             Cart3rHUD.showCPS = !Cart3rHUD.showCPS;
+            saveSettings();
             return true;
         }
         if (scaledMouseY >= top + 224 && scaledMouseY <= top + 246) {
             Cart3rHUD.showArmor = !Cart3rHUD.showArmor;
+            saveSettings();
             return true;
         }
         if (scaledMouseY >= top + 272 && scaledMouseY <= top + 294) {
             ChinaHatRenderer.enabled = !ChinaHatRenderer.enabled;
+            saveSettings();
             return true;
         }
         return super.mouseClicked(mouseX, mouseY, button);
@@ -250,7 +271,7 @@ public final class Cart3rClickScreen extends Screen {
     public boolean mouseReleased(double mouseX, double mouseY, int button) {
         if (button == 0 && draggingAspectSlider) {
             draggingAspectSlider = false;
-            saveAspectRatio();
+            saveSettings();
             applyWindowAspect();
             return true;
         }
