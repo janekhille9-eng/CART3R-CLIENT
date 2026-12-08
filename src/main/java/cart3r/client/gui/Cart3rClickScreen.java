@@ -90,7 +90,7 @@ public final class Cart3rClickScreen extends Screen {
         return fallback;
     }
 
-    private static void saveSettings() {
+    public static void saveSettings() {
         Properties properties = new Properties();
         properties.setProperty("aspectRatio", Float.toString(aspectRatio));
         properties.setProperty("language.polish", Boolean.toString(polishLanguage));
