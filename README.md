@@ -9,7 +9,7 @@ A client-side Fabric mod for **Minecraft Java 1.21.4**.
 - Armor HUD with item icons, durability bars, percentages and low-durability warnings.
 - Client-side China Hat cosmetic with a movement trail (64-block render range).
 - Click GUI with toggles for HUD modules and visuals.
-- Draggable aspect-ratio slider from 21:9 through 16:9 to 4:3; resizes the game window in windowed mode and saves the selected ratio in `config/cart3r-client.properties`.
+- Draggable aspect-ratio slider from 21:9 through 16:9 to 4:3; resizes the game window in windowed mode. HUD toggles, visual toggles and the selected ratio are saved in `config/cart3r-client.properties` and loaded on startup.
 - Open/close the menu with **Right Shift**.
 - Client-side only; no server-side installation is required.
 
