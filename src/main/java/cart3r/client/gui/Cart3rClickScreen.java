@@ -6,9 +6,17 @@ import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.gui.DrawContext;
 import net.minecraft.client.gui.screen.Screen;
 import net.minecraft.client.util.Window;
+import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.text.Text;
 import org.lwjgl.glfw.GLFW;
 import org.lwjgl.glfw.GLFWVidMode;
+
+import java.io.IOException;
+import java.io.InputStream;
+import java.io.OutputStream;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.Properties;
 
 public final class Cart3rClickScreen extends Screen {
     private static final int PURPLE = 0xFF9B62D5;
@@ -24,6 +32,40 @@ public final class Cart3rClickScreen extends Screen {
 
     public Cart3rClickScreen() {
         super(Text.literal("CART3R CLIENT"));
+        loadAspectRatio();
+    }
+
+    private static Path configPath() {
+        return FabricLoader.getInstance().getConfigDir().resolve("cart3r-client.properties");
+    }
+
+    private static void loadAspectRatio() {
+        Path path = configPath();
+        if (!Files.isRegularFile(path)) return;
+        Properties properties = new Properties();
+        try (InputStream input = Files.newInputStream(path)) {
+            properties.load(input);
+            float stored = Float.parseFloat(properties.getProperty("aspectRatio", "1.7777778"));
+            if (Float.isFinite(stored)) {
+                aspectRatio = Math.max(MIN_ASPECT, Math.min(MAX_ASPECT, stored));
+            }
+        } catch (IOException | NumberFormatException ignored) {
+            aspectRatio = 16.0f / 9.0f;
+        }
+    }
+
+    private static void saveAspectRatio() {
+        Properties properties = new Properties();
+        properties.setProperty("aspectRatio", Float.toString(aspectRatio));
+        Path path = configPath();
+        try {
+            Files.createDirectories(path.getParent());
+            try (OutputStream output = Files.newOutputStream(path)) {
+                properties.store(output, "CART3R CLIENT settings");
+            }
+        } catch (IOException exception) {
+            System.err.println("[CART3R CLIENT] Could not save aspect ratio: " + exception.getMessage());
+        }
     }
 
     @Override
@@ -208,6 +250,7 @@ public final class Cart3rClickScreen extends Screen {
     public boolean mouseReleased(double mouseX, double mouseY, int button) {
         if (button == 0 && draggingAspectSlider) {
             draggingAspectSlider = false;
+            saveAspectRatio();
             applyWindowAspect();
             return true;
         }
