@@ -64,25 +64,30 @@ public final class Cart3rHUD {
 
         // Size the card from its actual contents so long coordinates and ping
         // values never spill outside the background on different GUI scales.
-        int width = 166;
-        for (String line : lines) width = Math.max(width, client.textRenderer.getWidth(line) + 18);
-        width = Math.min(width, Math.max(166, client.getWindow().getScaledWidth() - 20));
-        int x = 10;
+        int screenWidth = client.getWindow().getScaledWidth();
+        int availableWidth = Math.max(1, screenWidth - 20);
+        int desiredWidth = 166;
+        for (String line : lines) desiredWidth = Math.max(desiredWidth, client.textRenderer.getWidth(line) + 18);
+        int width = Math.min(desiredWidth, availableWidth);
+        int x = Math.max(0, Math.min(10, (screenWidth - width) / 2));
         int y = 10;
         int height = 48 + lines.size() * 14;
 
         drawPanel(context, x, y, width, height);
         context.drawTextWithShadow(client.textRenderer, Text.literal("CART3R"), x + 9, y + 7, 0xFFC9A3FF);
-        context.drawTextWithShadow(client.textRenderer, Text.literal("COSMIC GLASS  /  1.2"), x + 73, y + 7, MUTED);
+        if (width >= 190) {
+            context.drawTextWithShadow(client.textRenderer, Text.literal("COSMIC GLASS  /  1.2"), x + 73, y + 7, MUTED);
+        }
         context.fill(x + 8, y + 20, x + width - 8, y + 21, EDGE);
 
         int lineY = y + 27;
         for (int i = 0; i < lines.size(); i++) {
-            context.drawTextWithShadow(client.textRenderer, Text.literal(lines.get(i)), x + 9, lineY, colors.get(i));
+            String visibleLine = client.textRenderer.trimToWidth(lines.get(i), Math.max(1, width - 18));
+            context.drawTextWithShadow(client.textRenderer, Text.literal(visibleLine), x + 9, lineY, colors.get(i));
             lineY += 14;
         }
 
-        if (showKeystrokes) {
+        if (showKeystrokes && x + width + 8 + 60 <= screenWidth - 4) {
             int kx = x + width + 8;
             drawKey(context, client, kx + 18, y, 24, 16, "W", client.options.forwardKey.isPressed());
             drawKey(context, client, kx, y + 18, 24, 16, "A", client.options.leftKey.isPressed());
@@ -112,8 +117,11 @@ public final class Cart3rHUD {
         int gap = 4;
         int panelWidth = slotWidth * 4 + gap * 3 + 12;
         int panelHeight = 48;
-        int panelX = (client.getWindow().getScaledWidth() - panelWidth) / 2;
-        int panelY = client.getWindow().getScaledHeight() - panelHeight - 34;
+        int screenWidth = client.getWindow().getScaledWidth();
+        int screenHeight = client.getWindow().getScaledHeight();
+        if (screenWidth < panelWidth + 8 || screenHeight < panelHeight + 8) return;
+        int panelX = Math.max(4, (screenWidth - panelWidth) / 2);
+        int panelY = Math.max(4, screenHeight - panelHeight - 34);
 
         long now = System.currentTimeMillis();
         double pulse = (Math.sin(now / 420.0) + 1.0) * 0.5;
