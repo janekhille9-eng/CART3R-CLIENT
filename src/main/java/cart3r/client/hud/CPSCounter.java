@@ -1,50 +1,71 @@
 package cart3r.client.hud;
 
-import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
+import net.fabricmc.fabric.api.event.client.player.ClientPreAttackCallback;
+import net.fabricmc.fabric.api.event.player.UseBlockCallback;
+import net.fabricmc.fabric.api.event.player.UseEntityCallback;
+import net.fabricmc.fabric.api.event.player.UseItemCallback;
 import net.minecraft.client.MinecraftClient;
-import net.minecraft.client.option.KeyBinding;
+import net.minecraft.entity.player.PlayerEntity;
+import net.minecraft.util.ActionResult;
+import net.minecraft.util.Hand;
+import net.minecraft.world.World;
 
 import java.util.ArrayDeque;
 import java.util.Deque;
 
-/**
- * Counts queued Minecraft mouse-key presses over a rolling one-second window.
- * KeyBinding.wasPressed() preserves press events between client ticks, unlike
- * polling GLFW's current button state which can miss fast click/release pairs.
- */
+/** Counts client interactions over a rolling one-second window. */
 public final class CPSCounter {
     private static final long WINDOW_NANOS = 1_000_000_000L;
     private static final Deque<Long> LEFT_CLICKS = new ArrayDeque<>();
     private static final Deque<Long> RIGHT_CLICKS = new ArrayDeque<>();
+    private static long lastRightClickWorldTick = Long.MIN_VALUE;
 
     private CPSCounter() {}
 
     public static void register() {
-        ClientTickEvents.END_CLIENT_TICK.register(CPSCounter::tick);
+        // This event receives the actual queued attack click count before vanilla
+        // consumes it; polling KeyBinding.wasPressed() at END_CLIENT_TICK misses it.
+        ClientPreAttackCallback.EVENT.register((client, player, clickCount) -> {
+            if (clickCount > 0 && canCount(client)) {
+                long now = System.nanoTime();
+                for (int i = 0; i < clickCount; i++) LEFT_CLICKS.addLast(now);
+                prune(now);
+            }
+            return false;
+        });
+
+        // Interaction callbacks observe right-clicks on blocks, entities and items.
+        // Deduplicate within a world tick because one physical click can pass
+        // through more than one interaction callback before vanilla resolves it.
+        UseBlockCallback.EVENT.register((player, world, hand, hit) -> {
+            recordRightClick(player, world, hand);
+            return ActionResult.PASS;
+        });
+        UseEntityCallback.EVENT.register((player, world, hand, entity, hit) -> {
+            recordRightClick(player, world, hand);
+            return ActionResult.PASS;
+        });
+        UseItemCallback.EVENT.register((player, world, hand) -> {
+            recordRightClick(player, world, hand);
+            return ActionResult.PASS;
+        });
     }
 
-    private static void tick(MinecraftClient client) {
-        if (client.options == null) return;
+    private static boolean canCount(MinecraftClient client) {
+        return client.player != null && client.world != null
+                && client.currentScreen == null && client.isWindowFocused();
+    }
 
-        KeyBinding attackKey = client.options.attackKey;
-        KeyBinding useKey = client.options.useKey;
-        boolean countClicks = client.player != null
-                && client.world != null
-                && client.currentScreen == null
-                && client.isWindowFocused();
+    private static void recordRightClick(PlayerEntity player, World world, Hand hand) {
+        if (!world.isClient() || hand != Hand.MAIN_HAND) return;
+        MinecraftClient client = MinecraftClient.getInstance();
+        if (!canCount(client)) return;
 
+        long tick = world.getTime();
+        if (tick == lastRightClickWorldTick) return;
+        lastRightClickWorldTick = tick;
         long now = System.nanoTime();
-
-        // Drain every queued press, including presses/releases occurring
-        // entirely between ticks. Drain while a screen is open too, so GUI
-        // clicks never leak into the in-game counter after the screen closes.
-        while (attackKey.wasPressed()) {
-            if (countClicks) LEFT_CLICKS.addLast(now);
-        }
-        while (useKey.wasPressed()) {
-            if (countClicks) RIGHT_CLICKS.addLast(now);
-        }
-
+        RIGHT_CLICKS.addLast(now);
         prune(now);
     }
 
