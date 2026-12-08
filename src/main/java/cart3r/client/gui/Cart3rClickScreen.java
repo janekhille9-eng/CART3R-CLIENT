@@ -28,6 +28,15 @@ public final class Cart3rClickScreen extends Screen {
             context.fill(sx, sy, sx + size, sy + size, i % 4 == 0 ? 0x887D58A8 : 0x557F6A99);
         }
 
+        // Scale the complete menu around the screen center on small GUI
+        // resolutions so every control remains visible and clickable.
+        float uiScale = Math.min(1.0f, Math.min(width / 380.0f, height / 362.0f));
+        float offsetX = width * 0.5f * (1.0f - uiScale);
+        float offsetY = height * 0.5f * (1.0f - uiScale);
+        context.getMatrices().push();
+        context.getMatrices().translate(offsetX, offsetY, 0.0f);
+        context.getMatrices().scale(uiScale, uiScale, 1.0f);
+
         int panelW = 360;
         int panelH = 342;
         int left = (width - panelW) / 2;
@@ -58,6 +67,7 @@ public final class Cart3rClickScreen extends Screen {
 
         context.drawTextWithShadow(textRenderer, Text.literal("CLICK TO TOGGLE  •  ESC TO CLOSE"), left + 18, top + 314, MUTED);
         context.drawTextWithShadow(textRenderer, Text.literal("BUILD 1.2.0"), left + panelW - 100, top + 314, 0xFF806B94);
+        context.getMatrices().pop();
         super.render(context, mouseX, mouseY, delta);
     }
 
@@ -73,35 +83,41 @@ public final class Cart3rClickScreen extends Screen {
     public boolean mouseClicked(double mouseX, double mouseY, int button) {
         if (button != 0) return super.mouseClicked(mouseX, mouseY, button);
 
+        float uiScale = Math.min(1.0f, Math.min(width / 380.0f, height / 362.0f));
+        float offsetX = width * 0.5f * (1.0f - uiScale);
+        float offsetY = height * 0.5f * (1.0f - uiScale);
+        double scaledMouseX = (mouseX - offsetX) / uiScale;
+        double scaledMouseY = (mouseY - offsetY) / uiScale;
         int left = (width - 360) / 2;
         int top = (height - 342) / 2;
-        if (mouseX < left + 18 || mouseX > left + 335) return super.mouseClicked(mouseX, mouseY, button);
+        if (scaledMouseX < left + 18 || scaledMouseX > left + 335)
+            return super.mouseClicked(mouseX, mouseY, button);
 
-        if (mouseY >= top + 84 && mouseY <= top + 106) {
+        if (scaledMouseY >= top + 84 && scaledMouseY <= top + 106) {
             Cart3rHUD.enabled = !Cart3rHUD.enabled;
             return true;
         }
-        if (mouseY >= top + 112 && mouseY <= top + 134) {
+        if (scaledMouseY >= top + 112 && scaledMouseY <= top + 134) {
             Cart3rHUD.showCoordinates = !Cart3rHUD.showCoordinates;
             return true;
         }
-        if (mouseY >= top + 140 && mouseY <= top + 162) {
+        if (scaledMouseY >= top + 140 && scaledMouseY <= top + 162) {
             Cart3rHUD.showKeystrokes = !Cart3rHUD.showKeystrokes;
             return true;
         }
-        if (mouseY >= top + 168 && mouseY <= top + 190) {
+        if (scaledMouseY >= top + 168 && scaledMouseY <= top + 190) {
             Cart3rHUD.showPing = !Cart3rHUD.showPing;
             return true;
         }
-        if (mouseY >= top + 196 && mouseY <= top + 218) {
+        if (scaledMouseY >= top + 196 && scaledMouseY <= top + 218) {
             Cart3rHUD.showCPS = !Cart3rHUD.showCPS;
             return true;
         }
-        if (mouseY >= top + 224 && mouseY <= top + 246) {
+        if (scaledMouseY >= top + 224 && scaledMouseY <= top + 246) {
             Cart3rHUD.showArmor = !Cart3rHUD.showArmor;
             return true;
         }
-        if (mouseY >= top + 272 && mouseY <= top + 294) {
+        if (scaledMouseY >= top + 272 && scaledMouseY <= top + 294) {
             ChinaHatRenderer.enabled = !ChinaHatRenderer.enabled;
             return true;
         }
