@@ -1,0 +1,20 @@
+{
+  "schemaVersion": 1,
+  "id": "cart3r",
+  "version": "${version}",
+  "name": "CART3R CLIENT",
+  "description": "A futuristic black and purple Minecraft client.",
+  "authors": ["CART3R"],
+  "environment": "client",
+  "entrypoints": {
+    "client": [
+      "cart3r.client.Cart3rClient"
+    ]
+  },
+  "depends": {
+    "fabricloader": ">=0.16.10",
+    "minecraft": "1.21.4",
+    "java": ">=21",
+    "fabric-api": "*"
+  }
+}
