@@ -191,14 +191,22 @@ public final class Cart3rClickScreen extends Screen {
             maxHeight = mode.height();
         }
 
-        int targetHeight = Math.min(window.getHeight(), maxHeight);
-        int targetWidth = Math.round(targetHeight * aspectRatio);
-        if (targetWidth > maxWidth) {
-            targetWidth = maxWidth;
-            targetHeight = Math.round(targetWidth / aspectRatio);
+        // Leave room for the native window frame and preserve the selected ratio
+        // when fitting the requested size to the monitor.
+        int availableWidth = Math.max(1, maxWidth - 80);
+        int availableHeight = Math.max(1, maxHeight - 100);
+        double scale = Math.min(1.0,
+                Math.min((double) availableWidth / (window.getHeight() * aspectRatio),
+                        (double) availableHeight / window.getHeight()));
+        int targetHeight = Math.max(1, (int) Math.round(window.getHeight() * scale));
+        int targetWidth = Math.max(1, (int) Math.round(targetHeight * aspectRatio));
+
+        // On very small displays, prioritize fitting the monitor over a fixed minimum size.
+        if (targetWidth > availableWidth || targetHeight > availableHeight) {
+            double fitScale = Math.min((double) availableWidth / aspectRatio, availableHeight);
+            targetHeight = Math.max(1, (int) Math.floor(fitScale));
+            targetWidth = Math.max(1, (int) Math.round(targetHeight * aspectRatio));
         }
-        targetWidth = Math.max(640, targetWidth);
-        targetHeight = Math.max(480, targetHeight);
         window.setWindowedSize(targetWidth, targetHeight);
     }
 
