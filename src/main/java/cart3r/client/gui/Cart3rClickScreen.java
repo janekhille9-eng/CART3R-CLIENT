@@ -16,6 +16,8 @@ import java.io.InputStream;
 import java.io.OutputStream;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.nio.file.StandardCopyOption;
+import java.nio.file.AtomicMoveNotSupportedException;
 import java.util.Properties;
 
 public final class Cart3rClickScreen extends Screen {
@@ -41,23 +43,45 @@ public final class Cart3rClickScreen extends Screen {
     public static void loadSettings() {
         Path path = configPath();
         if (!Files.isRegularFile(path)) return;
+
         Properties properties = new Properties();
         try (InputStream input = Files.newInputStream(path)) {
             properties.load(input);
-            float stored = Float.parseFloat(properties.getProperty("aspectRatio", "1.7777778"));
-            if (Float.isFinite(stored)) {
-                aspectRatio = Math.max(MIN_ASPECT, Math.min(MAX_ASPECT, stored));
-            }
-            Cart3rHUD.enabled = Boolean.parseBoolean(properties.getProperty("hud.enabled", "true"));
-            Cart3rHUD.showCoordinates = Boolean.parseBoolean(properties.getProperty("hud.coordinates", "true"));
-            Cart3rHUD.showKeystrokes = Boolean.parseBoolean(properties.getProperty("hud.keystrokes", "true"));
-            Cart3rHUD.showPing = Boolean.parseBoolean(properties.getProperty("hud.ping", "true"));
-            Cart3rHUD.showCPS = Boolean.parseBoolean(properties.getProperty("hud.cps", "true"));
-            Cart3rHUD.showArmor = Boolean.parseBoolean(properties.getProperty("hud.armor", "true"));
-            ChinaHatRenderer.enabled = Boolean.parseBoolean(properties.getProperty("visual.chinaHat", "true"));
-        } catch (IOException | NumberFormatException ignored) {
-            aspectRatio = 16.0f / 9.0f;
+        } catch (IOException | IllegalArgumentException exception) {
+            System.err.println("[CART3R CLIENT] Could not read settings: " + exception.getMessage());
+            return;
         }
+
+        // Read each value independently so one damaged property does not
+        // discard every other valid setting in the file.
+        aspectRatio = readAspectRatio(properties.getProperty("aspectRatio"), aspectRatio);
+        Cart3rHUD.enabled = readBoolean(properties, "hud.enabled", Cart3rHUD.enabled);
+        Cart3rHUD.showCoordinates = readBoolean(properties, "hud.coordinates", Cart3rHUD.showCoordinates);
+        Cart3rHUD.showKeystrokes = readBoolean(properties, "hud.keystrokes", Cart3rHUD.showKeystrokes);
+        Cart3rHUD.showPing = readBoolean(properties, "hud.ping", Cart3rHUD.showPing);
+        Cart3rHUD.showCPS = readBoolean(properties, "hud.cps", Cart3rHUD.showCPS);
+        Cart3rHUD.showArmor = readBoolean(properties, "hud.armor", Cart3rHUD.showArmor);
+        ChinaHatRenderer.enabled = readBoolean(properties, "visual.chinaHat", ChinaHatRenderer.enabled);
+    }
+
+    private static float readAspectRatio(String value, float fallback) {
+        if (value == null) return fallback;
+        try {
+            float parsed = Float.parseFloat(value);
+            return Float.isFinite(parsed)
+                    ? Math.max(MIN_ASPECT, Math.min(MAX_ASPECT, parsed))
+                    : fallback;
+        } catch (NumberFormatException ignored) {
+            return fallback;
+        }
+    }
+
+    private static boolean readBoolean(Properties properties, String key, boolean fallback) {
+        String value = properties.getProperty(key);
+        if (value == null) return fallback;
+        if ("true".equalsIgnoreCase(value.trim())) return true;
+        if ("false".equalsIgnoreCase(value.trim())) return false;
+        return fallback;
     }
 
     private static void saveSettings() {
@@ -71,13 +95,25 @@ public final class Cart3rClickScreen extends Screen {
         properties.setProperty("hud.armor", Boolean.toString(Cart3rHUD.showArmor));
         properties.setProperty("visual.chinaHat", Boolean.toString(ChinaHatRenderer.enabled));
         Path path = configPath();
+        Path temporaryPath = path.resolveSibling(path.getFileName() + ".tmp");
         try {
             Files.createDirectories(path.getParent());
-            try (OutputStream output = Files.newOutputStream(path)) {
+            try (OutputStream output = Files.newOutputStream(temporaryPath)) {
                 properties.store(output, "CART3R CLIENT settings");
             }
+            try {
+                Files.move(temporaryPath, path, StandardCopyOption.REPLACE_EXISTING,
+                        StandardCopyOption.ATOMIC_MOVE);
+            } catch (AtomicMoveNotSupportedException ignored) {
+                Files.move(temporaryPath, path, StandardCopyOption.REPLACE_EXISTING);
+            }
         } catch (IOException exception) {
-            System.err.println("[CART3R CLIENT] Could not save aspect ratio: " + exception.getMessage());
+            System.err.println("[CART3R CLIENT] Could not save settings: " + exception.getMessage());
+            try {
+                Files.deleteIfExists(temporaryPath);
+            } catch (IOException ignored) {
+                // Keep the original settings file untouched.
+            }
         }
     }
 
