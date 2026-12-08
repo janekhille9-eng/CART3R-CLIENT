@@ -1,0 +1,59 @@
+#!/usr/bin/env python3
+"""Fail-fast packaging smoke checks for the CART3R CLIENT Fabric JAR."""
+import json
+import sys
+import zipfile
+from pathlib import Path
+
+candidates = sorted(
+    (p for p in Path("build/libs").glob("*.jar") if not p.name.endswith("-sources.jar")),
+    key=lambda p: p.stat().st_mtime,
+    reverse=True,
+)
+if not candidates:
+    raise SystemExit("ERROR: no distributable JAR found in build/libs")
+
+jar_path = candidates[0]
+if jar_path.stat().st_size < 10_000:
+    raise SystemExit(f"ERROR: JAR looks unexpectedly small: {jar_path.stat().st_size} bytes")
+
+required_entries = {
+    "fabric.mod.json",
+    "cart3r/client/Cart3rClient.class",
+    "cart3r/client/gui/Cart3rClickScreen.class",
+    "cart3r/client/hud/Cart3rHUD.class",
+    "cart3r/client/hud/CPSCounter.class",
+    "cart3r/client/visuals/ChinaHatRenderer.class",
+    "assets/cart3r/lang/en_us.json",
+    "assets/cart3r/lang/pl_pl.json",
+}
+with zipfile.ZipFile(jar_path) as archive:
+    entries = set(archive.namelist())
+    missing = sorted(required_entries - entries)
+    if missing:
+        raise SystemExit("ERROR: missing JAR entries: " + ", ".join(missing))
+
+    metadata = json.loads(archive.read("fabric.mod.json"))
+    if metadata.get("id") != "cart3r":
+        raise SystemExit("ERROR: unexpected Fabric mod id")
+    if metadata.get("environment") != "client":
+        raise SystemExit("ERROR: mod must be client-only")
+    depends = metadata.get("depends", {})
+    if depends.get("minecraft") != "1.21.4":
+        raise SystemExit("ERROR: JAR metadata does not target Minecraft 1.21.4")
+    if "cart3r.client.Cart3rClient" not in metadata.get("entrypoints", {}).get("client", []):
+        raise SystemExit("ERROR: client entrypoint is missing")
+
+    en = json.loads(archive.read("assets/cart3r/lang/en_us.json"))
+    pl = json.loads(archive.read("assets/cart3r/lang/pl_pl.json"))
+    if set(en) != set(pl):
+        missing_pl = sorted(set(en) - set(pl))
+        missing_en = sorted(set(pl) - set(en))
+        raise SystemExit(
+            f"ERROR: translation keys differ (missing PL: {missing_pl}; missing EN: {missing_en})"
+        )
+
+print(f"PASS: {jar_path} ({jar_path.stat().st_size:,} bytes)")
+print(f"PASS: {len(required_entries)} required entries present")
+print(f"PASS: Fabric metadata targets client-side Minecraft {depends['minecraft']}")
+print(f"PASS: EN/PL translation keys match ({len(en)} keys)")
