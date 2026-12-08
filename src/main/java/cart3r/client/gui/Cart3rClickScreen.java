@@ -29,7 +29,7 @@ public final class Cart3rClickScreen extends Screen {
         }
 
         int panelW = 360;
-        int panelH = 314;
+        int panelH = 342;
         int left = (width - panelW) / 2;
         int top = (height - panelH) / 2;
 
@@ -51,12 +51,13 @@ public final class Cart3rClickScreen extends Screen {
         drawOption(context, left + 18, top + 144, "Keystrokes", Cart3rHUD.showKeystrokes);
         drawOption(context, left + 18, top + 172, "Ping", Cart3rHUD.showPing);
         drawOption(context, left + 18, top + 200, "CPS Counter", Cart3rHUD.showCPS);
+        drawOption(context, left + 18, top + 228, "Armor HUD", Cart3rHUD.showArmor);
 
-        context.drawTextWithShadow(textRenderer, Text.literal("VISUALS"), left + 18, top + 228, PURPLE);
-        drawOption(context, left + 18, top + 248, "China Hat", ChinaHatRenderer.enabled);
+        context.drawTextWithShadow(textRenderer, Text.literal("VISUALS"), left + 18, top + 256, PURPLE);
+        drawOption(context, left + 18, top + 276, "China Hat", ChinaHatRenderer.enabled);
 
-        context.drawTextWithShadow(textRenderer, Text.literal("CLICK TO TOGGLE  •  ESC TO CLOSE"), left + 18, top + 286, MUTED);
-        context.drawTextWithShadow(textRenderer, Text.literal("BUILD 1.2.0"), left + panelW - 100, top + 286, 0xFF806B94);
+        context.drawTextWithShadow(textRenderer, Text.literal("CLICK TO TOGGLE  •  ESC TO CLOSE"), left + 18, top + 314, MUTED);
+        context.drawTextWithShadow(textRenderer, Text.literal("BUILD 1.2.0"), left + panelW - 100, top + 314, 0xFF806B94);
         super.render(context, mouseX, mouseY, delta);
     }
 
@@ -73,7 +74,7 @@ public final class Cart3rClickScreen extends Screen {
         if (button != 0) return super.mouseClicked(mouseX, mouseY, button);
 
         int left = (width - 360) / 2;
-        int top = (height - 314) / 2;
+        int top = (height - 342) / 2;
         if (mouseX < left + 18 || mouseX > left + 335) return super.mouseClicked(mouseX, mouseY, button);
 
         if (mouseY >= top + 84 && mouseY <= top + 106) {
@@ -96,7 +97,11 @@ public final class Cart3rClickScreen extends Screen {
             Cart3rHUD.showCPS = !Cart3rHUD.showCPS;
             return true;
         }
-        if (mouseY >= top + 244 && mouseY <= top + 266) {
+        if (mouseY >= top + 224 && mouseY <= top + 246) {
+            Cart3rHUD.showArmor = !Cart3rHUD.showArmor;
+            return true;
+        }
+        if (mouseY >= top + 272 && mouseY <= top + 294) {
             ChinaHatRenderer.enabled = !ChinaHatRenderer.enabled;
             return true;
         }
