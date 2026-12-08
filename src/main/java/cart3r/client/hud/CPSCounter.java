@@ -24,7 +24,7 @@ public final class CPSCounter {
         if (client.getWindow() == null || !client.isWindowFocused() || client.currentScreen != null) {
             wasLeftDown = false;
             wasRightDown = false;
-            prune(System.currentTimeMillis());
+            prune(System.nanoTime());
             return;
         }
 
@@ -42,7 +42,7 @@ public final class CPSCounter {
     }
 
     private static void prune(long now) {
-        long cutoff = now - 1000L;
+        long cutoff = now - 1_000_000_000L;
         while (!LEFT_CLICKS.isEmpty() && LEFT_CLICKS.peekFirst() < cutoff) LEFT_CLICKS.removeFirst();
         while (!RIGHT_CLICKS.isEmpty() && RIGHT_CLICKS.peekFirst() < cutoff) RIGHT_CLICKS.removeFirst();
     }
