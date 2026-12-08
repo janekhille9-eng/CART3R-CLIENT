@@ -1,6 +1,7 @@
 package cart3r.client.hud;
 
-import cart3r.client.gui.Cart3rClickScreen;\nimport net.fabricmc.fabric.api.client.rendering.v1.HudLayerRegistrationCallback;
+import cart3r.client.gui.Cart3rClickScreen;
+import net.fabricmc.fabric.api.client.rendering.v1.HudLayerRegistrationCallback;
 import net.fabricmc.fabric.api.client.rendering.v1.IdentifiedLayer;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.gui.DrawContext;
