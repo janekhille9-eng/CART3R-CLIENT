@@ -18,7 +18,10 @@ public final class CPSCounter {
     private static final long WINDOW_NANOS = 1_000_000_000L;
     private static final Deque<Long> LEFT_CLICKS = new ArrayDeque<>();
     private static final Deque<Long> RIGHT_CLICKS = new ArrayDeque<>();
-    private static long lastRightClickWorldTick = Long.MIN_VALUE;
+    // Interaction callbacks may chain in one input dispatch. Deduplicate only
+    // callbacks that happen almost simultaneously, not the whole game tick.
+    private static final long RIGHT_CLICK_DEDUPE_NANOS = 12_000_000L;
+    private static long lastRightClickNanos = Long.MIN_VALUE;
 
     private CPSCounter() {}
 
@@ -61,10 +64,10 @@ public final class CPSCounter {
         MinecraftClient client = MinecraftClient.getInstance();
         if (!canCount(client)) return;
 
-        long tick = world.getTime();
-        if (tick == lastRightClickWorldTick) return;
-        lastRightClickWorldTick = tick;
         long now = System.nanoTime();
+        if (lastRightClickNanos != Long.MIN_VALUE
+                && now - lastRightClickNanos < RIGHT_CLICK_DEDUPE_NANOS) return;
+        lastRightClickNanos = now;
         RIGHT_CLICKS.addLast(now);
         prune(now);
     }
