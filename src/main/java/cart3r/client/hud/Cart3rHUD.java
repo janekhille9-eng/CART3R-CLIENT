@@ -9,6 +9,9 @@ import net.minecraft.item.ItemStack;
 import net.minecraft.text.Text;
 import net.minecraft.util.Identifier;
 
+import java.util.ArrayList;
+import java.util.List;
+
 public final class Cart3rHUD {
     public static boolean enabled = true;
     public static boolean showCoordinates = true;
@@ -35,11 +38,63 @@ public final class Cart3rHUD {
         MinecraftClient client = MinecraftClient.getInstance();
         if (!enabled || client.player == null || client.world == null || client.options.hudHidden) return;
 
+        List<String> lines = new ArrayList<>();
+        List<Integer> colors = new ArrayList<>();
+        lines.add("FPS  " + client.getCurrentFps());
+        colors.add(TEXT);
+
+        if (showCoordinates) {
+            lines.add(String.format(java.util.Locale.ROOT, "XYZ  %.1f  /  %.1f  /  %.1f",
+                    client.player.getX(), client.player.getY(), client.player.getZ()));
+            colors.add(MUTED);
+        }
+
+        if (showPing) {
+            PlayerListEntry entry = client.getNetworkHandler() == null ? null
+                    : client.getNetworkHandler().getPlayerListEntry(client.player.getUuid());
+            lines.add(entry == null ? "PING  --" : "PING  " + entry.getLatency() + " ms");
+            colors.add(MUTED);
+        }
+
+        if (showCPS) {
+            lines.add("CPS  L " + CPSCounter.getLeftCps() + "  /  R " + CPSCounter.getRightCps());
+            colors.add(0xFFD4B2FF);
+        }
+
+        // Size the card from its actual contents so long coordinates and ping
+        // values never spill outside the background on different GUI scales.
+        int width = 166;
+        for (String line : lines) width = Math.max(width, client.textRenderer.getWidth(line) + 18);
+        width = Math.min(width, Math.max(166, client.getWindow().getScaledWidth() - 20));
         int x = 10;
         int y = 10;
-        int width = 166;
-        int height = 48 + (showCoordinates ? 14 : 0) + (showPing ? 14 : 0) + (showCPS ? 14 : 0);
+        int height = 48 + lines.size() * 14;
 
+        drawPanel(context, x, y, width, height);
+        context.drawTextWithShadow(client.textRenderer, Text.literal("CART3R"), x + 9, y + 7, 0xFFC9A3FF);
+        context.drawTextWithShadow(client.textRenderer, Text.literal("COSMIC GLASS  /  1.2"), x + 73, y + 7, MUTED);
+        context.fill(x + 8, y + 20, x + width - 8, y + 21, EDGE);
+
+        int lineY = y + 27;
+        for (int i = 0; i < lines.size(); i++) {
+            context.drawTextWithShadow(client.textRenderer, Text.literal(lines.get(i)), x + 9, lineY, colors.get(i));
+            lineY += 14;
+        }
+
+        if (showKeystrokes) {
+            int kx = x + width + 8;
+            drawKey(context, client, kx + 18, y, 24, 16, "W", client.options.forwardKey.isPressed());
+            drawKey(context, client, kx, y + 18, 24, 16, "A", client.options.leftKey.isPressed());
+            drawKey(context, client, kx + 18, y + 18, 24, 16, "S", client.options.backKey.isPressed());
+            drawKey(context, client, kx + 36, y + 18, 24, 16, "D", client.options.rightKey.isPressed());
+            drawKey(context, client, kx, y + 36, 34, 14, "SHIFT", client.options.sneakKey.isPressed());
+            drawKey(context, client, kx + 36, y + 36, 24, 14, "JUMP", client.options.jumpKey.isPressed());
+        }
+
+        if (showArmor) drawArmor(context, client);
+    }
+
+    private static void drawPanel(DrawContext context, int x, int y, int width, int height) {
         context.fill(x + 3, y, x + width - 3, y + height, DEEP);
         context.fill(x + 1, y + 2, x + 3, y + height - 2, DEEP);
         context.fill(x + width - 3, y + 2, x + width - 1, y + height - 2, DEEP);
@@ -47,42 +102,6 @@ public final class Cart3rHUD {
         context.fill(x + 3, y + height - 1, x + width - 3, y + height, EDGE);
         context.fill(x, y + 4, x + 1, y + height - 4, EDGE);
         context.fill(x + width - 1, y + 4, x + width, y + height - 4, EDGE);
-
-        context.drawTextWithShadow(client.textRenderer, Text.literal("CART3R"), x + 9, y + 7, 0xFFC9A3FF);
-        context.drawTextWithShadow(client.textRenderer, Text.literal("COSMIC GLASS  /  1.2"), x + 73, y + 7, MUTED);
-        context.fill(x + 8, y + 20, x + width - 8, y + 21, EDGE);
-        context.drawTextWithShadow(client.textRenderer, Text.literal("FPS  " + client.getCurrentFps()), x + 9, y + 27, TEXT);
-
-        int lineY = y + 42;
-        if (showCoordinates) {
-            String xyz = String.format("XYZ  %.1f  /  %.1f  /  %.1f",
-                    client.player.getX(), client.player.getY(), client.player.getZ());
-            context.drawTextWithShadow(client.textRenderer, Text.literal(xyz), x + 9, lineY, MUTED);
-            lineY += 14;
-        }
-
-        if (showPing) {
-            PlayerListEntry entry = client.getNetworkHandler() == null ? null
-                    : client.getNetworkHandler().getPlayerListEntry(client.player.getUuid());
-            String ping = entry == null ? "PING  --" : "PING  " + entry.getLatency() + " ms";
-            context.drawTextWithShadow(client.textRenderer, Text.literal(ping), x + 9, lineY, MUTED);
-            lineY += 14;
-        }
-
-        if (showCPS) {
-            String cps = "CPS  L " + CPSCounter.getLeftCps() + "  /  R " + CPSCounter.getRightCps();
-            context.drawTextWithShadow(client.textRenderer, Text.literal(cps), x + 9, lineY, 0xFFD4B2FF);
-        }
-
-        if (showKeystrokes) {
-            int kx = x + width + 8;
-            drawKey(context, client, kx + 18, y, "W", client.options.forwardKey.isPressed());
-            drawKey(context, client, kx, y + 18, "A", client.options.leftKey.isPressed());
-            drawKey(context, client, kx + 18, y + 18, "S", client.options.backKey.isPressed());
-            drawKey(context, client, kx + 36, y + 18, "D", client.options.rightKey.isPressed());
-        }
-
-        if (showArmor) drawArmor(context, client);
     }
 
     /** Draws equipped armor with animated accents and exact remaining durability percentages. */
@@ -150,9 +169,11 @@ public final class Cart3rHUD {
         }
     }
 
-    private static void drawKey(DrawContext context, MinecraftClient client, int x, int y, String label, boolean pressed) {
-        context.fill(x, y, x + 16, y + 16, pressed ? 0xE94C286B : 0xD90B0912);
-        context.fill(x, y, x + 16, y + 1, pressed ? 0xFFD8B5FF : EDGE);
-        context.drawCenteredTextWithShadow(client.textRenderer, Text.literal(label), x + 8, y + 4, TEXT);
+    private static void drawKey(DrawContext context, MinecraftClient client, int x, int y,
+                                int width, int height, String label, boolean pressed) {
+        context.fill(x, y, x + width, y + height, pressed ? 0xE94C286B : 0xD90B0912);
+        context.fill(x, y, x + width, y + 1, pressed ? 0xFFD8B5FF : EDGE);
+        context.drawCenteredTextWithShadow(client.textRenderer, Text.literal(label),
+                x + width / 2, y + (height - 8) / 2, TEXT);
     }
 }
