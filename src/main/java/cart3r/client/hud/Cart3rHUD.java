@@ -1,9 +1,11 @@
 package cart3r.client.hud;
 
-import net.fabricmc.fabric.api.client.rendering.v1.HudRenderCallback;
+import net.fabricmc.fabric.api.client.rendering.v1.HudLayerRegistrationCallback;
+import net.fabricmc.fabric.api.client.rendering.v1.IdentifiedLayer;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.gui.DrawContext;
 import net.minecraft.text.Text;
+import net.minecraft.util.Identifier;
 
 public final class Cart3rHUD {
     public static boolean enabled = true;
@@ -15,14 +17,16 @@ public final class Cart3rHUD {
     private static final int PURPLE = 0xFF8D55C7;
     private static final int DEEP = 0xE9090810;
     private static final int EDGE = 0xFF39234F;
+    private static final Identifier HUD_LAYER = Identifier.of("cart3r", "client_hud");
 
     private Cart3rHUD() {}
 
     public static void register() {
-        HudRenderCallback.EVENT.register((context, tickCounter) -> render(context));
+        HudLayerRegistrationCallback.EVENT.register(layeredDrawer ->
+                layeredDrawer.attachLayerBefore(IdentifiedLayer.CHAT, HUD_LAYER, Cart3rHUD::render));
     }
 
-    private static void render(DrawContext context) {
+    private static void render(DrawContext context, net.minecraft.client.render.RenderTickCounter tickCounter) {
         MinecraftClient client = MinecraftClient.getInstance();
         if (!enabled || client.player == null || client.world == null || client.options.hudHidden) return;
 
@@ -31,7 +35,6 @@ public final class Cart3rHUD {
         int width = 154;
         int height = 48 + (showCoordinates ? 14 : 0);
 
-        // Dark glass-style card with a restrained violet edge.
         context.fill(x + 3, y, x + width - 3, y + height, DEEP);
         context.fill(x + 1, y + 2, x + 3, y + height - 2, DEEP);
         context.fill(x + width - 3, y + 2, x + width - 1, y + height - 2, DEEP);
@@ -43,8 +46,7 @@ public final class Cart3rHUD {
         context.drawTextWithShadow(client.textRenderer, Text.literal("CART3R"), x + 9, y + 7, 0xFFC9A3FF);
         context.drawTextWithShadow(client.textRenderer, Text.literal("COSMIC GLASS  /  1.1"), x + 61, y + 7, MUTED);
         context.fill(x + 8, y + 20, x + width - 8, y + 21, EDGE);
-        context.drawTextWithShadow(client.textRenderer,
-                Text.literal("FPS  " + MinecraftClient.getCurrentFps()), x + 9, y + 27, TEXT);
+        context.drawTextWithShadow(client.textRenderer, Text.literal("FPS  " + MinecraftClient.getCurrentFps()), x + 9, y + 27, TEXT);
 
         if (showCoordinates) {
             String xyz = String.format("XYZ  %.1f  /  %.1f  /  %.1f",
@@ -54,17 +56,15 @@ public final class Cart3rHUD {
 
         if (showKeystrokes) {
             int kx = x + width + 8;
-            int ky = y;
-            drawKey(context, client, kx + 18, ky, "W", client.options.forwardKey.isPressed());
-            drawKey(context, client, kx, ky + 18, "A", client.options.leftKey.isPressed());
-            drawKey(context, client, kx + 18, ky + 18, "S", client.options.backKey.isPressed());
-            drawKey(context, client, kx + 36, ky + 18, "D", client.options.rightKey.isPressed());
+            drawKey(context, client, kx + 18, y, "W", client.options.forwardKey.isPressed());
+            drawKey(context, client, kx, y + 18, "A", client.options.leftKey.isPressed());
+            drawKey(context, client, kx + 18, y + 18, "S", client.options.backKey.isPressed());
+            drawKey(context, client, kx + 36, y + 18, "D", client.options.rightKey.isPressed());
         }
     }
 
     private static void drawKey(DrawContext context, MinecraftClient client, int x, int y, String label, boolean pressed) {
-        int fill = pressed ? 0xE94C286B : 0xD90B0912;
-        context.fill(x, y, x + 16, y + 16, fill);
+        context.fill(x, y, x + 16, y + 16, pressed ? 0xE94C286B : 0xD90B0912);
         context.fill(x, y, x + 16, y + 1, pressed ? 0xFFD8B5FF : EDGE);
         context.drawCenteredTextWithShadow(client.textRenderer, Text.literal(label), x + 8, y + 4, TEXT);
     }
