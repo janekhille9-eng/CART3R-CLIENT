@@ -1,4 +1,5 @@
 {
   "key.cart3r.open_menu": "Open CART3R menu",
-  "category.cart3r": "CART3R CLIENT"
+  "category.cart3r": "CART3R CLIENT",
+  "key.cart3r.toggle_hud": "Toggle CART3R HUD"
 }
