@@ -93,7 +93,7 @@ public final class Cart3rHUD {
         int panelWidth = slotWidth * 4 + gap * 3 + 12;
         int panelHeight = 48;
         int panelX = (client.getWindow().getScaledWidth() - panelWidth) / 2;
-        int panelY = client.getWindow().getScaledHeight() - panelHeight - 12;
+        int panelY = client.getWindow().getScaledHeight() - panelHeight - 34;
 
         long now = System.currentTimeMillis();
         double pulse = (Math.sin(now / 420.0) + 1.0) * 0.5;
