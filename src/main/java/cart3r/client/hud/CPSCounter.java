@@ -2,17 +2,20 @@ package cart3r.client.hud;
 
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.minecraft.client.MinecraftClient;
-import org.lwjgl.glfw.GLFW;
+import net.minecraft.client.option.KeyBinding;
 
 import java.util.ArrayDeque;
 import java.util.Deque;
 
-/** Counts physical mouse-button presses over a rolling one-second window. */
+/**
+ * Counts queued Minecraft mouse-key presses over a rolling one-second window.
+ * KeyBinding.wasPressed() preserves press events between client ticks, unlike
+ * polling GLFW's current button state which can miss fast click/release pairs.
+ */
 public final class CPSCounter {
+    private static final long WINDOW_NANOS = 1_000_000_000L;
     private static final Deque<Long> LEFT_CLICKS = new ArrayDeque<>();
     private static final Deque<Long> RIGHT_CLICKS = new ArrayDeque<>();
-    private static boolean wasLeftDown;
-    private static boolean wasRightDown;
 
     private CPSCounter() {}
 
@@ -21,30 +24,38 @@ public final class CPSCounter {
     }
 
     private static void tick(MinecraftClient client) {
-        if (client.getWindow() == null || !client.isWindowFocused() || client.currentScreen != null) {
-            wasLeftDown = false;
-            wasRightDown = false;
-            prune(System.nanoTime());
-            return;
-        }
+        if (client.options == null) return;
 
-        long window = client.getWindow().getHandle();
-        boolean leftDown = GLFW.glfwGetMouseButton(window, GLFW.GLFW_MOUSE_BUTTON_1) == GLFW.GLFW_PRESS;
-        boolean rightDown = GLFW.glfwGetMouseButton(window, GLFW.GLFW_MOUSE_BUTTON_2) == GLFW.GLFW_PRESS;
+        KeyBinding attackKey = client.options.attackKey;
+        KeyBinding useKey = client.options.useKey;
+        boolean countClicks = client.player != null
+                && client.world != null
+                && client.currentScreen == null
+                && client.isWindowFocused();
+
         long now = System.nanoTime();
 
-        if (leftDown && !wasLeftDown) LEFT_CLICKS.addLast(now);
-        if (rightDown && !wasRightDown) RIGHT_CLICKS.addLast(now);
+        // Drain every queued press, including presses/releases occurring
+        // entirely between ticks. Drain while a screen is open too, so GUI
+        // clicks never leak into the in-game counter after the screen closes.
+        while (attackKey.wasPressed()) {
+            if (countClicks) LEFT_CLICKS.addLast(now);
+        }
+        while (useKey.wasPressed()) {
+            if (countClicks) RIGHT_CLICKS.addLast(now);
+        }
 
-        wasLeftDown = leftDown;
-        wasRightDown = rightDown;
         prune(now);
     }
 
     private static void prune(long now) {
-        long cutoff = now - 1_000_000_000L;
-        while (!LEFT_CLICKS.isEmpty() && LEFT_CLICKS.peekFirst() < cutoff) LEFT_CLICKS.removeFirst();
-        while (!RIGHT_CLICKS.isEmpty() && RIGHT_CLICKS.peekFirst() < cutoff) RIGHT_CLICKS.removeFirst();
+        long cutoff = now - WINDOW_NANOS;
+        while (!LEFT_CLICKS.isEmpty() && LEFT_CLICKS.peekFirst() <= cutoff) {
+            LEFT_CLICKS.removeFirst();
+        }
+        while (!RIGHT_CLICKS.isEmpty() && RIGHT_CLICKS.peekFirst() <= cutoff) {
+            RIGHT_CLICKS.removeFirst();
+        }
     }
 
     public static int getLeftCps() {
@@ -53,7 +64,7 @@ public final class CPSCounter {
     }
 
     public static int getRightCps() {
-        prune(System.currentTimeMillis());
+        prune(System.nanoTime());
         return RIGHT_CLICKS.size();
     }
 }
