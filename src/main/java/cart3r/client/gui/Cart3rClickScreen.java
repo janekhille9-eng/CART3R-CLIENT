@@ -133,14 +133,17 @@ public final class Cart3rClickScreen extends Screen {
         int trackLeft = left + 22;
         int trackRight = left + panelW - 22;
         int trackY = top + 334;
+        boolean fullscreen = MinecraftClient.getInstance().getWindow().isFullscreen();
         int knobX = trackLeft + Math.round((MAX_ASPECT - aspectRatio) / (MAX_ASPECT - MIN_ASPECT) * (trackRight - trackLeft));
+        int sliderColor = fullscreen ? 0xFF51475A : PURPLE;
         context.fill(trackLeft, trackY, trackRight, trackY + 4, 0xFF302638);
-        context.fill(trackLeft, trackY, knobX, trackY + 4, PURPLE);
-        context.fill(knobX - 4, trackY - 4, knobX + 5, trackY + 8, 0xFFD8B8FF);
+        context.fill(trackLeft, trackY, knobX, trackY + 4, sliderColor);
+        context.fill(knobX - 4, trackY - 4, knobX + 5, trackY + 8, fullscreen ? 0xFF81758B : 0xFFD8B8FF);
         context.drawTextWithShadow(textRenderer, Text.literal("21:9"), trackLeft, top + 344, MUTED);
         context.drawTextWithShadow(textRenderer, Text.literal("4:3"), trackRight - 20, top + 344, MUTED);
 
-        context.drawTextWithShadow(textRenderer, Text.literal("WINDOWED MODE  •  DRAG TO ADJUST"), left + 18, top + 370, MUTED);
+        String aspectHint = fullscreen ? "EXIT FULLSCREEN TO CHANGE RATIO" : "WINDOWED MODE  •  DRAG TO ADJUST";
+        context.drawTextWithShadow(textRenderer, Text.literal(aspectHint), left + 18, top + 370, MUTED);
         context.drawTextWithShadow(textRenderer, Text.literal("BUILD 1.2.0"), left + panelW - 100, top + 370, 0xFF806B94);
         context.getMatrices().pop();
         super.render(context, mouseX, mouseY, delta);
@@ -209,7 +212,8 @@ public final class Cart3rClickScreen extends Screen {
         int left = (width - 390) / 2;
         int top = (height - 400) / 2;
 
-        if (scaledMouseY >= top + 324 && scaledMouseY <= top + 352
+        if (!MinecraftClient.getInstance().getWindow().isFullscreen()
+                && scaledMouseY >= top + 324 && scaledMouseY <= top + 352
                 && scaledMouseX >= left + 18 && scaledMouseX <= left + 372) {
             draggingAspectSlider = true;
             updateAspectFromMouse(scaledMouseX);
