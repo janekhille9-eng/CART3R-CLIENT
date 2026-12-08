@@ -11,9 +11,14 @@ import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.util.math.Vec3d;
 import org.joml.Matrix4f;
 
+import java.util.HashMap;
+import java.util.Map;
+import java.util.UUID;
+
 /**
- * Client-side cosmetic China Hat. It only adds geometry to the world render;
- * it does not change player movement, hitboxes, packets, or server state.
+ * Client-side cosmetic China Hat and movement swoosh.
+ * It only adds geometry to the world render; it does not change player
+ * movement, hitboxes, packets, or server state.
  */
 public final class ChinaHatRenderer {
     public static boolean enabled = true;
@@ -22,6 +27,7 @@ public final class ChinaHatRenderer {
     private static final double BRIM_RADIUS = 0.62;
     private static final double INNER_RADIUS = 0.15;
     private static final double CONE_HEIGHT = 0.43;
+    private static final Map<UUID, Vec3d> LAST_POSITIONS = new HashMap<>();
 
     private ChinaHatRenderer() {}
 
@@ -44,6 +50,10 @@ public final class ChinaHatRenderer {
             if (player.isInvisible() || player.isSpectator()) continue;
             if (player.squaredDistanceTo(camera) > 64.0 * 64.0) continue;
 
+            Vec3d position = player.getPos();
+            Vec3d previous = LAST_POSITIONS.put(player.getUuid(), position);
+            Vec3d movement = previous == null ? Vec3d.ZERO : position.subtract(previous);
+
             matrices.push();
             matrices.translate(
                     player.getX() - camera.x,
@@ -51,15 +61,24 @@ public final class ChinaHatRenderer {
                     player.getZ() - camera.z
             );
             drawHat(vertices, matrices);
+
+            // A floating violet swoosh appears only while the player is moving.
+            double horizontalSpeed = Math.sqrt(movement.x * movement.x + movement.z * movement.z);
+            if (horizontalSpeed > 0.0025) {
+                drawMovementSwoosh(vertices, matrices, movement, horizontalSpeed);
+            }
             matrices.pop();
         }
+
+        // Avoid retaining entries for players who left the world.
+        LAST_POSITIONS.keySet().removeIf(uuid ->
+                client.world.getPlayers().stream().noneMatch(player -> player.getUuid().equals(uuid)));
     }
 
     private static void drawHat(VertexConsumer out, MatrixStack matrices) {
         MatrixStack.Entry entry = matrices.peek();
         Matrix4f matrix = entry.getPositionMatrix();
 
-        // Wide, slightly raised brim: a purple outer ring with a dark inner edge.
         for (int i = 0; i < SEGMENTS; i++) {
             double a0 = Math.PI * 2.0 * i / SEGMENTS;
             double a1 = Math.PI * 2.0 * (i + 1) / SEGMENTS;
@@ -73,7 +92,6 @@ public final class ChinaHatRenderer {
             vertex(out, matrix, INNER_RADIUS * Math.cos(a0), innerY, INNER_RADIUS * Math.sin(a0), 35, 20, 52, 235);
         }
 
-        // Tapered cone. Alternating violet facets give the hat a subtle glass-like sheen.
         for (int i = 0; i < SEGMENTS; i++) {
             double a0 = Math.PI * 2.0 * i / SEGMENTS;
             double a1 = Math.PI * 2.0 * (i + 1) / SEGMENTS;
@@ -83,6 +101,49 @@ public final class ChinaHatRenderer {
             vertex(out, matrix, INNER_RADIUS * Math.cos(a1), 0.035, INNER_RADIUS * Math.sin(a1), 105, 61, side, 225);
             vertex(out, matrix, 0.0, CONE_HEIGHT, 0.0, 211, 176, 255, 235);
             vertex(out, matrix, 0.0, CONE_HEIGHT, 0.0, 211, 176, 255, 235);
+        }
+    }
+
+    /**
+     * Three slim curved ribbons float above and behind the hat in the
+     * opposite direction of travel, creating a soft motion-streak effect.
+     */
+    private static void drawMovementSwoosh(VertexConsumer out, MatrixStack matrices,
+                                           Vec3d movement, double speed) {
+        Matrix4f matrix = matrices.peek().getPositionMatrix();
+        double dirX = -movement.x / Math.sqrt(movement.x * movement.x + movement.z * movement.z);
+        double dirZ = -movement.z / Math.sqrt(movement.x * movement.x + movement.z * movement.z);
+        double sideX = -dirZ;
+        double sideZ = dirX;
+        double intensity = Math.min(1.0, speed / 0.12);
+        double length = 0.48 + intensity * 0.28;
+        double baseY = CONE_HEIGHT + 0.13;
+
+        for (int ribbon = 0; ribbon < 3; ribbon++) {
+            double sideOffset = (ribbon - 1) * 0.105;
+            for (int segment = 0; segment < 10; segment++) {
+                double t0 = segment / 10.0;
+                double t1 = (segment + 1) / 10.0;
+
+                double x0 = dirX * length * t0 + sideX * sideOffset;
+                double z0 = dirZ * length * t0 + sideZ * sideOffset;
+                double x1 = dirX * length * t1 + sideX * sideOffset;
+                double z1 = dirZ * length * t1 + sideZ * sideOffset;
+                double y0 = baseY + Math.sin(t0 * Math.PI) * 0.10 + ribbon * 0.025;
+                double y1 = baseY + Math.sin(t1 * Math.PI) * 0.10 + ribbon * 0.025;
+                double width0 = 0.018 * (1.0 - t0) * intensity + 0.003;
+                double width1 = 0.018 * (1.0 - t1) * intensity + 0.003;
+
+                double px = sideX;
+                double pz = sideZ;
+                int alpha0 = (int) (185 * (1.0 - t0) * intensity);
+                int alpha1 = (int) (185 * (1.0 - t1) * intensity);
+
+                vertex(out, matrix, x0 - px * width0, y0, z0 - pz * width0, 190, 133, 255, alpha0);
+                vertex(out, matrix, x0 + px * width0, y0, z0 + pz * width0, 116, 65, 220, alpha0);
+                vertex(out, matrix, x1 + px * width1, y1, z1 + pz * width1, 190, 133, 255, alpha1);
+                vertex(out, matrix, x1 - px * width1, y1, z1 - pz * width1, 116, 65, 220, alpha1);
+            }
         }
     }
 
