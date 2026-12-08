@@ -19,6 +19,7 @@ public class Cart3rClient implements ClientModInitializer {
 
     @Override
     public void onInitializeClient() {
+        Cart3rClickScreen.loadSettings();
         Cart3rHUD.register();
         CPSCounter.register();
         ChinaHatRenderer.register();
