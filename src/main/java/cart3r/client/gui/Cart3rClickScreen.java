@@ -20,7 +20,6 @@ public final class Cart3rClickScreen extends Screen {
     public void render(DrawContext context, int mouseX, int mouseY, float delta) {
         context.fill(0, 0, width, height, 0xB9000000);
 
-        // Subtle starfield; fixed positions keep it calm and flicker-free.
         for (int i = 0; i < 72; i++) {
             int sx = Math.floorMod(i * 97 + 31, Math.max(1, width));
             int sy = Math.floorMod(i * 53 + 17, Math.max(1, height));
@@ -50,8 +49,8 @@ public final class Cart3rClickScreen extends Screen {
         drawOption(context, left + 18, top + 116, "Coordinates", Cart3rHUD.showCoordinates);
         drawOption(context, left + 18, top + 144, "Keystrokes", Cart3rHUD.showKeystrokes);
 
-        context.drawTextWithShadow(textRenderer, Text.literal("RIGHT SHIFT  •  ESC TO CLOSE"), left + 18, top + 195, MUTED);
-        context.drawTextWithShadow(textRenderer, Text.literal("CART3R  /  BUILD 1.1.0"), left + panelW - 145, top + 195, 0xFF806B94);
+        context.drawTextWithShadow(textRenderer, Text.literal("CLICK TO TOGGLE  •  ESC TO CLOSE"), left + 18, top + 195, MUTED);
+        context.drawTextWithShadow(textRenderer, Text.literal("BUILD 1.1.1"), left + panelW - 100, top + 195, 0xFF806B94);
         super.render(context, mouseX, mouseY, delta);
     }
 
@@ -65,14 +64,23 @@ public final class Cart3rClickScreen extends Screen {
 
     @Override
     public boolean mouseClicked(double mouseX, double mouseY, int button) {
-        if (button == 0) {
-            int left = (width - 360) / 2;
-            int top = (height - 230) / 2;
-            if (mouseX >= left + 18 && mouseX <= left + 335) {
-                if (mouseY >= top + 84 && mouseY <= top + 106) Cart3rHUD.enabled = !Cart3rHUD.enabled;
-                else if (mouseY >= top + 112 && mouseY <= top + 134) Cart3rHUD.showCoordinates = !Cart3rHUD.showCoordinates;
-                else if (mouseY >= top + 140 && mouseY <= top + 162) Cart3rHUD.showKeystrokes = !Cart3rHUD.showKeystrokes;
-            }
+        if (button != 0) return super.mouseClicked(mouseX, mouseY, button);
+
+        int left = (width - 360) / 2;
+        int top = (height - 230) / 2;
+        if (mouseX < left + 18 || mouseX > left + 335) return super.mouseClicked(mouseX, mouseY, button);
+
+        if (mouseY >= top + 84 && mouseY <= top + 106) {
+            Cart3rHUD.enabled = !Cart3rHUD.enabled;
+            return true;
+        }
+        if (mouseY >= top + 112 && mouseY <= top + 134) {
+            Cart3rHUD.showCoordinates = !Cart3rHUD.showCoordinates;
+            return true;
+        }
+        if (mouseY >= top + 140 && mouseY <= top + 162) {
+            Cart3rHUD.showKeystrokes = !Cart3rHUD.showKeystrokes;
+            return true;
         }
         return super.mouseClicked(mouseX, mouseY, button);
     }
