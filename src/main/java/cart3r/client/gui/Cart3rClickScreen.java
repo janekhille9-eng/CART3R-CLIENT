@@ -78,7 +78,7 @@ public final class Cart3rClickScreen extends Screen {
         int trackLeft = left + 22;
         int trackRight = left + panelW - 22;
         int trackY = top + 334;
-        int knobX = trackLeft + Math.round((aspectRatio - MIN_ASPECT) / (MAX_ASPECT - MIN_ASPECT) * (trackRight - trackLeft));
+        int knobX = trackLeft + Math.round((MAX_ASPECT - aspectRatio) / (MAX_ASPECT - MIN_ASPECT) * (trackRight - trackLeft));
         context.fill(trackLeft, trackY, trackRight, trackY + 4, 0xFF302638);
         context.fill(trackLeft, trackY, knobX, trackY + 4, PURPLE);
         context.fill(knobX - 4, trackY - 4, knobX + 5, trackY + 8, 0xFFD8B8FF);
@@ -116,7 +116,7 @@ public final class Cart3rClickScreen extends Screen {
         float trackRight = left + 390 - 22;
         float amount = (float) ((menuX - trackLeft) / (trackRight - trackLeft));
         amount = Math.max(0.0f, Math.min(1.0f, amount));
-        aspectRatio = MIN_ASPECT + amount * (MAX_ASPECT - MIN_ASPECT);
+        aspectRatio = MAX_ASPECT - amount * (MAX_ASPECT - MIN_ASPECT);
     }
 
     private void applyWindowAspect() {
