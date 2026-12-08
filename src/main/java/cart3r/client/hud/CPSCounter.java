@@ -31,7 +31,7 @@ public final class CPSCounter {
         long window = client.getWindow().getHandle();
         boolean leftDown = GLFW.glfwGetMouseButton(window, GLFW.GLFW_MOUSE_BUTTON_1) == GLFW.GLFW_PRESS;
         boolean rightDown = GLFW.glfwGetMouseButton(window, GLFW.GLFW_MOUSE_BUTTON_2) == GLFW.GLFW_PRESS;
-        long now = System.currentTimeMillis();
+        long now = System.nanoTime();
 
         if (leftDown && !wasLeftDown) LEFT_CLICKS.addLast(now);
         if (rightDown && !wasRightDown) RIGHT_CLICKS.addLast(now);
@@ -48,7 +48,7 @@ public final class CPSCounter {
     }
 
     public static int getLeftCps() {
-        prune(System.currentTimeMillis());
+        prune(System.nanoTime());
         return LEFT_CLICKS.size();
     }
 
