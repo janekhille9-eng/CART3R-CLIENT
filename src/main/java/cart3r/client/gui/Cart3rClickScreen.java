@@ -28,7 +28,7 @@ public final class Cart3rClickScreen extends Screen {
         }
 
         int panelW = 360;
-        int panelH = 230;
+        int panelH = 258;
         int left = (width - panelW) / 2;
         int top = (height - panelH) / 2;
 
@@ -48,9 +48,10 @@ public final class Cart3rClickScreen extends Screen {
         drawOption(context, left + 18, top + 88, "Main HUD", Cart3rHUD.enabled);
         drawOption(context, left + 18, top + 116, "Coordinates", Cart3rHUD.showCoordinates);
         drawOption(context, left + 18, top + 144, "Keystrokes", Cart3rHUD.showKeystrokes);
+        drawOption(context, left + 18, top + 172, "Ping", Cart3rHUD.showPing);
 
-        context.drawTextWithShadow(textRenderer, Text.literal("CLICK TO TOGGLE  •  ESC TO CLOSE"), left + 18, top + 195, MUTED);
-        context.drawTextWithShadow(textRenderer, Text.literal("BUILD 1.1.1"), left + panelW - 100, top + 195, 0xFF806B94);
+        context.drawTextWithShadow(textRenderer, Text.literal("CLICK TO TOGGLE  •  ESC TO CLOSE"), left + 18, top + 222, MUTED);
+        context.drawTextWithShadow(textRenderer, Text.literal("BUILD 1.2.0"), left + panelW - 100, top + 222, 0xFF806B94);
         super.render(context, mouseX, mouseY, delta);
     }
 
@@ -67,7 +68,7 @@ public final class Cart3rClickScreen extends Screen {
         if (button != 0) return super.mouseClicked(mouseX, mouseY, button);
 
         int left = (width - 360) / 2;
-        int top = (height - 230) / 2;
+        int top = (height - 258) / 2;
         if (mouseX < left + 18 || mouseX > left + 335) return super.mouseClicked(mouseX, mouseY, button);
 
         if (mouseY >= top + 84 && mouseY <= top + 106) {
@@ -80,6 +81,10 @@ public final class Cart3rClickScreen extends Screen {
         }
         if (mouseY >= top + 140 && mouseY <= top + 162) {
             Cart3rHUD.showKeystrokes = !Cart3rHUD.showKeystrokes;
+            return true;
+        }
+        if (mouseY >= top + 168 && mouseY <= top + 190) {
+            Cart3rHUD.showPing = !Cart3rHUD.showPing;
             return true;
         }
         return super.mouseClicked(mouseX, mouseY, button);
