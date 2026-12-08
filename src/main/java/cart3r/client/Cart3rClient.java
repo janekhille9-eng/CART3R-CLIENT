@@ -1,5 +1,6 @@
 package cart3r.client;
 
+import cart3r.client.hud.Cart3rHUD;
 import net.fabricmc.api.ClientModInitializer;
 
 public class Cart3rClient implements ClientModInitializer {
@@ -10,6 +11,8 @@ public class Cart3rClient implements ClientModInitializer {
     @Override
     public void onInitializeClient() {
 
+        Cart3rHUD.register();
+
         System.out.println(" ");
         System.out.println("================================");
         System.out.println("       CART3R CLIENT");
@@ -17,6 +20,7 @@ public class Cart3rClient implements ClientModInitializer {
         System.out.println("Version: " + VERSION);
         System.out.println("Minecraft: 1.21.4");
         System.out.println("Status: INITIALIZED");
+        System.out.println("HUD: ENABLED");
         System.out.println("================================");
         System.out.println(" ");
     }
