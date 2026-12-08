@@ -32,14 +32,13 @@ public final class Cart3rClickScreen extends Screen {
 
     public Cart3rClickScreen() {
         super(Text.literal("CART3R CLIENT"));
-        loadAspectRatio();
     }
 
     private static Path configPath() {
         return FabricLoader.getInstance().getConfigDir().resolve("cart3r-client.properties");
     }
 
-    private static void loadAspectRatio() {
+    public static void loadSettings() {
         Path path = configPath();
         if (!Files.isRegularFile(path)) return;
         Properties properties = new Properties();
