@@ -46,7 +46,7 @@ public final class Cart3rHUD {
         context.drawTextWithShadow(client.textRenderer, Text.literal("CART3R"), x + 9, y + 7, 0xFFC9A3FF);
         context.drawTextWithShadow(client.textRenderer, Text.literal("COSMIC GLASS  /  1.1"), x + 61, y + 7, MUTED);
         context.fill(x + 8, y + 20, x + width - 8, y + 21, EDGE);
-        context.drawTextWithShadow(client.textRenderer, Text.literal("FPS  " + MinecraftClient.getCurrentFps()), x + 9, y + 27, TEXT);
+        context.drawTextWithShadow(client.textRenderer, Text.literal("FPS  " + client.getCurrentFps()), x + 9, y + 27, TEXT);
 
         if (showCoordinates) {
             String xyz = String.format("XYZ  %.1f  /  %.1f  /  %.1f",
