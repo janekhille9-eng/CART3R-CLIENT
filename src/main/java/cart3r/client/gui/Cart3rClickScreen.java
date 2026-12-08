@@ -29,6 +29,11 @@ public final class Cart3rClickScreen extends Screen {
     private static final float MIN_ASPECT = 4.0f / 3.0f;
     private static final float MAX_ASPECT = 21.0f / 9.0f;
     private static float aspectRatio = 16.0f / 9.0f;
+    private static boolean polishLanguage = false;
+
+    public static String tr(String english, String polish) {
+        return polishLanguage ? polish : english;
+    }
 
     private boolean draggingAspectSlider;
 
@@ -55,6 +60,7 @@ public final class Cart3rClickScreen extends Screen {
         // Read each value independently so one damaged property does not
         // discard every other valid setting in the file.
         aspectRatio = readAspectRatio(properties.getProperty("aspectRatio"), aspectRatio);
+        polishLanguage = readBoolean(properties, "language.polish", polishLanguage);
         Cart3rHUD.enabled = readBoolean(properties, "hud.enabled", Cart3rHUD.enabled);
         Cart3rHUD.showCoordinates = readBoolean(properties, "hud.coordinates", Cart3rHUD.showCoordinates);
         Cart3rHUD.showKeystrokes = readBoolean(properties, "hud.keystrokes", Cart3rHUD.showKeystrokes);
@@ -87,6 +93,7 @@ public final class Cart3rClickScreen extends Screen {
     private static void saveSettings() {
         Properties properties = new Properties();
         properties.setProperty("aspectRatio", Float.toString(aspectRatio));
+        properties.setProperty("language.polish", Boolean.toString(polishLanguage));
         properties.setProperty("hud.enabled", Boolean.toString(Cart3rHUD.enabled));
         properties.setProperty("hud.coordinates", Boolean.toString(Cart3rHUD.showCoordinates));
         properties.setProperty("hud.keystrokes", Boolean.toString(Cart3rHUD.showKeystrokes));
@@ -150,20 +157,22 @@ public final class Cart3rClickScreen extends Screen {
 
         context.drawTextWithShadow(textRenderer, Text.literal("CART3R CLIENT"), left + 18, top + 17, 0xFFD4B2FF);
         context.drawTextWithShadow(textRenderer, Text.literal("COSMIC GLASS  •  1.21.4"), left + 18, top + 32, MUTED);
+        context.drawTextWithShadow(textRenderer, Text.literal(polishLanguage ? "JĘZYK: PL" : "LANG: EN"),
+                left + panelW - 88, top + 17, 0xFFD4B2FF);
         context.fill(left + 18, top + 51, left + panelW - 18, top + 52, EDGE);
 
-        context.drawTextWithShadow(textRenderer, Text.literal("HUD MODULES"), left + 18, top + 66, PURPLE);
-        drawOption(context, left + 18, top + 88, "Main HUD", Cart3rHUD.enabled);
-        drawOption(context, left + 18, top + 116, "Coordinates", Cart3rHUD.showCoordinates);
-        drawOption(context, left + 18, top + 144, "Keystrokes", Cart3rHUD.showKeystrokes);
-        drawOption(context, left + 18, top + 172, "Ping", Cart3rHUD.showPing);
-        drawOption(context, left + 18, top + 200, "CPS Counter", Cart3rHUD.showCPS);
-        drawOption(context, left + 18, top + 228, "Armor HUD", Cart3rHUD.showArmor);
+        context.drawTextWithShadow(textRenderer, Text.literal(tr("HUD MODULES", "MODUŁY HUD")), left + 18, top + 66, PURPLE);
+        drawOption(context, left + 18, top + 88, tr("Main HUD", "Główny HUD"), Cart3rHUD.enabled);
+        drawOption(context, left + 18, top + 116, tr("Coordinates", "Koordynaty"), Cart3rHUD.showCoordinates);
+        drawOption(context, left + 18, top + 144, tr("Keystrokes", "Klawisze"), Cart3rHUD.showKeystrokes);
+        drawOption(context, left + 18, top + 172, tr("Ping", "Ping"), Cart3rHUD.showPing);
+        drawOption(context, left + 18, top + 200, tr("CPS Counter", "Licznik CPS"), Cart3rHUD.showCPS);
+        drawOption(context, left + 18, top + 228, tr("Armor HUD", "HUD zbroi"), Cart3rHUD.showArmor);
 
-        context.drawTextWithShadow(textRenderer, Text.literal("VISUALS"), left + 18, top + 256, PURPLE);
-        drawOption(context, left + 18, top + 276, "China Hat", ChinaHatRenderer.enabled);
+        context.drawTextWithShadow(textRenderer, Text.literal(tr("VISUALS", "WIZUALNE")), left + 18, top + 256, PURPLE);
+        drawOption(context, left + 18, top + 276, tr("China Hat", "Chiński kapelusz"), ChinaHatRenderer.enabled);
 
-        context.drawTextWithShadow(textRenderer, Text.literal("ASPECT RATIO"), left + 18, top + 312, PURPLE);
+        context.drawTextWithShadow(textRenderer, Text.literal(tr("ASPECT RATIO", "PROPORCJE EKRANU")), left + 18, top + 312, PURPLE);
         context.drawTextWithShadow(textRenderer, Text.literal(String.format(java.util.Locale.ROOT, "%.2f:1", aspectRatio)),
                 left + panelW - 72, top + 312, TEXT);
         int trackLeft = left + 22;
@@ -178,9 +187,9 @@ public final class Cart3rClickScreen extends Screen {
         context.drawTextWithShadow(textRenderer, Text.literal("21:9"), trackLeft, top + 344, MUTED);
         context.drawTextWithShadow(textRenderer, Text.literal("4:3"), trackRight - 20, top + 344, MUTED);
 
-        String aspectHint = fullscreen ? "EXIT FULLSCREEN TO CHANGE RATIO" : "WINDOWED MODE  •  DRAG TO ADJUST";
+        String aspectHint = fullscreen ? tr("EXIT FULLSCREEN TO CHANGE RATIO", "WYŁĄCZ PEŁNY EKRAN, ABY ZMIENIĆ") : tr("WINDOWED MODE  •  DRAG TO ADJUST", "TRYB OKIENKOWY  •  PRZECIĄGNIJ");
         context.drawTextWithShadow(textRenderer, Text.literal(aspectHint), left + 18, top + 370, MUTED);
-        context.drawTextWithShadow(textRenderer, Text.literal("BUILD 1.2.0"), left + panelW - 100, top + 370, 0xFF806B94);
+        context.drawTextWithShadow(textRenderer, Text.literal(tr("BUILD 1.2.0", "WERSJA 1.2.0")), left + panelW - 100, top + 370, 0xFF806B94);
         context.getMatrices().pop();
         super.render(context, mouseX, mouseY, delta);
     }
@@ -190,7 +199,7 @@ public final class Cart3rClickScreen extends Screen {
         context.fill(x, y, x + 12, y + 12, enabled ? 0xFF603C7F : 0xFF29242F);
         context.drawTextWithShadow(textRenderer, Text.literal(enabled ? "✓" : "×"), x + 2, y + 2, TEXT);
         context.drawTextWithShadow(textRenderer, Text.literal(label), x + 22, y + 2, enabled ? TEXT : MUTED);
-        context.drawTextWithShadow(textRenderer, Text.literal(enabled ? "ON" : "OFF"), x + 285, y + 2, color);
+        context.drawTextWithShadow(textRenderer, Text.literal(enabled ? tr("ON", "WŁ.") : tr("OFF", "WYŁ.")), x + 285, y + 2, color);
     }
 
     private float uiScale() {
@@ -261,6 +270,13 @@ public final class Cart3rClickScreen extends Screen {
                 && scaledMouseX >= left + 18 && scaledMouseX <= left + 372) {
             draggingAspectSlider = true;
             updateAspectFromMouse(scaledMouseX);
+            return true;
+        }
+
+        if (scaledMouseY >= top + 10 && scaledMouseY <= top + 44
+                && scaledMouseX >= left + 285 && scaledMouseX <= left + 372) {
+            polishLanguage = !polishLanguage;
+            saveSettings();
             return true;
         }
 
