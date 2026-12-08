@@ -11,7 +11,7 @@ import org.lwjgl.glfw.GLFW;
 
 public class Cart3rClient implements ClientModInitializer {
     public static final String NAME = "CART3R CLIENT";
-    public static final String VERSION = "1.1.0";
+    public static final String VERSION = "1.2.0";
 
     private static KeyBinding openMenuKey;
 
@@ -38,7 +38,7 @@ public class Cart3rClient implements ClientModInitializer {
 
         System.out.println("================================");
         System.out.println("       CART3R CLIENT");
-        System.out.println("       COSMIC GLASS 1.1.0");
+        System.out.println("       COSMIC GLASS 1.2.0");
         System.out.println("       Minecraft 1.21.4");
         System.out.println("       RIGHT SHIFT: MENU");
         System.out.println("================================");
