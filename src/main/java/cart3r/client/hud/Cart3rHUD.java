@@ -85,45 +85,67 @@ public final class Cart3rHUD {
         if (showArmor) drawArmor(context, client);
     }
 
-    /** Draws equipped armor in a compact bottom-center glass panel. */
+    /** Draws equipped armor with animated accents and exact remaining durability percentages. */
     private static void drawArmor(DrawContext context, MinecraftClient client) {
-        int slotSize = 22;
-        int gap = 3;
-        int panelWidth = slotSize * 4 + gap * 3 + 12;
-        int panelHeight = 34;
+        int slotWidth = 26;
+        int slotHeight = 39;
+        int gap = 4;
+        int panelWidth = slotWidth * 4 + gap * 3 + 12;
+        int panelHeight = 48;
         int panelX = (client.getWindow().getScaledWidth() - panelWidth) / 2;
         int panelY = client.getWindow().getScaledHeight() - panelHeight - 12;
 
-        context.fill(panelX + 3, panelY, panelX + panelWidth - 3, panelY + panelHeight, 0xD9090810);
-        context.fill(panelX, panelY + 3, panelX + 3, panelY + panelHeight - 3, 0xD9090810);
-        context.fill(panelX + panelWidth - 3, panelY + 3, panelX + panelWidth, panelY + panelHeight - 3, 0xD9090810);
-        context.fill(panelX + 3, panelY, panelX + panelWidth - 3, panelY + 1, PURPLE);
+        long now = System.currentTimeMillis();
+        double pulse = (Math.sin(now / 420.0) + 1.0) * 0.5;
+        int glowAlpha = 90 + (int) (90 * pulse);
+
+        context.fill(panelX + 3, panelY, panelX + panelWidth - 3, panelY + panelHeight, 0xE9090810);
+        context.fill(panelX, panelY + 3, panelX + 3, panelY + panelHeight - 3, 0xE9090810);
+        context.fill(panelX + panelWidth - 3, panelY + 3, panelX + panelWidth, panelY + panelHeight - 3, 0xE9090810);
+        context.fill(panelX + 3, panelY, panelX + panelWidth - 3, panelY + 1, 0xFF8D55C7);
         context.fill(panelX + 3, panelY + panelHeight - 1, panelX + panelWidth - 3, panelY + panelHeight, EDGE);
 
         // Inventory armor order is boots, leggings, chestplate, helmet; display helmet first.
         for (int visualSlot = 0; visualSlot < 4; visualSlot++) {
             int armorIndex = 3 - visualSlot;
             ItemStack stack = client.player.getInventory().getArmorStack(armorIndex);
-            int slotX = panelX + 6 + visualSlot * (slotSize + gap);
-            int slotY = panelY + 3;
+            int slotX = panelX + 6 + visualSlot * (slotWidth + gap);
+            int slotY = panelY + 4;
 
-            context.fill(slotX, slotY, slotX + slotSize, slotY + slotSize, 0xA51C1426);
-            context.fill(slotX, slotY, slotX + slotSize, slotY + 1, 0xFF49305F);
+            context.fill(slotX, slotY, slotX + slotWidth, slotY + slotHeight, 0xB51C1426);
+            context.fill(slotX, slotY, slotX + slotWidth, slotY + 1, (glowAlpha << 24) | 0x00A978D8);
 
             if (!stack.isEmpty()) {
-                context.drawItem(stack, slotX + 3, slotY + 1);
-                context.drawStackOverlay(client.textRenderer, stack, slotX + 3, slotY + 1);
+                context.drawItem(stack, slotX + 5, slotY + 2);
+                context.drawStackOverlay(client.textRenderer, stack, slotX + 5, slotY + 2);
 
                 if (stack.isDamageable()) {
-                    double remaining = 1.0 - (double) stack.getDamage() / stack.getMaxDamage();
-                    int barWidth = (int) Math.round(16 * Math.max(0.0, remaining));
+                    double remaining = Math.max(0.0, Math.min(1.0,
+                            1.0 - (double) stack.getDamage() / stack.getMaxDamage()));
+                    int percent = (int) Math.round(remaining * 100.0);
+                    int barWidth = (int) Math.round(20 * remaining);
                     int color = remaining > 0.5 ? 0xFF9BDB9B : remaining > 0.2 ? 0xFFE6C16D : 0xFFE87591;
-                    context.fill(slotX + 3, slotY + 19, slotX + 19, slotY + 21, 0xFF30283A);
-                    if (barWidth > 0) context.fill(slotX + 3, slotY + 19, slotX + 3 + barWidth, slotY + 21, color);
+
+                    context.fill(slotX + 3, slotY + 22, slotX + 23, slotY + 24, 0xFF30283A);
+                    if (barWidth > 0) {
+                        context.fill(slotX + 3, slotY + 22, slotX + 3 + barWidth, slotY + 24, color);
+                    }
+                    if (remaining <= 0.2) {
+                        int warningAlpha = 130 + (int) (125 * pulse);
+                        context.fill(slotX, slotY, slotX + 1, slotY + slotHeight,
+                                (warningAlpha << 24) | 0x00E87591);
+                    }
+                    context.drawCenteredTextWithShadow(client.textRenderer, Text.literal(percent + "%"),
+                            slotX + slotWidth / 2, slotY + 28, color);
+                } else {
+                    context.drawCenteredTextWithShadow(client.textRenderer, Text.literal("∞"),
+                            slotX + slotWidth / 2, slotY + 28, 0xFFC9A3FF);
                 }
             } else {
                 context.drawCenteredTextWithShadow(client.textRenderer, Text.literal("—"),
-                        slotX + slotSize / 2, slotY + 7, 0xFF756782);
+                        slotX + slotWidth / 2, slotY + 12, 0xFF756782);
+                context.drawCenteredTextWithShadow(client.textRenderer, Text.literal("EMPTY"),
+                        slotX + slotWidth / 2, slotY + 28, 0xFF756782);
             }
         }
     }
