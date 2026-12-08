@@ -16,6 +16,7 @@ public class Cart3rClient implements ClientModInitializer {
     public static final String VERSION = "1.2.0";
 
     private static KeyBinding openMenuKey;
+    private static KeyBinding toggleHudKey;
 
     @Override
     public void onInitializeClient() {
@@ -30,6 +31,12 @@ public class Cart3rClient implements ClientModInitializer {
                 GLFW.GLFW_KEY_P,
                 "category.cart3r"
         ));
+        toggleHudKey = KeyBindingHelper.registerKeyBinding(new KeyBinding(
+                "key.cart3r.toggle_hud",
+                InputUtil.Type.KEYSYM,
+                GLFW.GLFW_KEY_H,
+                "category.cart3r"
+        ));
 
         ClientTickEvents.END_CLIENT_TICK.register(client -> {
             while (openMenuKey.wasPressed()) {
@@ -38,6 +45,9 @@ public class Cart3rClient implements ClientModInitializer {
                 } else if (client.currentScreen instanceof Cart3rClickScreen) {
                     client.setScreen(null);
                 }
+            }
+            while (toggleHudKey.wasPressed()) {
+                Cart3rHUD.enabled = !Cart3rHUD.enabled;
             }
         });
 
