@@ -73,6 +73,20 @@ public final class SpotifyScreen extends Screen {
         int top = (height - panelHeight) / 2;
         glass(context, left, top, panelWidth, panelHeight, 0x12FFFFFF, 0x66FFFFFF);
         glass(context, left + 18, top + 58, panelWidth - 36, 54, 0x0CFFFFFF, 0x33FFFFFF);
+        // Monochrome glass equalizer: a quiet pulse when playing, a slow idle shimmer otherwise.
+        int visualizerY = top + 137;
+        int bars = Math.min(64, Math.max(24, panelWidth / 8));
+        double phase = now / (SpotifyManager.isPlaying() ? 105.0 : 520.0);
+        for (int i = 0; i < bars; i++) {
+            double wave = 0.5 + 0.5 * Math.sin(i * 0.47 + phase)
+                    * Math.cos(i * 0.13 - phase * 0.38);
+            int barHeight = 2 + (int)(wave * (SpotifyManager.isPlaying() ? 13 : 3));
+            int bx = left + 24 + i * (panelWidth - 48) / bars;
+            int alpha = 24 + (int)(58 * wave);
+            context.fill(bx, visualizerY - barHeight, bx + 2, visualizerY + barHeight,
+                    (alpha << 24) | 0xFFFFFF);
+        }
+        context.fill(left + 24, visualizerY, left + panelWidth - 24, visualizerY + 1, 0x22FFFFFF);
         context.drawTextWithShadow(textRenderer, Text.literal("C A R T 3 R   /   S P O T I F Y"), left + 24, top + 18, PURPLE);
         context.drawTextWithShadow(textRenderer, Text.literal(SpotifyManager.isConnected() ? "CONNECTED SESSION" : "LIQUID GLASS PLAYER"),
                 left + 24, top + 37, MUTED);
