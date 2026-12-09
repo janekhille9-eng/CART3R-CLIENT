@@ -61,8 +61,10 @@ public final class SpotifyScreen extends Screen {
 
     @Override
     public void render(DrawContext context, int mouseX, int mouseY, float delta) {
-        // Transparent glass: leave the live world visible behind the player UI.\n
-        long now = System.currentTimeMillis();\n        if (playbackButton != null)
+        // Transparent glass: leave the live world visible behind the player UI.
+
+        long now = System.currentTimeMillis();
+        if (playbackButton != null)
             playbackButton.setMessage(Text.literal(SpotifyManager.isPlaying() ? "PAUSE" : "PLAY"));
 
         int panelWidth = Math.min(580, width - 32);
@@ -91,7 +93,9 @@ public final class SpotifyScreen extends Screen {
     }
 
     private void glass(DrawContext ctx, int x, int y, int w, int h, int fill, int edge) {
-        int glassFill = (Math.min(28, fill >>> 24) << 24) | 0x00FFFFFF;\n        int glassEdge = (Math.min(90, edge >>> 24) << 24) | 0x00FFFFFF;\n        ctx.fill(x + 3, y, x + w - 3, y + h, glassFill);
+        int glassFill = (Math.min(28, fill >>> 24) << 24) | 0x00FFFFFF;
+        int glassEdge = (Math.min(90, edge >>> 24) << 24) | 0x00FFFFFF;
+        ctx.fill(x + 3, y, x + w - 3, y + h, glassFill);
         ctx.fill(x, y + 3, x + 3, y + h - 3, glassFill);
         ctx.fill(x + w - 3, y + 3, x + w, y + h - 3, glassFill);
         ctx.fill(x + 6, y + 1, x + w - 6, y + 2, glassEdge);
