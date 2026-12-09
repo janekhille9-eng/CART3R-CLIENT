@@ -54,6 +54,7 @@ public final class SpotifyManager {
     private static volatile String album = "";
     private static volatile boolean playing;
     private static volatile HttpServer callbackServer;
+    private static volatile long nextAutomaticRefresh;
 
     private SpotifyManager() {}
 
@@ -216,7 +217,17 @@ public final class SpotifyManager {
         return false;
     }
 
+    /** Refresh playback periodically while the client is running; Spotify is polled only every 8 seconds. */
+    public static void tick() {
+        long now = System.currentTimeMillis();
+        if (isConnected() && now >= nextAutomaticRefresh) {
+            nextAutomaticRefresh = now + 8_000L;
+            refreshPlayback();
+        }
+    }
+
     public static void refreshPlayback() {
+        nextAutomaticRefresh = System.currentTimeMillis() + 8_000L;
         EXECUTOR.execute(() -> {
             if (!ensureToken()) { if (!isConnected()) status = "Connect a Spotify account first"; return; }
             try {
