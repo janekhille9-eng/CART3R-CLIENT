@@ -70,6 +70,7 @@ public final class ChinaHatRenderer {
                 continue;
             }
             if (enabled) drawHat(vertices, matrices);
+            if (auraEnabled) drawAura(vertices, matrices, animationPhase + player.getId() * 0.29, player);
             if (wingsEnabled) {
                 matrices.push();
                 matrices.translate(0.0, -player.getHeight() + 0.62, -0.18);
