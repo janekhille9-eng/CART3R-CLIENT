@@ -375,8 +375,8 @@ public final class CinematicMenuScreen extends Screen {
             case "aimAssist" -> "Smooth camera assistance; right-click cycles strength";
             case "triggerBot" -> "Attacks the living entity under your crosshair";
             case "autoTotem" -> "Moves a totem into the offhand when available";
-            case "autoCrystal" -> "Crystal placement automation (not active yet)";
-            case "autoArmor" -> "Automatic armor management (not active yet)";
+            case "autoCrystal" -> "Places crystals on targeted obsidian or bedrock; right-click adjusts delay";
+            case "autoArmor" -> "Quick-equips armor from the main inventory when available";
             case "killEffect" -> "Totem-like particle burst when your tracked target dies";
             case "friendTarget" -> "Mark the player under your crosshair as a local friend";
             case "betterGlow" -> "Bright double outline for glowing entities";
