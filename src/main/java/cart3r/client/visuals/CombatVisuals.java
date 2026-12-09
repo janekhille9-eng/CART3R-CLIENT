@@ -136,9 +136,77 @@ public final class CombatVisuals {
         if (!(entity instanceof LivingEntity) || entity == client.player || !entity.isAlive() || entity.isInvisible()) return;
 
         Vec3d camera = context.camera().getPos();
-        Box box = entity.getBoundingBox().expand(0.055).offset(-camera.x, -camera.y, -camera.z);
+        Box worldBox = entity.getBoundingBox();
+        Box box = worldBox.expand(0.055).offset(-camera.x, -camera.y, -camera.z);
         VertexConsumer lines = context.consumers().getBuffer(RenderLayer.getLines());
         VertexRendering.drawBox(context.matrixStack(), lines, box, 0.72f, 0.43f, 1.0f, 0.95f);
+        drawTargetAura(context, worldBox, camera);
+    }
+
+    /** Close-range rotating squares and twin helices track the entity under the crosshair. */
+    private static void drawTargetAura(WorldRenderContext context, Box worldBox, Vec3d camera) {
+        Matrix4f matrix = context.matrixStack().peek().getPositionMatrix();
+        VertexConsumer glow = context.consumers().getBuffer(RenderLayer.getDebugQuads());
+        double minX = worldBox.minX - camera.x, maxX = worldBox.maxX - camera.x;
+        double minY = worldBox.minY - camera.y, maxY = worldBox.maxY - camera.y;
+        double minZ = worldBox.minZ - camera.z, maxZ = worldBox.maxZ - camera.z;
+        double cx = (minX + maxX) * 0.5, cz = (minZ + maxZ) * 0.5;
+        double radius = Math.max(maxX - minX, maxZ - minZ) * 0.5 + 0.10;
+        double height = Math.max(0.8, maxY - minY);
+        double phase = System.nanoTime() / 1_000_000_000.0 * 1.8;
+        for (int layer = 0; layer < 3; layer++) {
+            double y = minY + height * (0.22 + layer * 0.27);
+            double angle = phase * (layer % 2 == 0 ? 1.0 : -0.82) + layer * 0.72;
+            drawTargetSquare(glow, matrix, cx, y, cz, radius * (1.0 + layer * 0.12), angle,
+                    layer == 1 ? 226 : 183, layer == 1 ? 191 : 132, 255, layer == 1 ? 230 : 175);
+        }
+        // Two luminous spirals wrap tightly around the target instead of forming a distant halo.
+        for (int strand = 0; strand < 2; strand++) {
+            double previousX = 0, previousY = 0, previousZ = 0;
+            for (int i = 0; i <= 56; i++) {
+                double t = i / 56.0;
+                double angle = phase * (strand == 0 ? 1.0 : -0.78) + t * Math.PI * 4.2 + strand * Math.PI;
+                double r = radius * (0.94 + 0.10 * Math.sin(t * Math.PI * 6.0 + phase));
+                double x = cx + Math.cos(angle) * r;
+                double z = cz + Math.sin(angle) * r;
+                double y = minY + height * (0.12 + t * 0.78);
+                if (i > 0) {
+                    double dx = x - previousX, dz = z - previousZ;
+                    double len = Math.max(0.0001, Math.sqrt(dx * dx + dz * dz));
+                    double half = 0.022;
+                    double sx = -dz / len * half, sz = dx / len * half;
+                    int alpha = strand == 0 ? 225 : 170;
+                    quad(glow, matrix,
+                            previousX + sx, previousY, previousZ + sz,
+                            previousX - sx, previousY, previousZ - sz,
+                            x - sx, y, z - sz,
+                            x + sx, y, z + sz,
+                            strand == 0 ? 207 : 142, strand == 0 ? 158 : 104, 255, alpha);
+                }
+                previousX = x; previousY = y; previousZ = z;
+            }
+        }
+    }
+
+    private static void drawTargetSquare(VertexConsumer out, Matrix4f matrix,
+                                         double cx, double y, double cz, double radius, double angle,
+                                         int red, int green, int blue, int alpha) {
+        double[][] corners = new double[4][2];
+        for (int i = 0; i < 4; i++) {
+            double a = angle + Math.PI / 4.0 + i * Math.PI / 2.0;
+            corners[i][0] = cx + Math.cos(a) * radius;
+            corners[i][1] = cz + Math.sin(a) * radius;
+        }
+        double half = 0.018;
+        for (int i = 0; i < 4; i++) {
+            double[] a = corners[i], b = corners[(i + 1) % 4];
+            double dx = b[0] - a[0], dz = b[1] - a[1];
+            double len = Math.max(0.0001, Math.sqrt(dx * dx + dz * dz));
+            double sx = -dz / len * half, sz = dx / len * half;
+            quad(out, matrix, a[0] + sx, y, a[1] + sz, a[0] - sx, y, a[1] - sz,
+                    b[0] - sx, y, b[1] - sz, b[0] + sx, y, b[1] + sz,
+                    red, green, blue, alpha);
+        }
     }
 
     private static void renderBlockHighlight(WorldRenderContext context) {
