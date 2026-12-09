@@ -248,8 +248,10 @@ public final class Cart3rClickScreen extends Screen {
         context.fill(left + panelW - 1, top + 5, left + panelW, top + panelH - 5, EDGE);
 
         context.drawTextWithShadow(textRenderer, Text.literal("CART3R CLIENT"), left + 18, top + 17, 0xFFD4B2FF);
-        drawGlassCard(context, left + 252, top + 39, 120, 17, 0x4A7D58A8);
-        context.drawCenteredTextWithShadow(textRenderer, Text.literal("CHEAT  ↗"), left + 312, top + 44, 0xFFE7D7FF);
+        drawGlassCard(context, left + 252, top + 39, 58, 17, 0x4A7D58A8);
+        drawGlassCard(context, left + 314, top + 39, 58, 17, 0x4A7D58A8);
+        context.drawCenteredTextWithShadow(textRenderer, Text.literal("HUD ↗"), left + 281, top + 44, 0xFFE7D7FF);
+        context.drawCenteredTextWithShadow(textRenderer, Text.literal("CHEAT ↗"), left + 343, top + 44, 0xFFE7D7FF);
         context.drawTextWithShadow(textRenderer, Text.literal("COSMIC GLASS  •  1.21.4"), left + 18, top + 32, MUTED);
         context.drawTextWithShadow(textRenderer, Text.literal(polishLanguage ? "JĘZYK: PL" : "LANG: EN"),
                 left + panelW - 88, top + 17, 0xFFD4B2FF);
@@ -450,7 +452,11 @@ public final class Cart3rClickScreen extends Screen {
             return true;
         }
 
-        if (scaledMouseY >= top + 39 && scaledMouseY <= top + 57 && scaledMouseX >= left + 252 && scaledMouseX <= left + 372) {
+        if (scaledMouseY >= top + 39 && scaledMouseY <= top + 57 && scaledMouseX >= left + 252 && scaledMouseX <= left + 310) {
+            MinecraftClient.getInstance().setScreen(new HudEditorScreen());
+            return true;
+        }
+        if (scaledMouseY >= top + 39 && scaledMouseY <= top + 57 && scaledMouseX >= left + 314 && scaledMouseX <= left + 372) {
             MinecraftClient.getInstance().setScreen(new Cart3rCheatScreen());
             return true;
         }
