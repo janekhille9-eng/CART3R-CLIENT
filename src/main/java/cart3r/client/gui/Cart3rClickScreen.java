@@ -249,7 +249,7 @@ public final class Cart3rClickScreen extends Screen {
 
         context.drawTextWithShadow(textRenderer, Text.literal("CART3R CLIENT"), left + 18, top + 17, 0xFFD4B2FF);
         drawGlassCard(context, left + 252, top + 39, 120, 17, 0x4A7D58A8);
-        context.drawCenteredTextWithShadow(textRenderer, Text.literal(tr("HUD LAYOUT  ↗", "UKŁAD HUD  ↗")), left + 312, top + 44, 0xFFE7D7FF);
+        context.drawCenteredTextWithShadow(textRenderer, Text.literal("CHEAT  ↗"), left + 312, top + 44, 0xFFE7D7FF);
         context.drawTextWithShadow(textRenderer, Text.literal("COSMIC GLASS  •  1.21.4"), left + 18, top + 32, MUTED);
         context.drawTextWithShadow(textRenderer, Text.literal(polishLanguage ? "JĘZYK: PL" : "LANG: EN"),
                 left + panelW - 88, top + 17, 0xFFD4B2FF);
@@ -451,7 +451,7 @@ public final class Cart3rClickScreen extends Screen {
         }
 
         if (scaledMouseY >= top + 39 && scaledMouseY <= top + 57 && scaledMouseX >= left + 252 && scaledMouseX <= left + 372) {
-            MinecraftClient.getInstance().setScreen(new HudEditorScreen());
+            MinecraftClient.getInstance().setScreen(new Cart3rCheatScreen());
             return true;
         }
 
