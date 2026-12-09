@@ -9,6 +9,8 @@ import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.gui.DrawContext;
 import net.minecraft.client.gui.screen.Screen;
 import net.minecraft.text.Text;
+import net.minecraft.sound.SoundCategory;
+import net.minecraft.sound.SoundEvents;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -39,8 +41,8 @@ public final class CinematicMenuScreen extends Screen {
         long now = System.currentTimeMillis();
         drawCosmicBackdrop(ctx, now);
 
-        int panelW = Math.min(1120, width - 36);
-        int panelH = Math.min(690, height - 32);
+        int panelW = Math.min(1040, width - 36);
+        int panelH = Math.min(650, height - 32);
         int x = (width - panelW) / 2;
         int y = (height - panelH) / 2;
         int railW = 164;
@@ -50,7 +52,7 @@ public final class CinematicMenuScreen extends Screen {
         int spotifyX = x + panelW - spotifyW - 14;
 
         // Main frosted-glass shell. The low-alpha fill intentionally leaves the world visible.
-        glass(ctx, x, y, panelW, panelH, 0x28000000, 0x66FFFFFF);
+        glass(ctx, x, y, panelW, panelH, 0x3A171020, 0x99E8D4FF);
         ctx.fill(x + railW, y + 18, x + railW + 1, y + panelH - 18, 0x33FFFFFF);
         ctx.fill(spotifyX - 10, y + 18, spotifyX - 9, y + panelH - 18, 0x33FFFFFF);
 
@@ -65,14 +67,14 @@ public final class CinematicMenuScreen extends Screen {
             boolean active = selectedTab == i;
             boolean hover = inside(mouseX, mouseY, x + 12, ty - 8, railW - 24, 46);
             if (active || hover) glass(ctx, x + 12, ty - 8, railW - 24, 46,
-                    active ? 0x26000000 : 0x18000000, active ? 0x88FFFFFF : 0x44FFFFFF);
+                    active ? 0x26000000 : 0x38271F40, active ? 0xBBDCCBFF : 0x66E8D4FF);
             ctx.drawTextWithShadow(textRenderer, Text.literal((active ? "◆  " : "◇  ") + TABS[i]),
                     x + 26, ty + 7, active ? WHITE : MUTED);
         }
 
         // Sky preset control is visual-only and changes the menu's animated ambience.
         int skyY = y + panelH - 86;
-        glass(ctx, x + 14, skyY, railW - 28, 48, 0x22000000, 0x33FFFFFF);
+        glass(ctx, x + 14, skyY, railW - 28, 48, 0x38271F40, 0x66E8D4FF);
         ctx.drawTextWithShadow(textRenderer, Text.literal("SKYSCAPE"), x + 25, skyY + 8, 0xFFBFA2E8);
         ctx.drawTextWithShadow(textRenderer, Text.literal(skyName()), x + 25, skyY + 25, WHITE);
 
@@ -115,7 +117,7 @@ public final class CinematicMenuScreen extends Screen {
     }
 
     private void drawCosmicBackdrop(DrawContext ctx, long now) {
-        ctx.fill(0, 0, width, height, 0x4D05030B);
+        ctx.fill(0, 0, width, height, 0x2605030B);
         // Slowly drifting, sub-pixel-like star glints instead of static pixel confetti.
         for (int i = 0; i < 118; i++) {
             double phase = now / (i % 5 == 0 ? 1050.0 : 1850.0) + i * 2.17;
@@ -124,9 +126,9 @@ public final class CinematicMenuScreen extends Screen {
             int alpha = 36 + (int)(120 * (0.5 + 0.5 * Math.sin(phase * 1.7)));
             int dx = (int)Math.round(Math.cos(phase) * 7.0);
             int dy = (int)Math.round(Math.sin(phase) * 5.0);
-            ctx.fill(sx - dx, sy - dy, sx + 1, sy + 1, (alpha / 2 << 24) | 0x000000);
+            ctx.fill(sx - dx, sy - dy, sx + 1, sy + 1, (alpha / 2 << 24) | 0x08050D);
             ctx.fill(sx - dx / 2, sy - dy / 2, sx + 1, sy + 1, (alpha / 2 << 24) | 0x000000);
-            ctx.fill(sx, sy, sx + 2, sy + 2, (alpha << 24) | 0x000000);
+            ctx.fill(sx, sy, sx + 2, sy + 2, (alpha << 24) | 0x08050D);
             ctx.fill(sx, sy, sx + 1, sy + 1, (Math.min(220, alpha + 35) << 24) | 0x000000);
             if (i % 13 == 0) {
                 ctx.fill(sx - 3, sy + 1, sx + 4, sy + 2, (alpha / 2 << 24) | 0x000000);
@@ -220,8 +222,8 @@ public final class CinematicMenuScreen extends Screen {
         boolean enabled = moduleEnabled(id);
         boolean hover = inside(mouseX, mouseY, x, y, w, h);
         int pulse = (int)(12 + 9 * (0.5 + 0.5 * Math.sin(System.currentTimeMillis() / 190.0)));
-        glass(ctx, x, y, w, h, hover ? ((0x38 + pulse) << 24) | 0x24133A : 0x18000000,
-                hover ? 0x99FFFFFF : 0x44FFFFFF);
+        glass(ctx, x, y, w, h, hover ? ((0x42 + pulse) << 24) | 0x35204A : 0x30201832,
+                hover ? 0xDDE8D4FF : 0x88DCCBFF);
         ctx.drawTextWithShadow(textRenderer, Text.literal(moduleName(id)), x + 13, y + 12, enabled ? WHITE : MUTED);
         ctx.drawTextWithShadow(textRenderer, Text.literal(textRenderer.trimToWidth(moduleDescription(id), Math.max(40, w - 26))), x + 13, y + 31, 0xFFAA9DBB);
         int pillX = x + w - 48;
@@ -234,12 +236,13 @@ public final class CinematicMenuScreen extends Screen {
 
     private void spotifyButton(DrawContext ctx, int x, int y, int w, int h, String label, int mx, int my) {
         boolean hover = inside(mx, my, x, y, w, h);
-        glass(ctx, x, y, w, h, hover ? 0x3A000000 : 0x22000000, 0x66FFFFFF);
+        glass(ctx, x, y, w, h, hover ? 0x503B2858 : 0x38271F40, 0x88E8D4FF);
         ctx.drawCenteredTextWithShadow(textRenderer, Text.literal(label), x + w / 2, y + 8, WHITE);
     }
 
     private void glass(DrawContext ctx, int x, int y, int w, int h, int fill, int edge) {
         ctx.fill(x + 3, y, x + w - 3, y + h, fill);
+        ctx.fill(x + 8, y + 5, x + w - 8, y + 6, 0x16FFFFFF);
         ctx.fill(x, y + 3, x + 3, y + h - 3, fill);
         ctx.fill(x + w - 3, y + 3, x + w, y + h - 3, fill);
         ctx.fill(x + 6, y + 1, x + w - 6, y + 2, edge);
@@ -404,32 +407,35 @@ public final class CinematicMenuScreen extends Screen {
             if (inside((int)mx, (int)my, x + 12, ty - 8, railW - 24, 46)) {
                 selectedTab = i;
                 scrollOffset = 0;
+                playGlassClick();
                 return true;
             }
         }
         int skyY = y + panelH - 86;
         if (inside((int)mx, (int)my, x + 14, skyY, railW - 28, 48)) {
             skyStyle = (skyStyle + 1) % 3;
+            playGlassClick();
             return true;
         }
 
         int controlsY = y + 18 + (panelH - 36) - 116;
         int smallW = (spotifyW - 36) / 3;
         if (inside((int)mx, (int)my, spotifyX + 14, controlsY, spotifyW - 28, 25)) {
+            playGlassClick();
             MinecraftClient.getInstance().setScreen(new SpotifyScreen(this));
             return true;
         }
         if (inside((int)mx, (int)my, spotifyX + 14, controlsY + 34, smallW, 25)) {
-            SpotifyManager.previous(); return true;
+            SpotifyManager.previous(); playGlassClick(); return true;
         }
         if (inside((int)mx, (int)my, spotifyX + 18 + smallW, controlsY + 34, smallW, 25)) {
-            SpotifyManager.togglePlayback(); return true;
+            SpotifyManager.togglePlayback(); playGlassClick(); return true;
         }
         if (inside((int)mx, (int)my, spotifyX + 22 + smallW * 2, controlsY + 34, smallW, 25)) {
-            SpotifyManager.next(); return true;
+            SpotifyManager.next(); playGlassClick(); return true;
         }
         if (inside((int)mx, (int)my, spotifyX + 14, controlsY + 68, spotifyW - 28, 25)) {
-            SpotifyManager.refreshPlayback(); return true;
+            SpotifyManager.refreshPlayback(); playGlassClick(); return true;
         }
 
         List<String> modules = modulesForTab();
@@ -443,6 +449,7 @@ public final class CinematicMenuScreen extends Screen {
             int cx = contentX + col * (cardW + gap), cy = y + 88 + (row - scrollOffset) * 82;
             if (inside((int)mx, (int)my, cx, cy, cardW, 72)) {
                 toggle(modules.get(i), button);
+                playGlassClick();
                 return true;
             }
         }
@@ -459,6 +466,14 @@ public final class CinematicMenuScreen extends Screen {
         int maxOffset = Math.max(0, totalRows - visibleRows);
         scrollOffset = Math.max(0, Math.min(maxOffset, scrollOffset - (int)Math.signum(verticalAmount)));
         return true;
+    }
+
+    private void playGlassClick() {
+        MinecraftClient client = MinecraftClient.getInstance();
+        if (client.player != null && client.world != null) {
+            client.world.playSound(client.player, client.player.getBlockPos(), SoundEvents.BLOCK_AMETHYST_BLOCK_CHIME,
+                    SoundCategory.MASTER, 0.22f, 1.55f + (float)(Math.random() * 0.12));
+        }
     }
 
     private boolean inside(int mx, int my, int x, int y, int w, int h) {
