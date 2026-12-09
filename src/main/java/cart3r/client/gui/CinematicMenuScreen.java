@@ -261,7 +261,7 @@ public final class CinematicMenuScreen extends Screen {
     private List<String> modulesForTab() {
         return switch (selectedTab) {
             case 0 -> List.of("trails", "speed", "jump", "landing", "circle", "jumpStyle", "wings", "trailStyle", "wingStyle");
-            case 1 -> List.of("targetAura", "targetHighlight", "killEffect", "pearl", "block", "hitSound", "soundStyle", "sword", "swordStyle");
+            case 1 -> List.of("targetAura", "targetHighlight", "friendTarget", "killEffect", "pearl", "block", "hitSound", "soundStyle", "sword", "swordStyle");
             case 2 -> List.of("hat", "hatStyle", "hatColor", "crosshair", "playerList", "handShader", "wingStyle", "sky");
             default -> List.of("hud", "coordinates", "keystrokes", "ping", "cps", "armor", "hudEditor");
         };
@@ -272,7 +272,7 @@ public final class CinematicMenuScreen extends Screen {
             case "trails" -> "Player Trails"; case "speed" -> "Velocity Aura"; case "jump" -> "Jump Rings";
             case "landing" -> "Landing Burst"; case "circle" -> "Ground Circles"; case "wings" -> "Animated Wings";
             case "trailStyle" -> "Trail Style"; case "jumpStyle" -> "Jump Ring Style"; case "wingStyle" -> "Wing Style";
-            case "targetAura" -> "Target Aura"; case "targetHighlight" -> "Target Outline"; case "killEffect" -> "Kill Effect";
+            case "targetAura" -> "Target Aura"; case "targetHighlight" -> "Target Outline"; case "friendTarget" -> "Friend Target"; case "killEffect" -> "Kill Effect";
             case "pearl" -> "Pearl Trail"; case "block" -> "Block ESP"; case "hitSound" -> "Hit Sounds";
             case "soundStyle" -> "Sound Profile"; case "sword" -> "Sword Animations"; case "swordStyle" -> "Sword Style";
             case "hat" -> "China Hat"; case "hatStyle" -> "Hat Shape"; case "hatColor" -> "Cosmetic Palette";
@@ -287,6 +287,7 @@ public final class CinematicMenuScreen extends Screen {
         return switch (id) {
             case "targetAura" -> "Orbit aura or floating Crystalis shards around target";
             case "killEffect" -> "Totem-like particle burst when your tracked target dies";
+            case "friendTarget" -> "Mark the player under your crosshair as a local friend";
             case "sword" -> "Custom first-person sword swing curves";
             case "hat" -> "Hide local hat in first-person view";
             case "sky" -> "Replace the Overworld sky with CART3R 3D celestial scene";
@@ -330,6 +331,7 @@ public final class CinematicMenuScreen extends Screen {
             case "targetAura" -> CombatVisuals.targetRenderEnabled;
             case "targetHighlight" -> CombatVisuals.targetHighlightEnabled;
             case "killEffect" -> CombatVisuals.killEffectEnabled;
+            case "friendTarget" -> FriendsManager.isCurrentTargetFriend();
             case "pearl" -> CombatVisuals.pearlTrailEnabled;
             case "block" -> CombatVisuals.blockHighlightEnabled;
             case "hitSound" -> HitSoundEffects.enabled;
@@ -375,6 +377,7 @@ public final class CinematicMenuScreen extends Screen {
                 case "targetAura" -> CombatVisuals.targetRenderEnabled = !CombatVisuals.targetRenderEnabled;
                 case "targetHighlight" -> CombatVisuals.targetHighlightEnabled = !CombatVisuals.targetHighlightEnabled;
                 case "killEffect" -> CombatVisuals.killEffectEnabled = !CombatVisuals.killEffectEnabled;
+                case "friendTarget" -> FriendsManager.toggleCurrentTarget();
                 case "pearl" -> CombatVisuals.pearlTrailEnabled = !CombatVisuals.pearlTrailEnabled;
                 case "block" -> CombatVisuals.blockHighlightEnabled = !CombatVisuals.blockHighlightEnabled;
                 case "hitSound" -> HitSoundEffects.enabled = !HitSoundEffects.enabled;
