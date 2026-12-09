@@ -114,7 +114,7 @@ public final class VisualEffectsRenderer {
         while (iterator.hasNext()) {
             Particle p = iterator.next();
             p.position = p.position.add(p.velocity);
-            p.velocity = p.velocity.multiply(0.94).add(0, -0.002, 0);
+            p.velocity = p.velocity.multiply(0.91).add(0, -0.0012, 0);
             p.age++;
             if (p.age >= p.life) iterator.remove();
         }
@@ -124,13 +124,14 @@ public final class VisualEffectsRenderer {
     private static void spawnBurst(Vec3d origin, int count, double speed) {
         if (particleAmount <= 0 || effectIntensity <= 0) return;
         int remaining = Math.max(0, MAX_PARTICLES - PARTICLES.size());
-        int bounded = Math.max(0, Math.min(24, Math.min(count, remaining)));
+        int bounded = Math.max(0, Math.min(16, Math.min(count, remaining)));
         if (bounded == 0) return;
         for (int i = 0; i < bounded; i++) {
-            double a = Math.PI * 2 * i / bounded;
-            double y = ((i % 5) - 2) * 0.45;
-            Vec3d velocity = new Vec3d(Math.cos(a) * speed, y * speed, Math.sin(a) * speed);
-            PARTICLES.add(new Particle(origin, velocity, 18 + (i % 9)));
+            double a = Math.PI * 2.0 * i / bounded;
+            double lift = Math.sin(a * 2.0) * 0.22 + ((i % 2 == 0) ? 0.08 : -0.04);
+            double radial = speed * (0.78 + 0.16 * Math.cos(a * 3.0));
+            Vec3d velocity = new Vec3d(Math.cos(a) * radial, lift * speed, Math.sin(a) * radial);
+            PARTICLES.add(new Particle(origin, velocity, 22 + (i % 5)));
         }
     }
 
@@ -214,13 +215,21 @@ public final class VisualEffectsRenderer {
 
         for (Particle p : PARTICLES) {
             if (p.position.squaredDistanceTo(camera) > 48 * 48) continue;
-            float x = (float)(p.position.x - camera.x);
-            float y = (float)(p.position.y - camera.y);
-            float z = (float)(p.position.z - camera.z);
-            int alpha = (int)(230 * (1.0 - p.age / (double)p.life) * effectIntensity / 100.0);
-            float size = 0.018f + 0.018f * (1.0f - p.age / (float)p.life);
-            quad(out, context.matrixStack().peek().getPositionMatrix(), x-size,y-size,z, x+size,y-size,z,
-                    x+size,y+size,z, x-size,y+size,z, 190,135,255,alpha);
+            double fade = 1.0 - p.age / (double) p.life;
+            int alpha = (int)(205 * fade * effectIntensity / 100.0);
+            float size = 0.014f + 0.018f * (float)fade;
+            // Billboard each mote toward the camera so the particles remain round and
+            // visually consistent instead of turning into flat world-aligned slashes.
+            matrices.push();
+            matrices.translate(p.position.x - camera.x, p.position.y - camera.y, p.position.z - camera.z);
+            matrices.multiply(context.camera().getRotation());
+            Matrix4f particleMatrix = matrices.peek().getPositionMatrix();
+            quad(out, particleMatrix, -size * 1.45f, -size * 0.35f, 0,
+                    0, -size * 1.45f, 0, size * 1.45f, size * 0.35f, 0,
+                    0, size * 1.45f, 0, 198, 155, 255, alpha / 3);
+            quad(out, particleMatrix, -size, -size, 0, size, -size, 0,
+                    size, size, 0, -size, size, 0, 221, 193, 255, alpha);
+            matrices.pop();
         }
     }
 
