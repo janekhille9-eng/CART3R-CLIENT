@@ -167,14 +167,14 @@ public final class VisualEffectsRenderer {
 
             if (trailsEnabled) drawTrail(out, matrix, track.positions, renderPos, intensity, trailStyle, phase);
             if (circleEnabled) {
-                double radius = 0.42 + circleSize / 100.0 * 0.55;
+                double radius = 0.88 + circleSize / 100.0 * 1.05;
                 // Layered halos give the ground marker depth without filling it as a disc.
-                drawRing(out, matrix, radius * 1.18, 0.035 + Math.sin(phase * 1.4) * 0.025, -phase * 0.72,
-                        111, 73, 176, (int)(145 * intensity), 2.4);
+                drawRing(out, matrix, radius * 1.16, 0.035 + Math.sin(phase * 1.4) * 0.025, -phase * 0.72,
+                        111, 73, 176, (int)(175 * intensity), 3.4);
                 drawRing(out, matrix, radius, 0.045 + Math.sin(phase * 1.8) * 0.025, phase,
-                        198, 151, 255, (int)(255 * intensity), 2.7);
-                drawRing(out, matrix, radius * 0.72, 0.052 + Math.cos(phase * 1.2) * 0.02, -phase * 0.92,
-                        235, 211, 255, (int)(190 * intensity), 1.8);
+                        198, 151, 255, (int)(255 * intensity), 3.8);
+                drawRing(out, matrix, radius * 0.78, 0.052 + Math.cos(phase * 1.2) * 0.02, -phase * 0.92,
+                        235, 211, 255, (int)(205 * intensity), 2.6);
             }
             double speed = player.getVelocity().horizontalLength();
             if (speedEnabled && speed > 0.035) {
