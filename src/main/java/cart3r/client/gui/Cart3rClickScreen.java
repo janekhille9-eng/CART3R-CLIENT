@@ -237,7 +237,7 @@ public final class Cart3rClickScreen extends Screen {
 
         float uiScale = Math.min(1.0f, Math.min(width / 410.0f, height / 1020.0f));
         float offsetX = (width - 410.0f * uiScale) * 0.5f;
-        float offsetY = (height - 992.0f * uiScale) * 0.5f;
+        float offsetY = (height - 1020.0f * uiScale) * 0.5f;
         context.getMatrices().push();
         context.getMatrices().translate(offsetX, offsetY, 0.0f);
         context.getMatrices().scale(uiScale, uiScale, 1.0f);
@@ -388,13 +388,13 @@ public final class Cart3rClickScreen extends Screen {
     }
 
     private float uiScale() {
-        return Math.min(1.0f, Math.min(width / 410.0f, height / 992.0f));
+        return Math.min(1.0f, Math.min(width / 410.0f, height / 1020.0f));
     }
 
     private double[] toMenuCoordinates(double mouseX, double mouseY) {
         float scale = uiScale();
         float offsetX = (width - 410.0f * scale) * 0.5f;
-        float offsetY = (height - 992.0f * scale) * 0.5f;
+        float offsetY = (height - 1020.0f * scale) * 0.5f;
         return new double[]{(mouseX - offsetX) / scale, (mouseY - offsetY) / scale};
     }
 
@@ -460,7 +460,7 @@ public final class Cart3rClickScreen extends Screen {
         int top = 10;
 
         if (!MinecraftClient.getInstance().getWindow().isFullscreen()
-                && scaledMouseY >= top + 912 && scaledMouseY <= top + 940
+                && scaledMouseY >= top + 942 && scaledMouseY <= top + 970
                 && scaledMouseX >= left + 18 && scaledMouseX <= left + 372) {
             draggingAspectSlider = true;
             updateAspectFromMouse(scaledMouseX);
