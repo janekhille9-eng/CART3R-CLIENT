@@ -31,6 +31,10 @@ public final class VisualEffectsRenderer {
     public static boolean circleEnabled = true;
     public static boolean jumpEnabled = true;
     public static boolean landingEnabled = true;
+    public static boolean airParticlesEnabled = true;
+    /** 0 = stardust, 1 = orbit sparks, 2 = bubbles, 3 = pixel shards. */
+    public static int particleStyle = 0;
+    private static int airParticleClock;
     public static int particleAmount = 55;
     public static int trailLength = 65;
     public static int circleSize = 50;
@@ -106,6 +110,13 @@ public final class VisualEffectsRenderer {
             if (track.landTicks > 0) track.landTicks--;
             if (track.damageTicks > 0) track.damageTicks--;
         }
+        // Ambient cosmetic particles are emitted only while the local player is airborne.
+        // They are world-rendered, never part of the click GUI or HUD preview.
+        if (airParticlesEnabled && client.player != null && !client.player.isOnGround()
+                && !client.player.isSpectator() && particleAmount > 0 && effectIntensity > 0
+                && (++airParticleClock % 3 == 0)) {
+            spawnAirParticles(client.player, Math.max(1, particleAmount / 28));
+        }
         // Drop departed players immediately; otherwise UUID tracks accumulate
         // across dimension changes and long sessions.
         TRACKS.keySet().removeIf(id -> !activePlayers.contains(id));
@@ -121,6 +132,23 @@ public final class VisualEffectsRenderer {
         if (PARTICLES.size() > MAX_PARTICLES) PARTICLES.subList(0, PARTICLES.size() - MAX_PARTICLES).clear();
     }
 
+    private static void spawnAirParticles(PlayerEntity player, int count) {
+        int remaining = Math.max(0, MAX_PARTICLES - PARTICLES.size());
+        int bounded = Math.min(Math.min(count, 4), remaining);
+        if (bounded <= 0) return;
+        double time = System.nanoTime() / 1_000_000_000.0;
+        Vec3d center = player.getPos().add(0, player.getHeight() * 0.52, 0);
+        for (int i = 0; i < bounded; i++) {
+            double angle = time * 1.7 + i * Math.PI * 2.0 / bounded + player.getId();
+            double radius = 0.28 + 0.42 * ((i % 3) / 2.0);
+            Vec3d position = center.add(Math.cos(angle) * radius, Math.sin(time * 2.1 + i) * 0.28,
+                    Math.sin(angle) * radius);
+            Vec3d velocity = new Vec3d(-Math.sin(angle) * 0.008, 0.012 + (i % 2) * 0.006,
+                    Math.cos(angle) * 0.008);
+            PARTICLES.add(new Particle(position, velocity, 28 + (i % 12), particleStyle));
+        }
+    }
+
     private static void spawnBurst(Vec3d origin, int count, double speed) {
         if (particleAmount <= 0 || effectIntensity <= 0) return;
         int remaining = Math.max(0, MAX_PARTICLES - PARTICLES.size());
@@ -130,7 +158,7 @@ public final class VisualEffectsRenderer {
             double a = Math.PI * 2 * i / bounded;
             double y = ((i % 5) - 2) * 0.45;
             Vec3d velocity = new Vec3d(Math.cos(a) * speed, y * speed, Math.sin(a) * speed);
-            PARTICLES.add(new Particle(origin, velocity, 18 + (i % 9)));
+            PARTICLES.add(new Particle(origin, velocity, 18 + (i % 9), particleStyle));
         }
     }
 
@@ -219,8 +247,24 @@ public final class VisualEffectsRenderer {
             float z = (float)(p.position.z - camera.z);
             int alpha = (int)(230 * (1.0 - p.age / (double)p.life) * effectIntensity / 100.0);
             float size = 0.018f + 0.018f * (1.0f - p.age / (float)p.life);
-            quad(out, context.matrixStack().peek().getPositionMatrix(), x-size,y-size,z, x+size,y-size,z,
-                    x+size,y+size,z, x-size,y+size,z, 190,135,255,alpha);
+            Matrix4f particleMatrix = context.matrixStack().peek().getPositionMatrix();
+            int[][] palette = {{190,135,255},{93,220,255},{160,235,255},{255,177,104}};
+            int[] tint = palette[Math.floorMod(p.style, palette.length)];
+            if (p.style == 1) {
+                quad(out, particleMatrix, x-size*1.7f,y,z, x,y+size*1.7f,z,
+                        x+size*1.7f,y,z, x,y-size*1.7f,z, tint[0],tint[1],tint[2],alpha);
+            } else if (p.style == 2) {
+                drawRing(out, particleMatrix, size * 2.0, y, 0, tint[0],tint[1],tint[2],alpha,0.8);
+            } else if (p.style == 3) {
+                quad(out, particleMatrix, x-size,y-size,z, x+size,y-size,z,
+                        x+size*0.55f,y+size,z, x-size*0.55f,y+size,z,
+                        tint[0],tint[1],tint[2],alpha);
+            } else {
+                quad(out, particleMatrix, x-size,y-size,z, x+size,y-size,z,
+                        x+size,y+size,z, x-size,y+size,z, tint[0],tint[1],tint[2],alpha);
+                quad(out, particleMatrix, x-size*1.6f,y,z, x,y+size*1.6f,z,
+                        x+size*1.6f,y,z, x,y-size*1.6f,z, 235,220,255,alpha/2);
+            }
         }
     }
 
@@ -317,6 +361,10 @@ public final class VisualEffectsRenderer {
     }
 
     public static void nextTrailStyle() { trailStyle = (trailStyle + 1) % 4; }
+    public static void nextParticleStyle() { particleStyle = (particleStyle + 1) % 4; }
+    public static String getParticleStyleName() {
+        return switch (particleStyle) { case 1 -> "ORBIT"; case 2 -> "BUBBLES"; case 3 -> "PIXEL"; default -> "STARDUST"; };
+    }
 
     private static final class Track {
         final Deque<Vec3d> positions = new ArrayDeque<>();
@@ -329,6 +377,9 @@ public final class VisualEffectsRenderer {
         Vec3d position, velocity;
         final int life;
         int age;
-        Particle(Vec3d position, Vec3d velocity, int life) { this.position=position; this.velocity=velocity; this.life=life; }
+        final int style;
+        Particle(Vec3d position, Vec3d velocity, int life, int style) {
+            this.position=position; this.velocity=velocity; this.life=life; this.style=style;
+        }
     }
 }
