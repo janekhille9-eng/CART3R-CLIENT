@@ -297,6 +297,7 @@ public final class CinematicMenuScreen extends Screen {
             case "hatColor" -> "Violet, ice, rose, gold and more";
             case "swordStyle" -> "Smooth, snap, heavy, arc or vanilla";
             case "soundStyle" -> "Cycle hit sound profiles";
+            case "handShader" -> "Lavender, glass or inverted first-person arm tint";
             default -> "Client-side visual setting";
         };
     }
@@ -311,6 +312,7 @@ public final class CinematicMenuScreen extends Screen {
             case "swordStyle" -> SwordAnimations.getStyleName();
             case "soundStyle" -> HitSoundEffects.getStyleName();
             case "sky" -> skyName();
+            case "handShader" -> HandShader.getStyleName();
             default -> "";
         };
     }
@@ -354,6 +356,7 @@ public final class CinematicMenuScreen extends Screen {
                 case "hatColor" -> ChinaHatRenderer.nextColorStyle();
                 case "swordStyle" -> SwordAnimations.nextStyle();
                 case "soundStyle" -> HitSoundEffects.nextStyle();
+                case "handShader" -> HandShader.nextStyle();
                 case "sky" -> Cart3rSkyRenderer.nextStyle();
                 default -> { return; }
             }
