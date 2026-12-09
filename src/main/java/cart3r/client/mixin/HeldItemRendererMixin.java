@@ -41,6 +41,8 @@ public abstract class HeldItemRendererMixin {
         float degrees = SwordAnimations.rotationDegrees(swingProgress);
         if (Math.abs(degrees) < 0.01f) return;
 
+        // Keep this transform scoped to the held-item render call.
+        matrices.push();
         // Pivot near the grip instead of spinning around the camera origin.
         matrices.translate(0.48f, -0.34f, 0.0f);
         switch (SwordAnimations.rotationAxis()) {
@@ -49,6 +51,16 @@ public abstract class HeldItemRendererMixin {
             default -> matrices.multiply(RotationAxis.POSITIVE_Z.rotationDegrees(degrees));
         }
         matrices.translate(-0.48f, 0.34f, 0.0f);
+    }
+
+    @Inject(method = "renderFirstPersonItem", at = @At("RETURN"))
+    private void cart3r$restoreSwordMatrix(AbstractClientPlayerEntity player, float tickProgress, float pitch,
+            Hand hand, float swingProgress, ItemStack stack, float equipProgress,
+            MatrixStack matrices, VertexConsumerProvider consumers, int light, CallbackInfo ci) {
+        if (SwordAnimations.enabled && stack.getItem() instanceof SwordItem && SwordAnimations.style >= 5
+                && Math.abs(SwordAnimations.rotationDegrees(swingProgress)) >= 0.01f) {
+            matrices.pop();
+        }
     }
 
     @ModifyVariable(method = "renderFirstPersonItem", at = @At("HEAD"), argsOnly = true, ordinal = 2)
