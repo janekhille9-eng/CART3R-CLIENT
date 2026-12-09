@@ -51,9 +51,12 @@ public final class SpotifyScreen extends Screen {
                 .dimensions(center + 90, top + 205, 140, 22).build());
         addDrawableChild(ButtonWidget.builder(Text.literal("DISCONNECT"), button ->
                 SpotifyManager.disconnect())
-                .dimensions(center - 230, top + 253, 220, 22).build());
-        addDrawableChild(ButtonWidget.builder(Text.literal("BACK TO CART3R"), button -> close())
-                .dimensions(center + 10, top + 253, 220, 22).build());
+                .dimensions(center - 230, top + 253, 140, 22).build());
+        addDrawableChild(ButtonWidget.builder(Text.literal("OPEN SPOTIFY WEB"), button ->
+                SpotifyManager.openWebPlayer())
+                .dimensions(center - 80, top + 253, 170, 22).build());
+        addDrawableChild(ButtonWidget.builder(Text.literal("BACK"), button -> close())
+                .dimensions(center + 100, top + 253, 130, 22).build());
     }
 
     @Override
@@ -86,8 +89,12 @@ public final class SpotifyScreen extends Screen {
                 left + 24, top + panelHeight - 48, MUTED);
         context.drawTextWithShadow(textRenderer, Text.literal(SpotifyManager.getStatus()),
                 left + 24, top + panelHeight - 29, 0xFFD5B7FF);
-        context.drawTextWithShadow(textRenderer, Text.literal("CLIENT ID  •  PKCE AUTHORIZATION"),
+        context.drawTextWithShadow(textRenderer, Text.literal("OPTIONAL API LINK  •  PKCE AUTHORIZATION"),
                 left + 24, top + 112, 0xFFB99AD9);
+        context.drawTextWithShadow(textRenderer, Text.literal("No Client ID? OPEN SPOTIFY WEB works without setup."),
+                left + 24, top + 300, 0xFFD4B0FF);
+        context.drawTextWithShadow(textRenderer, Text.literal("In-game track controls need a Spotify Developer App ID."),
+                left + 24, top + 313, MUTED);
         super.render(context, mouseX, mouseY, delta);
     }
 
