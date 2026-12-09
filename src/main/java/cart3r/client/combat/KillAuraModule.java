@@ -33,7 +33,8 @@ public final class KillAuraModule {
         double nearest = range * range;
 
         for (PlayerEntity candidate : client.world.getPlayers()) {
-            if (candidate == self || !candidate.isAlive() || candidate.isSpectator()) continue;
+            if (candidate == self || !candidate.isAlive() || candidate.isSpectator()
+                    || candidate.isTeammate(self) || !self.canSee(candidate)) continue;
             double distance = self.squaredDistanceTo(candidate);
             if (distance > nearest || !search.intersects(candidate.getBoundingBox())) continue;
 
@@ -73,6 +74,7 @@ public final class KillAuraModule {
     }
 
     public static void setReach(float value) {
+        if (!Float.isFinite(value)) return;
         reach = Math.max(3.0F, Math.min(6.0F, value));
     }
 }
