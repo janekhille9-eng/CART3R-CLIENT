@@ -80,3 +80,18 @@ All effects are rendered client-side and do not alter movement, combat, hitboxes
 - Player List: replace the vanilla Tab list with a compact CART3R panel showing online players and ping.
 - Profiles: switch between independent DEFAULT, COMBAT and VISUAL settings profiles from the Click GUI header. Each profile saves its own toggles and sliders.
 All visual modules are client-side and independently configurable in the Click GUI. HUD and visual settings persist in `config/cart3r-client.properties`; named profile snapshots are stored in `config/cart3r-client-profiles/`.
+
+
+## Spotify Connect (2.5.0)
+
+CART3R includes an in-game Spotify player opened with **F8**. It supports current track/artist/album, refresh, previous, play/pause, next and disconnect. Playback control uses Spotify Connect, so Spotify must be open on an active device (desktop, mobile, console or web player).
+
+### One-time Spotify setup
+
+1. Create a Spotify app in the [Spotify Developer Dashboard](https://developer.spotify.com/dashboard).
+2. In the app settings, add this exact Redirect URI: `http://127.0.0.1:8888/callback`.
+3. Copy the app's Client ID.
+4. Launch Minecraft with CART3R installed, press **F8**, paste the Client ID and select **CONNECT**.
+5. Approve access in the browser. Return to Minecraft; the refresh token is stored locally in `.minecraft/config/cart3r-spotify.properties`.
+
+CART3R uses Authorization Code with PKCE and does not ask for or store a Spotify client secret. Keep the local config file private because it contains an account refresh token. The Spotify app and account must be eligible to use Spotify's Web API. If Spotify reports no active device, start playback in the Spotify app and press **REFRESH** in CART3R.
