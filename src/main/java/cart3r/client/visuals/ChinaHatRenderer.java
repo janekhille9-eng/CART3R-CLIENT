@@ -158,9 +158,9 @@ public final class ChinaHatRenderer {
                 int alpha = Math.max(90, 225 - feather * 10);
                 vertex(out, matrix, rootX, rootY, rootZ, r / 2 + 100, g / 2 + 90, blue, alpha);
                 vertex(out, matrix, tipX, tipY, tipZ, r, g, blue, alpha);
-                vertex(out, matrix, side * (0.23 + t * 0.20), rootY - 0.15, rootZ + 0.035,
+                vertex(out, matrix, tipX - side * 0.12, tipY - 0.13, tipZ + 0.045,
                         Math.min(255, r + 18), Math.min(255, g + 18), blue, alpha);
-                vertex(out, matrix, side * (0.18 + t * 0.16), rootY - 0.15, rootZ + 0.035,
+                vertex(out, matrix, rootX - side * 0.10, rootY - 0.13, rootZ + 0.045,
                         r, g, blue, alpha / 2);
             }
         }
