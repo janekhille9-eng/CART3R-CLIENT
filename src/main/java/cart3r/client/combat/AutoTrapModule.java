@@ -48,11 +48,20 @@ public final class AutoTrapModule {
         if (obsidianSlot < 0) return;
 
         BlockPos feet = target.getBlockPos();
-        BlockPos[] placements = {
-                feet.north(), feet.south(), feet.east(), feet.west(),
-                feet.north().up(), feet.south().up(), feet.east().up(), feet.west().up(),
-                feet.up(2)
-        };
+        java.util.List<BlockPos> placements = new java.util.ArrayList<>();
+        // Two full side layers and a 3x3 roof, leaving the target's occupied space clear.
+        for (int y = 0; y <= 1; y++) {
+            for (int x = -1; x <= 1; x++) {
+                for (int z = -1; z <= 1; z++) {
+                    if (Math.abs(x) == 1 || Math.abs(z) == 1) {
+                        placements.add(feet.add(x, y, z));
+                    }
+                }
+            }
+        }
+        for (int x = -1; x <= 1; x++) {
+            for (int z = -1; z <= 1; z++) placements.add(feet.add(x, 2, z));
+        }
 
         for (BlockPos placement : placements) {
             if (!client.world.getBlockState(placement).isReplaceable()) continue;
