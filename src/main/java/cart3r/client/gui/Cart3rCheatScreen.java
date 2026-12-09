@@ -148,21 +148,6 @@ public final class Cart3rCheatScreen extends Screen {
         context.drawTextWithShadow(textRenderer, Text.literal("ACTIVE MODULES"),
                 left + 18, top + 43, PURPLE);
 
-        int mobToggleY = top + 320;
-        if (mouseX >= left + 16 && mouseX <= left + panelWidth() - 16
-                && mouseY >= mobToggleY - 2 && mouseY <= mobToggleY + 18) {
-            KillAuraModule.hostileMobs = !KillAuraModule.hostileMobs;
-            save();
-            return true;
-        }
-        int wallToggleY = top + 344;
-        if (mouseX >= left + 16 && mouseX <= left + panelWidth() - 16
-                && mouseY >= wallToggleY - 2 && mouseY <= wallToggleY + 18) {
-            KillAuraModule.throughWalls = !KillAuraModule.throughWalls;
-            save();
-            return true;
-        }
-
         for (int i = 0; i < MODULES.length; i++) {
             int x = left + 18;
             int y = top + 68 + i * 48;
@@ -241,6 +226,21 @@ public final class Cart3rCheatScreen extends Screen {
         if (mouseX >= left + 18 && mouseX <= left + 112
                 && mouseY >= buttonY - 5 && mouseY <= buttonY + 17) {
             client.setScreen(new Cart3rClickScreen());
+            return true;
+        }
+
+        int mobToggleY = top + 320;
+        if (mouseX >= left + 16 && mouseX <= left + panelWidth() - 16
+                && mouseY >= mobToggleY - 2 && mouseY <= mobToggleY + 18) {
+            KillAuraModule.hostileMobs = !KillAuraModule.hostileMobs;
+            save();
+            return true;
+        }
+        int wallToggleY = top + 344;
+        if (mouseX >= left + 16 && mouseX <= left + panelWidth() - 16
+                && mouseY >= wallToggleY - 2 && mouseY <= wallToggleY + 18) {
+            KillAuraModule.throughWalls = !KillAuraModule.throughWalls;
+            save();
             return true;
         }
 
