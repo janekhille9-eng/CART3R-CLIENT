@@ -275,7 +275,7 @@ public final class Cart3rClickScreen extends Screen {
 
         String aspectHint = fullscreen ? tr("EXIT FULLSCREEN TO CHANGE RATIO", "WYŁĄCZ PEŁNY EKRAN, ABY ZMIENIĆ") : tr("WINDOWED MODE  •  DRAG TO ADJUST", "TRYB OKIENKOWY  •  PRZECIĄGNIJ");
         context.drawTextWithShadow(textRenderer, Text.literal(aspectHint), left + 18, top + 948, MUTED);
-        context.drawTextWithShadow(textRenderer, Text.literal(tr("BUILD 2.0.0", "WERSJA 1.7.0")), left + panelW - 100, top + 948, 0xFF806B94);
+        context.drawTextWithShadow(textRenderer, Text.literal(tr("BUILD 2.0.1", "WERSJA 2.0.1")), left + panelW - 100, top + 948, 0xFF806B94);
         context.getMatrices().pop();
         super.render(context, mouseX, mouseY, delta);
     }
