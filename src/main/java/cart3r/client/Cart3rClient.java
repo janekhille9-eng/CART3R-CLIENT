@@ -3,6 +3,7 @@ package cart3r.client;
 import cart3r.client.gui.Cart3rClickScreen;
 import cart3r.client.gui.HudEditorScreen;
 import cart3r.client.combat.KillAuraModule;
+import cart3r.client.combat.CombatAssistModule;
 import cart3r.client.hud.Cart3rHUD;
 import cart3r.client.hud.CPSCounter;
 import cart3r.client.visuals.ChinaHatRenderer;
@@ -35,6 +36,7 @@ public class Cart3rClient implements ClientModInitializer {
     public void onInitializeClient() {
         Cart3rClickScreen.loadSettings();
         KillAuraModule.register();
+        CombatAssistModule.register();
         SpotifyManager.load();
         Cart3rHUD.register();
         CPSCounter.register();
