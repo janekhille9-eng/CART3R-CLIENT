@@ -2,13 +2,16 @@ package cart3r.client.spotify;
 
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
-import com.sun.net.httpserver.HttpExchange;
-import com.sun.net.httpserver.HttpServer;
 
 import java.awt.Desktop;
 import java.io.IOException;
+import java.io.BufferedReader;
+import java.io.InputStreamReader;
+import java.io.OutputStream;
 import java.net.InetAddress;
 import java.net.InetSocketAddress;
+import java.net.ServerSocket;
+import java.net.Socket;
 import java.net.URI;
 import java.net.URLDecoder;
 import java.net.URLEncoder;
@@ -53,7 +56,7 @@ public final class SpotifyManager {
     private static volatile String artist = "";
     private static volatile String album = "";
     private static volatile boolean playing;
-    private static volatile HttpServer callbackServer;
+    private static volatile ServerSocket callbackServer;
     private static volatile long nextAutomaticRefresh;
 
     private SpotifyManager() {}
@@ -120,11 +123,13 @@ public final class SpotifyManager {
             String challenge = Base64.getUrlEncoder().withoutPadding().encodeToString(
                     MessageDigest.getInstance("SHA-256").digest(verifier.getBytes(StandardCharsets.US_ASCII)));
             String state = randomToken(24);
-            HttpServer server = HttpServer.create(new InetSocketAddress(InetAddress.getByName("127.0.0.1"), 8888), 0);
+            ServerSocket server = new ServerSocket();
+            server.setReuseAddress(true);
+            server.bind(new InetSocketAddress(InetAddress.getByName("127.0.0.1"), 8888));
             callbackServer = server;
-            server.createContext("/callback", exchange -> handleCallback(exchange, state, verifier));
-            server.setExecutor(EXECUTOR);
-            server.start();
+            Thread callbackThread = new Thread(() -> awaitCallback(server, state, verifier), "CART3R-Spotify-OAuth");
+            callbackThread.setDaemon(true);
+            callbackThread.start();
 
             String scope = "user-read-playback-state user-read-currently-playing user-modify-playback-state";
             String auth = "https://accounts.spotify.com/authorize?response_type=code"
@@ -145,30 +150,46 @@ public final class SpotifyManager {
         }
     }
 
-    private static void handleCallback(HttpExchange exchange, String expectedState, String verifier) throws IOException {
-        String query = exchange.getRequestURI().getRawQuery();
-        var values = parseQuery(query == null ? "" : query);
-        String returnedState = values.getOrDefault("state", "");
-        String code = values.getOrDefault("code", "");
-        String error = values.getOrDefault("error", "");
-        String response;
-        if (!expectedState.equals(returnedState)) {
-            response = "CART3R: Spotify login state mismatch. You can close this tab.";
-            status = "Spotify authorization rejected (state mismatch)";
-        } else if (!error.isBlank() || code.isBlank()) {
-            response = "CART3R: Spotify authorization was cancelled. You can close this tab.";
-            status = "Spotify authorization cancelled";
-        } else {
-            response = "CART3R: Spotify connected. You can return to Minecraft!";
-            EXECUTOR.execute(() -> exchangeCode(code, verifier));
+    private static void awaitCallback(ServerSocket server, String expectedState, String verifier) {
+        try (Socket socket = server.accept()) {
+            socket.setSoTimeout(10_000);
+            BufferedReader reader = new BufferedReader(new InputStreamReader(socket.getInputStream(), StandardCharsets.UTF_8));
+            String requestLine = reader.readLine();
+            String header;
+            while ((header = reader.readLine()) != null && !header.isEmpty()) { /* consume HTTP headers */ }
+            String target = requestLine == null ? "/" : requestLine.split(" ", 3)[1];
+            String query = URI.create("http://127.0.0.1" + target).getRawQuery();
+            var values = parseQuery(query == null ? "" : query);
+            String returnedState = values.getOrDefault("state", "");
+            String code = values.getOrDefault("code", "");
+            String error = values.getOrDefault("error", "");
+            String page;
+            boolean authorized = expectedState.equals(returnedState) && error.isBlank() && !code.isBlank();
+            if (!expectedState.equals(returnedState)) {
+                page = "Spotify login state mismatch. Return to Minecraft and try again.";
+                status = "Spotify authorization rejected (state mismatch)";
+            } else if (!error.isBlank() || code.isBlank()) {
+                page = "Spotify authorization was cancelled. Return to Minecraft.";
+                status = "Spotify authorization cancelled";
+            } else {
+                page = "Spotify connected. You can return to Minecraft!";
+                status = "Finishing Spotify connection…";
+            }
+            byte[] body = ("<!doctype html><meta charset=utf-8><title>CART3R Spotify</title>"
+                    + "<body style='background:#090711;color:#eee;font:20px sans-serif;text-align:center;padding:12vh'>"
+                    + "CART3R: " + page + "</body>").getBytes(StandardCharsets.UTF_8);
+            OutputStream output = socket.getOutputStream();
+            String headers = "HTTP/1.1 200 OK\\r\\nContent-Type: text/html; charset=utf-8\\r\\n"
+                    + "Content-Length: " + body.length + "\\r\\nConnection: close\\r\\n\\r\\n";
+            output.write(headers.getBytes(StandardCharsets.US_ASCII));
+            output.write(body);
+            output.flush();
+            if (authorized) EXECUTOR.execute(() -> exchangeCode(code, verifier));
+        } catch (Exception e) {
+            status = "Spotify callback failed: " + safeMessage(e);
+        } finally {
+            closeCallbackServer();
         }
-        byte[] body = ("<!doctype html><meta charset=utf-8><title>CART3R Spotify</title>"
-                + "<body style='background:#090711;color:#eee;font:20px sans-serif;text-align:center;padding:12vh'>"
-                + response + "</body>").getBytes(StandardCharsets.UTF_8);
-        exchange.getResponseHeaders().set("Content-Type", "text/html; charset=utf-8");
-        exchange.sendResponseHeaders(200, body.length);
-        try (var out = exchange.getResponseBody()) { out.write(body); }
-        closeCallbackServer();
     }
 
     private static void exchangeCode(String code, String verifier) {
@@ -332,6 +353,9 @@ public final class SpotifyManager {
         return message == null ? e.getClass().getSimpleName() : message.replaceAll("[\\r\\n]", " ");
     }
     private static synchronized void closeCallbackServer() {
-        if (callbackServer != null) { callbackServer.stop(0); callbackServer = null; }
+        if (callbackServer != null) {
+            try { callbackServer.close(); } catch (IOException ignored) { }
+            callbackServer = null;
+        }
     }
 }
