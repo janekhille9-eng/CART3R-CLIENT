@@ -87,6 +87,9 @@ public final class Cart3rClickScreen extends Screen {
         Cart3rHUD.keysY = readInt(properties, "hud.keysY", Cart3rHUD.keysY);
         Cart3rHUD.armorX = readInt(properties, "hud.armorX", Cart3rHUD.armorX);
         Cart3rHUD.armorY = readInt(properties, "hud.armorY", Cart3rHUD.armorY);
+        Cart3rHUD.mainScale = Math.max(75, Math.min(150, readInt(properties, "hud.mainScale", Cart3rHUD.mainScale)));
+        Cart3rHUD.keysScale = Math.max(75, Math.min(150, readInt(properties, "hud.keysScale", Cart3rHUD.keysScale)));
+        Cart3rHUD.armorScale = Math.max(75, Math.min(150, readInt(properties, "hud.armorScale", Cart3rHUD.armorScale)));
         ChinaHatRenderer.enabled = readBoolean(properties, "visual.chinaHat", ChinaHatRenderer.enabled);
         ChinaHatRenderer.style = Math.max(0, Math.min(5, readInt(properties, "visual.chinaHatStyle", ChinaHatRenderer.style)));
         ChinaHatRenderer.wingsEnabled = readBoolean(properties, "visual.wings", ChinaHatRenderer.wingsEnabled);
@@ -171,6 +174,9 @@ public final class Cart3rClickScreen extends Screen {
         properties.setProperty("hud.keysY", Integer.toString(Cart3rHUD.keysY));
         properties.setProperty("hud.armorX", Integer.toString(Cart3rHUD.armorX));
         properties.setProperty("hud.armorY", Integer.toString(Cart3rHUD.armorY));
+        properties.setProperty("hud.mainScale", Integer.toString(Cart3rHUD.mainScale));
+        properties.setProperty("hud.keysScale", Integer.toString(Cart3rHUD.keysScale));
+        properties.setProperty("hud.armorScale", Integer.toString(Cart3rHUD.armorScale));
         properties.setProperty("visual.chinaHat", Boolean.toString(ChinaHatRenderer.enabled));
         properties.setProperty("visual.chinaHatStyle", Integer.toString(ChinaHatRenderer.style));
         properties.setProperty("visual.wings", Boolean.toString(ChinaHatRenderer.wingsEnabled));
