@@ -61,7 +61,7 @@ public final class Cart3rCheatScreen extends Screen {
                 enabled[3] = Boolean.parseBoolean(properties.getProperty("module.auto_trap", "false"));
                 enabled[4] = Boolean.parseBoolean(properties.getProperty("module.auto_web", "false"));
                 enabled[5] = Boolean.parseBoolean(properties.getProperty("module.auto_totem", "false"));
-                AutoTrapModule.blockMode = Math.max(0, Math.min(3, Integer.parseInt(properties.getProperty("autotrap.block_mode", "0"))));
+                AutoTrapModule.blockMode = parseInt(properties.getProperty("autotrap.block_mode"), 0, 0, 3);
                 KillAuraModule.setReach(parseFloat(properties.getProperty("killaura.reach"), 3.0F, 3.0F, 6.0F));
                 KillAuraModule.hostileMobs = Boolean.parseBoolean(properties.getProperty("killaura.hostile_mobs", "true"));
                 CombatAssistModule.setAimStrength(parseFloat(properties.getProperty("aimassist.strength"), 0.22F, 0.05F, 0.5F));
@@ -109,6 +109,15 @@ public final class Cart3rCheatScreen extends Screen {
             }
         } catch (IOException exception) {
             System.err.println("[CART3R CLIENT] Could not save CHEAT settings: " + exception.getMessage());
+        }
+    }
+
+    private static int parseInt(String value, int fallback, int min, int max) {
+        try {
+            int parsed = Integer.parseInt(value);
+            return Math.max(min, Math.min(max, parsed));
+        } catch (RuntimeException ignored) {
+            return fallback;
         }
     }
 
