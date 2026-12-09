@@ -54,7 +54,7 @@ public final class PlayerListVisuals {
             String name = entry.getDisplayName() == null
                     ? entry.getProfile().getName()
                     : entry.getDisplayName().getString();
-            boolean friend = FriendsManager.isFriend(client.world == null ? null : client.world.getPlayerByUuid(entry.getProfile().getId()));
+            boolean friend = FriendsManager.isFriend(entry.getProfile().getId());
             name = client.textRenderer.trimToWidth((friend ? "✦ " : "") + name, 164);
             int nameColor = friend ? 0xFF8FE0B2
                     : client.player.getUuid().equals(entry.getProfile().getId()) ? 0xFFE0C4FF : TEXT;
