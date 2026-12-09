@@ -6,11 +6,11 @@
   "key.cart3r.toggle_keystrokes": "Przełącz HUD klawiszy",
   "key.cart3r.hud_editor": "Otwórz edytor układu HUD",
   "key.cart3r.toggle_wings": "Przełącz skrzydła kosmetyczne",
-  "key.cart3r.spotify": "Otwórz odtwarzacz Spotify CART3R"
-,
+  "key.cart3r.spotify": "Otwórz odtwarzacz Spotify CART3R",
   "key.cart3r.kill_aura": "Przełącz Kill Aura",
   "key.cart3r.auto_trap": "Przełącz Auto Trap",
   "key.cart3r.auto_web": "Przełącz Auto Web",
   "key.cart3r.aim_assist": "Przełącz Aim Assist",
-  "key.cart3r.trigger_bot": "Przełącz Trigger Bot"
+  "key.cart3r.trigger_bot": "Przełącz Trigger Bot",
+  "key.cart3r.fake_lag_sim": "Przełącz wizualny symulator Fake Lag"
 }
