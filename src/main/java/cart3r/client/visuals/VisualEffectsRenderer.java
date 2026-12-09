@@ -141,6 +141,7 @@ public final class VisualEffectsRenderer {
         if (!trailsEnabled && !speedEnabled && !damageEnabled && !circleEnabled
                 && !jumpEnabled && !landingEnabled && PARTICLES.isEmpty()) return;
         Vec3d camera = context.camera().getPos();
+        float tickDelta = context.tickCounter().getTickDelta(false);
         MatrixStack matrices = context.matrixStack();
         VertexConsumer out = context.consumers().getBuffer(RenderLayer.getDebugQuads());
         // Drive cosmetic rotations from frame time rather than the 20 TPS world clock.
@@ -150,22 +151,32 @@ public final class VisualEffectsRenderer {
             if (player.isInvisible() || player.isSpectator() || player.squaredDistanceTo(camera) > 48 * 48) continue;
             Track track = TRACKS.get(player.getUuid());
             if (track == null) continue;
+            Vec3d renderPos = player.getLerpedPos(tickDelta);
             matrices.push();
-            matrices.translate(player.getX() - camera.x, player.getY() - camera.y, player.getZ() - camera.z);
+            matrices.translate(renderPos.x - camera.x, renderPos.y - camera.y, renderPos.z - camera.z);
             Matrix4f matrix = matrices.peek().getPositionMatrix();
             double phase = renderSeconds * (animationSpeed / 55.0) + player.getId() * 0.53;
             double intensity = effectIntensity / 100.0;
 
-            if (trailsEnabled) drawTrail(out, matrix, track.positions, player.getPos(), intensity, trailStyle, phase);
+            if (trailsEnabled) drawTrail(out, matrix, track.positions, renderPos, intensity, trailStyle, phase);
             if (circleEnabled) {
                 double radius = 0.42 + circleSize / 100.0 * 0.55;
-                drawRing(out, matrix, radius, 0.045, phase, 160, 105, 235, (int)(210 * intensity), 1.0);
+                // Layered halos give the ground marker depth without filling it as a disc.
+                drawRing(out, matrix, radius * 1.10, 0.042, -phase * 0.55,
+                        111, 73, 176, (int)(72 * intensity), 1.35);
+                drawRing(out, matrix, radius, 0.045, phase,
+                        178, 126, 255, (int)(225 * intensity), 1.25);
+                drawRing(out, matrix, radius * 0.72, 0.048, -phase * 0.72,
+                        218, 183, 255, (int)(95 * intensity), 0.85);
             }
             double speed = player.getVelocity().horizontalLength();
             if (speedEnabled && speed > 0.035) {
                 double pulse = 0.85 + Math.sin(phase * 2.2) * 0.12;
-                drawRing(out, matrix, 0.48 * pulse, 0.22, -phase, 190, 125, 255,
-                        (int)(125 * Math.min(1.0, speed * 5.0) * intensity), 0.45);
+                int speedAlpha = (int)(155 * Math.min(1.0, speed * 5.0) * intensity);
+                drawRing(out, matrix, 0.48 * pulse, 0.20, -phase, 190, 125, 255,
+                        speedAlpha, 0.75);
+                drawRing(out, matrix, 0.61 * pulse, 0.13, phase * 0.7,
+                        130, 91, 220, speedAlpha / 2, 0.55);
                 drawSpeedStreaks(out, matrix, phase, speed, intensity);
             }
             if (jumpEnabled && track.jumpTicks > 0) {

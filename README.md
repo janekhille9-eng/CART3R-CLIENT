@@ -7,8 +7,8 @@ A client-side Fabric mod for **Minecraft Java 1.21.4**.
 - Dark CART3R HUD with FPS, coordinates, server ping and WASD keystrokes; FPS and latency use at-a-glance status colors.
 - Left/right CPS counters with a rolling one-second window.
 - Armor HUD with item icons, durability bars, percentages and low-durability warnings.
-- Client-side China Hat cosmetic with smoothly animated movement ribbons (64-block render range); choose CLASSIC, WIDE or PRISM hat geometry in the Click GUI.
-- Click GUI with grouped glass panels, responsive hover feedback, slider highlighting and persistent module settings.
+- Client-side China Hat cosmetic with interpolated movement positioning and smoothly animated ribbons (64-block render range); choose CLASSIC, WIDE or PRISM hat geometry in the Click GUI.
+- Click GUI with grouped glass panels, responsive hover feedback, slider highlighting, resolution-safe scaling and persistent module settings.
 - Draggable aspect-ratio slider from 21:9 through 16:9 to 4:3; resizes the game window in windowed mode. HUD toggles, visual toggles and the selected ratio are saved in `config/cart3r-client.properties` and loaded on startup.
 - English and Polish keybinding labels are included; the in-menu language switch controls the HUD and Click GUI text.
 - Client-side only; no server-side installation is required.
@@ -54,10 +54,10 @@ The GitHub Actions workflow builds the mod with Java 21 and Gradle 8.11.1 on pus
 Client-side hit feedback with selectable POP, PLING, CHIME, SLIME, and CLICK sounds. Configure the effect and sound style in the CART3R Click GUI. This is cosmetic only and does not change combat mechanics.
 
 
-## CART3R Visual & Combat Suite 2.3.0
+## CART3R Visual & Combat Suite 2.3.1
 
 - Player Trails: fading purple movement ribbons that smoothly disappear after movement stops; choose RIBBON, PULSE or DASH rendering styles in the Click GUI.
-- Speed Effect: animated speed ring and motion streaks.
+- Speed Effect: layered animated speed rings and motion streaks.
 - Damage Effect: hit flash and floating particles when player health decreases.
 - Circle Effect: rotating ring beneath players.
 - Jump and Landing Effects: expanding rings and particle bursts.

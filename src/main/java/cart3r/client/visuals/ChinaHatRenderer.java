@@ -41,6 +41,7 @@ public final class ChinaHatRenderer {
 
         Vec3d camera = context.camera().getPos();
         VertexConsumer vertices = consumers.getBuffer(RenderLayer.getDebugQuads());
+        float tickDelta = context.tickCounter().getTickDelta(false);
         double animationPhase = System.nanoTime() / 1_000_000_000.0 * 2.5;
 
         for (PlayerEntity player : client.world.getPlayers()) {
@@ -48,10 +49,12 @@ public final class ChinaHatRenderer {
             if (player.squaredDistanceTo(camera) > 64.0 * 64.0) continue;
 
             matrices.push();
+            // Interpolate between simulation ticks to prevent visible snapping while moving.
+            Vec3d renderPos = player.getLerpedPos(tickDelta);
             matrices.translate(
-                    player.getX() - camera.x,
-                    player.getY() + player.getHeight() + 0.12 - camera.y,
-                    player.getZ() - camera.z
+                    renderPos.x - camera.x,
+                    renderPos.y + player.getHeight() + 0.12 - camera.y,
+                    renderPos.z - camera.z
             );
             drawHat(vertices, matrices);
 
@@ -60,9 +63,10 @@ public final class ChinaHatRenderer {
             // swoosh flicker at ordinary frame rates.
             Vec3d movement = player.getVelocity();
             double horizontalSpeed = Math.sqrt(movement.x * movement.x + movement.z * movement.z);
-            if (horizontalSpeed > 0.0025) {
+            if (horizontalSpeed > 0.012) {
                 drawMovementSwoosh(vertices, matrices, movement, horizontalSpeed,
-                        animationPhase + player.getId() * 0.37);
+                        animationPhase + player.getId() * 0.37,
+                        style == 1 ? 0.29 : style == 2 ? 0.68 : CONE_HEIGHT);
             }
             matrices.pop();
         }
@@ -115,7 +119,7 @@ public final class ChinaHatRenderer {
     public static void nextStyle() { style = (style + 1) % 3; }
 
     private static void drawMovementSwoosh(VertexConsumer out, MatrixStack matrices,
-                                           Vec3d movement, double speed, double phase) {
+                                           Vec3d movement, double speed, double phase, double hatHeight) {
         Matrix4f matrix = matrices.peek().getPositionMatrix();
         double dirX = -movement.x / Math.sqrt(movement.x * movement.x + movement.z * movement.z);
         double dirZ = -movement.z / Math.sqrt(movement.x * movement.x + movement.z * movement.z);
@@ -124,7 +128,7 @@ public final class ChinaHatRenderer {
         double intensity = Math.min(1.0, speed / 0.12);
         double pulse = 0.88 + 0.12 * Math.sin(phase);
         double length = (0.48 + intensity * 0.28) * pulse;
-        double baseY = CONE_HEIGHT + 0.13;
+        double baseY = hatHeight + 0.13;
 
         for (int ribbon = 0; ribbon < 3; ribbon++) {
             double sideOffset = (ribbon - 1) * 0.105;
