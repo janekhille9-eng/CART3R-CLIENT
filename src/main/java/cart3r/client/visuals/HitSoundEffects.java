@@ -1,0 +1,49 @@
+package cart3r.client.visuals;
+
+import net.fabricmc.fabric.api.event.player.AttackEntityCallback;
+import net.minecraft.client.MinecraftClient;
+import net.minecraft.sound.SoundCategory;
+import net.minecraft.sound.SoundEvent;
+import net.minecraft.sound.SoundEvents;
+import net.minecraft.util.ActionResult;
+
+/**
+ * Client-only hit feedback. This reacts to an entity attack input and never
+ * changes damage, cooldowns, reach, or any server-side combat behavior.
+ */
+public final class HitSoundEffects {
+    public static final String[] STYLES = {"POP", "PLING", "CHIME", "SLIME", "CLICK"};
+    public static boolean enabled = true;
+    public static int soundStyle = 0;
+
+    private static final SoundEvent[] SOUNDS = {
+            SoundEvents.ENTITY_EXPERIENCE_ORB_PICKUP,
+            SoundEvents.BLOCK_NOTE_BLOCK_PLING,
+            SoundEvents.BLOCK_AMETHYST_BLOCK_CHIME,
+            SoundEvents.BLOCK_SLIME_BLOCK_HIT,
+            SoundEvents.BLOCK_WOODEN_BUTTON_CLICK_ON
+    };
+
+    private HitSoundEffects() {}
+
+    public static void register() {
+        AttackEntityCallback.EVENT.register((player, world, hand, target, hitResult) -> {
+            MinecraftClient client = MinecraftClient.getInstance();
+            if (enabled && world.isClient && player == client.player && client.world != null) {
+                int style = Math.max(0, Math.min(SOUNDS.length - 1, soundStyle));
+                float pitch = style == 0 ? 1.65f : style == 1 ? 1.25f : style == 2 ? 1.0f : style == 3 ? 0.9f : 1.45f;
+                client.world.playSound(player, player.getX(), player.getY(), player.getZ(),
+                        SOUNDS[style], SoundCategory.PLAYERS, 0.8f, pitch);
+            }
+            return ActionResult.PASS;
+        });
+    }
+
+    public static void nextStyle() {
+        soundStyle = (soundStyle + 1) % STYLES.length;
+    }
+
+    public static String getStyleName() {
+        return STYLES[Math.max(0, Math.min(STYLES.length - 1, soundStyle))];
+    }
+}
