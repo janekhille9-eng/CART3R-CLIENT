@@ -2,23 +2,17 @@ package cart3r.client.mixin;
 
 import cart3r.client.visuals.HandShader;
 import cart3r.client.visuals.SwordAnimations;
-import net.minecraft.client.network.AbstractClientPlayerEntity;
-import net.minecraft.client.util.math.MatrixStack;
-import net.minecraft.item.ItemStack;
-import net.minecraft.item.SwordItem;
-import net.minecraft.util.Hand;
-import net.minecraft.util.math.RotationAxis;
 import net.minecraft.client.render.VertexConsumerProvider;
 import net.minecraft.client.render.item.HeldItemRenderer;
+import net.minecraft.item.ItemStack;
+import net.minecraft.item.SwordItem;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.ModifyVariable;
-import org.spongepowered.asm.mixin.injection.Inject;
-import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 /**
- * Optional first-person cosmetic hooks. Keep the vanilla arm renderer intact:
- * cancelling renderArm can break custom launchers that replace held-item rendering.
+ * Optional first-person cosmetic hooks. Sword timing is adjusted through the
+ * vanilla swing path only; no extra matrix transform can rotate the arm/camera.
  */
 @Mixin(HeldItemRenderer.class)
 public abstract class HeldItemRendererMixin {
@@ -27,39 +21,11 @@ public abstract class HeldItemRendererMixin {
         return HandShader.enabled ? HandShader.tintProvider(original) : original;
     }
 
-    @Inject(method = "renderFirstPersonItem", at = @At("HEAD"), require = 0)
-    private void cart3r$rollSword(AbstractClientPlayerEntity player, float tickProgress, float pitch,
-            Hand hand, float swingProgress, ItemStack stack, float equipProgress,
-            MatrixStack matrices, VertexConsumerProvider consumers, int light, CallbackInfo ci) {
-        if (!SwordAnimations.enabled || !(stack.getItem() instanceof SwordItem) || SwordAnimations.style < 5) return;
-
-        float degrees = SwordAnimations.rotationDegrees(swingProgress);
-        if (Math.abs(degrees) < 0.01f) return;
-
-        matrices.push();
-        matrices.translate(0.48f, -0.34f, 0.0f);
-        switch (SwordAnimations.rotationAxis()) {
-            case 1 -> matrices.multiply(RotationAxis.POSITIVE_X.rotationDegrees(degrees));
-            case 2 -> matrices.multiply(RotationAxis.POSITIVE_Y.rotationDegrees(degrees));
-            default -> matrices.multiply(RotationAxis.POSITIVE_Z.rotationDegrees(degrees));
-        }
-        matrices.translate(-0.48f, 0.34f, 0.0f);
-    }
-
-    @Inject(method = "renderFirstPersonItem", at = @At("RETURN"), require = 0)
-    private void cart3r$restoreSwordMatrix(AbstractClientPlayerEntity player, float tickProgress, float pitch,
-            Hand hand, float swingProgress, ItemStack stack, float equipProgress,
-            MatrixStack matrices, VertexConsumerProvider consumers, int light, CallbackInfo ci) {
-        if (SwordAnimations.enabled && stack.getItem() instanceof SwordItem && SwordAnimations.style >= 5
-                && Math.abs(SwordAnimations.rotationDegrees(swingProgress)) >= 0.01f) {
-            matrices.pop();
-        }
-    }
-
     @ModifyVariable(method = "renderFirstPersonItem", at = @At("HEAD"), argsOnly = true, ordinal = 2, require = 0)
-    private float cart3r$animateSwordSwing(float original, AbstractClientPlayerEntity player,
-            float tickProgress, float pitch, Hand hand, float swingProgress, ItemStack stack,
-            float equipProgress, MatrixStack matrices, VertexConsumerProvider consumers, int light) {
+    private float cart3r$animateSwordSwing(float original, net.minecraft.client.network.AbstractClientPlayerEntity player,
+            float tickProgress, float pitch, net.minecraft.util.Hand hand, float swingProgress, ItemStack stack,
+            float equipProgress, net.minecraft.client.util.math.MatrixStack matrices,
+            VertexConsumerProvider consumers, int light) {
         return stack.getItem() instanceof SwordItem ? SwordAnimations.transform(original) : original;
     }
 }
