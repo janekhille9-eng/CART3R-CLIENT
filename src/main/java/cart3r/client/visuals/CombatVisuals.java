@@ -81,14 +81,15 @@ public final class CombatVisuals {
         context.fill(x + 3, y, x + width - 3, y + 2, PURPLE);
         context.fill(x + 3, y + 46, x + width - 3, y + 48, 0xFF49305F);
 
-        String name = living.getDisplayName().getString();
+        boolean friendTarget = living instanceof PlayerEntity playerTarget && FriendsManager.isFriend(playerTarget);
+        String name = (friendTarget ? "✦ " : "") + living.getDisplayName().getString();
         context.drawTextWithShadow(client.textRenderer,
-                Text.literal(client.textRenderer.trimToWidth(name, width - 18)), x + 9, y + 7, 0xFFF5F0FF);
+                Text.literal(client.textRenderer.trimToWidth(name, width - 18)), x + 9, y + 7, friendTarget ? 0xFF8FE0B2 : 0xFFF5F0FF);
         float max = Math.max(1.0f, living.getMaxHealth());
         float health = Math.max(0.0f, Math.min(max, living.getHealth()));
         int barX = x + 9, barY = y + 24, barW = width - 18;
         context.fill(barX, barY, barX + barW, barY + 6, 0xFF302638);
-        context.fill(barX, barY, barX + Math.round(barW * health / max), barY + 6, PURPLE);
+        context.fill(barX, barY, barX + Math.round(barW * health / max), barY + 6, friendTarget ? 0xFF63D6A0 : PURPLE);
         String hp = String.format(java.util.Locale.ROOT, "%.1f / %.1f HP", health, max);
         context.drawTextWithShadow(client.textRenderer, Text.literal(hp), x + 9, y + 34, 0xFFD8B8FF);
         context.drawTextWithShadow(client.textRenderer,
@@ -186,7 +187,9 @@ public final class CombatVisuals {
         Box box = worldBox.expand(0.055).offset(-camera.x, -camera.y, -camera.z);
         if (targetHighlightEnabled) {
             VertexConsumer lines = context.consumers().getBuffer(RenderLayer.getLines());
-            VertexRendering.drawBox(context.matrixStack(), lines, box, 0.72f, 0.43f, 1.0f, 0.72f);
+            boolean friend = entity instanceof PlayerEntity playerTarget && FriendsManager.isFriend(playerTarget);
+            VertexRendering.drawBox(context.matrixStack(), lines, box,
+                    friend ? 0.35f : 0.72f, friend ? 1.0f : 0.43f, friend ? 0.68f : 1.0f, 0.82f);
         }
         if (targetRenderEnabled) drawTargetAura(context, worldBox, camera);
     }
