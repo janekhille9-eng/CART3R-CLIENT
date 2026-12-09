@@ -2,7 +2,6 @@ package cart3r.client.visuals;
 
 import net.minecraft.client.render.VertexConsumer;
 import net.minecraft.client.render.VertexConsumerProvider;
-import net.minecraft.client.render.RenderLayer;
 
 /** Client-side lavender tint applied only to the first-person arm model. */
 public final class HandShader {
