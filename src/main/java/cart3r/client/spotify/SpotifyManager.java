@@ -26,7 +26,6 @@ import java.security.SecureRandom;
 import java.time.Duration;
 import java.util.Base64;
 import java.util.Properties;
-import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 
@@ -179,8 +178,8 @@ public final class SpotifyManager {
                     + "<body style='background:#090711;color:#eee;font:20px sans-serif;text-align:center;padding:12vh'>"
                     + "CART3R: " + page + "</body>").getBytes(StandardCharsets.UTF_8);
             OutputStream output = socket.getOutputStream();
-            String headers = "HTTP/1.1 200 OK\\r\\nContent-Type: text/html; charset=utf-8\\r\\n"
-                    + "Content-Length: " + body.length + "\\r\\nConnection: close\\r\\n\\r\\n";
+            String headers = "HTTP/1.1 200 OK\r\nContent-Type: text/html; charset=utf-8\r\n"
+                    + "Content-Length: " + body.length + "\r\nConnection: close\r\n\r\n";
             output.write(headers.getBytes(StandardCharsets.US_ASCII));
             output.write(body);
             output.flush();
@@ -350,7 +349,7 @@ public final class SpotifyManager {
     }
     private static String safeMessage(Exception e) {
         String message = e.getMessage();
-        return message == null ? e.getClass().getSimpleName() : message.replaceAll("[\\r\\n]", " ");
+        return message == null ? e.getClass().getSimpleName() : message.replaceAll("[\r\n]", " ");
     }
     private static synchronized void closeCallbackServer() {
         if (callbackServer != null) {
