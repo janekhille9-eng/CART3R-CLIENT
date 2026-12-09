@@ -331,10 +331,10 @@ public final class CinematicMenuScreen extends Screen {
     private List<String> modulesForTab() {
         return switch (selectedTab) {
             case 0 -> List.of("trails", "speed", "jump", "landing", "circle", "ambient", "jumpStyle", "jumpBright", "wings", "trailStyle", "wingStyle");
-            case 1 -> List.of("targetAura", "mobAura", "targetHighlight", "friendTarget", "betterGlow", "killEffect", "pearl", "block", "hitSound", "soundStyle", "sword", "swordStyle");
+            case 1 -> List.of("targetAura", "mobAura", "aimAssist", "triggerBot", "autoTotem", "autoCrystal", "autoArmor", "targetHighlight", "friendTarget", "betterGlow", "killEffect", "pearl", "block", "hitSound", "soundStyle", "sword", "swordStyle");
             case 2 -> List.of("hat", "hatStyle", "hatColor", "crosshair", "playerList", "handShader", "wingStyle", "sky");
             case 3 -> List.of("hud", "coordinates", "keystrokes", "ping", "cps", "armor", "mainScale", "keysScale", "armorScale", "hudEditor");
-            default -> List.of("targetAura", "mobAura", "targetHighlight", "betterGlow", "pearl", "block", "friendTarget", "killEffect", "sword", "wings", "trails", "speed");
+            default -> List.of("targetAura", "mobAura", "aimAssist", "triggerBot", "autoTotem", "autoCrystal", "autoArmor", "targetHighlight", "betterGlow", "pearl", "block", "friendTarget", "killEffect", "sword", "wings", "trails", "speed");
         };
     }
 
@@ -343,7 +343,8 @@ public final class CinematicMenuScreen extends Screen {
             case "trails" -> "Player Trails"; case "speed" -> "Velocity Aura"; case "jump" -> "Jump Rings";
             case "landing" -> "Landing Burst"; case "circle" -> "Ground Circles"; case "ambient" -> "Ambient Particles"; case "wings" -> "Animated Wings";
             case "trailStyle" -> "Trail Style"; case "jumpStyle" -> "Jump Ring Style"; case "jumpBright" -> "Jump Brightness"; case "wingStyle" -> "Wing Style";
-            case "targetAura" -> "Target Aura"; case "mobAura" -> "Hostile Mob KillAura"; case "targetHighlight" -> "Target Outline"; case "friendTarget" -> "Friend Target"; case "betterGlow" -> "Better Glow"; case "killEffect" -> "Kill Effect";
+            case "targetAura" -> "Target Aura"; case "mobAura" -> "Hostile Mob KillAura";
+            case "aimAssist" -> "Aim Assist"; case "triggerBot" -> "Trigger Bot"; case "autoTotem" -> "Automatic Totem"; case "autoCrystal" -> "Auto Crystal"; case "autoArmor" -> "Auto Armor"; case "targetHighlight" -> "Target Outline"; case "friendTarget" -> "Friend Target"; case "betterGlow" -> "Better Glow"; case "killEffect" -> "Kill Effect";
             case "pearl" -> "Pearl Trail"; case "block" -> "Block ESP"; case "hitSound" -> "Hit Sounds";
             case "soundStyle" -> "Sound Profile"; case "sword" -> "Sword Animations"; case "swordStyle" -> "Sword Style";
             case "hat" -> "China Hat"; case "hatStyle" -> "Hat Shape"; case "hatColor" -> "Cosmetic Palette";
@@ -358,6 +359,11 @@ public final class CinematicMenuScreen extends Screen {
         return switch (id) {
             case "targetAura" -> "Orbit aura or floating Crystalis shards around target";
             case "mobAura" -> "Automatically attacks hostile mobs only within 4.25 blocks";
+            case "aimAssist" -> "Smooth camera assistance; right-click cycles strength";
+            case "triggerBot" -> "Attacks the living entity under your crosshair";
+            case "autoTotem" -> "Moves a totem into the offhand when available";
+            case "autoCrystal" -> "Crystal placement automation (not active yet)";
+            case "autoArmor" -> "Automatic armor management (not active yet)";
             case "killEffect" -> "Totem-like particle burst when your tracked target dies";
             case "friendTarget" -> "Mark the player under your crosshair as a local friend";
             case "betterGlow" -> "Bright double outline for glowing entities";
@@ -384,6 +390,8 @@ public final class CinematicMenuScreen extends Screen {
         return switch (id) {
             case "trailStyle" -> VisualEffectsRenderer.getTrailStyleName();
             case "targetAura" -> CombatVisuals.getTargetStyleName();
+            case "aimAssist" -> CombatVisuals.aimAssistStrength + "% power";
+            case "triggerBot" -> CombatVisuals.triggerReach + " block reach";
             case "jumpStyle" -> VisualEffectsRenderer.getJumpStyleName();
             case "jumpBright" -> VisualEffectsRenderer.jumpBrightness + "%";
             case "wingStyle" -> ChinaHatRenderer.getWingStyleName();
@@ -412,6 +420,8 @@ public final class CinematicMenuScreen extends Screen {
             case "wings" -> ChinaHatRenderer.wingsEnabled;
             case "targetAura" -> CombatVisuals.targetRenderEnabled;
             case "mobAura" -> CombatVisuals.hostileMobAuraEnabled;
+            case "aimAssist" -> CombatVisuals.aimAssistEnabled; case "triggerBot" -> CombatVisuals.triggerBotEnabled;
+            case "autoTotem" -> CombatVisuals.autoTotemEnabled; case "autoCrystal" -> CombatVisuals.autoCrystalEnabled; case "autoArmor" -> CombatVisuals.autoArmorEnabled;
             case "targetHighlight" -> CombatVisuals.targetHighlightEnabled;
             case "killEffect" -> CombatVisuals.killEffectEnabled;
             case "friendTarget" -> FriendsManager.isCurrentTargetFriend();
@@ -443,6 +453,7 @@ public final class CinematicMenuScreen extends Screen {
             switch (id) {
                 case "trailStyle" -> VisualEffectsRenderer.nextTrailStyle();
                 case "targetAura" -> CombatVisuals.nextTargetStyle();
+                case "aimAssist" -> CombatVisuals.aimAssistStrength = CombatVisuals.aimAssistStrength >= 100 ? 10 : CombatVisuals.aimAssistStrength + 10;
                 case "jumpStyle" -> VisualEffectsRenderer.nextJumpStyle();
                 case "jumpBright" -> VisualEffectsRenderer.nextJumpBrightness();
                 case "wingStyle" -> ChinaHatRenderer.nextWingStyle();
@@ -469,6 +480,11 @@ public final class CinematicMenuScreen extends Screen {
                 case "wings" -> ChinaHatRenderer.wingsEnabled = !ChinaHatRenderer.wingsEnabled;
                 case "targetAura" -> CombatVisuals.targetRenderEnabled = !CombatVisuals.targetRenderEnabled;
                 case "mobAura" -> CombatVisuals.hostileMobAuraEnabled = !CombatVisuals.hostileMobAuraEnabled;
+                case "aimAssist" -> CombatVisuals.aimAssistEnabled = !CombatVisuals.aimAssistEnabled;
+                case "triggerBot" -> CombatVisuals.triggerBotEnabled = !CombatVisuals.triggerBotEnabled;
+                case "autoTotem" -> CombatVisuals.autoTotemEnabled = !CombatVisuals.autoTotemEnabled;
+                case "autoCrystal" -> CombatVisuals.autoCrystalEnabled = !CombatVisuals.autoCrystalEnabled;
+                case "autoArmor" -> CombatVisuals.autoArmorEnabled = !CombatVisuals.autoArmorEnabled;
                 case "targetHighlight" -> CombatVisuals.targetHighlightEnabled = !CombatVisuals.targetHighlightEnabled;
                 case "killEffect" -> CombatVisuals.killEffectEnabled = !CombatVisuals.killEffectEnabled;
                 case "friendTarget" -> FriendsManager.toggleCurrentTarget();
