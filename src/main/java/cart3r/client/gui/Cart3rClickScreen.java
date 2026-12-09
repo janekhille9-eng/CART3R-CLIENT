@@ -27,11 +27,11 @@ import java.nio.file.AtomicMoveNotSupportedException;
 import java.util.Properties;
 
 public final class Cart3rClickScreen extends Screen {
-    private static final int PURPLE = 0xFF9B62D5;
-    private static final int TEXT = 0xFFF5F0FF;
-    private static final int MUTED = 0xFFB9AFC5;
-    private static final int PANEL = 0x970D0A18;
-    private static final int EDGE = 0xFF49305F;
+    private static final int PURPLE = 0xFF555D68;
+    private static final int TEXT = 0xFF20252B;
+    private static final int MUTED = 0xFF66717C;
+    private static final int PANEL = 0xF5FFFFFF;
+    private static final int EDGE = 0xFFD9DEE5;
     private static final float MIN_ASPECT = 4.0f / 3.0f;
     private static final float MAX_ASPECT = 21.0f / 9.0f;
     private static float aspectRatio = 16.0f / 9.0f;
@@ -212,7 +212,7 @@ public final class Cart3rClickScreen extends Screen {
         double[] menuMouse = toMenuCoordinates(mouseX, mouseY);
         renderMouseX = (int) menuMouse[0];
         renderMouseY = (int) menuMouse[1];
-        context.fill(0, 0, width, height, 0xB9000000);
+        context.fill(0, 0, width, height, 0xDDEEF1F5);\n        drawSakuraBackdrop(context, System.currentTimeMillis());
 
         // Subtle animated starfield: deterministic positions avoid per-frame
         // allocations while slow drift and twinkle keep the menu feeling alive.
@@ -223,7 +223,7 @@ public final class Cart3rClickScreen extends Screen {
             int size = (i % 9 == 0) ? 2 : 1;
             double pulse = (Math.sin(animationTime / 420.0 + i * 1.7) + 1.0) * 0.5;
             int alpha = 55 + (int) (105 * pulse);
-            int rgb = i % 4 == 0 ? 0x7D58A8 : 0x7F6A99;
+            int rgb = i % 4 == 0 ? 0xE7A8BD : 0xD8AFC0;
             context.fill(sx, sy, sx + size, sy + size, (alpha << 24) | rgb);
         }
 
@@ -247,10 +247,10 @@ public final class Cart3rClickScreen extends Screen {
         context.fill(left, top + 5, left + 1, top + panelH - 5, EDGE);
         context.fill(left + panelW - 1, top + 5, left + panelW, top + panelH - 5, EDGE);
 
-        context.drawTextWithShadow(textRenderer, Text.literal("CART3R CLIENT"), left + 18, top + 17, 0xFFD4B2FF);
-        drawGlassCard(context, left + 252, top + 39, 58, 17, 0x4A7D58A8);
+        context.drawTextWithShadow(textRenderer, Text.literal("CART3R CLIENT"), left + 18, top + 17, 0xFF414B56);
+        drawGlassCard(context, left + 252, top + 39, 58, 17, 0xFFE9EDF2);
         drawGlassCard(context, left + 314, top + 39, 58, 17, 0x4A7D58A8);
-        context.drawCenteredTextWithShadow(textRenderer, Text.literal("HUD ↗"), left + 281, top + 44, 0xFFE7D7FF);
+        context.drawCenteredTextWithShadow(textRenderer, Text.literal("HUD ↗"), left + 281, top + 44, 0xFF414B56);
         context.drawCenteredTextWithShadow(textRenderer, Text.literal("CHEAT ↗"), left + 343, top + 44, 0xFFE7D7FF);
         context.drawTextWithShadow(textRenderer, Text.literal("COSMIC GLASS  •  1.21.4"), left + 18, top + 32, MUTED);
         context.drawTextWithShadow(textRenderer, Text.literal(polishLanguage ? "JĘZYK: PL" : "LANG: EN"),
@@ -259,8 +259,8 @@ public final class Cart3rClickScreen extends Screen {
         context.fill(left + 18, top + 51, left + panelW - 18, top + 52, EDGE);
 
         // Layered glass cards visually separate the module groups without changing click coordinates.
-        drawGlassCard(context, left + 12, top + 60, panelW - 24, 190, 0x321C1428);
-        drawGlassCard(context, left + 12, top + 252, panelW - 24, 378, 0x28160F20);
+        drawGlassCard(context, left + 12, top + 60, panelW - 24, 190, 0xF5FFFFFF);
+        drawGlassCard(context, left + 12, top + 252, panelW - 24, 378, 0xF3FFFFFF);
         drawGlassCard(context, left + 12, top + 632, panelW - 24, 258, 0x321C1428);
 
         context.drawTextWithShadow(textRenderer, Text.literal(tr("HUD MODULES", "MODUŁY HUD")), left + 18, top + 66, PURPLE);
@@ -273,7 +273,7 @@ public final class Cart3rClickScreen extends Screen {
 
         context.drawTextWithShadow(textRenderer, Text.literal(tr("VISUALS", "WIZUALNE")), left + 18, top + 256, PURPLE);
         drawOption(context, left + 18, top + 276, tr("China Hat", "Chiński kapelusz"), ChinaHatRenderer.enabled);
-        context.drawTextWithShadow(textRenderer, Text.literal(ChinaHatRenderer.getStyleName() + "  •  " + ChinaHatRenderer.getWingStyleName()), left + 222, top + 278, 0xFFD8B8FF);
+        context.drawTextWithShadow(textRenderer, Text.literal(ChinaHatRenderer.getStyleName() + "  •  " + ChinaHatRenderer.getWingStyleName()), left + 222, top + 278, 0xFF687583);
         drawOption(context, left + 18, top + 302, tr("Player Trails", "Smugi gracza"), VisualEffectsRenderer.trailsEnabled);
         context.drawTextWithShadow(textRenderer, Text.literal(VisualEffectsRenderer.getTrailStyleName()), left + 222, top + 304, 0xFFD8B8FF);
         drawOption(context, left + 18, top + 328, tr("Speed Effect", "Efekt prędkości"), VisualEffectsRenderer.speedEnabled);
@@ -307,7 +307,7 @@ public final class Cart3rClickScreen extends Screen {
         boolean fullscreen = MinecraftClient.getInstance().getWindow().isFullscreen();
         int knobX = trackLeft + Math.round((MAX_ASPECT - aspectRatio) / (MAX_ASPECT - MIN_ASPECT) * (trackRight - trackLeft));
         int sliderColor = fullscreen ? 0xFF51475A : PURPLE;
-        context.fill(trackLeft, trackY, trackRight, trackY + 4, 0xFF302638);
+        context.fill(trackLeft, trackY, trackRight, trackY + 4, 0xFFE3E7EC);
         context.fill(trackLeft, trackY, knobX, trackY + 4, sliderColor);
         context.fill(knobX - 4, trackY - 4, knobX + 5, trackY + 8, fullscreen ? 0xFF81758B : 0xFFD8B8FF);
         context.drawTextWithShadow(textRenderer, Text.literal("21:9"), trackLeft, top + 926, MUTED);
@@ -319,10 +319,36 @@ public final class Cart3rClickScreen extends Screen {
         context.getMatrices().pop();
     }
 
-    private void drawVisualSlider(DrawContext context, int left, int y, String label, int value) {
+
+    /** Animated sakura branches and drifting petals around the white menu. */
+    private void drawSakuraBackdrop(DrawContext context, long now) {
+        for (int side : new int[]{-1, 1}) {
+            int baseX = side < 0 ? 8 : width - 18;
+            int baseY = height - 12;
+            for (int branch = 0; branch < 4; branch++) {
+                int bx = baseX + side * branch * 9;
+                int by = baseY - branch * 76;
+                context.fill(bx, by - 2, bx + 3, by + 3, 0xFF8A756D);
+                for (int petal = 0; petal < 7; petal++) {
+                    double sway = Math.sin(now / 650.0 + branch + petal * 0.7) * 5.0;
+                    int px = bx + side * (12 + petal * 7) + (int)sway;
+                    int py = by - 12 - (petal % 3) * 8;
+                    context.fill(px, py, px + 6, py + 4, 0xBFEFAFC5);
+                    context.fill(px + 2, py - 2, px + 5, py + 6, 0x99F7C9D7);
+                }
+            }
+        }
+        for (int i = 0; i < 28; i++) {
+            int x = Math.floorMod(i * 83 + (int)(now / (12 + i % 7)), Math.max(1, width));
+            int y = Math.floorMod(i * 47 + (int)(now / (18 + i % 5)), Math.max(1, height));
+            int drift = (int)Math.round(Math.sin(now / 500.0 + i) * 4.0);
+            context.fill(x + drift, y, x + drift + 4, y + 3, 0xBFE8A1B9);
+        }
+    }
+\n    private void drawVisualSlider(DrawContext context, int left, int y, String label, int value) {
         boolean hovered = renderMouseX >= left + 12 && renderMouseX <= left + 378
                 && renderMouseY >= y - 4 && renderMouseY <= y + 22;
-        if (hovered) context.fill(left + 12, y - 4, left + 378, y + 25, 0x3D9B62D5);
+        if (hovered) context.fill(left + 12, y - 4, left + 378, y + 25, 0x22D68AA6);
         context.drawTextWithShadow(textRenderer, Text.literal(label), left + 18, y, PURPLE);
         context.drawTextWithShadow(textRenderer, Text.literal(value + "%"), left + 340, y, TEXT);
         int x0 = left + 170, x1 = left + 330, yy = y + 15;
@@ -352,11 +378,11 @@ public final class Cart3rClickScreen extends Screen {
         boolean hovered = renderMouseX >= x - 6 && renderMouseX <= x + 360
                 && renderMouseY >= y - 4 && renderMouseY <= y + 17;
         if (hovered) {
-            context.fill(x - 6, y - 4, x + 360, y + 17, 0x559B62D5);
+            context.fill(x - 6, y - 4, x + 360, y + 17, 0x22D68AA6);
             context.fill(x - 6, y - 4, x - 4, y + 17, 0xFFD8B8FF);
         }
-        int color = enabled ? 0xFFB98AE8 : 0xFF756D80;
-        context.fill(x, y, x + 12, y + 12, enabled ? 0xFF603C7F : 0xFF29242F);
+        int color = enabled ? 0xFF46515C : 0xFF9AA4AE;
+        context.fill(x, y, x + 12, y + 12, enabled ? 0xFFB7C0CA : 0xFFE8EBEF);
         context.drawTextWithShadow(textRenderer, Text.literal(enabled ? "✓" : "×"), x + 2, y + 2, TEXT);
         context.drawTextWithShadow(textRenderer, Text.literal(label), x + 22, y + 2, enabled ? TEXT : MUTED);
         context.drawTextWithShadow(textRenderer, Text.literal(enabled ? tr("ON", "WŁ.") : tr("OFF", "WYŁ.")), x + 285, y + 2, color);
@@ -367,12 +393,12 @@ public final class Cart3rClickScreen extends Screen {
         context.fill(x, y + 3, x + 3, y + cardHeight - 3, fill);
         context.fill(x + cardWidth - 3, y + 3, x + cardWidth, y + cardHeight - 3, fill);
         // Glass specular highlight, soft inner reflection and a crisp lavender rim.
-        context.fill(x + 4, y + 1, x + cardWidth - 4, y + 2, 0x66D9C5FF);
-        context.fill(x + 4, y + 2, x + cardWidth - 4, y + 5, 0x1EFFFFFF);
-        context.fill(x + 4, y + 6, x + cardWidth - 4, y + 7, 0x147D58A8);
-        context.fill(x + 3, y + cardHeight - 2, x + cardWidth - 3, y + cardHeight - 1, 0x443D2856);
-        context.fill(x + 1, y + 4, x + 2, y + cardHeight - 4, 0x448F68C8);
-        context.fill(x + cardWidth - 2, y + 4, x + cardWidth - 1, y + cardHeight - 4, 0x337F6AB0);
+        context.fill(x + 4, y + 1, x + cardWidth - 4, y + 2, 0x66FFFFFF);
+        context.fill(x + 4, y + 2, x + cardWidth - 4, y + 5, 0x1A000000);
+        context.fill(x + 4, y + 6, x + cardWidth - 4, y + 7, 0x14000000);
+        context.fill(x + 3, y + cardHeight - 2, x + cardWidth - 3, y + cardHeight - 1, 0x223A4652);
+        context.fill(x + 1, y + 4, x + 2, y + cardHeight - 4, 0x223A4652);
+        context.fill(x + cardWidth - 2, y + 4, x + cardWidth - 1, y + cardHeight - 4, 0x223A4652);
     }
 
     private float uiScale() {
