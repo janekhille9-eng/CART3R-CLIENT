@@ -15,9 +15,9 @@ import java.util.List;
 
 /** Full-screen, translucent CART3R control room with persistent category and Spotify rails. */
 public final class CinematicMenuScreen extends Screen {
-    private static final int WHITE = 0xFFF7F1FF;
-    private static final int MUTED = 0xFFB7A9C9;
-    private static final int PURPLE = 0xFFD4B0FF;
+    private static final int WHITE = 0xFFF7FAFF;
+    private static final int MUTED = 0xFFB9C4D2;
+    private static final int PURPLE = 0xFFD7C5FF;
     private static final String[] TABS = {"MOVEMENT", "COMBAT", "VISUALS", "HUD"};
     private int selectedTab = 0;
     private int skyStyle = 0;
@@ -50,7 +50,7 @@ public final class CinematicMenuScreen extends Screen {
         int spotifyX = x + panelW - spotifyW - 14;
 
         // Main frosted-glass shell. The low-alpha fill intentionally leaves the world visible.
-        glass(ctx, x, y, panelW, panelH, 0x28000000, 0x66FFFFFF);
+        glass(ctx, x, y, panelW, panelH, 0x32C9D7E8, 0x88FFFFFF);
         ctx.fill(x + railW, y + 18, x + railW + 1, y + panelH - 18, 0x33FFFFFF);
         ctx.fill(spotifyX - 10, y + 18, spotifyX - 9, y + panelH - 18, 0x33FFFFFF);
 
@@ -65,14 +65,14 @@ public final class CinematicMenuScreen extends Screen {
             boolean active = selectedTab == i;
             boolean hover = inside(mouseX, mouseY, x + 12, ty - 8, railW - 24, 46);
             if (active || hover) glass(ctx, x + 12, ty - 8, railW - 24, 46,
-                    active ? 0x26000000 : 0x18000000, active ? 0x88FFFFFF : 0x44FFFFFF);
+                    active ? 0x3ADCE8F5 : 0x25D0DCEB, active ? 0xCCFFFFFF : 0x66FFFFFF);
             ctx.drawTextWithShadow(textRenderer, Text.literal((active ? "◆  " : "◇  ") + TABS[i]),
                     x + 26, ty + 7, active ? WHITE : MUTED);
         }
 
         // Sky preset control is visual-only and changes the menu's animated ambience.
         int skyY = y + panelH - 86;
-        glass(ctx, x + 14, skyY, railW - 28, 48, 0x22000000, 0x33FFFFFF);
+        glass(ctx, x + 14, skyY, railW - 28, 48, 0x30D0DCEB, 0x66FFFFFF);
         ctx.drawTextWithShadow(textRenderer, Text.literal("SKYSCAPE"), x + 25, skyY + 8, 0xFFBFA2E8);
         ctx.drawTextWithShadow(textRenderer, Text.literal(skyName()), x + 25, skyY + 25, WHITE);
 
@@ -115,9 +115,9 @@ public final class CinematicMenuScreen extends Screen {
     }
 
     private void drawCosmicBackdrop(DrawContext ctx, long now) {
-        ctx.fill(0, 0, width, height, 0x4D05030B);
+        ctx.fill(0, 0, width, height, 0x30070D17);
         // Slowly drifting, sub-pixel-like star glints instead of static pixel confetti.
-        for (int i = 0; i < 118; i++) {
+        for (int i = 0; i < 54; i++) {
             double phase = now / (i % 5 == 0 ? 1050.0 : 1850.0) + i * 2.17;
             int sx = Math.floorMod((int)(i * 127 + Math.sin(phase) * 18), Math.max(1, width));
             int sy = Math.floorMod((int)(i * 71 + Math.cos(phase * 0.72) * 13), Math.max(1, height));
@@ -169,7 +169,7 @@ public final class CinematicMenuScreen extends Screen {
     }
 
     private void drawSpotifyRail(DrawContext ctx, int x, int y, int w, int h, int mouseX, int mouseY, long now) {
-        glass(ctx, x, y, w, h, 0x26000000, 0x55FFFFFF);
+        glass(ctx, x, y, w, h, 0x2CCBD8E8, 0x77FFFFFF);
         ctx.drawTextWithShadow(textRenderer, Text.literal("♫  SPOTIFY"), x + 15, y + 16, 0xFFD9C1FF);
         ctx.drawTextWithShadow(textRenderer, Text.literal(SpotifyManager.isConnected() ? "CONNECTED" : "NOT CONNECTED"),
                 x + 15, y + 34, SpotifyManager.isConnected() ? 0xFFD4B0FF : MUTED);
@@ -221,7 +221,7 @@ public final class CinematicMenuScreen extends Screen {
         boolean hover = inside(mouseX, mouseY, x, y, w, h);
         int pulse = (int)(12 + 9 * (0.5 + 0.5 * Math.sin(System.currentTimeMillis() / 190.0)));
         glass(ctx, x, y, w, h, hover ? ((0x38 + pulse) << 24) | 0x24133A : 0x18000000,
-                hover ? 0x99FFFFFF : 0x44FFFFFF);
+                hover ? 0xCCFFFFFF : 0x77FFFFFF);
         ctx.drawTextWithShadow(textRenderer, Text.literal(moduleName(id)), x + 13, y + 12, enabled ? WHITE : MUTED);
         ctx.drawTextWithShadow(textRenderer, Text.literal(textRenderer.trimToWidth(moduleDescription(id), Math.max(40, w - 26))), x + 13, y + 31, 0xFFAA9DBB);
         int pillX = x + w - 48;
@@ -391,8 +391,8 @@ public final class CinematicMenuScreen extends Screen {
 
     @Override
     public boolean mouseClicked(double mx, double my, int button) {
-        int panelW = Math.min(1040, width - 36);
-        int panelH = Math.min(650, height - 32);
+        int panelW = Math.min(1120, width - 36);
+        int panelH = Math.min(690, height - 32);
         int x = (width - panelW) / 2, y = (height - panelH) / 2;
         int railW = 164, spotifyW = 204;
         int contentX = x + railW + 22;
@@ -451,8 +451,8 @@ public final class CinematicMenuScreen extends Screen {
 
     @Override
     public boolean mouseScrolled(double mouseX, double mouseY, double horizontalAmount, double verticalAmount) {
-        int panelH = Math.min(650, height - 32);
-        int contentW = Math.min(1040, width - 36) - 164 - 204 - 56;
+        int panelH = Math.min(690, height - 32);
+        int contentW = Math.min(1120, width - 36) - 164 - 204 - 56;
         int columns = contentW >= 360 ? 2 : 1;
         int totalRows = (modulesForTab().size() + columns - 1) / columns;
         int visibleRows = Math.max(1, (panelH - 214) / 82);
