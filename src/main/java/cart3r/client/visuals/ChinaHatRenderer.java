@@ -21,7 +21,8 @@ public final class ChinaHatRenderer {
     public static boolean enabled = true;
     /** 0 = classic cone, 1 = wide kasa, 2 = tall prism. */
     public static int style = 0;
-    public static boolean wingsEnabled = true;\n    public static boolean auraEnabled = true;
+    public static boolean wingsEnabled = true;
+    public static boolean auraEnabled = true;
     public static int wingStyle = 0;
     public static int colorStyle = 0;
 
