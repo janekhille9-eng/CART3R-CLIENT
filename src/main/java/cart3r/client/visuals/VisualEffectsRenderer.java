@@ -39,6 +39,7 @@ public final class VisualEffectsRenderer {
     public static int circleSize = 50;
     public static int animationSpeed = 55;
     public static int effectIntensity = 70;
+    public static int jumpBrightness = 85;
     /** 0 = smooth ribbon, 1 = animated pulse, 2 = segmented dash. */
     public static int trailStyle = 0;
     /** 0 triple halo, 1 orbit, 2 shockwave, 3 starburst. */
@@ -214,7 +215,7 @@ public final class VisualEffectsRenderer {
                 matrices.translate(origin.x - renderPos.x, origin.y - renderPos.y + 0.035, origin.z - renderPos.z);
                 Matrix4f jumpMatrix = matrices.peek().getPositionMatrix();
                 double radius = 0.48 + progress * 0.42;
-                double fade = Math.pow(1.0 - progress, 1.35) * intensity;
+                double fade = Math.pow(1.0 - progress, 1.35) * intensity * (jumpBrightness / 100.0);
                 int alpha = (int)(245 * fade);
                 if (jumpStyle == 5) {
                     // HEXAGON: a six-sided energy seal with layered glow and rotating inner geometry.
@@ -423,6 +424,7 @@ public final class VisualEffectsRenderer {
 
     public static void nextTrailStyle() { trailStyle = (trailStyle + 1) % 4; }
     public static void nextJumpStyle() { jumpStyle = (jumpStyle + 1) % 6; }
+    public static void nextJumpBrightness() { jumpBrightness = jumpBrightness >= 100 ? 10 : jumpBrightness + 15; }
     public static String getJumpStyleName() { return switch (jumpStyle) {
         case 0 -> "PORTAL"; case 1 -> "SOUP"; case 2 -> "TRIPLE HALO";
         case 3 -> "SHOCKWAVE"; case 4 -> "STARBURST"; default -> "HEXAGON";
