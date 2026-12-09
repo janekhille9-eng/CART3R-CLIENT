@@ -1,5 +1,6 @@
 package cart3r.client.hud;
 
+import cart3r.client.Cart3rClient;
 import cart3r.client.gui.Cart3rClickScreen;
 import net.fabricmc.fabric.api.client.rendering.v1.HudLayerRegistrationCallback;
 import net.fabricmc.fabric.api.client.rendering.v1.IdentifiedLayer;
@@ -41,8 +42,9 @@ public final class Cart3rHUD {
 
         List<String> lines = new ArrayList<>();
         List<Integer> colors = new ArrayList<>();
-        lines.add(Cart3rClickScreen.tr("FPS  ", "FPS  ") + client.getCurrentFps());
-        colors.add(TEXT);
+        int fps = client.getCurrentFps();
+        lines.add("FPS  " + fps);
+        colors.add(fps >= 120 ? 0xFF9FE6C0 : fps >= 60 ? TEXT : 0xFFFFA0B8);
 
         if (showCoordinates) {
             lines.add(String.format(java.util.Locale.ROOT, Cart3rClickScreen.tr("XYZ  %.1f  /  %.1f  /  %.1f", "XYZ  %.1f  /  %.1f  /  %.1f"),
@@ -53,8 +55,9 @@ public final class Cart3rHUD {
         if (showPing) {
             PlayerListEntry entry = client.getNetworkHandler() == null ? null
                     : client.getNetworkHandler().getPlayerListEntry(client.player.getUuid());
-            lines.add(entry == null ? "PING  --" : "PING  " + entry.getLatency() + " ms");
-            colors.add(MUTED);
+            int latency = entry == null ? -1 : entry.getLatency();
+            lines.add(latency < 0 ? "PING  --" : "PING  " + latency + " ms");
+            colors.add(latency < 0 ? MUTED : latency < 80 ? 0xFF9FE6C0 : latency < 160 ? 0xFFFFD58F : 0xFFFFA0B8);
         }
 
         if (showCPS) {
@@ -76,7 +79,7 @@ public final class Cart3rHUD {
         drawPanel(context, x, y, width, height);
         context.drawTextWithShadow(client.textRenderer, Text.literal("CART3R"), x + 9, y + 7, 0xFFC9A3FF);
         if (width >= 190) {
-            context.drawTextWithShadow(client.textRenderer, Text.literal("COSMIC GLASS  /  1.2"), x + 73, y + 7, MUTED);
+            context.drawTextWithShadow(client.textRenderer, Text.literal("COSMIC GLASS  /  " + Cart3rClient.VERSION), x + 73, y + 7, MUTED);
         }
         context.fill(x + 8, y + 20, x + width - 8, y + 21, EDGE);
 
