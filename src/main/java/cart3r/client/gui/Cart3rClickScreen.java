@@ -58,6 +58,7 @@ public final class Cart3rClickScreen extends Screen {
         Properties properties = new Properties();
         try (InputStream input = Files.newInputStream(path)) {
             properties.load(input);
+            ProfileManager.loadInto(properties);
         } catch (IOException | IllegalArgumentException exception) {
             System.err.println("[CART3R CLIENT] Could not read settings: " + exception.getMessage());
             return;
@@ -123,6 +124,7 @@ public final class Cart3rClickScreen extends Screen {
 
     public static void saveSettings() {
         Properties properties = new Properties();
+        ProfileManager.addActiveProperty(properties);
         properties.setProperty("aspectRatio", Float.toString(aspectRatio));
         properties.setProperty("language.polish", Boolean.toString(polishLanguage));
         properties.setProperty("hud.enabled", Boolean.toString(Cart3rHUD.enabled));
@@ -214,7 +216,7 @@ public final class Cart3rClickScreen extends Screen {
         context.drawTextWithShadow(textRenderer, Text.literal("CART3R CLIENT"), left + 18, top + 17, 0xFFD4B2FF);
         context.drawTextWithShadow(textRenderer, Text.literal("COSMIC GLASS  •  1.21.4"), left + 18, top + 32, MUTED);
         context.drawTextWithShadow(textRenderer, Text.literal(polishLanguage ? "JĘZYK: PL" : "LANG: EN"),
-                left + panelW - 88, top + 17, 0xFFD4B2FF);
+                left + panelW - 88, top + 17, 0xFFD4B2FF);\n        context.drawTextWithShadow(textRenderer, Text.literal("PROFILE: " + ProfileManager.getActiveName()), left + 218, top + 32, 0xFFD4B2FF);
         context.fill(left + 18, top + 51, left + panelW - 18, top + 52, EDGE);
 
         context.drawTextWithShadow(textRenderer, Text.literal(tr("HUD MODULES", "MODUŁY HUD")), left + 18, top + 66, PURPLE);
@@ -374,10 +376,16 @@ public final class Cart3rClickScreen extends Screen {
             return true;
         }
 
-        if (scaledMouseY >= top + 10 && scaledMouseY <= top + 44
+        if (scaledMouseY >= top + 10 && scaledMouseY <= top + 27
                 && scaledMouseX >= left + 285 && scaledMouseX <= left + 372) {
             polishLanguage = !polishLanguage;
             saveSettings();
+            return true;
+        }
+
+        if (scaledMouseY >= top + 28 && scaledMouseY <= top + 48
+                && scaledMouseX >= left + 210 && scaledMouseX <= left + 372) {
+            ProfileManager.cycle();
             return true;
         }
 
