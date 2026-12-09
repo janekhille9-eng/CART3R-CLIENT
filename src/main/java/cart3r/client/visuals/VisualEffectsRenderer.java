@@ -123,7 +123,7 @@ public final class VisualEffectsRenderer {
             double phase = (client.world.getTime() + player.getId() * 7) * 0.075 * (0.25 + animationSpeed / 65.0);
             double intensity = effectIntensity / 100.0;
 
-            if (trailsEnabled) drawTrail(out, matrix, track.positions, intensity);
+            if (trailsEnabled) drawTrail(out, matrix, track.positions, player.getPos(), intensity);
             if (circleEnabled) {
                 double radius = 0.42 + circleSize / 100.0 * 0.55;
                 drawRing(out, matrix, radius, 0.045, phase, 160, 105, 235, (int)(210 * intensity), 1.0);
@@ -164,12 +164,13 @@ public final class VisualEffectsRenderer {
         }
     }
 
-    private static void drawTrail(VertexConsumer out, Matrix4f m, Deque<Vec3d> points, double intensity) {
+    private static void drawTrail(VertexConsumer out, Matrix4f m, Deque<Vec3d> points, Vec3d origin, double intensity) {
         if (points.size() < 2) return;
         Vec3d previous = null;
         int index = 0;
         int count = points.size();
-        for (Vec3d point : points) {
+        for (Vec3d worldPoint : points) {
+            Vec3d point = worldPoint.subtract(origin);
             if (previous != null) {
                 Vec3d delta = point.subtract(previous);
                 double len = Math.sqrt(delta.x * delta.x + delta.z * delta.z);
