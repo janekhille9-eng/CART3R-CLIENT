@@ -31,11 +31,11 @@ import java.nio.file.AtomicMoveNotSupportedException;
 import java.util.Properties;
 
 public final class Cart3rClickScreen extends Screen {
-    private static final int PURPLE = 0xFF9B62D5;
-    private static final int TEXT = 0xFFF5F0FF;
-    private static final int MUTED = 0xFFB9AFC5;
-    private static final int PANEL = 0x970D0A18;
-    private static final int EDGE = 0xFF49305F;
+    private static final int PURPLE = 0xFFFF8FC4;
+    private static final int TEXT = 0xFFFF72B6;
+    private static final int MUTED = 0xFFFFA8CE;
+    private static final int PANEL = 0x88FFFFFF;
+    private static final int EDGE = 0xCCFFFFFF;
     private static final float MIN_ASPECT = 4.0f / 3.0f;
     private static final float MAX_ASPECT = 21.0f / 9.0f;
     private static float aspectRatio = 16.0f / 9.0f;
@@ -103,6 +103,7 @@ public final class Cart3rClickScreen extends Screen {
         VisualEffectsRenderer.jumpStyle = Math.max(0, Math.min(5, readInt(properties, "visual.jumpStyle", VisualEffectsRenderer.jumpStyle)));
         VisualEffectsRenderer.jumpBrightness = Math.max(0, Math.min(100, readInt(properties, "visual.jumpBrightness", VisualEffectsRenderer.jumpBrightness)));
         CombatVisuals.targetRenderEnabled = readBoolean(properties, "visual.targetRender", CombatVisuals.targetRenderEnabled);
+        CombatVisuals.hostileMobAuraEnabled = readBoolean(properties, "combat.hostileMobAura", CombatVisuals.hostileMobAuraEnabled);
         CombatVisuals.targetStyle = Math.max(0, Math.min(1, readInt(properties, "visual.targetStyle", CombatVisuals.targetStyle)));
         CombatVisuals.killEffectEnabled = readBoolean(properties, "visual.killEffect", CombatVisuals.killEffectEnabled);
         CombatVisuals.betterGlowEnabled = readBoolean(properties, "visual.betterGlow", CombatVisuals.betterGlowEnabled);
@@ -193,6 +194,7 @@ public final class Cart3rClickScreen extends Screen {
         properties.setProperty("visual.jumpStyle", Integer.toString(VisualEffectsRenderer.jumpStyle));
         properties.setProperty("visual.jumpBrightness", Integer.toString(VisualEffectsRenderer.jumpBrightness));
         properties.setProperty("visual.targetRender", Boolean.toString(CombatVisuals.targetRenderEnabled));
+        properties.setProperty("combat.hostileMobAura", Boolean.toString(CombatVisuals.hostileMobAuraEnabled));
         properties.setProperty("visual.targetStyle", Integer.toString(CombatVisuals.targetStyle));
         properties.setProperty("visual.killEffect", Boolean.toString(CombatVisuals.killEffectEnabled));
         properties.setProperty("visual.betterGlow", Boolean.toString(CombatVisuals.betterGlowEnabled));
