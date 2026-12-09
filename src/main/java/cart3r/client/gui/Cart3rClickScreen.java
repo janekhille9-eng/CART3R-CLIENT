@@ -263,7 +263,7 @@ public final class Cart3rClickScreen extends Screen {
         context.drawTextWithShadow(textRenderer, Text.literal("COSMIC GLASS  •  1.21.4"), left + 18, top + 32, MUTED);
         context.drawTextWithShadow(textRenderer, Text.literal(polishLanguage ? "JĘZYK: PL" : "LANG: EN"),
                 left + panelW - 88, top + 17, 0xFFD4B2FF);
-        context.drawTextWithShadow(textRenderer, Text.literal("PROFILE: " + ProfileManager.getActiveName()), left + 218, top + 32, 0xFFD4B2FF);
+        context.drawTextWithShadow(textRenderer, Text.literal("PROFILE: " + ProfileManager.getActiveName()), left + 145, top + 32, 0xFFD4B2FF);
         context.fill(left + 18, top + 51, left + panelW - 18, top + 52, EDGE);
 
         // Layered glass cards visually separate the module groups without changing click coordinates.
@@ -497,7 +497,7 @@ public final class Cart3rClickScreen extends Screen {
         }
 
         if (scaledMouseY >= top + 28 && scaledMouseY <= top + 48
-                && scaledMouseX >= left + 210 && scaledMouseX <= left + 372) {
+                && scaledMouseX >= left + 140 && scaledMouseX <= left + 245) {
             ProfileManager.cycle();
             return true;
         }
