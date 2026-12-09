@@ -9,6 +9,7 @@ on:
     branches:
       - main
       - 'feature/**'
+      - 'fix/**'
 
 concurrency:
   group: cart3r-build-${{ github.ref }}
