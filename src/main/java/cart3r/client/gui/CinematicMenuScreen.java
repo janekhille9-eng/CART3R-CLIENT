@@ -263,7 +263,7 @@ public final class CinematicMenuScreen extends Screen {
             case 0 -> List.of("trails", "speed", "jump", "landing", "circle", "ambient", "jumpStyle", "jumpBright", "wings", "trailStyle", "wingStyle");
             case 1 -> List.of("targetAura", "targetHighlight", "friendTarget", "betterGlow", "killEffect", "pearl", "block", "hitSound", "soundStyle", "sword", "swordStyle");
             case 2 -> List.of("hat", "hatStyle", "hatColor", "crosshair", "playerList", "handShader", "wingStyle", "sky");
-            default -> List.of("hud", "coordinates", "keystrokes", "ping", "cps", "armor", "hudEditor");
+            default -> List.of("hud", "coordinates", "keystrokes", "ping", "cps", "armor", "mainScale", "keysScale", "armorScale", "hudEditor");
         };
     }
 
