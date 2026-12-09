@@ -129,7 +129,7 @@ public final class CombatVisuals {
 
     private static void renderTargetHighlight(WorldRenderContext context) {
         MinecraftClient client = MinecraftClient.getInstance();
-        if (!targetHighlightEnabled || client.world == null || client.player == null
+        if ((!targetHighlightEnabled && !targetRenderEnabled) || client.world == null || client.player == null
                 || client.options.hudHidden || !(client.crosshairTarget instanceof EntityHitResult hit)
                 || context.matrixStack() == null || context.consumers() == null || context.camera() == null) return;
         Entity entity = hit.getEntity();
@@ -138,9 +138,11 @@ public final class CombatVisuals {
         Vec3d camera = context.camera().getPos();
         Box worldBox = entity.getBoundingBox();
         Box box = worldBox.expand(0.055).offset(-camera.x, -camera.y, -camera.z);
-        VertexConsumer lines = context.consumers().getBuffer(RenderLayer.getLines());
-        VertexRendering.drawBox(context.matrixStack(), lines, box, 0.72f, 0.43f, 1.0f, 0.95f);
-        drawTargetAura(context, worldBox, camera);
+        if (targetHighlightEnabled) {
+            VertexConsumer lines = context.consumers().getBuffer(RenderLayer.getLines());
+            VertexRendering.drawBox(context.matrixStack(), lines, box, 0.72f, 0.43f, 1.0f, 0.72f);
+        }
+        if (targetRenderEnabled) drawTargetAura(context, worldBox, camera);
     }
 
     /** Close-range rotating squares and twin helices track the entity under the crosshair. */
