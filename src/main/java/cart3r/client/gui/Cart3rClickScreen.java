@@ -339,6 +339,16 @@ public final class Cart3rClickScreen extends Screen {
             saveSettings();
             return true;
         }
+        if (scaledMouseY >= top + 300 && scaledMouseY <= top + 322) {
+            HitSoundEffects.enabled = !HitSoundEffects.enabled;
+            saveSettings();
+            return true;
+        }
+        if (scaledMouseY >= top + 328 && scaledMouseY <= top + 352) {
+            HitSoundEffects.nextStyle();
+            saveSettings();
+            return true;
+        }
         return super.mouseClicked(mouseX, mouseY, button);
     }
 
