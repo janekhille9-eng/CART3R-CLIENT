@@ -25,6 +25,7 @@ required_entries = {
     "cart3r/client/hud/CPSCounter.class",
     "cart3r/client/visuals/ChinaHatRenderer.class",
     "cart3r/client/visuals/HitSoundEffects.class",
+    "cart3r/client/visuals/VisualEffectsRenderer.class",
     "assets/cart3r/lang/en_us.json",
     "assets/cart3r/lang/pl_pl.json",
 }
