@@ -92,11 +92,8 @@ public final class ChinaHatRenderer {
             // swoosh flicker at ordinary frame rates.
             Vec3d movement = player.getVelocity();
             double horizontalSpeed = Math.sqrt(movement.x * movement.x + movement.z * movement.z);
-            if (enabled && horizontalSpeed > 0.012) {
-                drawMovementSwoosh(vertices, matrices, movement, horizontalSpeed,
-                        animationPhase + player.getId() * 0.37,
-                        style == 1 ? 0.29 : style == 2 ? 0.68 : CONE_HEIGHT);
-            }
+            // No movement ribbons here: they looked like long detached streaks
+            // when the player accelerated or changed direction.
             matrices.pop();
         }
     }
@@ -193,11 +190,8 @@ public final class ChinaHatRenderer {
                         r, g, blue, alpha / 2);
             }
         }
-        for (int side : new int[]{-1, 1}) {
-            vertex(out, matrix, side * 0.08, 0.18, 0.02, palette[0], palette[1], palette[2], 210);
-            vertex(out, matrix, side * 0.72, 0.66 + flap, -0.10, palette[0], palette[1], palette[2], 220);
-            vertex(out, matrix, side * 0.30, 0.02, 0.04, palette[0] / 2 + 80, palette[1] / 2 + 80, palette[2], 190);
-        }
+        // Keep the mesh strictly quad-aligned. The old 3-vertex accents
+        // broke the debug-quad vertex stream and produced long stray streaks.
     }
 
     /** Cloth mesh with a velocity-driven wave, luminous piping and a CART3R insignia. */
