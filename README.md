@@ -52,3 +52,15 @@ The GitHub Actions workflow builds the mod with Java 21 and Gradle 8.11.1 on pus
 ### Hit sound effects
 
 Client-side hit feedback with selectable POP, PLING, CHIME, SLIME, and CLICK sounds. Configure the effect and sound style in the CART3R Click GUI. This is cosmetic only and does not change combat mechanics.
+
+
+## CART3R Visual Effects 1.3.0
+
+- Player Trails: fading purple movement ribbons.
+- Speed Effect: animated speed ring and motion streaks.
+- Damage Effect: hit flash and floating particles when player health decreases.
+- Circle Effect: rotating ring beneath players.
+- Jump and Landing Effects: expanding rings and particle bursts.
+- Visual controls: particle amount, trail length, circle size, animation speed and effect intensity.
+
+All effects are rendered client-side and do not alter movement, combat, hitboxes, packets or server state. Settings are saved in `config/cart3r-client.properties`.
