@@ -74,6 +74,7 @@ public final class Cart3rClickScreen extends Screen {
         ChinaHatRenderer.enabled = readBoolean(properties, "visual.chinaHat", ChinaHatRenderer.enabled);
         CombatVisuals.targetRenderEnabled = readBoolean(properties, "visual.targetRender", CombatVisuals.targetRenderEnabled);
         CombatVisuals.pearlTrailEnabled = readBoolean(properties, "visual.pearlTrail", CombatVisuals.pearlTrailEnabled);
+        CombatVisuals.blockHighlightEnabled = readBoolean(properties, "visual.blockHighlight", CombatVisuals.blockHighlightEnabled);
         HitSoundEffects.enabled = readBoolean(properties, "sound.hit.enabled", HitSoundEffects.enabled);
         HitSoundEffects.soundStyle = Math.max(0, Math.min(HitSoundEffects.STYLES.length - 1,
                 readInt(properties, "sound.hit.style", HitSoundEffects.soundStyle)));
@@ -128,6 +129,7 @@ public final class Cart3rClickScreen extends Screen {
         properties.setProperty("visual.chinaHat", Boolean.toString(ChinaHatRenderer.enabled));
         properties.setProperty("visual.targetRender", Boolean.toString(CombatVisuals.targetRenderEnabled));
         properties.setProperty("visual.pearlTrail", Boolean.toString(CombatVisuals.pearlTrailEnabled));
+        properties.setProperty("visual.blockHighlight", Boolean.toString(CombatVisuals.blockHighlightEnabled));
         properties.setProperty("sound.hit.enabled", Boolean.toString(HitSoundEffects.enabled));
         properties.setProperty("sound.hit.style", Integer.toString(HitSoundEffects.soundStyle));
         properties.setProperty("visual.trails", Boolean.toString(VisualEffectsRenderer.trailsEnabled));
@@ -181,7 +183,7 @@ public final class Cart3rClickScreen extends Screen {
             context.fill(sx, sy, sx + size, sy + size, (alpha << 24) | rgb);
         }
 
-        float uiScale = Math.min(1.0f, Math.min(width / 410.0f, height / 852.0f));
+        float uiScale = Math.min(1.0f, Math.min(width / 410.0f, height / 880.0f));
         float offsetX = width * 0.5f * (1.0f - uiScale);
         float offsetY = height * 0.5f * (1.0f - uiScale);
         context.getMatrices().push();
@@ -189,7 +191,7 @@ public final class Cart3rClickScreen extends Screen {
         context.getMatrices().scale(uiScale, uiScale, 1.0f);
 
         int panelW = 390;
-        int panelH = 832;
+        int panelH = 860;
         int left = (width - panelW) / 2;
         int top = (height - panelH) / 2;
 
@@ -229,16 +231,16 @@ public final class Cart3rClickScreen extends Screen {
         drawVisualSlider(context, left, top + 574, tr("ANIMATION SPEED", "SZYBKOŚĆ ANIMACJI"), VisualEffectsRenderer.animationSpeed);
         drawVisualSlider(context, left, top + 610, tr("EFFECT INTENSITY", "INTENSYWNOŚĆ EFEKTÓW"), VisualEffectsRenderer.effectIntensity);
         drawOption(context, left + 18, top + 644, tr("Target Render", "Podgląd celu"), CombatVisuals.targetRenderEnabled);
-        drawOption(context, left + 18, top + 672, tr("Ender Pearl Trail", "Smuga perły kresu"), CombatVisuals.pearlTrailEnabled);
-        drawOption(context, left + 18, top + 700, tr("Hit Sound", "Dźwięk trafienia"), HitSoundEffects.enabled);
+        drawOption(context, left + 18, top + 672, tr("Ender Pearl Trail", "Smuga perły kresu"), CombatVisuals.pearlTrailEnabled);\n        drawOption(context, left + 18, top + 700, tr("Block Highlight", "Podświetlenie bloku"), CombatVisuals.blockHighlightEnabled);
+        drawOption(context, left + 18, top + 728, tr("Hit Sound", "Dźwięk trafienia"), HitSoundEffects.enabled);
         context.drawTextWithShadow(textRenderer, Text.literal(tr("SOUND STYLE", "RODZAJ DŹWIĘKU")), left + 18, top + 728, PURPLE);
         context.drawTextWithShadow(textRenderer, Text.literal(HitSoundEffects.getStyleName()), left + 285, top + 728, TEXT);
-        context.drawTextWithShadow(textRenderer, Text.literal(tr("ASPECT RATIO", "PROPORCJE EKRANU")), left + 18, top + 754, PURPLE);
+        context.drawTextWithShadow(textRenderer, Text.literal(tr("ASPECT RATIO", "PROPORCJE EKRANU")), left + 18, top + 782, PURPLE);
         context.drawTextWithShadow(textRenderer, Text.literal(String.format(java.util.Locale.ROOT, "%.2f:1", aspectRatio)),
-                left + panelW - 72, top + 754, TEXT);
+                left + panelW - 72, top + 782, TEXT);
         int trackLeft = left + 22;
         int trackRight = left + panelW - 22;
-        int trackY = top + 776;
+        int trackY = top + 804;
         boolean fullscreen = MinecraftClient.getInstance().getWindow().isFullscreen();
         int knobX = trackLeft + Math.round((MAX_ASPECT - aspectRatio) / (MAX_ASPECT - MIN_ASPECT) * (trackRight - trackLeft));
         int sliderColor = fullscreen ? 0xFF51475A : PURPLE;
@@ -246,11 +248,11 @@ public final class Cart3rClickScreen extends Screen {
         context.fill(trackLeft, trackY, knobX, trackY + 4, sliderColor);
         context.fill(knobX - 4, trackY - 4, knobX + 5, trackY + 8, fullscreen ? 0xFF81758B : 0xFFD8B8FF);
         context.drawTextWithShadow(textRenderer, Text.literal("21:9"), trackLeft, top + 786, MUTED);
-        context.drawTextWithShadow(textRenderer, Text.literal("4:3"), trackRight - 20, top + 786, MUTED);
+        context.drawTextWithShadow(textRenderer, Text.literal("4:3"), trackRight - 20, top + 814, MUTED);
 
         String aspectHint = fullscreen ? tr("EXIT FULLSCREEN TO CHANGE RATIO", "WYŁĄCZ PEŁNY EKRAN, ABY ZMIENIĆ") : tr("WINDOWED MODE  •  DRAG TO ADJUST", "TRYB OKIENKOWY  •  PRZECIĄGNIJ");
-        context.drawTextWithShadow(textRenderer, Text.literal(aspectHint), left + 18, top + 808, MUTED);
-        context.drawTextWithShadow(textRenderer, Text.literal(tr("BUILD 1.4.0", "WERSJA 1.4.0")), left + panelW - 100, top + 808, 0xFF806B94);
+        context.drawTextWithShadow(textRenderer, Text.literal(aspectHint), left + 18, top + 836, MUTED);
+        context.drawTextWithShadow(textRenderer, Text.literal(tr("BUILD 1.4.0", "WERSJA 1.4.0")), left + panelW - 100, top + 836, 0xFF806B94);
         context.getMatrices().pop();
         super.render(context, mouseX, mouseY, delta);
     }
@@ -350,10 +352,10 @@ public final class Cart3rClickScreen extends Screen {
         double scaledMouseX = menuMouse[0];
         double scaledMouseY = menuMouse[1];
         int left = (width - 390) / 2;
-        int top = (height - 832) / 2;
+        int top = (height - 860) / 2;
 
         if (!MinecraftClient.getInstance().getWindow().isFullscreen()
-                && scaledMouseY >= top + 772 && scaledMouseY <= top + 800
+                && scaledMouseY >= top + 800 && scaledMouseY <= top + 828
                 && scaledMouseX >= left + 18 && scaledMouseX <= left + 372) {
             draggingAspectSlider = true;
             updateAspectFromMouse(scaledMouseX);
@@ -415,7 +417,7 @@ public final class Cart3rClickScreen extends Screen {
         if (slider >= 0) { draggingVisualSlider = slider; updateVisualSlider(scaledMouseX, slider, left); saveSettings(); return true; }
         if (scaledMouseY >= top + 640 && scaledMouseY <= top + 666) { CombatVisuals.targetRenderEnabled = !CombatVisuals.targetRenderEnabled; saveSettings(); return true; }
         if (scaledMouseY >= top + 668 && scaledMouseY <= top + 694) { CombatVisuals.pearlTrailEnabled = !CombatVisuals.pearlTrailEnabled; saveSettings(); return true; }
-        if (scaledMouseY >= top + 696 && scaledMouseY <= top + 722) { HitSoundEffects.enabled = !HitSoundEffects.enabled; saveSettings(); return true; }
+        if (scaledMouseY >= top + 696 && scaledMouseY <= top + 722) { CombatVisuals.blockHighlightEnabled = !CombatVisuals.blockHighlightEnabled; saveSettings(); return true; }\n        if (scaledMouseY >= top + 724 && scaledMouseY <= top + 750) { HitSoundEffects.enabled = !HitSoundEffects.enabled; saveSettings(); return true; }
         if (scaledMouseY >= top + 724 && scaledMouseY <= top + 748) {
             HitSoundEffects.nextStyle();
             saveSettings();
