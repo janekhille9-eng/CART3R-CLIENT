@@ -43,6 +43,14 @@ public final class CombatVisuals {
     public static boolean betterGlowEnabled = true;
     /** Automatically attacks nearby hostile mobs when enabled. */
     public static boolean hostileMobAuraEnabled = false;
+    public static boolean aimAssistEnabled = false;
+    public static boolean triggerBotEnabled = false;
+    public static boolean autoTotemEnabled = false;
+    public static boolean autoCrystalEnabled = false;
+    public static boolean autoArmorEnabled = false;
+    public static int aimAssistStrength = 35;
+    public static int triggerReach = 3;
+    private static int automationCooldown = 0;
     private static int hostileMobAttackCooldown = 0;
     private static LivingEntity watchedTarget;
     private static int watchedTargetTicks;
@@ -52,7 +60,7 @@ public final class CombatVisuals {
     public static void nextTargetStyle() { targetStyle = (targetStyle + 1) % 2; }
     public static String getTargetStyleName() { return targetStyle == 1 ? "CRYSTALIS" : "ORBIT"; }
     private static final Identifier HUD_LAYER = Identifier.of("cart3r", "combat_visuals");
-    private static final int PURPLE = 0xFFB98AE8;
+    private static final int PURPLE = 0xFFFF72B6;
     private static final int PANEL = 0xE90A0712;
     private static final Map<Integer, Deque<Vec3d>> PEARL_PATHS = new HashMap<>();
     private static final Map<Integer, Integer> PEARL_FADE_TICKS = new HashMap<>();
@@ -68,6 +76,9 @@ public final class CombatVisuals {
         ClientTickEvents.END_CLIENT_TICK.register(CombatVisuals::tickPearls);
         ClientTickEvents.END_CLIENT_TICK.register(CombatVisuals::tickKillEffect);
         ClientTickEvents.END_CLIENT_TICK.register(CombatVisuals::tickHostileMobAura);
+        ClientTickEvents.END_CLIENT_TICK.register(CombatVisuals::tickAimAssist);
+        ClientTickEvents.END_CLIENT_TICK.register(CombatVisuals::tickTriggerBot);
+        ClientTickEvents.END_CLIENT_TICK.register(CombatVisuals::tickAutoTotem);
         WorldRenderEvents.BEFORE_DEBUG_RENDER.register(CombatVisuals::renderBlockHighlight);
         WorldRenderEvents.BEFORE_DEBUG_RENDER.register(CombatVisuals::renderTargetHighlight);
         WorldRenderEvents.BEFORE_DEBUG_RENDER.register(CombatVisuals::renderBetterGlow);
@@ -95,10 +106,11 @@ public final class CombatVisuals {
                 Text.literal(client.textRenderer.trimToWidth(name, width - 18)), x + 9, y + 7, friendTarget ? 0xFF8FE0B2 : 0xFFF5F0FF);
         float max = Math.max(1.0f, living.getMaxHealth());
         float health = Math.max(0.0f, Math.min(max, living.getHealth()));
+        float displayedHealth = Math.min(max, health + Math.max(0.0f, living.getAbsorptionAmount()));
         int barX = x + 9, barY = y + 24, barW = width - 18;
         context.fill(barX, barY, barX + barW, barY + 6, 0xFF302638);
-        context.fill(barX, barY, barX + Math.round(barW * health / max), barY + 6, friendTarget ? 0xFF63D6A0 : PURPLE);
-        String hp = String.format(java.util.Locale.ROOT, "%.1f / %.1f HP", health, max);
+        context.fill(barX, barY, barX + Math.round(barW * displayedHealth / max), barY + 6, friendTarget ? 0xFF63D6A0 : PURPLE);
+        String hp = String.format(java.util.Locale.ROOT, "%.1f / %.1f HP", displayedHealth, max);
         context.drawTextWithShadow(client.textRenderer, Text.literal(hp), x + 9, y + 34, 0xFFD8B8FF);
         context.drawTextWithShadow(client.textRenderer,
                 Text.literal(String.format(java.util.Locale.ROOT, "%.1fm", Math.sqrt(entity.squaredDistanceTo(client.player)))),
@@ -127,6 +139,60 @@ public final class CombatVisuals {
         client.interactionManager.attackEntity(client.player, target);
         client.player.swingHand(Hand.MAIN_HAND);
         hostileMobAttackCooldown = 2;
+    }
+
+
+    private static void tickAimAssist(MinecraftClient client) {
+        if (!aimAssistEnabled || client.player == null || client.world == null
+                || client.currentScreen != null || !(client.crosshairTarget instanceof EntityHitResult hit)
+                || !(hit.getEntity() instanceof LivingEntity target) || target == client.player
+                || !target.isAlive() || target.isInvisible()) return;
+        Vec3d delta = target.getEyePos().subtract(client.player.getEyePos());
+        double horizontal = Math.sqrt(delta.x * delta.x + delta.z * delta.z);
+        float wantedYaw = (float)(Math.toDegrees(Math.atan2(delta.z, delta.x)) - 90.0);
+        float wantedPitch = (float)-Math.toDegrees(Math.atan2(delta.y, horizontal));
+        float strength = Math.max(0.05f, Math.min(1.0f, aimAssistStrength / 100.0f));
+        float yawDelta = wantedYaw - client.player.getYaw();
+        yawDelta = ((yawDelta + 180.0f) % 360.0f + 360.0f) % 360.0f - 180.0f;
+        client.player.setYaw(client.player.getYaw() + Math.max(-7.0f, Math.min(7.0f, yawDelta * strength * 0.22f)));
+        client.player.setPitch(Math.max(-90.0f, Math.min(90.0f, client.player.getPitch()
+                + Math.max(-5.0f, Math.min(5.0f, (wantedPitch - client.player.getPitch()) * strength * 0.22f)))));
+    }
+
+    private static void tickTriggerBot(MinecraftClient client) {
+        if (!triggerBotEnabled || client.player == null || client.world == null
+                || client.interactionManager == null || client.currentScreen != null
+                || client.player.isUsingItem() || client.player.isSpectator()
+                || client.player.getAttackCooldownProgress(0.5f) < 0.95f
+                || !(client.crosshairTarget instanceof EntityHitResult hit)
+                || !(hit.getEntity() instanceof LivingEntity target) || target == client.player
+                || !target.isAlive() || target.squaredDistanceTo(client.player) > triggerReach * triggerReach
+                || !client.player.canSee(target)) return;
+        client.interactionManager.attackEntity(client.player, target);
+        client.player.swingHand(Hand.MAIN_HAND);
+    }
+
+    private static void tickAutoTotem(MinecraftClient client) {
+        if (!autoTotemEnabled || client.player == null || client.interactionManager == null
+                || client.currentScreen != null) return;
+        if (automationCooldown > 0) { automationCooldown--; return; }
+        if (client.player.getOffHandStack().isOf(net.minecraft.item.Items.TOTEM_OF_UNDYING)) return;
+        for (int slot = 9; slot < 36; slot++) {
+            if (client.player.getInventory().getStack(slot).isOf(net.minecraft.item.Items.TOTEM_OF_UNDYING)) {
+                client.interactionManager.clickSlot(0, slot, 40,
+                        net.minecraft.screen.slot.SlotActionType.SWAP, client.player);
+                automationCooldown = 8;
+                return;
+            }
+        }
+        for (int slot = 0; slot < 9; slot++) {
+            if (client.player.getInventory().getStack(slot).isOf(net.minecraft.item.Items.TOTEM_OF_UNDYING)) {
+                client.interactionManager.clickSlot(0, 36 + slot, 40,
+                        net.minecraft.screen.slot.SlotActionType.SWAP, client.player);
+                automationCooldown = 8;
+                return;
+            }
+        }
     }
 
     private static void tickKillEffect(MinecraftClient client) {
@@ -282,7 +348,7 @@ public final class CombatVisuals {
                 if (i > 0) {
                     double dx = x - previousX, dz = z - previousZ;
                     double len = Math.max(0.0001, Math.sqrt(dx * dx + dz * dz));
-                    double half = strand == 0 ? 0.052 : 0.038;
+                    double half = strand == 0 ? 0.085 : 0.065;
                     double sx = -dz / len * half, sz = dx / len * half;
                     int alpha = strand == 0 ? 245 : strand == 1 ? 205 : 145;
                     quad(glow, matrix,
@@ -327,7 +393,7 @@ public final class CombatVisuals {
             corners[i][0] = cx + Math.cos(a) * radius;
             corners[i][1] = cz + Math.sin(a) * radius;
         }
-        double half = 0.018;
+        double half = 0.032;
         for (int i = 0; i < 4; i++) {
             double[] a = corners[i], b = corners[(i + 1) % 4];
             double dx = b[0] - a[0], dz = b[1] - a[1];
