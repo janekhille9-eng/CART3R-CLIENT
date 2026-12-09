@@ -104,6 +104,13 @@ public final class Cart3rClickScreen extends Screen {
         VisualEffectsRenderer.jumpBrightness = Math.max(0, Math.min(100, readInt(properties, "visual.jumpBrightness", VisualEffectsRenderer.jumpBrightness)));
         CombatVisuals.targetRenderEnabled = readBoolean(properties, "visual.targetRender", CombatVisuals.targetRenderEnabled);
         CombatVisuals.hostileMobAuraEnabled = readBoolean(properties, "combat.hostileMobAura", CombatVisuals.hostileMobAuraEnabled);
+        CombatVisuals.aimAssistEnabled = readBoolean(properties, "combat.aimAssist", CombatVisuals.aimAssistEnabled);
+        CombatVisuals.triggerBotEnabled = readBoolean(properties, "combat.triggerBot", CombatVisuals.triggerBotEnabled);
+        CombatVisuals.autoTotemEnabled = readBoolean(properties, "combat.autoTotem", CombatVisuals.autoTotemEnabled);
+        CombatVisuals.autoCrystalEnabled = readBoolean(properties, "combat.autoCrystal", CombatVisuals.autoCrystalEnabled);
+        CombatVisuals.autoArmorEnabled = readBoolean(properties, "combat.autoArmor", CombatVisuals.autoArmorEnabled);
+        CombatVisuals.aimAssistStrength = Math.max(10, Math.min(100, readInt(properties, "combat.aimAssistStrength", CombatVisuals.aimAssistStrength)));
+        CombatVisuals.triggerReach = Math.max(2, Math.min(6, readInt(properties, "combat.triggerReach", CombatVisuals.triggerReach)));
         CombatVisuals.targetStyle = Math.max(0, Math.min(1, readInt(properties, "visual.targetStyle", CombatVisuals.targetStyle)));
         CombatVisuals.killEffectEnabled = readBoolean(properties, "visual.killEffect", CombatVisuals.killEffectEnabled);
         CombatVisuals.betterGlowEnabled = readBoolean(properties, "visual.betterGlow", CombatVisuals.betterGlowEnabled);
@@ -195,6 +202,13 @@ public final class Cart3rClickScreen extends Screen {
         properties.setProperty("visual.jumpBrightness", Integer.toString(VisualEffectsRenderer.jumpBrightness));
         properties.setProperty("visual.targetRender", Boolean.toString(CombatVisuals.targetRenderEnabled));
         properties.setProperty("combat.hostileMobAura", Boolean.toString(CombatVisuals.hostileMobAuraEnabled));
+        properties.setProperty("combat.aimAssist", Boolean.toString(CombatVisuals.aimAssistEnabled));
+        properties.setProperty("combat.triggerBot", Boolean.toString(CombatVisuals.triggerBotEnabled));
+        properties.setProperty("combat.autoTotem", Boolean.toString(CombatVisuals.autoTotemEnabled));
+        properties.setProperty("combat.autoCrystal", Boolean.toString(CombatVisuals.autoCrystalEnabled));
+        properties.setProperty("combat.autoArmor", Boolean.toString(CombatVisuals.autoArmorEnabled));
+        properties.setProperty("combat.aimAssistStrength", Integer.toString(CombatVisuals.aimAssistStrength));
+        properties.setProperty("combat.triggerReach", Integer.toString(CombatVisuals.triggerReach));
         properties.setProperty("visual.targetStyle", Integer.toString(CombatVisuals.targetStyle));
         properties.setProperty("visual.killEffect", Boolean.toString(CombatVisuals.killEffectEnabled));
         properties.setProperty("visual.betterGlow", Boolean.toString(CombatVisuals.betterGlowEnabled));
