@@ -171,22 +171,55 @@ public final class CinematicMenuScreen extends Screen {
     }
 
     private void drawSpotifyRail(DrawContext ctx, int x, int y, int w, int h, int mouseX, int mouseY, long now) {
-        glass(ctx, x, y, w, h, 0x26000000, 0x55FFFFFF);
-        ctx.drawTextWithShadow(textRenderer, Text.literal("♫  SPOTIFY"), x + 15, y + 16, 0xFFD9C1FF);
-        ctx.drawTextWithShadow(textRenderer, Text.literal(SpotifyManager.isConnected() ? "CONNECTED" : "NOT CONNECTED"),
-                x + 15, y + 34, SpotifyManager.isConnected() ? 0xFFD4B0FF : MUTED);
-        int artX = x + 15, artY = y + 64, art = Math.min(w - 30, Math.max(76, h / 4));
-        glass(ctx, artX, artY, art, art, 0x20000000, 0x44FFFFFF);
-        // Animated abstract album-art orb; real album art is not exposed by the current API integration.
-        int pulse = (int)(18 + 14 * (0.5 + 0.5 * Math.sin(now / 340.0)));
-        ctx.fill(artX + art / 2 - 22, artY + art / 2 - 22, artX + art / 2 + 22, artY + art / 2 + 22,
-                (pulse << 24) | 0xD2A8FF);
-        ctx.fill(artX + art / 2 - 14, artY + art / 2 - 14, artX + art / 2 + 14, artY + art / 2 + 14, 0xCC271C3C);
-        int textY = artY + art + 14;
-        drawWrapped(ctx, SpotifyManager.getTrack(), x + 15, textY, w - 30, 2, WHITE);
+        glass(ctx, x, y, w, h, 0x32120D20, 0x99DCCBFF);
+        // Holographic title plate with a moving scan beam.
+        glass(ctx, x + 9, y + 8, w - 18, 43, 0x38291D46, 0x88E8D4FF);
+        ctx.drawTextWithShadow(textRenderer, Text.literal("♫  SPOTIFY HOLO"), x + 17, y + 16, 0xFFEAD8FF);
+        ctx.drawTextWithShadow(textRenderer, Text.literal(SpotifyManager.isConnected() ? "● LINK ESTABLISHED" : "○ AWAITING LINK"),
+                x + 17, y + 33, SpotifyManager.isConnected() ? 0xFFB9FFE2 : 0xFFFFC7E9);
+        int artX = x + 15, artY = y + 62, art = Math.min(w - 30, Math.max(76, h / 4));
+        glass(ctx, artX, artY, art, art, 0x28131B32, 0x99BDEBFF);
+        int cx = artX + art / 2, cy = artY + art / 2;
+        double phase = now / 520.0;
+        int pulse = (int)(22 + 18 * (0.5 + 0.5 * Math.sin(phase)));
+        // Layered projected core and elliptical scan rings.
+        ctx.fill(cx - 29, cy - 29, cx + 29, cy + 29, (pulse << 24) | 0xB68CFF);
+        ctx.fill(cx - 19, cy - 19, cx + 19, cy + 19, 0xCC211A35);
+        ctx.fill(cx - 10, cy - 10, cx + 10, cy + 10, 0xAADDCCFF);
+        for (int ring = 0; ring < 3; ring++) {
+            int radius = art / 2 - 12 - ring * 13;
+            int alpha = 90 + (int)(75 * (0.5 + 0.5 * Math.sin(phase + ring)));
+            for (int line = -2; line <= 2; line++) {
+                int half = Math.max(3, (int)(radius * Math.sqrt(Math.max(0.0, 1.0 - (line * 0.32) * (line * 0.32)))));
+                int yy = cy + line * 3 + (int)(Math.sin(phase + ring * 0.8) * 2);
+                ctx.fill(cx - half, yy, cx + half, yy + 1, (alpha << 24) | 0xA9DFFF);
+            }
+        }
+        // Bright sweep line makes the album orb read like a live projection.
+        int scanY = artY + 8 + Math.floorMod((int)(now / 24L), Math.max(1, art - 16));
+        ctx.fill(artX + 8, scanY, artX + art - 8, scanY + 1, 0x99E8F7FF);
+        ctx.fill(artX + 10, scanY + 1, artX + art - 10, scanY + 2, 0x33C4A5FF);
+
+        int textY = artY + art + 13;
+        glass(ctx, x + 10, textY - 5, w - 20, 88, 0x24121A30, 0x5589DFFF);
+        ctx.drawTextWithShadow(textRenderer, Text.literal("NOW TRANSMITTING"), x + 17, textY + 2, 0xFFB9DFFF);
+        drawWrapped(ctx, SpotifyManager.getTrack(), x + 17, textY + 17, w - 34, 2, WHITE);
         drawWrapped(ctx, SpotifyManager.getArtist().isBlank() ? "Connect your account to show playback" : SpotifyManager.getArtist(),
-                x + 15, textY + 32, w - 30, 2, MUTED);
-        drawWrapped(ctx, SpotifyManager.getStatus(), x + 15, textY + 61, w - 30, 3, 0xFFBBA6D8);
+                x + 17, textY + 41, w - 34, 2, MUTED);
+        drawWrapped(ctx, SpotifyManager.getStatus(), x + 17, textY + 62, w - 34, 2, 0xFFBBA6D8);
+
+        // Reactive holographic equalizer.
+        int barsY = Math.min(y + h - 143, textY + 91);
+        int barsW = w - 34;
+        for (int i = 0; i < 22; i++) {
+            double wave = Math.abs(Math.sin(i * 0.53 + phase * (SpotifyManager.isPlaying() ? 1.7 : 0.28)));
+            int barH = 3 + (int)(wave * (SpotifyManager.isPlaying() ? 17 : 5));
+            int bx = x + 17 + i * barsW / 22;
+            ctx.fill(bx, barsY + 18 - barH, bx + 3, barsY + 18, 0xAA9EDCFF);
+            ctx.fill(bx, barsY + 18 - barH, bx + 1, barsY + 18 - barH + 2, 0xFFE8F7FF);
+        }
+        ctx.drawTextWithShadow(textRenderer, Text.literal(SpotifyManager.isPlaying() ? "LIVE AUDIO SPECTRUM" : "SIGNAL STANDBY"),
+                x + 15, barsY + 23, 0xFFB9DFFF);
 
         int controlsY = y + h - 116;
         spotifyButton(ctx, x + 14, controlsY, w - 28, 25, "CONNECT / SETTINGS", mouseX, mouseY);
