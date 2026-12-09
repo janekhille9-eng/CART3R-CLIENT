@@ -472,7 +472,7 @@ public final class Cart3rClickScreen extends Screen {
             return true;
         }
         if (scaledMouseY >= top + 39 && scaledMouseY <= top + 57 && scaledMouseX >= left + 314 && scaledMouseX <= left + 372) {
-            MinecraftClient.getInstance().setScreen(new SpotifyScreen());
+            MinecraftClient.getInstance().setScreen(new SpotifyScreen(this));
             return true;
         }
 
