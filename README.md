@@ -1,14 +1,17 @@
 # CART3R CLIENT
 
-A client-side Fabric mod for **Minecraft Java 1.21.4**.
+A client-side Fabric mod for **Minecraft Java 1.21.4** (CART3R 2.6.0).
 
 ## Current features
 
 - Dark CART3R HUD with FPS, coordinates, server ping and WASD keystrokes; FPS and latency use at-a-glance status colors.
 - Left/right CPS counters with a rolling one-second window.
 - Armor HUD with item icons, durability bars, percentages and low-durability warnings.
-- Client-side China Hat cosmetic with interpolated movement positioning and smoothly animated ribbons (64-block render range); choose CLASSIC, WIDE, PRISM, HALO, BEANIE or CROWN geometry in the Click GUI; animated cosmetic wings have ANGEL, ETHEREAL and CYBER palettes.
-- Liquid-glass Click GUI with translucent layered cards, responsive hover feedback, slider highlighting, resolution-safe scaling and persistent module settings.
+- Expanded China Hat with six shapes and six color palettes (VIOLET, ICE, ROSE, GOLD, EMERALD, RAINBOW); lowered head placement for improved third-person visibility.
+- Larger animated cosmetic wings with 11 feather panels per side, velocity-responsive spring/flap motion and ANGEL, ETHEREAL and CYBER styles.
+- Liquid-glass Click GUI with translucent layered cards, responsive hover feedback, slider highlighting, resolution-safe scaling, direct Spotify access and persistent cosmetic controls.
+- Wider multi-layer player trails, brighter moving ground rings and close-range target auras with rotating squares and twin spirals when aiming at a mob or player.
+- Five first-person sword swing timing presets: VANILLA, SMOOTH, SNAP, HEAVY and ARC.
 - Drag-and-drop HUD layout editor: click HUD LAYOUT in the P menu or press F6, then drag the main HUD, keystrokes and armor widgets anywhere on screen; positions persist between launches.
 - Draggable aspect-ratio slider from 21:9 through 16:9 to 4:3; resizes the game window in windowed mode. HUD toggles, visual toggles and the selected ratio are saved in `config/cart3r-client.properties` and loaded on startup.
 - English and Polish keybinding labels are included; the in-menu language switch controls the HUD and Click GUI text.
@@ -28,7 +31,7 @@ A client-side Fabric mod for **Minecraft Java 1.21.4**.
 3. Download the JAR from the latest successful GitHub Actions build artifact.
 4. Put the JAR in your Minecraft `.minecraft/mods` folder.
 5. Start the game using the Fabric 1.21.4 profile.
-6. Press **P** in-game to open the CART3R menu. Press **H** to toggle the HUD, **V** to toggle the China Hat, or **K** to toggle the Keystrokes HUD.
+6. Press **P** in-game to open the CART3R menu. The **♫ SPOT** glass button opens Spotify. Press **H** to toggle the HUD, **V** to toggle the China Hat, **B** to toggle wings, **F8** to open Spotify directly, or **K** to toggle the Keystrokes HUD.
 
 ## Controls
 
@@ -40,6 +43,7 @@ A client-side Fabric mod for **Minecraft Java 1.21.4**.
 | **K** | Toggle the Keystrokes HUD |
 | **F6** | Open the drag-and-drop HUD layout editor |
 | **B** | Toggle cosmetic wings |
+| **F8** | Open the Spotify player |
 
 All keybinds can also be changed in Minecraft's Controls menu under the CART3R CLIENT category.
 
@@ -82,7 +86,7 @@ All effects are rendered client-side and do not alter movement, combat, hitboxes
 All visual modules are client-side and independently configurable in the Click GUI. HUD and visual settings persist in `config/cart3r-client.properties`; named profile snapshots are stored in `config/cart3r-client-profiles/`.
 
 
-## Spotify Connect (2.5.0)
+## Spotify Connect (2.6.0)
 
 CART3R includes an in-game Spotify player opened with **F8**. It supports current track/artist/album, refresh, previous, play/pause, next and disconnect. Playback control uses Spotify Connect, so Spotify must be open on an active device (desktop, mobile, console or web player).
 
@@ -95,3 +99,16 @@ CART3R includes an in-game Spotify player opened with **F8**. It supports curren
 5. Approve access in the browser. Return to Minecraft; the refresh token is stored locally in `.minecraft/config/cart3r-spotify.properties`.
 
 CART3R uses Authorization Code with PKCE and does not ask for or store a Spotify client secret. Keep the local config file private because it contains an account refresh token. The Spotify app and account must be eligible to use Spotify's Web API. If Spotify reports no active device, start playback in the Spotify app and press **REFRESH** in CART3R.
+
+
+## CART3R 2.6.0 visual upgrades
+
+- Player Trails use a broader, brighter ribbon core with a wider soft glow; trail style remains selectable as RIBBON, PULSE, DASH or AURORA.
+- Ground circles now use thicker layered rings with animated height and rotation pulses for stronger visibility.
+- Crosshair target aura: when the crosshair is on a living mob or player, three rotating square outlines and two close-fitting animated spirals wrap around its hitbox. This is a visual indicator only and does not automate attacks.
+- China Hat is positioned closer to the top of the player model for improved visibility in third-person front view (F5). Choose six hat shapes and six color palettes in the P menu: click the left side to toggle the hat, the middle label to cycle shape, and the color label to cycle palette.
+- Wings are larger and built from 11 broad feather panels per side. Their procedural spring motion responds to horizontal and vertical player velocity. Click the W:ON/W:OFF indicator to toggle; right-click the China Hat row to cycle ANGEL, ETHEREAL and CYBER wing styles. Press B for the quick toggle.
+- Sword animation presets apply only to sword items in first person. Click Sword Animations to enable/disable; right-click its style label to cycle VANILLA, SMOOTH, SNAP, HEAVY and ARC.
+- Click the **♫ SPOT** glass button in the main CART3R menu to open Spotify Connect; F8 remains available as a shortcut.
+
+All these effects are client-side cosmetics. Actual visual quality and frame pacing should still be checked in a running Minecraft 1.21.4 client.

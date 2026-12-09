@@ -129,16 +129,91 @@ public final class CombatVisuals {
 
     private static void renderTargetHighlight(WorldRenderContext context) {
         MinecraftClient client = MinecraftClient.getInstance();
-        if (!targetHighlightEnabled || client.world == null || client.player == null
+        if ((!targetHighlightEnabled && !targetRenderEnabled) || client.world == null || client.player == null
                 || client.options.hudHidden || !(client.crosshairTarget instanceof EntityHitResult hit)
                 || context.matrixStack() == null || context.consumers() == null || context.camera() == null) return;
         Entity entity = hit.getEntity();
         if (!(entity instanceof LivingEntity) || entity == client.player || !entity.isAlive() || entity.isInvisible()) return;
 
         Vec3d camera = context.camera().getPos();
-        Box box = entity.getBoundingBox().expand(0.055).offset(-camera.x, -camera.y, -camera.z);
-        VertexConsumer lines = context.consumers().getBuffer(RenderLayer.getLines());
-        VertexRendering.drawBox(context.matrixStack(), lines, box, 0.72f, 0.43f, 1.0f, 0.95f);
+        Box worldBox = entity.getBoundingBox();
+        Box box = worldBox.expand(0.055).offset(-camera.x, -camera.y, -camera.z);
+        if (targetHighlightEnabled) {
+            VertexConsumer lines = context.consumers().getBuffer(RenderLayer.getLines());
+            VertexRendering.drawBox(context.matrixStack(), lines, box, 0.72f, 0.43f, 1.0f, 0.72f);
+        }
+        if (targetRenderEnabled) drawTargetAura(context, worldBox, camera);
+    }
+
+    /** Close-range rotating squares and twin helices track the entity under the crosshair. */
+    private static void drawTargetAura(WorldRenderContext context, Box worldBox, Vec3d camera) {
+        Matrix4f matrix = context.matrixStack().peek().getPositionMatrix();
+        VertexConsumer glow = context.consumers().getBuffer(RenderLayer.getDebugQuads());
+        double minX = worldBox.minX - camera.x, maxX = worldBox.maxX - camera.x;
+        double minY = worldBox.minY - camera.y, maxY = worldBox.maxY - camera.y;
+        double minZ = worldBox.minZ - camera.z, maxZ = worldBox.maxZ - camera.z;
+        double cx = (minX + maxX) * 0.5, cz = (minZ + maxZ) * 0.5;
+        double radius = Math.max(maxX - minX, maxZ - minZ) * 0.5 + 0.10;
+        double height = Math.max(0.8, maxY - minY);
+        double phase = System.nanoTime() / 1_000_000_000.0 * 1.8;
+        for (int layer = 0; layer < 4; layer++) {
+            double y = minY + height * (0.16 + layer * 0.22);
+            double angle = phase * (layer % 2 == 0 ? 1.0 : -0.82) + layer * 0.72;
+            drawTargetSquare(glow, matrix, cx, y, cz, radius * (1.0 + layer * 0.16), angle,
+                    layer == 1 ? 226 : 183, layer == 1 ? 191 : 132, 255, layer == 1 ? 230 : 175);
+        }
+        // A bright scan plane sweeps bottom-to-top through the complete target hitbox.
+        double scan = 0.5 + 0.5 * Math.sin(phase * 1.25);
+        double scanY = minY + height * scan;
+        drawTargetSquare(glow, matrix, cx, scanY, cz, radius * 1.20, -phase * 0.35,
+                226, 198, 255, 190);
+        // Three thick, full-height helices create a denser hitbox wrap.
+        for (int strand = 0; strand < 3; strand++) {
+            double previousX = 0, previousY = 0, previousZ = 0;
+            for (int i = 0; i <= 96; i++) {
+                double t = i / 96.0;
+                double angle = phase * (strand == 0 ? 1.0 : -0.78) + t * Math.PI * 5.0 + strand * Math.PI;
+                double r = radius * (1.02 + 0.12 * Math.sin(t * Math.PI * 8.0 + phase));
+                double x = cx + Math.cos(angle) * r;
+                double z = cz + Math.sin(angle) * r;
+                double y = minY + height * (0.12 + t * 0.78);
+                if (i > 0) {
+                    double dx = x - previousX, dz = z - previousZ;
+                    double len = Math.max(0.0001, Math.sqrt(dx * dx + dz * dz));
+                    double half = strand == 0 ? 0.052 : 0.038;
+                    double sx = -dz / len * half, sz = dx / len * half;
+                    int alpha = strand == 0 ? 245 : strand == 1 ? 205 : 145;
+                    quad(glow, matrix,
+                            previousX + sx, previousY, previousZ + sz,
+                            previousX - sx, previousY, previousZ - sz,
+                            x - sx, y, z - sz,
+                            x + sx, y, z + sz,
+                            strand == 0 ? 218 : strand == 1 ? 174 : 133, strand == 0 ? 174 : 132, 255, alpha);
+                }
+                previousX = x; previousY = y; previousZ = z;
+            }
+        }
+    }
+
+    private static void drawTargetSquare(VertexConsumer out, Matrix4f matrix,
+                                         double cx, double y, double cz, double radius, double angle,
+                                         int red, int green, int blue, int alpha) {
+        double[][] corners = new double[4][2];
+        for (int i = 0; i < 4; i++) {
+            double a = angle + Math.PI / 4.0 + i * Math.PI / 2.0;
+            corners[i][0] = cx + Math.cos(a) * radius;
+            corners[i][1] = cz + Math.sin(a) * radius;
+        }
+        double half = 0.018;
+        for (int i = 0; i < 4; i++) {
+            double[] a = corners[i], b = corners[(i + 1) % 4];
+            double dx = b[0] - a[0], dz = b[1] - a[1];
+            double len = Math.max(0.0001, Math.sqrt(dx * dx + dz * dz));
+            double sx = -dz / len * half, sz = dx / len * half;
+            quad(out, matrix, a[0] + sx, y, a[1] + sz, a[0] - sx, y, a[1] - sz,
+                    b[0] - sx, y, b[1] - sz, b[0] + sx, y, b[1] + sz,
+                    red, green, blue, alpha);
+        }
     }
 
     private static void renderBlockHighlight(WorldRenderContext context) {
@@ -153,9 +228,25 @@ public final class CombatVisuals {
         if (shape.isEmpty()) return;
 
         Vec3d camera = context.camera().getPos();
-        Box box = shape.getBoundingBox().offset(pos).offset(-camera.x, -camera.y, -camera.z);
+        Box box = shape.getBoundingBox().offset(pos).offset(-camera.x, -camera.y, -camera.z).expand(0.002);
+        Matrix4f matrix = context.matrixStack().peek().getPositionMatrix();
+        VertexConsumer glow = context.consumers().getBuffer(RenderLayer.getDebugQuads());
+        // A very light violet glass fill makes the selected block readable without
+        // hiding its texture; the bright outline remains crisp at every distance.
+        quad(glow, matrix, box.minX, box.minY, box.minZ, box.maxX, box.minY, box.minZ,
+                box.maxX, box.maxY, box.minZ, box.minX, box.maxY, box.minZ, 164, 112, 255, 34);
+        quad(glow, matrix, box.maxX, box.minY, box.maxZ, box.minX, box.minY, box.maxZ,
+                box.minX, box.maxY, box.maxZ, box.maxX, box.maxY, box.maxZ, 164, 112, 255, 34);
+        quad(glow, matrix, box.minX, box.minY, box.maxZ, box.minX, box.minY, box.minZ,
+                box.minX, box.maxY, box.minZ, box.minX, box.maxY, box.maxZ, 194, 151, 255, 28);
+        quad(glow, matrix, box.maxX, box.minY, box.minZ, box.maxX, box.minY, box.maxZ,
+                box.maxX, box.maxY, box.maxZ, box.maxX, box.maxY, box.minZ, 194, 151, 255, 28);
+        quad(glow, matrix, box.minX, box.maxY, box.minZ, box.maxX, box.maxY, box.minZ,
+                box.maxX, box.maxY, box.maxZ, box.minX, box.maxY, box.maxZ, 211, 177, 255, 38);
+        quad(glow, matrix, box.minX, box.minY, box.maxZ, box.maxX, box.minY, box.maxZ,
+                box.maxX, box.minY, box.minZ, box.minX, box.minY, box.minZ, 133, 87, 231, 25);
         VertexConsumer lines = context.consumers().getBuffer(RenderLayer.getLines());
-        VertexRendering.drawBox(context.matrixStack(), lines, box, 0.72f, 0.43f, 1.0f, 0.92f);
+        VertexRendering.drawBox(context.matrixStack(), lines, box, 0.82f, 0.58f, 1.0f, 1.0f);
     }
 
     private static void renderPearls(WorldRenderContext context) {

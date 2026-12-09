@@ -102,6 +102,20 @@ public final class SpotifyManager {
     public static boolean isPlaying() { return playing; }
     public static boolean isConnected() { return !refreshToken.isBlank() || !accessToken.isBlank(); }
 
+    /** Opens Spotify's official web player without requiring a developer Client ID. */
+    public static void openWebPlayer() {
+        try {
+            if (Desktop.isDesktopSupported()) {
+                Desktop.getDesktop().browse(URI.create("https://open.spotify.com/"));
+                status = "Spotify Web Player opened in your browser";
+            } else {
+                status = "Open https://open.spotify.com/ in your browser";
+            }
+        } catch (Exception e) {
+            status = "Could not open Spotify: " + safeMessage(e);
+        }
+    }
+
     public static void connect(String id) {
         String clean = id == null ? "" : id.trim();
         if (!clean.matches("[A-Za-z0-9]{20,64}")) {
