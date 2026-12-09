@@ -235,7 +235,7 @@ public final class Cart3rClickScreen extends Screen {
             context.fill(sx, sy, sx + size, sy + size, (alpha << 24) | rgb);
         }
 
-        float uiScale = Math.min(1.0f, Math.min(width / 410.0f, height / 992.0f));
+        float uiScale = Math.min(1.0f, Math.min(width / 410.0f, height / 1020.0f));
         float offsetX = (width - 410.0f * uiScale) * 0.5f;
         float offsetY = (height - 992.0f * uiScale) * 0.5f;
         context.getMatrices().push();
@@ -243,7 +243,7 @@ public final class Cart3rClickScreen extends Screen {
         context.getMatrices().scale(uiScale, uiScale, 1.0f);
 
         int panelW = 390;
-        int panelH = 972;
+        int panelH = 1000;
         int left = 10;
         int top = 10;
 
@@ -256,8 +256,10 @@ public final class Cart3rClickScreen extends Screen {
         context.fill(left + panelW - 1, top + 5, left + panelW, top + panelH - 5, EDGE);
 
         context.drawTextWithShadow(textRenderer, Text.literal("CART3R CLIENT"), left + 18, top + 17, 0xFFD4B2FF);
-        drawGlassCard(context, left + 252, top + 39, 120, 17, 0x4A7D58A8);
-        context.drawCenteredTextWithShadow(textRenderer, Text.literal(tr("HUD LAYOUT  ↗", "UKŁAD HUD  ↗")), left + 312, top + 44, 0xFFE7D7FF);
+        drawGlassCard(context, left + 252, top + 39, 58, 17, 0x4A7D58A8);
+        drawGlassCard(context, left + 314, top + 39, 58, 17, 0x4A7D58A8);
+        context.drawCenteredTextWithShadow(textRenderer, Text.literal("HUD ↗"), left + 281, top + 44, 0xFFE7D7FF);
+        context.drawCenteredTextWithShadow(textRenderer, Text.literal("♫ SPOT"), left + 343, top + 44, 0xFFE7D7FF);
         context.drawTextWithShadow(textRenderer, Text.literal("COSMIC GLASS  •  1.21.4"), left + 18, top + 32, MUTED);
         context.drawTextWithShadow(textRenderer, Text.literal(polishLanguage ? "JĘZYK: PL" : "LANG: EN"),
                 left + panelW - 88, top + 17, 0xFFD4B2FF);
@@ -279,7 +281,9 @@ public final class Cart3rClickScreen extends Screen {
 
         context.drawTextWithShadow(textRenderer, Text.literal(tr("VISUALS", "WIZUALNE")), left + 18, top + 256, PURPLE);
         drawOption(context, left + 18, top + 276, tr("China Hat", "Chiński kapelusz"), ChinaHatRenderer.enabled);
-        context.drawTextWithShadow(textRenderer, Text.literal(ChinaHatRenderer.getStyleName() + "  •  " + ChinaHatRenderer.getWingStyleName()), left + 222, top + 278, 0xFFD8B8FF);
+        context.drawTextWithShadow(textRenderer, Text.literal("HAT " + ChinaHatRenderer.getStyleName()), left + 222, top + 278, 0xFFD8B8FF);
+        context.drawTextWithShadow(textRenderer, Text.literal(ChinaHatRenderer.getColorStyleName()), left + 278, top + 278, 0xFFE4C8FF);
+        context.drawTextWithShadow(textRenderer, Text.literal(ChinaHatRenderer.wingsEnabled ? "WINGS ON" : "WINGS OFF"), left + 326, top + 278, ChinaHatRenderer.wingsEnabled ? 0xFFD8B8FF : MUTED);
         drawOption(context, left + 18, top + 302, tr("Player Trails", "Smugi gracza"), VisualEffectsRenderer.trailsEnabled);
         context.drawTextWithShadow(textRenderer, Text.literal(VisualEffectsRenderer.getTrailStyleName()), left + 222, top + 304, 0xFFD8B8FF);
         drawOption(context, left + 18, top + 328, tr("Speed Effect", "Efekt prędkości"), VisualEffectsRenderer.speedEnabled);
@@ -304,24 +308,30 @@ public final class Cart3rClickScreen extends Screen {
         context.drawTextWithShadow(textRenderer, Text.literal(CrosshairVisuals.getStyleName()), left + 285, top + 786, TEXT);
         context.drawTextWithShadow(textRenderer, Text.literal(tr("SOUND STYLE", "RODZAJ DŹWIĘKU")), left + 18, top + 756, PURPLE);
         context.drawTextWithShadow(textRenderer, Text.literal(HitSoundEffects.getStyleName()), left + 285, top + 756, TEXT);
-        context.drawTextWithShadow(textRenderer, Text.literal(tr("ASPECT RATIO", "PROPORCJE EKRANU")), left + 18, top + 894, PURPLE);
+        drawOption(context, left + 18, top + 784, tr("Sword Animations", "Animacje miecza"), SwordAnimations.enabled);
+        context.drawTextWithShadow(textRenderer, Text.literal(SwordAnimations.getStyleName()), left + 285, top + 786, TEXT);
+        drawOption(context, left + 18, top + 812, tr("Custom Crosshair", "Własny celownik"), CrosshairVisuals.enabled);
+        drawOption(context, left + 18, top + 840, tr("Player List", "Lista graczy"), PlayerListVisuals.enabled);
+        drawOption(context, left + 18, top + 868, tr("Target Highlight", "Podświetlenie celu"), CombatVisuals.targetHighlightEnabled);
+        drawOption(context, left + 18, top + 896, tr("Hand Shader", "Shader dłoni"), HandShader.enabled);
+        context.drawTextWithShadow(textRenderer, Text.literal(tr("ASPECT RATIO", "PROPORCJE EKRANU")), left + 18, top + 924, PURPLE);
         context.drawTextWithShadow(textRenderer, Text.literal(String.format(java.util.Locale.ROOT, "%.2f:1", aspectRatio)),
-                left + panelW - 72, top + 894, TEXT);
+                left + panelW - 72, top + 924, TEXT);
         int trackLeft = left + 22;
         int trackRight = left + panelW - 22;
-        int trackY = top + 916;
+        int trackY = top + 946;
         boolean fullscreen = MinecraftClient.getInstance().getWindow().isFullscreen();
         int knobX = trackLeft + Math.round((MAX_ASPECT - aspectRatio) / (MAX_ASPECT - MIN_ASPECT) * (trackRight - trackLeft));
         int sliderColor = fullscreen ? 0xFF51475A : PURPLE;
         context.fill(trackLeft, trackY, trackRight, trackY + 4, 0xFF302638);
         context.fill(trackLeft, trackY, knobX, trackY + 4, sliderColor);
         context.fill(knobX - 4, trackY - 4, knobX + 5, trackY + 8, fullscreen ? 0xFF81758B : 0xFFD8B8FF);
-        context.drawTextWithShadow(textRenderer, Text.literal("21:9"), trackLeft, top + 926, MUTED);
+        context.drawTextWithShadow(textRenderer, Text.literal("21:9"), trackLeft, top + 956, MUTED);
         context.drawTextWithShadow(textRenderer, Text.literal("4:3"), trackRight - 20, top + 926, MUTED);
 
         String aspectHint = fullscreen ? tr("EXIT FULLSCREEN TO CHANGE RATIO", "WYŁĄCZ PEŁNY EKRAN, ABY ZMIENIĆ") : tr("WINDOWED MODE  •  DRAG TO ADJUST", "TRYB OKIENKOWY  •  PRZECIĄGNIJ");
-        context.drawTextWithShadow(textRenderer, Text.literal(aspectHint), left + 18, top + 948, MUTED);
-        context.drawTextWithShadow(textRenderer, Text.literal(tr("BUILD " + cart3r.client.Cart3rClient.VERSION, "WERSJA " + cart3r.client.Cart3rClient.VERSION)), left + panelW - 100, top + 948, 0xFF806B94);
+        context.drawTextWithShadow(textRenderer, Text.literal(aspectHint), left + 18, top + 978, MUTED);
+        context.drawTextWithShadow(textRenderer, Text.literal(tr("BUILD " + cart3r.client.Cart3rClient.VERSION, "WERSJA " + cart3r.client.Cart3rClient.VERSION)), left + panelW - 100, top + 978, 0xFF806B94);
         context.getMatrices().pop();
     }
 
@@ -439,7 +449,7 @@ public final class Cart3rClickScreen extends Screen {
         double[] menuMouse = toMenuCoordinates(mouseX, mouseY);
         if (button == 1) {
             double rx = menuMouse[0], ry = menuMouse[1];
-            if (ry >= 282 && ry <= 304 && rx >= 325 && rx <= 382) {
+            if (ry >= 282 && ry <= 304 && rx >= 28 && rx <= 382) {
                 ChinaHatRenderer.nextWingStyle(); saveSettings(); return true;
             }
             return super.mouseClicked(mouseX, mouseY, button);
@@ -458,8 +468,12 @@ public final class Cart3rClickScreen extends Screen {
             return true;
         }
 
-        if (scaledMouseY >= top + 39 && scaledMouseY <= top + 57 && scaledMouseX >= left + 252 && scaledMouseX <= left + 372) {
+        if (scaledMouseY >= top + 39 && scaledMouseY <= top + 57 && scaledMouseX >= left + 252 && scaledMouseX <= left + 310) {
             MinecraftClient.getInstance().setScreen(new HudEditorScreen());
+            return true;
+        }
+        if (scaledMouseY >= top + 39 && scaledMouseY <= top + 57 && scaledMouseX >= left + 314 && scaledMouseX <= left + 372) {
+            MinecraftClient.getInstance().setScreen(new SpotifyScreen());
             return true;
         }
 
@@ -511,6 +525,7 @@ public final class Cart3rClickScreen extends Screen {
         }
         if (scaledMouseY >= top + 272 && scaledMouseY <= top + 294) {
             if (scaledMouseX >= left + 315) ChinaHatRenderer.wingsEnabled = !ChinaHatRenderer.wingsEnabled;
+            else if (scaledMouseX >= left + 265) ChinaHatRenderer.nextColorStyle();
             else if (scaledMouseX >= left + 210) ChinaHatRenderer.nextStyle();
             else ChinaHatRenderer.enabled = !ChinaHatRenderer.enabled;
             saveSettings();
@@ -539,22 +554,27 @@ public final class Cart3rClickScreen extends Screen {
             return true;
         }
         if (scaledMouseY >= top + 780 && scaledMouseY <= top + 806) {
+            SwordAnimations.enabled = !SwordAnimations.enabled;
+            saveSettings();
+            return true;
+        }
+        if (scaledMouseY >= top + 808 && scaledMouseY <= top + 834) {
             if (scaledMouseX >= left + 260) CrosshairVisuals.nextStyle();
             else CrosshairVisuals.enabled = !CrosshairVisuals.enabled;
             saveSettings();
             return true;
         }
-        if (scaledMouseY >= top + 808 && scaledMouseY <= top + 834) {
+        if (scaledMouseY >= top + 836 && scaledMouseY <= top + 862) {
             PlayerListVisuals.enabled = !PlayerListVisuals.enabled;
             saveSettings();
             return true;
         }
-        if (scaledMouseY >= top + 836 && scaledMouseY <= top + 862) {
+        if (scaledMouseY >= top + 864 && scaledMouseY <= top + 890) {
             CombatVisuals.targetHighlightEnabled = !CombatVisuals.targetHighlightEnabled;
             saveSettings();
             return true;
         }
-        if (scaledMouseY >= top + 864 && scaledMouseY <= top + 890) {
+        if (scaledMouseY >= top + 892 && scaledMouseY <= top + 918) {
             HandShader.enabled = !HandShader.enabled;
             saveSettings();
             return true;
