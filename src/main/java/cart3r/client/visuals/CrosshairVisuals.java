@@ -21,6 +21,14 @@ public final class CrosshairVisuals {
                 drawer.attachLayerBefore(IdentifiedLayer.CHAT, HUD_LAYER, CrosshairVisuals::render));
     }
 
+    public static String getStyleName() {
+        return switch (style) {
+            case 1 -> "DOT";
+            case 2 -> "CORNERS";
+            default -> "PLUS";
+        };
+    }
+
     public static void nextStyle() {
         style = (style + 1) % 3;
     }
