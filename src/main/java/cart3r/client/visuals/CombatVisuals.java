@@ -223,9 +223,25 @@ public final class CombatVisuals {
         if (shape.isEmpty()) return;
 
         Vec3d camera = context.camera().getPos();
-        Box box = shape.getBoundingBox().offset(pos).offset(-camera.x, -camera.y, -camera.z);
+        Box box = shape.getBoundingBox().offset(pos).offset(-camera.x, -camera.y, -camera.z).expand(0.002);
+        Matrix4f matrix = context.matrixStack().peek().getPositionMatrix();
+        VertexConsumer glow = context.consumers().getBuffer(RenderLayer.getDebugQuads());
+        // A very light violet glass fill makes the selected block readable without
+        // hiding its texture; the bright outline remains crisp at every distance.
+        quad(glow, matrix, box.minX, box.minY, box.minZ, box.maxX, box.minY, box.minZ,
+                box.maxX, box.maxY, box.minZ, box.minX, box.maxY, box.minZ, 164, 112, 255, 34);
+        quad(glow, matrix, box.maxX, box.minY, box.maxZ, box.minX, box.minY, box.maxZ,
+                box.minX, box.maxY, box.maxZ, box.maxX, box.maxY, box.maxZ, 164, 112, 255, 34);
+        quad(glow, matrix, box.minX, box.minY, box.maxZ, box.minX, box.minY, box.minZ,
+                box.minX, box.maxY, box.minZ, box.minX, box.maxY, box.maxZ, 194, 151, 255, 28);
+        quad(glow, matrix, box.maxX, box.minY, box.minZ, box.maxX, box.minY, box.maxZ,
+                box.maxX, box.maxY, box.maxZ, box.maxX, box.maxY, box.minZ, 194, 151, 255, 28);
+        quad(glow, matrix, box.minX, box.maxY, box.minZ, box.maxX, box.maxY, box.minZ,
+                box.maxX, box.maxY, box.maxZ, box.minX, box.maxY, box.maxZ, 211, 177, 255, 38);
+        quad(glow, matrix, box.minX, box.minY, box.maxZ, box.maxX, box.minY, box.maxZ,
+                box.maxX, box.minY, box.minZ, box.minX, box.minY, box.minZ, 133, 87, 231, 25);
         VertexConsumer lines = context.consumers().getBuffer(RenderLayer.getLines());
-        VertexRendering.drawBox(context.matrixStack(), lines, box, 0.72f, 0.43f, 1.0f, 0.92f);
+        VertexRendering.drawBox(context.matrixStack(), lines, box, 0.82f, 0.58f, 1.0f, 1.0f);
     }
 
     private static void renderPearls(WorldRenderContext context) {
