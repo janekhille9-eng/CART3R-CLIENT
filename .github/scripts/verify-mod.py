@@ -50,8 +50,19 @@ with zipfile.ZipFile(jar_path) as archive:
     if metadata.get("environment") != "client":
         raise SystemExit("ERROR: mod must be client-only")
     depends = metadata.get("depends", {})
+    properties = {}
+    for line in Path("gradle.properties").read_text(encoding="utf-8").splitlines():
+        line = line.strip()
+        if line and not line.startswith("#") and "=" in line:
+            key, value = line.split("=", 1)
+            properties[key.strip()] = value.strip()
+    expected_version = properties.get("mod_version")
+    if expected_version and metadata.get("version") != expected_version:
+        raise SystemExit(f"ERROR: JAR version {metadata.get('version')} does not match gradle.properties {expected_version}")
     if depends.get("minecraft") != "1.21.4":
         raise SystemExit("ERROR: JAR metadata does not target Minecraft 1.21.4")
+    if depends.get("java") != ">=21":
+        raise SystemExit("ERROR: JAR metadata does not require Java 21+")
     if "cart3r.client.Cart3rClient" not in metadata.get("entrypoints", {}).get("client", []):
         raise SystemExit("ERROR: client entrypoint is missing")
 
@@ -67,4 +78,5 @@ with zipfile.ZipFile(jar_path) as archive:
 print(f"PASS: {jar_path} ({jar_path.stat().st_size:,} bytes)")
 print(f"PASS: {len(required_entries)} required entries present")
 print(f"PASS: Fabric metadata targets client-side Minecraft {depends['minecraft']}")
+print(f"PASS: packaged version matches Gradle ({expected_version})")
 print(f"PASS: EN/PL translation keys match ({len(en)} keys)")
