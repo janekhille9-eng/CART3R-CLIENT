@@ -67,7 +67,7 @@ public final class CombatVisuals {
 
     private static void renderPearls(WorldRenderContext context) {
         MinecraftClient client = MinecraftClient.getInstance();
-        if (!pearlTrailEnabled || client.world == null || context.matrixStack() == null
+        if (!pearlTrailEnabled || client.world == null || client.player == null || context.matrixStack() == null
                 || context.consumers() == null || context.camera() == null) return;
         Vec3d camera = context.camera().getPos();
         VertexConsumer out = context.consumers().getBuffer(RenderLayer.getDebugQuads());
