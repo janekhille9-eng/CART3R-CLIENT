@@ -45,13 +45,21 @@ public final class CrosshairVisuals {
             return;
         }
         if (style == 2) {
-            int length = 4;
+            int length = 5;
             int gap = 3;
             int thickness = 2;
-            fill(context, cx - gap - length, cy - gap - length, cx - gap, cy - gap, thickness);
-            fill(context, cx + gap + 1, cy - gap - length, cx + gap + 1 + length, cy - gap, thickness);
-            fill(context, cx - gap - length, cy + gap + 1, cx - gap, cy + gap + 1 + length, thickness);
-            fill(context, cx + gap + 1, cy + gap + 1, cx + gap + 1 + length, cy + gap + 1 + length, thickness);
+            int left = cx - gap - length;
+            int right = cx + gap + 1;
+            int top = cy - gap - length;
+            int bottom = cy + gap + 1;
+            fill(context, left, top, left + length, top + thickness);
+            fill(context, left, top, left + thickness, top + length);
+            fill(context, right, top, right + length, top + thickness);
+            fill(context, right + length - thickness, top, right + length, top + length);
+            fill(context, left, bottom + length - thickness, left + length, bottom + length);
+            fill(context, left, bottom, left + thickness, bottom + length);
+            fill(context, right, bottom + length - thickness, right + length, bottom + length);
+            fill(context, right + length - thickness, bottom, right + length, bottom + length);
             return;
         }
 
@@ -70,8 +78,5 @@ public final class CrosshairVisuals {
         context.fill(x1, y1, x2, y2, COLOR);
     }
 
-    private static void fill(DrawContext context, int x1, int y1, int x2, int y2, int thickness) {
-        context.fill(x1, y1, x2, y2, SHADOW);
-        context.fill(x1 + thickness, y1 + thickness, x2 - thickness, y2 - thickness, COLOR);
-    }
+
 }
