@@ -48,6 +48,10 @@ public final class CinematicMenuScreen extends Screen {
         int x = (width - panelW) / 2;
         int y = (height - panelH) / 2;
         int railW = 164;
+        if (inside((int)mx, (int)my, x + panelW - 176, y + 16, 150, 34)) {
+            Cart3rClickScreen.saveSettings();
+            return true;
+        }
         int contentX = x + railW + 24;
         int contentW = panelW - railW - 48;
         double transition = Math.min(1.0, Math.max(0.0, (now - tabChangedAt) / 220.0));
@@ -60,6 +64,8 @@ public final class CinematicMenuScreen extends Screen {
 
         ctx.drawTextWithShadow(textRenderer, menuText("C A R T 3 R"), x + 24, y + 24, PURPLE);
         ctx.drawTextWithShadow(textRenderer, menuText("COSMIC CONTROL  /  " + Cart3rClient.VERSION), x + 24, y + 43, MUTED);
+        glass(ctx, x + panelW - 176, y + 16, 150, 34, 0x55FFFFFF, 0xFFFFB7D2);
+        ctx.drawCenteredTextWithShadow(textRenderer, menuText("SAVE CONFIG  ✓"), x + panelW - 101, y + 28, WHITE);
         ctx.drawTextWithShadow(textRenderer, menuText("● LIVE CLIENT"), x + 24, y + panelH - 31, 0xFFD4B0FF);
         ctx.drawTextWithShadow(textRenderer, menuText("SAKURA EDITION"), x + 24, y + 62, 0xFFE9AFC8);
 
@@ -120,7 +126,7 @@ public final class CinematicMenuScreen extends Screen {
 
     /** Layered sakura with a tapered, gently swaying trunk, curved limbs and blossom clusters. */
     private void drawSakuraTree(DrawContext ctx, long now) {
-        int rootX = width - 34;
+        int rootX = width / 2;
         int rootY = height + 12;
         double wind = Math.sin(now / 2100.0) * 7.0;
         // Tapered trunk with subtle bark highlights.
