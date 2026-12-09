@@ -26,6 +26,10 @@ public final class CinematicMenuScreen extends Screen {
     private int skyStyle = 0;
     private int scrollOffset = 0;
     private long openedAt;
+    private int panelOffsetX = 0, panelOffsetY = 0;
+    private boolean draggingPanel = false;
+    private double dragStartX, dragStartY;
+    private int dragOriginX, dragOriginY;
 
     public CinematicMenuScreen() {
         super(Text.literal("CART3R // COSMIC GLASS"));
@@ -42,12 +46,12 @@ public final class CinematicMenuScreen extends Screen {
         long now = System.currentTimeMillis();
         ClientTheme.Palette palette = ClientTheme.current();
         WHITE = palette.text; MUTED = palette.muted; PURPLE = palette.accent;
-        drawCosmicBackdrop(ctx, now);
+        // Keep the live first-person world completely unobscured behind the glass UI.
 
         int panelW = Math.min(1040, width - 36);
         int panelH = Math.min(650, height - 32);
-        int x = (width - panelW) / 2;
-        int y = (height - panelH) / 2;
+        int x = (width - panelW) / 2 + panelOffsetX;
+        int y = (height - panelH) / 2 + panelOffsetY;
         int railW = 164;
         int spotifyW = 204;
         int contentX = x + railW + 22;
@@ -59,6 +63,8 @@ public final class CinematicMenuScreen extends Screen {
         ctx.fill(x + railW, y + 18, x + railW + 1, y + panelH - 18, 0x33FFFFFF);
         ctx.fill(spotifyX - 10, y + 18, spotifyX - 9, y + panelH - 18, 0x33FFFFFF);
 
+        ctx.fill(x + 18, y + 9, x + panelW - 18, y + 10, 0x667ADFFF);
+        ctx.fill(x + panelW / 2 - 22, y + 6, x + panelW / 2 + 22, y + 8, 0xAAEAFBFF);
         ctx.drawTextWithShadow(textRenderer, Text.literal("C A R T 3 R"), x + 24, y + 24, PURPLE);
         ctx.drawTextWithShadow(textRenderer, Text.literal("COSMIC CONTROL  /  " + Cart3rClient.VERSION), x + 24, y + 43, MUTED);
         ctx.drawTextWithShadow(textRenderer, Text.literal("● LIVE CLIENT"), x + 24, y + panelH - 31, PURPLE);
@@ -70,7 +76,7 @@ public final class CinematicMenuScreen extends Screen {
             boolean active = selectedTab == i;
             boolean hover = inside(mouseX, mouseY, x + 12, ty - 8, railW - 24, 46);
             if (active || hover) glass(ctx, x + 12, ty - 8, railW - 24, 46,
-                    active ? 0x26000000 : 0x38271F40, active ? 0xBBDCCBFF : 0x66E8D4FF);
+                    active ? 0x30105D91 : 0x24105B8A, active ? 0xD86FD8FF : 0x776FCBFF);
             ctx.drawTextWithShadow(textRenderer, Text.literal((active ? "◆  " : "◇  ") + TABS[i]),
                     x + 26, ty + 7, active ? WHITE : MUTED);
         }
@@ -83,7 +89,7 @@ public final class CinematicMenuScreen extends Screen {
             ClientTheme.Palette option = ClientTheme.Palette.values()[i];
             boolean activeTheme = ClientTheme.index() == i;
             glass(ctx, x + 12, by, railW - 24, 25,
-                    activeTheme ? (i == 0 ? 0x554A9FC0 : 0x554B2B72) : 0x24101828,
+                    activeTheme ? (i == 0 ? 0x403B9BC8 : 0x402D1D58) : 0x20105A88,
                     activeTheme ? option.bright : option.edge);
             ctx.fill(x + 19, by + 8, x + 27, by + 16, option.accent);
             ctx.drawTextWithShadow(textRenderer, Text.literal(option.label), x + 34, by + 8,
@@ -92,7 +98,7 @@ public final class CinematicMenuScreen extends Screen {
 
         // Sky preset control is visual-only and changes the menu's animated ambience.
         int skyY = y + panelH - 86;
-        glass(ctx, x + 14, skyY, railW - 28, 48, 0x38271F40, 0x66E8D4FF);
+        glass(ctx, x + 14, skyY, railW - 28, 48, 0x28105A88, 0x776FCBFF);
         ctx.drawTextWithShadow(textRenderer, Text.literal("SKYSCAPE"), x + 25, skyY + 8, 0xFFBFA2E8);
         ctx.drawTextWithShadow(textRenderer, Text.literal(skyName()), x + 25, skyY + 25, WHITE);
 
@@ -135,7 +141,7 @@ public final class CinematicMenuScreen extends Screen {
     }
 
     private void drawCosmicBackdrop(DrawContext ctx, long now) {
-        ctx.fill(0, 0, width, height, 0x2605030B);
+        // Intentionally no full-screen tint, stars or vignette: gameplay must remain clear.
         // Slowly drifting, sub-pixel-like star glints instead of static pixel confetti.
         for (int i = 0; i < 118; i++) {
             double phase = now / (i % 5 == 0 ? 1050.0 : 1850.0) + i * 2.17;
@@ -189,9 +195,9 @@ public final class CinematicMenuScreen extends Screen {
     }
 
     private void drawSpotifyRail(DrawContext ctx, int x, int y, int w, int h, int mouseX, int mouseY, long now) {
-        glass(ctx, x, y, w, h, 0x32120D20, 0x99DCCBFF);
+        glass(ctx, x, y, w, h, 0x28105A88, 0x887ADFFF);
         // Holographic title plate with a moving scan beam.
-        glass(ctx, x + 9, y + 8, w - 18, 43, 0x38291D46, 0x88E8D4FF);
+        glass(ctx, x + 9, y + 8, w - 18, 43, 0x28105A88, 0x887ADFFF);
         ctx.drawTextWithShadow(textRenderer, Text.literal("♫  SPOTIFY HOLO"), x + 17, y + 16, 0xFFEAD8FF);
         ctx.drawTextWithShadow(textRenderer, Text.literal(SpotifyManager.isConnected() ? "● LINK ESTABLISHED" : "○ AWAITING LINK"),
                 x + 17, y + 33, SpotifyManager.isConnected() ? 0xFFB9FFE2 : 0xFFFFC7E9);
@@ -219,7 +225,7 @@ public final class CinematicMenuScreen extends Screen {
         ctx.fill(artX + 10, scanY + 1, artX + art - 10, scanY + 2, 0x33C4A5FF);
 
         int textY = artY + art + 13;
-        glass(ctx, x + 10, textY - 5, w - 20, 88, 0x24121A30, 0x5589DFFF);
+        glass(ctx, x + 10, textY - 5, w - 20, 88, 0x20105A88, 0x5589DFFF);
         ctx.drawTextWithShadow(textRenderer, Text.literal("NOW TRANSMITTING"), x + 17, textY + 2, 0xFFB9DFFF);
         drawWrapped(ctx, SpotifyManager.getTrack(), x + 17, textY + 17, w - 34, 2, WHITE);
         drawWrapped(ctx, SpotifyManager.getArtist().isBlank() ? "Connect your account to show playback" : SpotifyManager.getArtist(),
@@ -273,8 +279,8 @@ public final class CinematicMenuScreen extends Screen {
         boolean enabled = moduleEnabled(id);
         boolean hover = inside(mouseX, mouseY, x, y, w, h);
         int pulse = (int)(12 + 9 * (0.5 + 0.5 * Math.sin(System.currentTimeMillis() / 190.0)));
-        glass(ctx, x, y, w, h, hover ? ((0x42 + pulse) << 24) | 0x35204A : 0x30201832,
-                hover ? 0xDDE8D4FF : 0x88DCCBFF);
+        glass(ctx, x, y, w, h, hover ? ((0x30 + pulse) << 24) | 0x105D91 : 0x28105A88,
+                hover ? 0xD86FD8FF : 0x776FCBFF);
         ctx.drawTextWithShadow(textRenderer, Text.literal(moduleName(id)), x + 13, y + 12, enabled ? WHITE : MUTED);
         ctx.drawTextWithShadow(textRenderer, Text.literal(textRenderer.trimToWidth(moduleDescription(id), Math.max(40, w - 26))), x + 13, y + 31, 0xFFAA9DBB);
         int pillX = x + w - 48;
@@ -447,11 +453,16 @@ public final class CinematicMenuScreen extends Screen {
     public boolean mouseClicked(double mx, double my, int button) {
         int panelW = Math.min(1040, width - 36);
         int panelH = Math.min(650, height - 32);
-        int x = (width - panelW) / 2, y = (height - panelH) / 2;
+        int x = (width - panelW) / 2 + panelOffsetX, y = (height - panelH) / 2 + panelOffsetY;
         int railW = 164, spotifyW = 204;
         int contentX = x + railW + 22;
         int contentW = panelW - railW - spotifyW - 56;
         int spotifyX = x + panelW - spotifyW - 14;
+
+        if (button == 0 && inside((int)mx, (int)my, x + 8, y + 4, panelW - 16, 54)) {
+            draggingPanel = true; dragStartX = mx; dragStartY = my;
+            dragOriginX = panelOffsetX; dragOriginY = panelOffsetY; return true;
+        }
 
         for (int i = 0; i < TABS.length; i++) {
             int ty = y + 108 + i * 58;
@@ -512,6 +523,24 @@ public final class CinematicMenuScreen extends Screen {
             }
         }
         return super.mouseClicked(mx, my, button);
+    }
+
+    @Override
+    public boolean mouseDragged(double mouseX, double mouseY, int button, double deltaX, double deltaY) {
+        if (draggingPanel && button == 0) {
+            int panelW = Math.min(1040, width - 36), panelH = Math.min(650, height - 32);
+            int maxX = Math.max(0, (width - panelW) / 2), maxY = Math.max(0, (height - panelH) / 2);
+            panelOffsetX = Math.max(-maxX, Math.min(maxX, dragOriginX + (int)(mouseX - dragStartX)));
+            panelOffsetY = Math.max(-maxY, Math.min(maxY, dragOriginY + (int)(mouseY - dragStartY)));
+            return true;
+        }
+        return super.mouseDragged(mouseX, mouseY, button, deltaX, deltaY);
+    }
+
+    @Override
+    public boolean mouseReleased(double mouseX, double mouseY, int button) {
+        if (button == 0 && draggingPanel) { draggingPanel = false; return true; }
+        return super.mouseReleased(mouseX, mouseY, button);
     }
 
     @Override
