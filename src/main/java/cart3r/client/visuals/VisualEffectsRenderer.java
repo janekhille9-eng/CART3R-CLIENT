@@ -22,6 +22,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 import java.util.Set;
+import java.util.concurrent.ThreadLocalRandom;
 
 /** Client-only cosmetic trails, movement, damage, circle and jump effects. */
 public final class VisualEffectsRenderer {
@@ -31,6 +32,8 @@ public final class VisualEffectsRenderer {
     public static boolean circleEnabled = true;
     public static boolean jumpEnabled = true;
     public static boolean landingEnabled = true;
+    public static boolean ambientEnabled = false;
+    private static int ambientTick;
     public static int particleAmount = 55;
     public static int trailLength = 65;
     public static int circleSize = 50;
@@ -64,6 +67,9 @@ public final class VisualEffectsRenderer {
             TRACKS.clear();
             PARTICLES.clear();
             return;
+        }
+        if (ambientEnabled && client.player != null && ++ambientTick % 5 == 0 && PARTICLES.size() < MAX_PARTICLES - 4) {
+            spawnAmbient(client.player.getPos());
         }
         Set<UUID> activePlayers = new HashSet<>();
         for (PlayerEntity player : client.world.getPlayers()) {
@@ -124,6 +130,20 @@ public final class VisualEffectsRenderer {
         if (PARTICLES.size() > MAX_PARTICLES) PARTICLES.subList(0, PARTICLES.size() - MAX_PARTICLES).clear();
     }
 
+    private static void spawnAmbient(Vec3d origin) {
+        ThreadLocalRandom random = ThreadLocalRandom.current();
+        int count = 2 + random.nextInt(3);
+        for (int i = 0; i < count; i++) {
+            double angle = random.nextDouble(Math.PI * 2.0);
+            double radius = random.nextDouble(0.35, 1.65);
+            Vec3d position = origin.add(Math.cos(angle) * radius,
+                    random.nextDouble(0.25, 2.15), Math.sin(angle) * radius);
+            Vec3d velocity = new Vec3d(Math.cos(angle) * 0.002, random.nextDouble(0.004, 0.012),
+                    Math.sin(angle) * 0.002);
+            PARTICLES.add(new Particle(position, velocity, 48 + random.nextInt(32)));
+        }
+    }
+
     private static void spawnBurst(Vec3d origin, int count, double speed) {
         if (particleAmount <= 0 || effectIntensity <= 0) return;
         int remaining = Math.max(0, MAX_PARTICLES - PARTICLES.size());
@@ -143,7 +163,7 @@ public final class VisualEffectsRenderer {
         if (client.world == null || client.player == null || context.matrixStack() == null
                 || context.consumers() == null || context.camera() == null || effectIntensity <= 0) return;
         if (!trailsEnabled && !speedEnabled && !damageEnabled && !circleEnabled
-                && !jumpEnabled && !landingEnabled && PARTICLES.isEmpty()) return;
+                && !jumpEnabled && !landingEnabled && !ambientEnabled && PARTICLES.isEmpty()) return;
         Vec3d camera = context.camera().getPos();
         float tickDelta = context.tickCounter().getTickDelta(false);
         MatrixStack matrices = context.matrixStack();
