@@ -166,6 +166,7 @@ public final class Cart3rClickScreen extends Screen {
             } catch (AtomicMoveNotSupportedException ignored) {
                 Files.move(temporaryPath, path, StandardCopyOption.REPLACE_EXISTING);
             }
+            ProfileManager.saveSnapshot(properties);
         } catch (IOException exception) {
             System.err.println("[CART3R CLIENT] Could not save settings: " + exception.getMessage());
             try {
@@ -381,12 +382,6 @@ public final class Cart3rClickScreen extends Screen {
                 && scaledMouseX >= left + 285 && scaledMouseX <= left + 372) {
             polishLanguage = !polishLanguage;
             saveSettings();
-            return true;
-        }
-
-        if (scaledMouseY >= top + 28 && scaledMouseY <= top + 48
-                && scaledMouseX >= left + 210 && scaledMouseX <= left + 372) {
-            ProfileManager.cycle();
             return true;
         }
 
