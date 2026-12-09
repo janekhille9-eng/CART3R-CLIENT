@@ -4,9 +4,8 @@ import net.fabricmc.fabric.api.event.player.AttackEntityCallback;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.sound.SoundCategory;
 import net.minecraft.sound.SoundEvent;
-import net.minecraft.registry.entry.RegistryEntry;
-import java.util.List;
 import net.minecraft.sound.SoundEvents;
+import java.util.List;
 import net.minecraft.util.ActionResult;
 
 /**
@@ -18,13 +17,21 @@ public final class HitSoundEffects {
     public static boolean enabled = true;
     public static int soundStyle = 0;
 
-    private static final List<RegistryEntry<SoundEvent>> SOUNDS = List.of(
-            SoundEvents.ENTITY_EXPERIENCE_ORB_PICKUP,
-            SoundEvents.BLOCK_NOTE_BLOCK_PLING,
-            SoundEvents.BLOCK_AMETHYST_BLOCK_CHIME,
-            SoundEvents.BLOCK_SLIME_BLOCK_HIT,
-            SoundEvents.BLOCK_WOODEN_BUTTON_CLICK_ON
+    private static final List<SoundEvent> SOUNDS = List.of(
+            sound(SoundEvents.ENTITY_EXPERIENCE_ORB_PICKUP),
+            sound(SoundEvents.BLOCK_NOTE_BLOCK_PLING),
+            sound(SoundEvents.BLOCK_AMETHYST_BLOCK_CHIME),
+            sound(SoundEvents.BLOCK_SLIME_BLOCK_HIT),
+            sound(SoundEvents.BLOCK_WOODEN_BUTTON_CLICK_ON)
     );
+
+    private static SoundEvent sound(SoundEvent event) {
+        return event;
+    }
+
+    private static SoundEvent sound(net.minecraft.registry.entry.RegistryEntry<SoundEvent> entry) {
+        return entry.value();
+    }
 
     private HitSoundEffects() {}
 
