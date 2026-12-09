@@ -23,8 +23,12 @@ public final class CinematicMenuScreen extends Screen {
     private int scrollOffset = 0;
     private long openedAt;
 
+    private static Text menuText(String value) {
+        return Text.literal(value).styled(style -> style.withBold(true).withItalic(true).withColor(0xFFFF72B6));
+    }
+
     public CinematicMenuScreen() {
-        super(Text.literal("CART3R // COSMIC GLASS"));
+        super(menuText("CART3R // COSMIC GLASS"));
     }
 
     @Override
@@ -37,6 +41,7 @@ public final class CinematicMenuScreen extends Screen {
         super.render(ctx, mouseX, mouseY, delta);
         long now = System.currentTimeMillis();
         drawCosmicBackdrop(ctx, now);
+        drawSakuraPetals(ctx, now);
 
         int panelW = Math.min(1120, width - 36);
         int panelH = Math.min(690, height - 32);
@@ -49,35 +54,35 @@ public final class CinematicMenuScreen extends Screen {
         int spotifyX = x + panelW - spotifyW - 14;
 
         // Main frosted-glass shell. The low-alpha fill intentionally leaves the world visible.
-        glass(ctx, x, y, panelW, panelH, 0x32C9D7E8, 0x88FFFFFF);
+        glass(ctx, x, y, panelW, panelH, 0x66FFF7FA, 0xCCFFB7D2);
         ctx.fill(x + railW, y + 18, x + railW + 1, y + panelH - 18, 0x33FFFFFF);
         ctx.fill(spotifyX - 10, y + 18, spotifyX - 9, y + panelH - 18, 0x33FFFFFF);
 
-        ctx.drawTextWithShadow(textRenderer, Text.literal("C A R T 3 R"), x + 24, y + 24, PURPLE);
-        ctx.drawTextWithShadow(textRenderer, Text.literal("COSMIC CONTROL  /  " + Cart3rClient.VERSION), x + 24, y + 43, MUTED);
-        ctx.drawTextWithShadow(textRenderer, Text.literal("● LIVE CLIENT"), x + 24, y + panelH - 31, 0xFFD4B0FF);
+        ctx.drawTextWithShadow(textRenderer, menuText("C A R T 3 R"), x + 24, y + 24, PURPLE);
+        ctx.drawTextWithShadow(textRenderer, menuText("COSMIC CONTROL  /  " + Cart3rClient.VERSION), x + 24, y + 43, MUTED);
+        ctx.drawTextWithShadow(textRenderer, menuText("● LIVE CLIENT"), x + 24, y + panelH - 31, 0xFFD4B0FF);
 
         // Category rail.
-        ctx.drawTextWithShadow(textRenderer, Text.literal("WORKSPACES"), x + 22, y + 82, 0xFF9B80BA);
+        ctx.drawTextWithShadow(textRenderer, menuText("WORKSPACES"), x + 22, y + 82, 0xFF9B80BA);
         for (int i = 0; i < TABS.length; i++) {
             int ty = y + 108 + i * 58;
             boolean active = selectedTab == i;
             boolean hover = inside(mouseX, mouseY, x + 12, ty - 8, railW - 24, 46);
             if (active || hover) glass(ctx, x + 12, ty - 8, railW - 24, 46,
                     active ? 0x3ADCE8F5 : 0x25D0DCEB, active ? 0xCCFFFFFF : 0x66FFFFFF);
-            ctx.drawTextWithShadow(textRenderer, Text.literal((active ? "◆  " : "◇  ") + TABS[i]),
+            ctx.drawTextWithShadow(textRenderer, menuText((active ? "◆  " : "◇  ") + TABS[i]),
                     x + 26, ty + 7, active ? WHITE : MUTED);
         }
 
         // Sky preset control is visual-only and changes the menu's animated ambience.
         int skyY = y + panelH - 86;
         glass(ctx, x + 14, skyY, railW - 28, 48, 0x30D0DCEB, 0x66FFFFFF);
-        ctx.drawTextWithShadow(textRenderer, Text.literal("SKYSCAPE"), x + 25, skyY + 8, 0xFFBFA2E8);
-        ctx.drawTextWithShadow(textRenderer, Text.literal(skyName()), x + 25, skyY + 25, WHITE);
+        ctx.drawTextWithShadow(textRenderer, menuText("SKYSCAPE"), x + 25, skyY + 8, 0xFFBFA2E8);
+        ctx.drawTextWithShadow(textRenderer, menuText(skyName()), x + 25, skyY + 25, WHITE);
 
         // Content heading and subheading.
-        ctx.drawTextWithShadow(textRenderer, Text.literal(TABS[selectedTab]), contentX, y + 28, 0xFFE7D5FF);
-        ctx.drawTextWithShadow(textRenderer, Text.literal(tabSubtitle()), contentX, y + 46, MUTED);
+        ctx.drawTextWithShadow(textRenderer, menuText(TABS[selectedTab]), contentX, y + 28, 0xFFE7D5FF);
+        ctx.drawTextWithShadow(textRenderer, menuText(tabSubtitle()), contentX, y + 46, MUTED);
         ctx.fill(contentX, y + 68, contentX + contentW, y + 69, 0x33FFFFFF);
 
         List<String> modules = modulesForTab();
@@ -97,24 +102,51 @@ public final class CinematicMenuScreen extends Screen {
             drawModule(ctx, cx, cy, cardW, cardH, modules.get(i), mouseX, mouseY);
         }
         if (totalRows > visibleRows) {
-            ctx.drawTextWithShadow(textRenderer, Text.literal("SCROLL  •  " + (scrollOffset + 1) + " / " + totalRows),
+            ctx.drawTextWithShadow(textRenderer, menuText("SCROLL  •  " + (scrollOffset + 1) + " / " + totalRows),
                     contentX, y + panelH - 44, MUTED);
         }
 
         if (selectedTab == 2) {
             int hintY = y + panelH - 72;
-            ctx.drawTextWithShadow(textRenderer, Text.literal("LEFT CLICK  toggle   •   RIGHT CLICK  cycle style"), contentX, hintY, MUTED);
+            ctx.drawTextWithShadow(textRenderer, menuText("LEFT CLICK  toggle   •   RIGHT CLICK  cycle style"), contentX, hintY, MUTED);
         } else if (selectedTab == 0) {
             int hintY = y + panelH - 72;
-            ctx.drawTextWithShadow(textRenderer, Text.literal("Smooth movement cosmetics • client-side visuals only"), contentX, hintY, MUTED);
+            ctx.drawTextWithShadow(textRenderer, menuText("Smooth movement cosmetics • client-side visuals only"), contentX, hintY, MUTED);
         }
 
         drawSpotifyRail(ctx, spotifyX, y + 18, spotifyW, panelH - 36, mouseX, mouseY, now);
-        ctx.drawTextWithShadow(textRenderer, Text.literal("ESC  CLOSE"), x + panelW - 88, y + panelH - 20, 0xFF8F7EA5);
+        ctx.drawTextWithShadow(textRenderer, menuText("ESC  CLOSE"), x + panelW - 88, y + panelH - 20, 0xFF8F7EA5);
+    }
+
+    /** Animated sakura branches and drifting cherry-blossom petals around the white glass UI. */
+    private void drawSakuraPetals(DrawContext ctx, long now) {
+        for (int side : new int[]{-1, 1}) {
+            int baseX = side < 0 ? 8 : width - 18;
+            int baseY = height - 12;
+            for (int branch = 0; branch < 5; branch++) {
+                int bx = baseX + side * branch * 9;
+                int by = baseY - branch * 72;
+                ctx.fill(bx, by - 2, bx + 3, by + 3, 0xCC927786);
+                for (int petal = 0; petal < 7; petal++) {
+                    double sway = Math.sin(now / 650.0 + branch + petal * 0.7) * 5.0;
+                    int px = bx + side * (12 + petal * 7) + (int)sway;
+                    int py = by - 12 - (petal % 3) * 8;
+                    ctx.fill(px, py, px + 6, py + 4, 0xBFF0AFC5);
+                    ctx.fill(px + 2, py - 2, px + 5, py + 6, 0x99FFD5E2);
+                }
+            }
+        }
+        for (int i = 0; i < 36; i++) {
+            int x = Math.floorMod(i * 83 + (int)(now / (18 + i % 7)), Math.max(1, width));
+            int y = Math.floorMod(i * 47 + (int)(now / (24 + i % 5)), Math.max(1, height));
+            int drift = (int)Math.round(Math.sin(now / 500.0 + i) * 5.0);
+            ctx.fill(x + drift, y, x + drift + 4, y + 3, 0xBFE8A1B9);
+            ctx.fill(x + drift + 1, y - 1, x + drift + 3, y + 4, 0x88FFE2EA);
+        }
     }
 
     private void drawCosmicBackdrop(DrawContext ctx, long now) {
-        ctx.fill(0, 0, width, height, 0x30070D17);
+        ctx.fill(0, 0, width, height, 0x16FFF7FA);
         // Slowly drifting, sub-pixel-like star glints instead of static pixel confetti.
         for (int i = 0; i < 54; i++) {
             double phase = now / (i % 5 == 0 ? 1050.0 : 1850.0) + i * 2.17;
@@ -169,8 +201,8 @@ public final class CinematicMenuScreen extends Screen {
 
     private void drawSpotifyRail(DrawContext ctx, int x, int y, int w, int h, int mouseX, int mouseY, long now) {
         glass(ctx, x, y, w, h, 0x2CCBD8E8, 0x77FFFFFF);
-        ctx.drawTextWithShadow(textRenderer, Text.literal("♫  SPOTIFY"), x + 15, y + 16, 0xFFD9C1FF);
-        ctx.drawTextWithShadow(textRenderer, Text.literal(SpotifyManager.isConnected() ? "CONNECTED" : "NOT CONNECTED"),
+        ctx.drawTextWithShadow(textRenderer, menuText("♫  SPOTIFY"), x + 15, y + 16, 0xFFD9C1FF);
+        ctx.drawTextWithShadow(textRenderer, menuText(SpotifyManager.isConnected() ? "CONNECTED" : "NOT CONNECTED"),
                 x + 15, y + 34, SpotifyManager.isConnected() ? 0xFFD4B0FF : MUTED);
         int artX = x + 15, artY = y + 64, art = Math.min(w - 30, Math.max(76, h / 4));
         glass(ctx, artX, artY, art, art, 0x20000000, 0x44FFFFFF);
@@ -202,7 +234,7 @@ public final class CinematicMenuScreen extends Screen {
         for (String word : text.split(" ")) {
             String candidate = line.isEmpty() ? word : line + " " + word;
             if (textRenderer.getWidth(candidate) > maxWidth && !line.isEmpty()) {
-                ctx.drawTextWithShadow(textRenderer, Text.literal(line.toString()), x, y + lineNo * 11, color);
+                ctx.drawTextWithShadow(textRenderer, menuText(line.toString()), x, y + lineNo * 11, color);
                 line.setLength(0);
                 line.append(word);
                 if (++lineNo >= maxLines) return;
@@ -212,29 +244,29 @@ public final class CinematicMenuScreen extends Screen {
             }
         }
         if (!line.isEmpty() && lineNo < maxLines)
-            ctx.drawTextWithShadow(textRenderer, Text.literal(line.toString()), x, y + lineNo * 11, color);
+            ctx.drawTextWithShadow(textRenderer, menuText(line.toString()), x, y + lineNo * 11, color);
     }
 
     private void drawModule(DrawContext ctx, int x, int y, int w, int h, String id, int mouseX, int mouseY) {
         boolean enabled = moduleEnabled(id);
         boolean hover = inside(mouseX, mouseY, x, y, w, h);
         int pulse = (int)(12 + 9 * (0.5 + 0.5 * Math.sin(System.currentTimeMillis() / 190.0)));
-        glass(ctx, x, y, w, h, hover ? ((0x38 + pulse) << 24) | 0x24133A : 0x18000000,
-                hover ? 0xCCFFFFFF : 0x77FFFFFF);
-        ctx.drawTextWithShadow(textRenderer, Text.literal(moduleName(id)), x + 13, y + 12, enabled ? WHITE : MUTED);
-        ctx.drawTextWithShadow(textRenderer, Text.literal(textRenderer.trimToWidth(moduleDescription(id), Math.max(40, w - 26))), x + 13, y + 31, 0xFFAA9DBB);
+        glass(ctx, x, y, w, h, hover ? ((0x38 + pulse) << 24) | 0xFFF0F5 : 0x30FFF7FA,
+                hover ? 0xFFFFB7D2 : 0x88FFD7E5);
+        ctx.drawTextWithShadow(textRenderer, menuText(moduleName(id)), x + 13, y + 12, enabled ? WHITE : MUTED);
+        ctx.drawTextWithShadow(textRenderer, menuText(textRenderer.trimToWidth(moduleDescription(id), Math.max(40, w - 26))), x + 13, y + 31, 0xFFAA9DBB);
         int pillX = x + w - 48;
-        ctx.fill(pillX, y + 46, pillX + 36, y + 65, enabled ? 0x30000000 : 0x18000000);
-        ctx.drawCenteredTextWithShadow(textRenderer, Text.literal(enabled ? "ON" : "OFF"), pillX + 18, y + 51,
+        ctx.fill(pillX, y + 46, pillX + 36, y + 65, enabled ? 0x30000000 : 0x30FFF7FA);
+        ctx.drawCenteredTextWithShadow(textRenderer, menuText(enabled ? "ON" : "OFF"), pillX + 18, y + 51,
                 enabled ? 0xFFE9D9FF : 0xFFB7A9C9);
         String style = moduleStyle(id);
-        if (!style.isBlank()) ctx.drawTextWithShadow(textRenderer, Text.literal(textRenderer.trimToWidth(style, Math.max(30, w - 82))), x + 13, y + 51, 0xFFD6B7FF);
+        if (!style.isBlank()) ctx.drawTextWithShadow(textRenderer, menuText(textRenderer.trimToWidth(style, Math.max(30, w - 82))), x + 13, y + 51, 0xFFD6B7FF);
     }
 
     private void spotifyButton(DrawContext ctx, int x, int y, int w, int h, String label, int mx, int my) {
         boolean hover = inside(mx, my, x, y, w, h);
-        glass(ctx, x, y, w, h, hover ? 0x3A000000 : 0x22000000, 0x66FFFFFF);
-        ctx.drawCenteredTextWithShadow(textRenderer, Text.literal(label), x + w / 2, y + 8, WHITE);
+        glass(ctx, x, y, w, h, hover ? 0x55FFEAF2 : 0x30FFF7FA, 0xAAFFB7D2);
+        ctx.drawCenteredTextWithShadow(textRenderer, menuText(label), x + w / 2, y + 8, WHITE);
     }
 
     private void glass(DrawContext ctx, int x, int y, int w, int h, int fill, int edge) {

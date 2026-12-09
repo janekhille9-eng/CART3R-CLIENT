@@ -18,7 +18,7 @@ import org.joml.Matrix4f;
  */
 public final class Cart3rSkyRenderer {
     public static boolean enabled = true;
-    /** 0 violet nebula, 1 aurora, 2 deep space, 3 saturn, 4 eclipse, 5 moon, 6 galaxy, 7 storm, 8 vanilla-like. */
+    /** 0 violet nebula, 1 aurora, 2 black void, 3 saturn, 4 eclipse, 5 moon, 6 galaxy, 7 red supernova, 8 blue horizon. */
     public static int style = 0;
 
     private Cart3rSkyRenderer() {}
@@ -30,13 +30,13 @@ public final class Cart3rSkyRenderer {
     public static String getStyleName() {
         return switch (style) {
             case 1 -> "EMERALD AURORA";
-            case 2 -> "DEEP SPACE";
+            case 2 -> "BLACK VOID";
             case 3 -> "SATURN";
             case 4 -> "ECLIPSE";
             case 5 -> "MOONLIGHT";
             case 6 -> "GALAXY";
-            case 7 -> "STORM";
-            case 8 -> "VANILLA BLUE";
+            case 7 -> "RED SUPERNOVA";
+            case 8 -> "BLUE HORIZON";
             default -> "VIOLET NEBULA";
         };
     }
@@ -72,12 +72,13 @@ public final class Cart3rSkyRenderer {
     private static int topColor() {
         return switch (style) {
             case 1 -> 0xFF071D28;
-            case 2 -> 0xFF030611;
+            case 2 -> 0xFF010104;
             case 3 -> 0xFF090B20;
             case 4 -> 0xFF090714;
             case 5 -> 0xFF111A2B;
             case 6 -> 0xFF100821;
-            case 7 -> 0xFF111827;
+            case 7 -> 0xFF18030A;
+            case 8 -> 0xFF06162B;
             default -> 0xFF100D25;
         };
     }
@@ -85,12 +86,13 @@ public final class Cart3rSkyRenderer {
     private static int horizonColor() {
         return switch (style) {
             case 1 -> 0xFF174A46;
-            case 2 -> 0xFF111B3C;
+            case 2 -> 0xFF080B14;
             case 3 -> 0xFF382447;
             case 4 -> 0xFF351B35;
             case 5 -> 0xFF344A68;
             case 6 -> 0xFF4A205D;
-            case 7 -> 0xFF344052;
+            case 7 -> 0xFF7D102C;
+            case 8 -> 0xFF2475C7;
             default -> 0xFF49305F;
         };
     }
@@ -122,7 +124,7 @@ public final class Cart3rSkyRenderer {
             double angle = (i * 0.71 + seed * 0.0001);
             double elevation = 0.12 + (i % 3) * 0.075;
             double width = 0.035 + (i % 2) * 0.018;
-            int color = style == 1 ? 0x6658F0B4 : style == 7 ? 0x664A6C92 : 0x665E48A8;
+            int color = style == 1 ? 0x6658F0B4 : style == 7 ? 0x66F04A65 : style == 2 ? 0x664A547A : 0x665E48A8;
             for (int j = 0; j < 42; j++) {
                 double t0 = j / 42.0, t1 = (j + 1) / 42.0;
                 double a0 = angle + t0 * 1.8, a1 = angle + t1 * 1.8;
