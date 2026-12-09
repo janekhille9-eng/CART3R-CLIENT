@@ -54,6 +54,7 @@ public final class CombatVisuals {
     public static boolean autoArmorEnabled = false;
     public static int aimAssistStrength = 35;
     public static int triggerReach = 3;
+    public static int crystalDelay = 4;
     private static int automationCooldown = 0;
     private static int hostileMobAttackCooldown = 0;
     private static LivingEntity watchedTarget;
@@ -212,7 +213,7 @@ public final class CombatVisuals {
         var result = client.interactionManager.interactBlock(client.player, Hand.MAIN_HAND, hit);
         if (result.isAccepted()) {
             client.player.swingHand(Hand.MAIN_HAND);
-            automationCooldown = 4;
+            automationCooldown = Math.max(1, crystalDelay);
         }
     }
 
