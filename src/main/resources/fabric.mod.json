@@ -6,6 +6,9 @@
   "description": "A futuristic black and purple Minecraft client.",
   "authors": ["CART3R"],
   "environment": "client",
+  "mixins": [
+    "cart3r.mixins.json"
+  ],
   "entrypoints": {
     "client": [
       "cart3r.client.Cart3rClient"

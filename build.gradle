@@ -2,6 +2,12 @@ plugins {
     id 'fabric-loom' version '1.9.2'
 }
 
+loom {
+    mixin {
+        defaultRefmapName = "cart3r-refmap.json"
+    }
+}
+
 version = project.mod_version
 group = project.maven_group
 

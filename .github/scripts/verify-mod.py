@@ -27,6 +27,9 @@ required_entries = {
     "cart3r/client/visuals/HitSoundEffects.class",
     "cart3r/client/visuals/VisualEffectsRenderer.class",
     "cart3r/client/visuals/CombatVisuals.class",
+    "cart3r/client/visuals/CrosshairVisuals.class",
+    "cart3r/client/mixin/InGameHudMixin.class",
+    "cart3r.mixins.json",
     "assets/cart3r/lang/en_us.json",
     "assets/cart3r/lang/pl_pl.json",
 }

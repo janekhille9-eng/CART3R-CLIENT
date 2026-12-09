@@ -46,7 +46,7 @@ Open the Click GUI and drag the **ASPECT RATIO** slider. The left end is 21:9 (w
 
 ## Build
 
-The GitHub Actions workflow builds the mod with Java 21 and Gradle 8.11.1 on pushes to `main` and `feature/china-hat`. The resulting JAR is uploaded as a workflow artifact.
+The GitHub Actions workflow builds the mod with Java 21 and Gradle 8.11.1 on pushes to `main` and `feature/**`. The resulting JAR is uploaded as a workflow artifact.
 
 
 ### Hit sound effects
@@ -54,7 +54,7 @@ The GitHub Actions workflow builds the mod with Java 21 and Gradle 8.11.1 on pus
 Client-side hit feedback with selectable POP, PLING, CHIME, SLIME, and CLICK sounds. Configure the effect and sound style in the CART3R Click GUI. This is cosmetic only and does not change combat mechanics.
 
 
-## CART3R Visual Effects 1.5.0
+## CART3R Visual Effects 1.6.0
 
 - Player Trails: fading purple movement ribbons.
 - Speed Effect: animated speed ring and motion streaks.
@@ -71,4 +71,5 @@ All effects are rendered client-side and do not alter movement, combat, hitboxes
 - Target Render: a compact purple target card with the entity name, health bar, current health and distance while aiming at a living entity.
 - Ender Pearl Trail: a fading purple ribbon that follows nearby ender pearls.
 - Block Highlight: a purple outline around the block currently targeted by the crosshair.
+- Custom Crosshair: replace the vanilla reticle with purple PLUS, DOT or CORNERS styles.
 - Both modules are client-side cosmetics, independently toggleable in the Click GUI, and persist in the client properties file.
