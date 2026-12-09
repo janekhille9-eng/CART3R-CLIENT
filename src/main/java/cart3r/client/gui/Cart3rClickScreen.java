@@ -246,7 +246,7 @@ public final class Cart3rClickScreen extends Screen {
         context.fill(trackLeft, trackY, knobX, trackY + 4, sliderColor);
         context.fill(knobX - 4, trackY - 4, knobX + 5, trackY + 8, fullscreen ? 0xFF81758B : 0xFFD8B8FF);
         context.drawTextWithShadow(textRenderer, Text.literal("21:9"), trackLeft, top + 786, MUTED);
-        context.drawTextWithShadow(textRenderer, Text.literal("4:3"), trackRight - 20, top + 730, MUTED);
+        context.drawTextWithShadow(textRenderer, Text.literal("4:3"), trackRight - 20, top + 786, MUTED);
 
         String aspectHint = fullscreen ? tr("EXIT FULLSCREEN TO CHANGE RATIO", "WYŁĄCZ PEŁNY EKRAN, ABY ZMIENIĆ") : tr("WINDOWED MODE  •  DRAG TO ADJUST", "TRYB OKIENKOWY  •  PRZECIĄGNIJ");
         context.drawTextWithShadow(textRenderer, Text.literal(aspectHint), left + 18, top + 808, MUTED);
@@ -353,7 +353,7 @@ public final class Cart3rClickScreen extends Screen {
         int top = (height - 832) / 2;
 
         if (!MinecraftClient.getInstance().getWindow().isFullscreen()
-                && scaledMouseY >= top + 372 && scaledMouseY <= top + 400
+                && scaledMouseY >= top + 772 && scaledMouseY <= top + 800
                 && scaledMouseX >= left + 18 && scaledMouseX <= left + 372) {
             draggingAspectSlider = true;
             updateAspectFromMouse(scaledMouseX);
