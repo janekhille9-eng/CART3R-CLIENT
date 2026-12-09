@@ -25,8 +25,8 @@ public final class Cart3rHUD {
     public static int armorX = -1, armorY = -1;
 
     private static int TEXT = 0xFFF4F0FF;
-    private static int MUTED = MUTED;
-    private static int PURPLE = PURPLE;
+    private static int MUTED = 0xFFB7A9C9;
+    private static int PURPLE = 0xFFD4B0FF;
     private static int DEEP = 0x58120D1D;
     private static int EDGE = 0x887D5AA5;
 
@@ -147,7 +147,7 @@ public final class Cart3rHUD {
         context.fill(panelX + 6, panelY + 5, panelX + panelWidth - 6, panelY + 6, 0x247F6AB0);
         context.fill(panelX, panelY + 3, panelX + 3, panelY + panelHeight - 3, 0xE9090810);
         context.fill(panelX + panelWidth - 3, panelY + 3, panelX + panelWidth, panelY + panelHeight - 3, 0xE9090810);
-        context.fill(panelX + 3, panelY, panelX + panelWidth - 3, panelY + 1, 0xFF8D55C7);
+        context.fill(panelX + 3, panelY, panelX + panelWidth - 3, panelY + 1, ClientTheme.current().accent);
         context.fill(panelX + 3, panelY + panelHeight - 1, panelX + panelWidth - 3, panelY + panelHeight, EDGE);
 
         // Inventory armor order is boots, leggings, chestplate, helmet; display helmet first.
@@ -184,7 +184,7 @@ public final class Cart3rHUD {
                             slotX + slotWidth / 2, slotY + 28, color);
                 } else {
                     context.drawCenteredTextWithShadow(client.textRenderer, Text.literal("∞"),
-                            slotX + slotWidth / 2, slotY + 28, 0xFFC9A3FF);
+                            slotX + slotWidth / 2, slotY + 28, ClientTheme.current().bright);
                 }
             } else {
                 context.drawCenteredTextWithShadow(client.textRenderer, Text.literal("—"),
@@ -197,6 +197,7 @@ public final class Cart3rHUD {
 
     private static void drawKey(DrawContext context, MinecraftClient client, int x, int y,
                                 int width, int height, String label, boolean pressed) {
+        ClientTheme.Palette palette = ClientTheme.current();
         context.fill(x, y, x + width, y + height, pressed ? (0x995A347B & 0xFF000000) | (palette.accent & 0x00FFFFFF) : 0x55120D1D);
         context.fill(x + 1, y + 1, x + width - 1, y + 3, pressed ? 0x55F0D8FF : 0x25FFFFFF);
         context.fill(x, y, x + width, y + 1, pressed ? palette.bright : EDGE);
