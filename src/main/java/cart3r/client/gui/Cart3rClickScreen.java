@@ -105,6 +105,7 @@ public final class Cart3rClickScreen extends Screen {
         CombatVisuals.targetRenderEnabled = readBoolean(properties, "visual.targetRender", CombatVisuals.targetRenderEnabled);
         CombatVisuals.hostileMobAuraEnabled = readBoolean(properties, "combat.hostileMobAura", CombatVisuals.hostileMobAuraEnabled);
         CombatVisuals.aimAssistEnabled = readBoolean(properties, "combat.aimAssist", CombatVisuals.aimAssistEnabled);
+        CombatVisuals.lowGlideDashEnabled = readBoolean(properties, "movement.lowGlideDash", CombatVisuals.lowGlideDashEnabled);
         CombatVisuals.triggerBotEnabled = readBoolean(properties, "combat.triggerBot", CombatVisuals.triggerBotEnabled);
         CombatVisuals.autoTotemEnabled = readBoolean(properties, "combat.autoTotem", CombatVisuals.autoTotemEnabled);
         CombatVisuals.autoCrystalEnabled = readBoolean(properties, "combat.autoCrystal", CombatVisuals.autoCrystalEnabled);
@@ -204,6 +205,7 @@ public final class Cart3rClickScreen extends Screen {
         properties.setProperty("visual.targetRender", Boolean.toString(CombatVisuals.targetRenderEnabled));
         properties.setProperty("combat.hostileMobAura", Boolean.toString(CombatVisuals.hostileMobAuraEnabled));
         properties.setProperty("combat.aimAssist", Boolean.toString(CombatVisuals.aimAssistEnabled));
+        properties.setProperty("movement.lowGlideDash", Boolean.toString(CombatVisuals.lowGlideDashEnabled));
         properties.setProperty("combat.triggerBot", Boolean.toString(CombatVisuals.triggerBotEnabled));
         properties.setProperty("combat.autoTotem", Boolean.toString(CombatVisuals.autoTotemEnabled));
         properties.setProperty("combat.autoCrystal", Boolean.toString(CombatVisuals.autoCrystalEnabled));
