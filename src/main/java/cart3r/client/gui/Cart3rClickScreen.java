@@ -6,6 +6,7 @@ import cart3r.client.visuals.CombatVisuals;
 import cart3r.client.visuals.CrosshairVisuals;
 import cart3r.client.visuals.PlayerListVisuals;
 import cart3r.client.visuals.HitSoundEffects;
+import cart3r.client.visuals.HandShader;
 import cart3r.client.visuals.VisualEffectsRenderer;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.gui.DrawContext;
@@ -79,6 +80,7 @@ public final class Cart3rClickScreen extends Screen {
         CombatVisuals.pearlTrailEnabled = readBoolean(properties, "visual.pearlTrail", CombatVisuals.pearlTrailEnabled);
         CombatVisuals.blockHighlightEnabled = readBoolean(properties, "visual.blockHighlight", CombatVisuals.blockHighlightEnabled);
         CombatVisuals.targetHighlightEnabled = readBoolean(properties, "visual.targetHighlight", CombatVisuals.targetHighlightEnabled);
+        HandShader.enabled = readBoolean(properties, "visual.handShader", HandShader.enabled);
         CrosshairVisuals.enabled = readBoolean(properties, "visual.customCrosshair", CrosshairVisuals.enabled);
         CrosshairVisuals.style = Math.max(0, Math.min(2, readInt(properties, "visual.crosshairStyle", CrosshairVisuals.style)));
         PlayerListVisuals.enabled = readBoolean(properties, "visual.playerList", PlayerListVisuals.enabled);
@@ -139,6 +141,7 @@ public final class Cart3rClickScreen extends Screen {
         properties.setProperty("visual.pearlTrail", Boolean.toString(CombatVisuals.pearlTrailEnabled));
         properties.setProperty("visual.blockHighlight", Boolean.toString(CombatVisuals.blockHighlightEnabled));
         properties.setProperty("visual.targetHighlight", Boolean.toString(CombatVisuals.targetHighlightEnabled));
+        properties.setProperty("visual.handShader", Boolean.toString(HandShader.enabled));
         properties.setProperty("visual.customCrosshair", Boolean.toString(CrosshairVisuals.enabled));
         properties.setProperty("visual.crosshairStyle", Integer.toString(CrosshairVisuals.style));
         properties.setProperty("visual.playerList", Boolean.toString(PlayerListVisuals.enabled));
@@ -196,7 +199,7 @@ public final class Cart3rClickScreen extends Screen {
             context.fill(sx, sy, sx + size, sy + size, (alpha << 24) | rgb);
         }
 
-        float uiScale = Math.min(1.0f, Math.min(width / 410.0f, height / 964.0f));
+        float uiScale = Math.min(1.0f, Math.min(width / 410.0f, height / 992.0f));
         float offsetX = width * 0.5f * (1.0f - uiScale);
         float offsetY = height * 0.5f * (1.0f - uiScale);
         context.getMatrices().push();
@@ -204,7 +207,7 @@ public final class Cart3rClickScreen extends Screen {
         context.getMatrices().scale(uiScale, uiScale, 1.0f);
 
         int panelW = 390;
-        int panelH = 944;
+        int panelH = 972;
         int left = (width - panelW) / 2;
         int top = (height - panelH) / 2;
 
@@ -251,27 +254,28 @@ public final class Cart3rClickScreen extends Screen {
         drawOption(context, left + 18, top + 784, tr("Custom Crosshair", "Własny celownik"), CrosshairVisuals.enabled);
         drawOption(context, left + 18, top + 812, tr("Player List", "Lista graczy"), PlayerListVisuals.enabled);
         drawOption(context, left + 18, top + 840, tr("Target Highlight", "Podświetlenie celu"), CombatVisuals.targetHighlightEnabled);
+        drawOption(context, left + 18, top + 868, tr("Hand Shader", "Shader dłoni"), HandShader.enabled);
         context.drawTextWithShadow(textRenderer, Text.literal(CrosshairVisuals.getStyleName()), left + 285, top + 786, TEXT);
         context.drawTextWithShadow(textRenderer, Text.literal(tr("SOUND STYLE", "RODZAJ DŹWIĘKU")), left + 18, top + 756, PURPLE);
         context.drawTextWithShadow(textRenderer, Text.literal(HitSoundEffects.getStyleName()), left + 285, top + 756, TEXT);
-        context.drawTextWithShadow(textRenderer, Text.literal(tr("ASPECT RATIO", "PROPORCJE EKRANU")), left + 18, top + 866, PURPLE);
+        context.drawTextWithShadow(textRenderer, Text.literal(tr("ASPECT RATIO", "PROPORCJE EKRANU")), left + 18, top + 894, PURPLE);
         context.drawTextWithShadow(textRenderer, Text.literal(String.format(java.util.Locale.ROOT, "%.2f:1", aspectRatio)),
-                left + panelW - 72, top + 866, TEXT);
+                left + panelW - 72, top + 894, TEXT);
         int trackLeft = left + 22;
         int trackRight = left + panelW - 22;
-        int trackY = top + 888;
+        int trackY = top + 916;
         boolean fullscreen = MinecraftClient.getInstance().getWindow().isFullscreen();
         int knobX = trackLeft + Math.round((MAX_ASPECT - aspectRatio) / (MAX_ASPECT - MIN_ASPECT) * (trackRight - trackLeft));
         int sliderColor = fullscreen ? 0xFF51475A : PURPLE;
         context.fill(trackLeft, trackY, trackRight, trackY + 4, 0xFF302638);
         context.fill(trackLeft, trackY, knobX, trackY + 4, sliderColor);
         context.fill(knobX - 4, trackY - 4, knobX + 5, trackY + 8, fullscreen ? 0xFF81758B : 0xFFD8B8FF);
-        context.drawTextWithShadow(textRenderer, Text.literal("21:9"), trackLeft, top + 898, MUTED);
-        context.drawTextWithShadow(textRenderer, Text.literal("4:3"), trackRight - 20, top + 898, MUTED);
+        context.drawTextWithShadow(textRenderer, Text.literal("21:9"), trackLeft, top + 926, MUTED);
+        context.drawTextWithShadow(textRenderer, Text.literal("4:3"), trackRight - 20, top + 926, MUTED);
 
         String aspectHint = fullscreen ? tr("EXIT FULLSCREEN TO CHANGE RATIO", "WYŁĄCZ PEŁNY EKRAN, ABY ZMIENIĆ") : tr("WINDOWED MODE  •  DRAG TO ADJUST", "TRYB OKIENKOWY  •  PRZECIĄGNIJ");
-        context.drawTextWithShadow(textRenderer, Text.literal(aspectHint), left + 18, top + 920, MUTED);
-        context.drawTextWithShadow(textRenderer, Text.literal(tr("BUILD 1.9.0", "WERSJA 1.7.0")), left + panelW - 100, top + 920, 0xFF806B94);
+        context.drawTextWithShadow(textRenderer, Text.literal(aspectHint), left + 18, top + 948, MUTED);
+        context.drawTextWithShadow(textRenderer, Text.literal(tr("BUILD 2.0.0", "WERSJA 1.7.0")), left + panelW - 100, top + 948, 0xFF806B94);
         context.getMatrices().pop();
         super.render(context, mouseX, mouseY, delta);
     }
@@ -311,7 +315,7 @@ public final class Cart3rClickScreen extends Screen {
     }
 
     private float uiScale() {
-        return Math.min(1.0f, Math.min(width / 410.0f, height / 936.0f));
+        return Math.min(1.0f, Math.min(width / 410.0f, height / 992.0f));
     }
 
     private double[] toMenuCoordinates(double mouseX, double mouseY) {
@@ -371,10 +375,10 @@ public final class Cart3rClickScreen extends Screen {
         double scaledMouseX = menuMouse[0];
         double scaledMouseY = menuMouse[1];
         int left = (width - 390) / 2;
-        int top = (height - 944) / 2;
+        int top = (height - 972) / 2;
 
         if (!MinecraftClient.getInstance().getWindow().isFullscreen()
-                && scaledMouseY >= top + 884 && scaledMouseY <= top + 912
+                && scaledMouseY >= top + 912 && scaledMouseY <= top + 940
                 && scaledMouseX >= left + 18 && scaledMouseX <= left + 372) {
             draggingAspectSlider = true;
             updateAspectFromMouse(scaledMouseX);
@@ -462,6 +466,11 @@ public final class Cart3rClickScreen extends Screen {
         }
         if (scaledMouseY >= top + 836 && scaledMouseY <= top + 862) {
             CombatVisuals.targetHighlightEnabled = !CombatVisuals.targetHighlightEnabled;
+            saveSettings();
+            return true;
+        }
+        if (scaledMouseY >= top + 864 && scaledMouseY <= top + 890) {
+            HandShader.enabled = !HandShader.enabled;
             saveSettings();
             return true;
         }

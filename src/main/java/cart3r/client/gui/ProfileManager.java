@@ -108,6 +108,7 @@ public final class ProfileManager {
             set(p, "visual.landing", true); set(p, "visual.targetRender", true);
             set(p, "visual.pearlTrail", true); set(p, "visual.blockHighlight", true);
             set(p, "visual.targetHighlight", true);
+            set(p, "visual.handShader", true);
             set(p, "visual.customCrosshair", true); set(p, "visual.playerList", true);
             set(p, "sound.hit.enabled", true); p.setProperty("sound.hit.style", "1");
             p.setProperty("visual.particles", "75"); p.setProperty("visual.trailLength", "80");
@@ -123,6 +124,7 @@ public final class ProfileManager {
             set(p, "visual.landing", true); set(p, "visual.targetRender", false);
             set(p, "visual.pearlTrail", true); set(p, "visual.blockHighlight", true);
             set(p, "visual.targetHighlight", true);
+            set(p, "visual.handShader", true);
             set(p, "visual.customCrosshair", false); set(p, "visual.playerList", false);
             set(p, "sound.hit.enabled", false);
             p.setProperty("visual.particles", "90"); p.setProperty("visual.trailLength", "90");
