@@ -99,6 +99,7 @@ public final class Cart3rClickScreen extends Screen {
         CombatVisuals.targetRenderEnabled = readBoolean(properties, "visual.targetRender", CombatVisuals.targetRenderEnabled);
         CombatVisuals.targetStyle = Math.max(0, Math.min(1, readInt(properties, "visual.targetStyle", CombatVisuals.targetStyle)));
         CombatVisuals.killEffectEnabled = readBoolean(properties, "visual.killEffect", CombatVisuals.killEffectEnabled);
+        CombatVisuals.betterGlowEnabled = readBoolean(properties, "visual.betterGlow", CombatVisuals.betterGlowEnabled);
         CombatVisuals.pearlTrailEnabled = readBoolean(properties, "visual.pearlTrail", CombatVisuals.pearlTrailEnabled);
         CombatVisuals.blockHighlightEnabled = readBoolean(properties, "visual.blockHighlight", CombatVisuals.blockHighlightEnabled);
         CombatVisuals.targetHighlightEnabled = readBoolean(properties, "visual.targetHighlight", CombatVisuals.targetHighlightEnabled);
@@ -181,6 +182,7 @@ public final class Cart3rClickScreen extends Screen {
         properties.setProperty("visual.targetRender", Boolean.toString(CombatVisuals.targetRenderEnabled));
         properties.setProperty("visual.targetStyle", Integer.toString(CombatVisuals.targetStyle));
         properties.setProperty("visual.killEffect", Boolean.toString(CombatVisuals.killEffectEnabled));
+        properties.setProperty("visual.betterGlow", Boolean.toString(CombatVisuals.betterGlowEnabled));
         properties.setProperty("visual.pearlTrail", Boolean.toString(CombatVisuals.pearlTrailEnabled));
         properties.setProperty("visual.blockHighlight", Boolean.toString(CombatVisuals.blockHighlightEnabled));
         properties.setProperty("visual.targetHighlight", Boolean.toString(CombatVisuals.targetHighlightEnabled));
