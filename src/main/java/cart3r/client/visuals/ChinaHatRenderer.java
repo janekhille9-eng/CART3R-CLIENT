@@ -39,6 +39,7 @@ public final class ChinaHatRenderer {
 
         Vec3d camera = context.camera().getPos();
         VertexConsumer vertices = consumers.getBuffer(RenderLayer.getDebugQuads());
+        double animationPhase = System.nanoTime() / 1_000_000_000.0 * 2.5;
 
         for (PlayerEntity player : client.world.getPlayers()) {
             if (player.isInvisible() || player.isSpectator()) continue;
@@ -59,7 +60,7 @@ public final class ChinaHatRenderer {
             double horizontalSpeed = Math.sqrt(movement.x * movement.x + movement.z * movement.z);
             if (horizontalSpeed > 0.0025) {
                 drawMovementSwoosh(vertices, matrices, movement, horizontalSpeed,
-                        client.world.getTime() * 0.18 + player.getId() * 0.37);
+                        animationPhase + player.getId() * 0.37);
             }
             matrices.pop();
         }
