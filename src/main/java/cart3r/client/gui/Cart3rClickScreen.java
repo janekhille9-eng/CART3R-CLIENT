@@ -315,13 +315,12 @@ public final class Cart3rClickScreen extends Screen {
 
         context.drawTextWithShadow(textRenderer, Text.literal(tr("VISUALS", "WIZUALNE")), left + 18, top + 256, PURPLE);
         drawOptionCompact(context, left + 18, top + 276, tr("China Hat", "Chiński kapelusz"), ChinaHatRenderer.enabled);
-        String wingCode = switch (ChinaHatRenderer.wingStyle) { case 1 -> "ETH"; case 2 -> "CYB"; default -> "ANG"; };
-        String cosmeticCode = ChinaHatRenderer.cosmeticMode == 1
-                ? "CAPE:" + ChinaHatRenderer.getCapeStyleName()
-                : "WING:" + wingCode;
+        String cosmeticModeLabel = ChinaHatRenderer.cosmeticMode == 1 ? "CAPE" : "WINGS";
+        String cosmeticStyleLabel = ChinaHatRenderer.cosmeticMode == 1
+                ? ChinaHatRenderer.getCapeStyleName() : ChinaHatRenderer.getWingStyleName();
         context.drawTextWithShadow(textRenderer, Text.literal("HAT " + ChinaHatRenderer.getStyleName()), left + 210, top + 278, 0xFFD8B8FF);
-        context.drawTextWithShadow(textRenderer, Text.literal(cosmeticCode), left + 270, top + 278, 0xFFE4C8FF);
-        context.drawTextWithShadow(textRenderer, Text.literal(ChinaHatRenderer.wingsEnabled ? "W:ON" : "W:OFF"), left + 345, top + 278, ChinaHatRenderer.wingsEnabled ? 0xFFD8B8FF : MUTED);
+        context.drawTextWithShadow(textRenderer, Text.literal("MODE: " + cosmeticModeLabel), left + 270, top + 278, 0xFFE4C8FF);
+        context.drawTextWithShadow(textRenderer, Text.literal(cosmeticStyleLabel + (ChinaHatRenderer.wingsEnabled ? " ON" : " OFF")), left + 18, top + 298, ChinaHatRenderer.wingsEnabled ? 0xFFD8B8FF : MUTED);
         drawOption(context, left + 18, top + 302, tr("Player Trails", "Smugi gracza"), VisualEffectsRenderer.trailsEnabled);
         context.drawTextWithShadow(textRenderer, Text.literal(VisualEffectsRenderer.getTrailStyleName()), left + 222, top + 304, 0xFFD8B8FF);
         drawOption(context, left + 18, top + 328, tr("Speed Effect", "Efekt prędkości"), VisualEffectsRenderer.speedEnabled);
