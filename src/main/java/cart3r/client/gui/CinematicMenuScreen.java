@@ -4,6 +4,7 @@ import cart3r.client.Cart3rClient;
 import cart3r.client.hud.Cart3rHUD;
 import cart3r.client.spotify.SpotifyManager;
 import cart3r.client.spotify.SpotifyScreen;
+import cart3r.client.theme.ClientTheme;
 import cart3r.client.visuals.*;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.gui.DrawContext;
@@ -17,9 +18,9 @@ import java.util.List;
 
 /** Full-screen, translucent CART3R control room with persistent category and Spotify rails. */
 public final class CinematicMenuScreen extends Screen {
-    private static final int WHITE = 0xFFF7F1FF;
-    private static final int MUTED = 0xFFB7A9C9;
-    private static final int PURPLE = 0xFFD4B0FF;
+    private static int WHITE = 0xFFF7F1FF;
+    private static int MUTED = 0xFFB7A9C9;
+    private static int PURPLE = 0xFFD4B0FF;
     private static final String[] TABS = {"MOVEMENT", "COMBAT", "VISUALS", "HUD"};
     private int selectedTab = 0;
     private int skyStyle = 0;
@@ -39,6 +40,8 @@ public final class CinematicMenuScreen extends Screen {
     public void render(DrawContext ctx, int mouseX, int mouseY, float delta) {
         super.render(ctx, mouseX, mouseY, delta);
         long now = System.currentTimeMillis();
+        ClientTheme.Palette palette = ClientTheme.current();
+        WHITE = palette.text; MUTED = palette.muted; PURPLE = palette.accent;
         drawCosmicBackdrop(ctx, now);
 
         int panelW = Math.min(1040, width - 36);
@@ -52,13 +55,13 @@ public final class CinematicMenuScreen extends Screen {
         int spotifyX = x + panelW - spotifyW - 14;
 
         // Main frosted-glass shell. The low-alpha fill intentionally leaves the world visible.
-        glass(ctx, x, y, panelW, panelH, 0x3A171020, 0x99E8D4FF);
+        glass(ctx, x, y, panelW, panelH, ClientTheme.current().panel, ClientTheme.current().edge);
         ctx.fill(x + railW, y + 18, x + railW + 1, y + panelH - 18, 0x33FFFFFF);
         ctx.fill(spotifyX - 10, y + 18, spotifyX - 9, y + panelH - 18, 0x33FFFFFF);
 
         ctx.drawTextWithShadow(textRenderer, Text.literal("C A R T 3 R"), x + 24, y + 24, PURPLE);
         ctx.drawTextWithShadow(textRenderer, Text.literal("COSMIC CONTROL  /  " + Cart3rClient.VERSION), x + 24, y + 43, MUTED);
-        ctx.drawTextWithShadow(textRenderer, Text.literal("● LIVE CLIENT"), x + 24, y + panelH - 31, 0xFFD4B0FF);
+        ctx.drawTextWithShadow(textRenderer, Text.literal("● LIVE CLIENT"), x + 24, y + panelH - 31, PURPLE);
 
         // Category rail.
         ctx.drawTextWithShadow(textRenderer, Text.literal("WORKSPACES"), x + 22, y + 82, 0xFF9B80BA);
@@ -70,6 +73,21 @@ public final class CinematicMenuScreen extends Screen {
                     active ? 0x26000000 : 0x38271F40, active ? 0xBBDCCBFF : 0x66E8D4FF);
             ctx.drawTextWithShadow(textRenderer, Text.literal((active ? "◆  " : "◇  ") + TABS[i]),
                     x + 26, ty + 7, active ? WHITE : MUTED);
+        }
+
+        // Theme selector: first preset is Diamond Ice, second is Amethyst.
+        int themeY = y + 350;
+        ctx.drawTextWithShadow(textRenderer, Text.literal("THEME CUSTOMIZER"), x + 20, themeY, MUTED);
+        for (int i = 0; i < 2; i++) {
+            int by = themeY + 18 + i * 31;
+            ClientTheme.Palette option = ClientTheme.Palette.values()[i];
+            boolean activeTheme = ClientTheme.index() == i;
+            glass(ctx, x + 12, by, railW - 24, 25,
+                    activeTheme ? (i == 0 ? 0x554A9FC0 : 0x554B2B72) : 0x24101828,
+                    activeTheme ? option.bright : option.edge);
+            ctx.fill(x + 19, by + 8, x + 27, by + 16, option.accent);
+            ctx.drawTextWithShadow(textRenderer, Text.literal(option.label), x + 34, by + 8,
+                    activeTheme ? option.text : option.muted);
         }
 
         // Sky preset control is visual-only and changes the menu's animated ambience.
@@ -443,6 +461,13 @@ public final class CinematicMenuScreen extends Screen {
                 playGlassClick();
                 return true;
             }
+        }
+        int themeY = y + 350;
+        if (inside((int)mx, (int)my, x + 12, themeY + 18, railW - 24, 25)) {
+            ClientTheme.select(0); playGlassClick(); return true;
+        }
+        if (inside((int)mx, (int)my, x + 12, themeY + 49, railW - 24, 25)) {
+            ClientTheme.select(1); playGlassClick(); return true;
         }
         int skyY = y + panelH - 86;
         if (inside((int)mx, (int)my, x + 14, skyY, railW - 28, 48)) {
