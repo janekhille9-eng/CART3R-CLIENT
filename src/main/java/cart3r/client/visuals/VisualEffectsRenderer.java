@@ -7,6 +7,9 @@ import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.render.RenderLayer;
 import net.minecraft.client.render.VertexConsumer;
 import net.minecraft.client.render.VertexConsumerProvider;
+import net.minecraft.client.render.LightmapTextureManager;
+import net.minecraft.text.Text;
+import net.minecraft.util.math.RotationAxis;
 import net.minecraft.client.util.math.MatrixStack;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.util.math.Vec3d;
@@ -248,11 +251,11 @@ public final class VisualEffectsRenderer {
                 } else if (jumpStyle == 1) {
                     // SOUP: bright mint-green portal ring, soft multi-pass glow and a crisp core.
                     double pulse = 1.0 + Math.sin(phase * 2.8) * 0.035;
-                    drawRing(out, jumpMatrix, radius * pulse, 0.006, phase * 0.10,
+                    drawRing(out, jumpMatrix, radius * pulse, 0.006, phase * 1.15,
                             105, 255, 164, (int)(alpha * 0.12), 9.0);
-                    drawRing(out, jumpMatrix, radius * pulse, 0.008, phase * 0.10,
+                    drawRing(out, jumpMatrix, radius * pulse, 0.008, phase * 1.15,
                             125, 255, 177, (int)(alpha * 0.25), 5.2);
-                    drawRing(out, jumpMatrix, radius * pulse, 0.010, phase * 0.10,
+                    drawRing(out, jumpMatrix, radius * pulse, 0.010, phase * 1.15,
                             155, 255, 194, (int)(alpha * 0.72), 2.2);
                     drawRing(out, jumpMatrix, radius * 0.91, 0.012, -phase * 0.22,
                             211, 255, 222, (int)(alpha * 0.55), 1.0);
@@ -269,10 +272,10 @@ public final class VisualEffectsRenderer {
                     drawRing(out, jumpMatrix, radius * 0.91, 0.014, phase * 0.16,
                             139, 255, 218, (int)(alpha * 0.55), 1.0);
                 } else if (jumpStyle == 2) {
-                    drawRing(out, jumpMatrix, radius, 0.01, phase * 0.45, 205, 158, 255, alpha, 3.2);
+                    drawRing(out, jumpMatrix, radius, 0.01, phase * 1.15, 205, 158, 255, alpha, 3.2);
                     drawRing(out, jumpMatrix, radius * 0.72, 0.02, -phase * 0.6, 130, 88, 225, alpha * 2 / 3, 1.4);
                 } else if (jumpStyle == 3) {
-                    drawRing(out, jumpMatrix, radius, 0.01, phase * 0.2, 225, 190, 255, alpha, 1.8);
+                    drawRing(out, jumpMatrix, radius, 0.01, phase * 1.15, 225, 190, 255, alpha, 1.8);
                     for (int ray = 0; ray < 12; ray++) {
                         double angle = phase * 0.45 + ray * Math.PI / 6.0;
                         double r0 = radius * 1.02, r1 = radius * 1.24;
@@ -282,7 +285,20 @@ public final class VisualEffectsRenderer {
                                 x1, 0.045f, z1, x1, 0.015f, z1, 225, 190, 255, alpha * 2 / 3);
                     }
                 } else {
-                    drawRing(out, jumpMatrix, radius, 0.01, phase, 225, 190, 255, alpha, 2.0);
+                    drawRing(out, jumpMatrix, radius, 0.01, phase * 1.15, 225, 190, 255, alpha, 2.0);
+                }
+                // Brand text sits in the hollow centre; it counter-rotates against the ring.
+                if (alpha > 8) {
+                    matrices.push();
+                    matrices.translate(-0.31, 0.028, -0.035);
+                    matrices.multiply(RotationAxis.POSITIVE_Y.rotation((float)(-phase * 1.15)));
+                    matrices.multiply(RotationAxis.POSITIVE_X.rotationDegrees(90.0F));
+                    matrices.scale(0.0072F, 0.0072F, 0.0072F);
+                    client.textRenderer.draw(Text.literal("CART3R VISUALS"), 0.0F, 0.0F,
+                            0xFFFFD6E8, false, matrices.peek().getPositionMatrix(),
+                            context.consumers(), net.minecraft.client.font.TextRenderer.TextLayerType.NORMAL,
+                            0, LightmapTextureManager.MAX_LIGHT_COORDINATE);
+                    matrices.pop();
                 }
                 matrices.pop();
             }
