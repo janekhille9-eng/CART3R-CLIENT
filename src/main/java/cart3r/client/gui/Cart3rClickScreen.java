@@ -316,8 +316,6 @@ public final class Cart3rClickScreen extends Screen {
         context.drawTextWithShadow(textRenderer, Text.literal(tr("VISUALS", "WIZUALNE")), left + 18, top + 256, PURPLE);
         drawOptionCompact(context, left + 18, top + 276, tr("China Hat", "Chiński kapelusz"), ChinaHatRenderer.enabled);
         String cosmeticModeLabel = ChinaHatRenderer.cosmeticMode == 1 ? "CAPE" : "WINGS";
-        String cosmeticStyleLabel = ChinaHatRenderer.cosmeticMode == 1
-                ? ChinaHatRenderer.getCapeStyleName() : ChinaHatRenderer.getWingStyleName();
         context.drawTextWithShadow(textRenderer, Text.literal("HAT " + ChinaHatRenderer.getStyleName()), left + 210, top + 278, 0xFFD8B8FF);
         context.drawTextWithShadow(textRenderer, Text.literal("MODE: " + cosmeticModeLabel), left + 270, top + 278, 0xFFE4C8FF);
         drawOption(context, left + 18, top + 302, tr("Player Trails", "Smugi gracza"), VisualEffectsRenderer.trailsEnabled);
