@@ -196,6 +196,14 @@ public final class VisualEffectsRenderer {
                         178, 126, 255, (int)(225 * intensity), 1.25);
                 drawRing(out, matrix, radius * 0.72, 0.048, -phase * 0.72,
                         218, 183, 255, (int)(95 * intensity), 0.85);
+                // Keep a brighter, layered marker for the local player in first person;
+                // the marker remains attached to the feet, not to the menu or HUD.
+                if (player == client.player && client.options.getPerspective().isFirstPerson()) {
+                    drawRing(out, matrix, radius * 1.16, 0.072, phase * 1.12,
+                            205, 166, 255, (int)(190 * intensity), 1.8);
+                    drawRing(out, matrix, radius * 0.88, 0.078, -phase * 1.35,
+                            242, 222, 255, (int)(120 * intensity), 1.1);
+                }
             }
             double speed = player.getVelocity().horizontalLength();
             if (speedEnabled && speed > 0.035) {
