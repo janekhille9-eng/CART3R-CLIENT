@@ -60,12 +60,12 @@ public final class CinematicMenuScreen extends Screen {
         int spotifyX = x + panelW - spotifyW - 14;
 
         // Main frosted-glass shell. The low-alpha fill intentionally leaves the world visible.
-        glass(ctx, x, y, panelW, panelH, ClientTheme.current().panel, ClientTheme.current().edge);
+        glass(ctx, x, y, panelW, panelH, 0x1CFFFFFF, 0x88FFFFFF);
         ctx.fill(x + railW, y + 18, x + railW + 1, y + panelH - 18, 0x33FFFFFF);
         ctx.fill(spotifyX - 10, y + 18, spotifyX - 9, y + panelH - 18, 0x33FFFFFF);
 
-        ctx.fill(x + 18, y + 9, x + panelW - 18, y + 10, 0x667ADFFF);
-        ctx.fill(x + panelW / 2 - 22, y + 6, x + panelW / 2 + 22, y + 8, 0xAAEAFBFF);
+        ctx.fill(x + 18, y + 9, x + panelW - 18, y + 10, 0x55FFFFFF);
+        ctx.fill(x + panelW / 2 - 22, y + 6, x + panelW / 2 + 22, y + 8, 0x88FFFFFF);
         ctx.drawTextWithShadow(textRenderer, Text.literal("C A R T 3 R"), x + 24, y + 24, PURPLE);
         ctx.drawTextWithShadow(textRenderer, Text.literal("COSMIC CONTROL  /  " + Cart3rClient.VERSION), x + 24, y + 43, MUTED);
         ctx.drawTextWithShadow(textRenderer, Text.literal("● LIVE CLIENT"), x + 24, y + panelH - 31, PURPLE);
@@ -100,7 +100,7 @@ public final class CinematicMenuScreen extends Screen {
             glass(ctx, x + 12, by, railW - 24, 25,
                     activeTheme ? (i == 0 ? 0x403B9BC8 : 0x402D1D58) : 0x20105A88,
                     activeTheme ? option.bright : option.edge);
-            ctx.fill(x + 19, by + 8, x + 27, by + 16, option.accent);
+            ctx.fill(x + 19, by + 8, x + 27, by + 16, 0x99FFFFFF);
             ctx.drawTextWithShadow(textRenderer, Text.literal(option.label), x + 34, by + 8,
                     activeTheme ? option.text : option.muted);
         }
@@ -204,63 +204,41 @@ public final class CinematicMenuScreen extends Screen {
     }
 
     private void drawSpotifyRail(DrawContext ctx, int x, int y, int w, int h, int mouseX, int mouseY, long now) {
-        glass(ctx, x, y, w, h, 0x28105A88, 0x887ADFFF);
-        // Holographic title plate with a moving scan beam.
-        glass(ctx, x + 9, y + 8, w - 18, 43, 0x28105A88, 0x887ADFFF);
-        ctx.drawTextWithShadow(textRenderer, Text.literal("♫  SPOTIFY HOLO"), x + 17, y + 16, 0xFFEAD8FF);
-        ctx.drawTextWithShadow(textRenderer, Text.literal(SpotifyManager.isConnected() ? "● LINK ESTABLISHED" : "○ AWAITING LINK"),
-                x + 17, y + 33, SpotifyManager.isConnected() ? 0xFFB9FFE2 : 0xFFFFC7E9);
-        int artX = x + 15, artY = y + 62, art = Math.min(w - 30, Math.max(76, h / 4));
-        glass(ctx, artX, artY, art, art, 0x28131B32, 0x99BDEBFF);
-        int cx = artX + art / 2, cy = artY + art / 2;
-        double phase = now / 520.0;
-        int pulse = (int)(22 + 18 * (0.5 + 0.5 * Math.sin(phase)));
-        // Layered projected core and elliptical scan rings.
-        ctx.fill(cx - 29, cy - 29, cx + 29, cy + 29, (pulse << 24) | 0xB68CFF);
-        ctx.fill(cx - 19, cy - 19, cx + 19, cy + 19, 0xCC211A35);
-        ctx.fill(cx - 10, cy - 10, cx + 10, cy + 10, 0xAADDCCFF);
+        glass(ctx, x, y, w, h, 0x16FFFFFF, 0x66FFFFFF);
+        glass(ctx, x + 9, y + 8, w - 18, 43, 0x12FFFFFF, 0x44FFFFFF);
+        ctx.drawTextWithShadow(textRenderer, Text.literal("♫  SPOTIFY"), x + 17, y + 16, PURPLE);
+        ctx.drawTextWithShadow(textRenderer, Text.literal(SpotifyManager.isConnected() ? "CONNECTED" : "NOT CONNECTED"), x + 17, y + 33, MUTED);
+        int art = Math.min(w - 30, Math.max(76, h / 4));
+        int artX = x + (w - art) / 2, artY = y + 62, cx = artX + art / 2, cy = artY + art / 2;
+        glass(ctx, artX, artY, art, art, 0x10FFFFFF, 0x44FFFFFF);
+        double phase = now / 620.0;
         for (int ring = 0; ring < 3; ring++) {
-            int radius = art / 2 - 12 - ring * 13;
-            int alpha = 90 + (int)(75 * (0.5 + 0.5 * Math.sin(phase + ring)));
-            for (int line = -2; line <= 2; line++) {
-                int half = Math.max(3, (int)(radius * Math.sqrt(Math.max(0.0, 1.0 - (line * 0.32) * (line * 0.32)))));
+            int radius = art / 2 - 12 - ring * 13, alpha = 45 + (int)(35 * (0.5 + 0.5 * Math.sin(phase + ring)));
+            for (int line = -1; line <= 1; line++) {
+                int half = Math.max(3, (int)(radius * Math.sqrt(Math.max(0.0, 1.0 - (line * 0.42) * (line * 0.42)))));
                 int yy = cy + line * 3 + (int)(Math.sin(phase + ring * 0.8) * 2);
-                ctx.fill(cx - half, yy, cx + half, yy + 1, (alpha << 24) | 0xA9DFFF);
+                ctx.fill(cx - half, yy, cx + half, yy + 1, (alpha << 24) | 0xFFFFFF);
             }
         }
-        // Bright sweep line makes the album orb read like a live projection.
-        int scanY = artY + 8 + Math.floorMod((int)(now / 24L), Math.max(1, art - 16));
-        ctx.fill(artX + 8, scanY, artX + art - 8, scanY + 1, 0x99E8F7FF);
-        ctx.fill(artX + 10, scanY + 1, artX + art - 10, scanY + 2, 0x33C4A5FF);
-
         int textY = artY + art + 13;
-        glass(ctx, x + 10, textY - 5, w - 20, 88, 0x20105A88, 0x5589DFFF);
-        ctx.drawTextWithShadow(textRenderer, Text.literal("NOW TRANSMITTING"), x + 17, textY + 2, 0xFFB9DFFF);
+        glass(ctx, x + 10, textY - 5, w - 20, 88, 0x10FFFFFF, 0x33FFFFFF);
+        ctx.drawTextWithShadow(textRenderer, Text.literal("NOW PLAYING"), x + 17, textY + 2, MUTED);
         drawWrapped(ctx, SpotifyManager.getTrack(), x + 17, textY + 17, w - 34, 2, WHITE);
-        drawWrapped(ctx, SpotifyManager.getArtist().isBlank() ? "Connect your account to show playback" : SpotifyManager.getArtist(),
-                x + 17, textY + 41, w - 34, 2, MUTED);
-        drawWrapped(ctx, SpotifyManager.getStatus(), x + 17, textY + 62, w - 34, 2, 0xFFBBA6D8);
-
-        // Reactive holographic equalizer.
-        int barsY = Math.min(y + h - 143, textY + 91);
-        int barsW = w - 34;
+        drawWrapped(ctx, SpotifyManager.getArtist().isBlank() ? "Connect Spotify to show playback" : SpotifyManager.getArtist(), x + 17, textY + 41, w - 34, 2, MUTED);
+        drawWrapped(ctx, SpotifyManager.getStatus(), x + 17, textY + 62, w - 34, 2, PURPLE);
+        int barsY = Math.min(y + h - 143, textY + 91), barsW = w - 34;
         for (int i = 0; i < 22; i++) {
-            double wave = Math.abs(Math.sin(i * 0.53 + phase * (SpotifyManager.isPlaying() ? 1.7 : 0.28)));
-            int barH = 3 + (int)(wave * (SpotifyManager.isPlaying() ? 17 : 5));
-            int bx = x + 17 + i * barsW / 22;
-            ctx.fill(bx, barsY + 18 - barH, bx + 3, barsY + 18, 0xAA9EDCFF);
-            ctx.fill(bx, barsY + 18 - barH, bx + 1, barsY + 18 - barH + 2, 0xFFE8F7FF);
+            double wave = 0.5 + 0.5 * Math.sin(i * 0.39 + phase * (SpotifyManager.isPlaying() ? 1.6 : 0.25));
+            int barH = 3 + (int)(wave * (SpotifyManager.isPlaying() ? 17 : 4)), bx = x + 17 + i * barsW / 22;
+            ctx.fill(bx, barsY + 18 - barH, bx + 3, barsY + 18, ((55 + (int)(55 * wave)) << 24) | 0xFFFFFF);
         }
-        ctx.drawTextWithShadow(textRenderer, Text.literal(SpotifyManager.isPlaying() ? "LIVE AUDIO SPECTRUM" : "SIGNAL STANDBY"),
-                x + 15, barsY + 23, 0xFFB9DFFF);
-
-        int controlsY = y + h - 116;
+        ctx.drawTextWithShadow(textRenderer, Text.literal(SpotifyManager.isPlaying() ? "PLAYING" : "STANDBY"), x + 15, barsY + 23, MUTED);
+        int controlsY = y + h - 116, smallW = (w - 36) / 3;
         spotifyButton(ctx, x + 14, controlsY, w - 28, 25, "CONNECT / SETTINGS", mouseX, mouseY);
-        int smallW = (w - 36) / 3;
         spotifyButton(ctx, x + 14, controlsY + 34, smallW, 25, "PREV", mouseX, mouseY);
         spotifyButton(ctx, x + 18 + smallW, controlsY + 34, smallW, 25, SpotifyManager.isPlaying() ? "PAUSE" : "PLAY", mouseX, mouseY);
         spotifyButton(ctx, x + 22 + smallW * 2, controlsY + 34, smallW, 25, "NEXT", mouseX, mouseY);
-        spotifyButton(ctx, x + 14, controlsY + 68, w - 28, 25, "REFRESH PLAYBACK", mouseX, mouseY);
+        spotifyButton(ctx, x + 14, controlsY + 68, w - 28, 25, "REFRESH", mouseX, mouseY);
     }
 
     private void drawWrapped(DrawContext ctx, String value, int x, int y, int maxWidth, int maxLines, int color) {
@@ -288,8 +266,7 @@ public final class CinematicMenuScreen extends Screen {
         boolean enabled = moduleEnabled(id);
         boolean hover = inside(mouseX, mouseY, x, y, w, h);
         int pulse = (int)(12 + 9 * (0.5 + 0.5 * Math.sin(System.currentTimeMillis() / 190.0)));
-        glass(ctx, x, y, w, h, hover ? ((0x30 + pulse) << 24) | 0x105D91 : 0x28105A88,
-                hover ? 0xD86FD8FF : 0x776FCBFF);
+        glass(ctx, x, y, w, h, hover ? 0x26FFFFFF : 0x12FFFFFF, hover ? 0xAAFFFFFF : 0x55FFFFFF);
         ctx.drawTextWithShadow(textRenderer, Text.literal(moduleName(id)), x + 13, y + 12, enabled ? WHITE : MUTED);
         ctx.drawTextWithShadow(textRenderer, Text.literal(textRenderer.trimToWidth(moduleDescription(id), Math.max(40, w - 26))), x + 13, y + 31, 0xFFAA9DBB);
         int pillX = x + w - 48;
@@ -302,20 +279,22 @@ public final class CinematicMenuScreen extends Screen {
 
     private void spotifyButton(DrawContext ctx, int x, int y, int w, int h, String label, int mx, int my) {
         boolean hover = inside(mx, my, x, y, w, h);
-        glass(ctx, x, y, w, h, hover ? 0x503B2858 : 0x38271F40, 0x88E8D4FF);
+        glass(ctx, x, y, w, h, hover ? 0x2AFFFFFF : 0x14FFFFFF, 0x77FFFFFF);
         ctx.drawCenteredTextWithShadow(textRenderer, Text.literal(label), x + w / 2, y + 8, WHITE);
     }
 
     private void glass(DrawContext ctx, int x, int y, int w, int h, int fill, int edge) {
-        ctx.fill(x + 3, y, x + w - 3, y + h, fill);
-        ctx.fill(x + 8, y + 5, x + w - 8, y + 6, 0x16FFFFFF);
-        ctx.fill(x, y + 3, x + 3, y + h - 3, fill);
-        ctx.fill(x + w - 3, y + 3, x + w, y + h - 3, fill);
-        ctx.fill(x + 6, y + 1, x + w - 6, y + 2, edge);
-        ctx.fill(x + 6, y + 3, x + w - 6, y + 4, 0x22FFFFFF);
-        ctx.fill(x + 2, y + 5, x + 3, y + h - 5, edge & 0x55FFFFFF);
-        ctx.fill(x + w - 3, y + 5, x + w - 2, y + h - 5, edge & 0x44FFFFFF);
-        ctx.fill(x + 6, y + h - 2, x + w - 6, y + h - 1, 0x33FFFFFF);
+        int glassFill = (Math.min(34, fill >>> 24) << 24) | 0x00FFFFFF;
+        int glassEdge = (Math.min(105, edge >>> 24) << 24) | 0x00FFFFFF;
+        ctx.fill(x + 3, y, x + w - 3, y + h, glassFill);
+        ctx.fill(x + 8, y + 5, x + w - 8, y + 6, 0x12FFFFFF);
+        ctx.fill(x, y + 3, x + 3, y + h - 3, glassFill);
+        ctx.fill(x + w - 3, y + 3, x + w, y + h - 3, glassFill);
+        ctx.fill(x + 6, y + 1, x + w - 6, y + 2, glassEdge);
+        ctx.fill(x + 6, y + 3, x + w - 6, y + 4, 0x18FFFFFF);
+        ctx.fill(x + 2, y + 5, x + 3, y + h - 5, 0x44FFFFFF);
+        ctx.fill(x + w - 3, y + 5, x + w - 2, y + h - 5, 0x44FFFFFF);
+        ctx.fill(x + 6, y + h - 2, x + w - 6, y + h - 1, 0x22FFFFFF);
     }
 
     private String skyName() { return switch (skyStyle) { case 1 -> "SATURN RISE"; case 2 -> "ECLIPSE"; default -> "VIOLET NEBULA"; }; }

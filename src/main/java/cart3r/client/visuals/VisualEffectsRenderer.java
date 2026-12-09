@@ -355,7 +355,7 @@ public final class VisualEffectsRenderer {
             double a1 = Math.PI*2*(i+1)/SEGMENTS+rotation;
             double x0=Math.cos(a0)*radius, z0=Math.sin(a0)*radius;
             double x1=Math.cos(a1)*radius, z1=Math.sin(a1)*radius;
-            double w=0.026*width;
+            double w=0.043*width;
             quad(out,m,(float)(x0-Math.sin(a0)*w),(float)y,(float)(z0+Math.cos(a0)*w),
                     (float)(x0+Math.sin(a0)*w),(float)y,(float)(z0-Math.cos(a0)*w),
                     (float)(x1+Math.sin(a1)*w),(float)y,(float)(z1-Math.cos(a1)*w),

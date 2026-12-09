@@ -61,24 +61,16 @@ public final class SpotifyScreen extends Screen {
 
     @Override
     public void render(DrawContext context, int mouseX, int mouseY, float delta) {
-        renderBackground(context, mouseX, mouseY, delta);
-        long now = System.currentTimeMillis();
-        for (int i = 0; i < 76; i++) {
-            double phase = now / (i % 4 == 0 ? 1100.0 : 1900.0) + i * 1.91;
-            int sx = Math.floorMod((int)(i * 113 + Math.sin(phase) * 14), Math.max(1, width));
-            int sy = Math.floorMod((int)(i * 67 + Math.cos(phase) * 10), Math.max(1, height));
-            int alpha = 24 + (int)(72 * (0.5 + 0.5 * Math.sin(phase * 1.4)));
-            context.fill(sx, sy, sx + 1, sy + 2, (alpha << 24) | 0xCDB4FF);
-        }
-        if (playbackButton != null)
+        // Transparent glass: leave the live world visible behind the player UI.\n
+        long now = System.currentTimeMillis();\n        if (playbackButton != null)
             playbackButton.setMessage(Text.literal(SpotifyManager.isPlaying() ? "PAUSE" : "PLAY"));
 
         int panelWidth = Math.min(580, width - 32);
         int panelHeight = Math.min(360, height - 24);
         int left = (width - panelWidth) / 2;
         int top = (height - panelHeight) / 2;
-        glass(context, left, top, panelWidth, panelHeight, 0xB30A0715, 0x99D7B5FF);
-        glass(context, left + 18, top + 58, panelWidth - 36, 54, 0x663B2854, 0x557E62A9);
+        glass(context, left, top, panelWidth, panelHeight, 0x12FFFFFF, 0x66FFFFFF);
+        glass(context, left + 18, top + 58, panelWidth - 36, 54, 0x0CFFFFFF, 0x33FFFFFF);
         context.drawTextWithShadow(textRenderer, Text.literal("C A R T 3 R   /   S P O T I F Y"), left + 24, top + 18, PURPLE);
         context.drawTextWithShadow(textRenderer, Text.literal(SpotifyManager.isConnected() ? "CONNECTED SESSION" : "LIQUID GLASS PLAYER"),
                 left + 24, top + 37, MUTED);
@@ -99,14 +91,14 @@ public final class SpotifyScreen extends Screen {
     }
 
     private void glass(DrawContext ctx, int x, int y, int w, int h, int fill, int edge) {
-        ctx.fill(x + 3, y, x + w - 3, y + h, fill);
-        ctx.fill(x, y + 3, x + 3, y + h - 3, fill);
-        ctx.fill(x + w - 3, y + 3, x + w, y + h - 3, fill);
-        ctx.fill(x + 6, y + 1, x + w - 6, y + 2, edge);
+        int glassFill = (Math.min(28, fill >>> 24) << 24) | 0x00FFFFFF;\n        int glassEdge = (Math.min(90, edge >>> 24) << 24) | 0x00FFFFFF;\n        ctx.fill(x + 3, y, x + w - 3, y + h, glassFill);
+        ctx.fill(x, y + 3, x + 3, y + h - 3, glassFill);
+        ctx.fill(x + w - 3, y + 3, x + w, y + h - 3, glassFill);
+        ctx.fill(x + 6, y + 1, x + w - 6, y + 2, glassEdge);
         ctx.fill(x + 6, y + 3, x + w - 6, y + 4, 0x22FFFFFF);
-        ctx.fill(x + 2, y + 5, x + 3, y + h - 5, edge & 0x55FFFFFF);
-        ctx.fill(x + w - 3, y + 5, x + w - 2, y + h - 5, edge & 0x44FFFFFF);
-        ctx.fill(x + 6, y + h - 2, x + w - 6, y + h - 1, 0x557B58A2);
+        ctx.fill(x + 2, y + 5, x + 3, y + h - 5, 0x33FFFFFF);
+        ctx.fill(x + w - 3, y + 5, x + w - 2, y + h - 5, 0x33FFFFFF);
+        ctx.fill(x + 6, y + h - 2, x + w - 6, y + h - 1, 0x22FFFFFF);
     }
 
     @Override public void close() { MinecraftClient.getInstance().setScreen(parent); }
