@@ -74,6 +74,7 @@ public class Cart3rClient implements ClientModInitializer {
         ));
 
         ClientTickEvents.END_CLIENT_TICK.register(client -> {
+            SpotifyManager.tick();
             while (openMenuKey.wasPressed()) {
                 if (client.currentScreen == null) {
                     client.setScreen(new Cart3rClickScreen());
