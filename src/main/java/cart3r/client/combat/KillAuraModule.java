@@ -64,7 +64,6 @@ public final class KillAuraModule {
         float yaw = (float) (MathHelper.atan2(dz, dx) * (180.0 / Math.PI)) - 90.0F;
         float pitch = (float) (-(MathHelper.atan2(dy, horizontal) * (180.0 / Math.PI)));
         self.setYaw(yaw);
-        self.setHeadYaw(yaw);
         self.setPitch(pitch);
 
         if (self.getAttackCooldownProgress(0.5F) >= 1.0F) {
