@@ -156,34 +156,39 @@ public final class CombatVisuals {
         double radius = Math.max(maxX - minX, maxZ - minZ) * 0.5 + 0.10;
         double height = Math.max(0.8, maxY - minY);
         double phase = System.nanoTime() / 1_000_000_000.0 * 1.8;
-        for (int layer = 0; layer < 3; layer++) {
-            double y = minY + height * (0.22 + layer * 0.27);
+        for (int layer = 0; layer < 4; layer++) {
+            double y = minY + height * (0.16 + layer * 0.22);
             double angle = phase * (layer % 2 == 0 ? 1.0 : -0.82) + layer * 0.72;
-            drawTargetSquare(glow, matrix, cx, y, cz, radius * (1.0 + layer * 0.12), angle,
+            drawTargetSquare(glow, matrix, cx, y, cz, radius * (1.0 + layer * 0.16), angle,
                     layer == 1 ? 226 : 183, layer == 1 ? 191 : 132, 255, layer == 1 ? 230 : 175);
         }
-        // Two luminous spirals wrap tightly around the target instead of forming a distant halo.
-        for (int strand = 0; strand < 2; strand++) {
+        // A bright scan plane sweeps bottom-to-top through the complete target hitbox.
+        double scan = 0.5 + 0.5 * Math.sin(phase * 1.25);
+        double scanY = minY + height * scan;
+        drawTargetSquare(glow, matrix, cx, scanY, cz, radius * 1.20, -phase * 0.35,
+                226, 198, 255, 190);
+        // Three thick, full-height helices create a denser hitbox wrap.
+        for (int strand = 0; strand < 3; strand++) {
             double previousX = 0, previousY = 0, previousZ = 0;
-            for (int i = 0; i <= 56; i++) {
-                double t = i / 56.0;
-                double angle = phase * (strand == 0 ? 1.0 : -0.78) + t * Math.PI * 4.2 + strand * Math.PI;
-                double r = radius * (0.94 + 0.10 * Math.sin(t * Math.PI * 6.0 + phase));
+            for (int i = 0; i <= 96; i++) {
+                double t = i / 96.0;
+                double angle = phase * (strand == 0 ? 1.0 : -0.78) + t * Math.PI * 5.0 + strand * Math.PI;
+                double r = radius * (1.02 + 0.12 * Math.sin(t * Math.PI * 8.0 + phase));
                 double x = cx + Math.cos(angle) * r;
                 double z = cz + Math.sin(angle) * r;
                 double y = minY + height * (0.12 + t * 0.78);
                 if (i > 0) {
                     double dx = x - previousX, dz = z - previousZ;
                     double len = Math.max(0.0001, Math.sqrt(dx * dx + dz * dz));
-                    double half = 0.022;
+                    double half = strand == 0 ? 0.052 : 0.038;
                     double sx = -dz / len * half, sz = dx / len * half;
-                    int alpha = strand == 0 ? 225 : 170;
+                    int alpha = strand == 0 ? 245 : strand == 1 ? 205 : 145;
                     quad(glow, matrix,
                             previousX + sx, previousY, previousZ + sz,
                             previousX - sx, previousY, previousZ - sz,
                             x - sx, y, z - sz,
                             x + sx, y, z + sz,
-                            strand == 0 ? 207 : 142, strand == 0 ? 158 : 104, 255, alpha);
+                            strand == 0 ? 218 : strand == 1 ? 174 : 133, strand == 0 ? 174 : 132, 255, alpha);
                 }
                 previousX = x; previousY = y; previousZ = z;
             }
