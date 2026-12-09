@@ -20,6 +20,8 @@ if jar_path.stat().st_size < 10_000:
 required_entries = {
     "fabric.mod.json",
     "cart3r/client/Cart3rClient.class",
+    "cart3r/client/spotify/SpotifyManager.class",
+    "cart3r/client/spotify/SpotifyScreen.class",
     "cart3r/client/gui/Cart3rClickScreen.class",
     "cart3r/client/hud/Cart3rHUD.class",
     "cart3r/client/hud/CPSCounter.class",
