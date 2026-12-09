@@ -15,7 +15,7 @@ import java.util.Properties;
 
 /**
  * Combat-module configuration page. The switches are persisted as user
- * preferences; gameplay handlers are intentionally separate from this UI.
+ * preferences; Kill Aura is connected to its client tick handler.
  */
 public final class Cart3rCheatScreen extends Screen {
     private static final int PURPLE = 0xFF9B62D5;
@@ -131,7 +131,7 @@ public final class Cart3rCheatScreen extends Screen {
     public boolean mouseClicked(double mouseX, double mouseY, int button) {
         if (button != 0) return super.mouseClicked(mouseX, mouseY, button);
         int panelW = Math.min(560, width - 24);
-        int panelH = Math.min(430, height - 24);
+        int panelH = Math.min(480, height - 24);
         int left = (width - panelW) / 2;
         int top = (height - panelH) / 2;
         int buttonY = top + panelH - 34;
