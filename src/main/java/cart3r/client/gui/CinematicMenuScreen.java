@@ -219,7 +219,9 @@ public final class CinematicMenuScreen extends Screen {
     private void drawModule(DrawContext ctx, int x, int y, int w, int h, String id, int mouseX, int mouseY) {
         boolean enabled = moduleEnabled(id);
         boolean hover = inside(mouseX, mouseY, x, y, w, h);
-        glass(ctx, x, y, w, h, hover ? 0x60452A68 : 0x3820162D, hover ? 0xA8D9B8FF : 0x558F6CB6);
+        int pulse = (int)(12 + 9 * (0.5 + 0.5 * Math.sin(System.currentTimeMillis() / 190.0)));
+        glass(ctx, x, y, w, h, hover ? ((0x38 + pulse) << 24) | 0x24133A : 0x3820162D,
+                hover ? 0xBBDCC4FF : 0x558F6CB6);
         ctx.drawTextWithShadow(textRenderer, Text.literal(moduleName(id)), x + 13, y + 12, enabled ? WHITE : MUTED);
         ctx.drawTextWithShadow(textRenderer, Text.literal(textRenderer.trimToWidth(moduleDescription(id), Math.max(40, w - 26))), x + 13, y + 31, 0xFFAA9DBB);
         int pillX = x + w - 48;
@@ -453,7 +455,7 @@ public final class CinematicMenuScreen extends Screen {
         int contentW = Math.min(1040, width - 36) - 164 - 204 - 56;
         int columns = contentW >= 360 ? 2 : 1;
         int totalRows = (modulesForTab().size() + columns - 1) / columns;
-        int visibleRows = Math.max(1, (panelH - 204) / 72);
+        int visibleRows = Math.max(1, (panelH - 214) / 82);
         int maxOffset = Math.max(0, totalRows - visibleRows);
         scrollOffset = Math.max(0, Math.min(maxOffset, scrollOffset - (int)Math.signum(verticalAmount)));
         return true;
