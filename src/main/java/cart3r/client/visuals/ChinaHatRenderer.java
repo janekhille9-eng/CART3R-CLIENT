@@ -97,10 +97,11 @@ public final class ChinaHatRenderer {
             float outerY = 0.025f;
             float innerY = 0.045f;
             int shade = (i % 4 == 0) ? 177 : 145;
+            int brimBlue = Math.min(255, hatColor[2] + shade / 4);
             int brimRed = hatColor[0];
             int brimGreen = hatColor[1];
 
-            vertex(out, matrix, brimRadius * Math.cos(a0), outerY, brimRadius * Math.sin(a0), brimRed, brimGreen, shade, 220);
+            vertex(out, matrix, brimRadius * Math.cos(a0), outerY, brimRadius * Math.sin(a0), brimRed, brimGreen, brimBlue, 220);
             vertex(out, matrix, brimRadius * Math.cos(a1), outerY, brimRadius * Math.sin(a1), brimRed, brimGreen, shade, 220);
             vertex(out, matrix, innerRadius * Math.cos(a1), innerY, innerRadius * Math.sin(a1), 35, 20, 52, 235);
             vertex(out, matrix, innerRadius * Math.cos(a0), innerY, innerRadius * Math.sin(a0), 35, 20, 52, 235);
@@ -116,7 +117,7 @@ public final class ChinaHatRenderer {
             vertex(out, matrix, innerRadius * Math.cos(a0), 0.035, innerRadius * Math.sin(a0), 105, 61, side, 225);
             vertex(out, matrix, innerRadius * Math.cos(a1), 0.035, innerRadius * Math.sin(a1), 105, 61, side, 225);
             vertex(out, matrix, 0.0, coneHeight, 0.0, coneRed, coneGreen, hatColor[2], 235);
-            vertex(out, matrix, 0.0, coneHeight, 0.0, coneRed, coneGreen, 255, 235);
+            vertex(out, matrix, 0.0, coneHeight, 0.0, coneRed, coneGreen, hatColor[2], 235);
         }
     }
 
@@ -154,9 +155,9 @@ public final class ChinaHatRenderer {
                 double rootZ = -0.015 - t * 0.025;
                 double tipZ = (wingStyle == 1 ? -0.22 - t * 0.12 : wingStyle == 2 ? -0.05 - (feather % 2) * 0.08 : -0.13 - t * 0.075)
                         + Math.cos(phase + t * 2.0) * 0.035;
-                int r = wingStyle == 2 ? 100 : wingStyle == 1 ? 165 : palette[0];
-                int g = wingStyle == 2 ? 195 : wingStyle == 1 ? 130 : palette[1];
-                int blue = wingStyle == 2 ? 255 : palette[2];
+                int r = wingStyle == 2 ? (palette[0] + 100) / 2 : wingStyle == 1 ? (palette[0] + 165) / 2 : palette[0];
+                int g = wingStyle == 2 ? (palette[1] + 195) / 2 : wingStyle == 1 ? (palette[1] + 130) / 2 : palette[1];
+                int blue = wingStyle == 2 || wingStyle == 1 ? 255 : palette[2];
                 int alpha = wingStyle == 1 ? Math.max(65, 155 - feather * 7) : wingStyle == 2 ? 235 : Math.max(90, 225 - feather * 10);
                 vertex(out, matrix, rootX, rootY, rootZ, r / 2 + 100, g / 2 + 90, blue, alpha);
                 vertex(out, matrix, tipX, tipY, tipZ, r, g, blue, alpha);
