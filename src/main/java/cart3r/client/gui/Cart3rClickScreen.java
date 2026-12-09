@@ -448,7 +448,7 @@ public final class Cart3rClickScreen extends Screen {
             if (ry >= 282 && ry <= 304 && rx >= 28 && rx <= 382) {
                 ChinaHatRenderer.nextWingStyle(); saveSettings(); return true;
             }
-            if (ry >= 812 && ry <= 834 && rx >= 270 && rx <= 382) {
+            if (ry >= 790 && ry <= 816 && rx >= 270 && rx <= 382) {
                 SwordAnimations.nextStyle(); saveSettings(); return true;
             }
             return super.mouseClicked(mouseX, mouseY, button);
