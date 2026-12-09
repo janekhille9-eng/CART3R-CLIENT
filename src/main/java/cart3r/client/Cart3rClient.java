@@ -1,6 +1,7 @@
 package cart3r.client;
 
 import cart3r.client.gui.Cart3rClickScreen;
+import cart3r.client.gui.HudEditorScreen;
 import cart3r.client.hud.Cart3rHUD;
 import cart3r.client.hud.CPSCounter;
 import cart3r.client.visuals.ChinaHatRenderer;
@@ -17,12 +18,14 @@ import org.lwjgl.glfw.GLFW;
 
 public class Cart3rClient implements ClientModInitializer {
     public static final String NAME = "CART3R CLIENT";
-    public static final String VERSION = "2.3.1";
+    public static final String VERSION = "2.4.0";
 
     private static KeyBinding openMenuKey;
     private static KeyBinding toggleHudKey;
     private static KeyBinding toggleChinaHatKey;
     private static KeyBinding toggleKeystrokesKey;
+    private static KeyBinding openHudEditorKey;
+    private static KeyBinding toggleWingsKey;
 
     @Override
     public void onInitializeClient() {
@@ -53,6 +56,10 @@ public class Cart3rClient implements ClientModInitializer {
                 GLFW.GLFW_KEY_V,
                 "category.cart3r"
         ));
+        openHudEditorKey = KeyBindingHelper.registerKeyBinding(new KeyBinding(
+                "key.cart3r.hud_editor", InputUtil.Type.KEYSYM, GLFW.GLFW_KEY_F6, "category.cart3r"));
+        toggleWingsKey = KeyBindingHelper.registerKeyBinding(new KeyBinding(
+                "key.cart3r.toggle_wings", InputUtil.Type.KEYSYM, GLFW.GLFW_KEY_B, "category.cart3r"));
         toggleKeystrokesKey = KeyBindingHelper.registerKeyBinding(new KeyBinding(
                 "key.cart3r.toggle_keystrokes",
                 InputUtil.Type.KEYSYM,
@@ -68,12 +75,19 @@ public class Cart3rClient implements ClientModInitializer {
                     client.setScreen(null);
                 }
             }
+            while (openHudEditorKey.wasPressed()) {
+                if (client.currentScreen == null) client.setScreen(new HudEditorScreen());
+            }
             while (toggleHudKey.wasPressed()) {
                 Cart3rHUD.enabled = !Cart3rHUD.enabled;
                 Cart3rClickScreen.saveSettings();
             }
             while (toggleChinaHatKey.wasPressed()) {
                 ChinaHatRenderer.enabled = !ChinaHatRenderer.enabled;
+                Cart3rClickScreen.saveSettings();
+            }
+            while (toggleWingsKey.wasPressed()) {
+                ChinaHatRenderer.wingsEnabled = !ChinaHatRenderer.wingsEnabled;
                 Cart3rClickScreen.saveSettings();
             }
             while (toggleKeystrokesKey.wasPressed()) {
@@ -90,6 +104,8 @@ public class Cart3rClient implements ClientModInitializer {
         System.out.println("       H: HUD ON/OFF");
         System.out.println("       V: CHINA HAT ON/OFF");
         System.out.println("       K: KEYSTROKES ON/OFF");
+        System.out.println("       F6: HUD EDITOR");
+        System.out.println("       B: WINGS ON/OFF");
         System.out.println("================================");
     }
 }

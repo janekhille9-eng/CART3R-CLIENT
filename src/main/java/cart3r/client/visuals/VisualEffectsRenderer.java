@@ -181,8 +181,24 @@ public final class VisualEffectsRenderer {
             }
             if (jumpEnabled && track.jumpTicks > 0) {
                 double progress = 1.0 - track.jumpTicks / 12.0;
-                drawRing(out, matrix, 0.35 + progress * 0.75, 0.018, 0,
-                        199, 155, 255, (int)(210 * (1.0 - progress) * intensity), 1.0);
+                double expansion = 0.28 + progress * 1.15;
+                int alpha = (int)(235 * (1.0 - progress) * intensity);
+                drawRing(out, matrix, expansion, 0.025, phase * 0.7,
+                        205, 158, 255, alpha, 1.7);
+                drawRing(out, matrix, expansion * 0.72, 0.045, -phase * 0.9,
+                        130, 88, 225, alpha * 3 / 4, 1.0);
+                drawRing(out, matrix, expansion * 0.48, 0.065, phase * 1.25,
+                        238, 210, 255, alpha / 2, 0.7);
+                for (int ray = 0; ray < 8; ray++) {
+                    double angle = phase + ray * Math.PI / 4.0;
+                    double radius = 0.35 + progress * 0.65;
+                    float x0 = (float)(Math.cos(angle) * radius);
+                    float z0 = (float)(Math.sin(angle) * radius);
+                    float x1 = (float)(Math.cos(angle) * (radius + 0.22));
+                    float z1 = (float)(Math.sin(angle) * (radius + 0.22));
+                    quad(out, matrix, x0, 0.04f, z0, x0, 0.075f, z0, x1, 0.075f, z1, x1, 0.04f, z1,
+                            225, 190, 255, alpha * 2 / 3);
+                }
             }
             if (landingEnabled && track.landTicks > 0) {
                 double progress = 1.0 - track.landTicks / 12.0;
@@ -218,19 +234,21 @@ public final class VisualEffectsRenderer {
             Vec3d point = worldPoint.subtract(origin);
             if (previous != null) {
                 if (style == 2 && index % 3 == 2) { previous = point; index++; continue; }
+                if (style == 3 && index % 5 == 4) { previous = point; index++; continue; }
                 Vec3d delta = point.subtract(previous);
                 double len = Math.sqrt(delta.x * delta.x + delta.z * delta.z);
                 if (len > 0.0001) {
                     double fade = 1.0 - index / (double)count;
                     double pulse = 0.58 + 0.42 * (0.5 + 0.5 * Math.sin(phase * 2.0 - index * 0.42));
                     double width = (0.025 + trailLength / 100.0 * 0.045) * fade;
-                    if (style == 1) width *= pulse;
+                    if (style == 1 || style == 3) width *= pulse;
                     if (style == 2) width *= 0.62;
+                    if (style == 3) width *= 1.45;
                     double sx = -delta.z / len * width;
                     double sz = delta.x / len * width;
-                    int alpha = (int)(190 * fade * intensity * (style == 1 ? pulse : 1.0));
-                    int red = style == 2 ? 145 : style == 1 ? 207 : 180;
-                    int green = style == 2 ? 92 : style == 1 ? 157 : 115;
+                    int alpha = (int)(190 * fade * intensity * (style == 1 || style == 3 ? pulse : 1.0));
+                    int red = style == 2 ? 145 : style == 1 ? 207 : style == 3 ? (int)(125 + 80 * fade) : 180;
+                    int green = style == 2 ? 92 : style == 1 ? 157 : style == 3 ? (int)(95 + 130 * (1.0 - fade)) : 115;
                     int blue = 255;
                     quad(out,m,(float)(previous.x+sx),(float)previous.y,(float)(previous.z+sz),
                             (float)(previous.x-sx),(float)previous.y,(float)(previous.z-sz),
@@ -283,10 +301,10 @@ public final class VisualEffectsRenderer {
     }
 
     public static String getTrailStyleName() {
-        return switch (trailStyle) { case 1 -> "PULSE"; case 2 -> "DASH"; default -> "RIBBON"; };
+        return switch (trailStyle) { case 1 -> "PULSE"; case 2 -> "DASH"; case 3 -> "AURORA"; default -> "RIBBON"; };
     }
 
-    public static void nextTrailStyle() { trailStyle = (trailStyle + 1) % 3; }
+    public static void nextTrailStyle() { trailStyle = (trailStyle + 1) % 4; }
 
     private static final class Track {
         final Deque<Vec3d> positions = new ArrayDeque<>();

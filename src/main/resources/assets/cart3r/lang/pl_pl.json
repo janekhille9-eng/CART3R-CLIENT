@@ -3,5 +3,7 @@
   "category.cart3r": "CART3R CLIENT",
   "key.cart3r.toggle_hud": "Przełącz HUD CART3R",
   "key.cart3r.toggle_china_hat": "Przełącz chiński kapelusz",
-  "key.cart3r.toggle_keystrokes": "Przełącz HUD klawiszy"
+  "key.cart3r.toggle_keystrokes": "Przełącz HUD klawiszy",
+  "key.cart3r.hud_editor": "Otwórz edytor układu HUD",
+  "key.cart3r.toggle_wings": "Przełącz skrzydła kosmetyczne"
 }

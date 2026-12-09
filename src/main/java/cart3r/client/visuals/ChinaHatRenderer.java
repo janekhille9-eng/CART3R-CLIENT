@@ -9,6 +9,7 @@ import net.minecraft.client.render.VertexConsumerProvider;
 import net.minecraft.client.util.math.MatrixStack;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.util.math.Vec3d;
+import net.minecraft.util.math.RotationAxis;
 import org.joml.Matrix4f;
 
 /**
@@ -20,6 +21,8 @@ public final class ChinaHatRenderer {
     public static boolean enabled = true;
     /** 0 = classic cone, 1 = wide kasa, 2 = tall prism. */
     public static int style = 0;
+    public static boolean wingsEnabled = true;
+    public static int wingStyle = 0;
 
     private static final int SEGMENTS = 48;
     private static final double BRIM_RADIUS = 0.62;
@@ -57,6 +60,13 @@ public final class ChinaHatRenderer {
                     renderPos.z - camera.z
             );
             drawHat(vertices, matrices);
+            if (wingsEnabled) {
+                matrices.push();
+                matrices.translate(0.0, -player.getHeight() + 0.62, -0.18);
+                matrices.multiply(RotationAxis.POSITIVE_Y.rotationDegrees(-player.getBodyYaw()));
+                drawWings(vertices, matrices, animationPhase + player.getId() * 0.41);
+                matrices.pop();
+            }
 
             // Use entity velocity rather than per-render position deltas:
             // render-frame deltas become zero on most frames and make the
@@ -75,9 +85,9 @@ public final class ChinaHatRenderer {
     private static void drawHat(VertexConsumer out, MatrixStack matrices) {
         MatrixStack.Entry entry = matrices.peek();
         Matrix4f matrix = entry.getPositionMatrix();
-        double brimRadius = style == 1 ? 0.78 : style == 2 ? 0.54 : BRIM_RADIUS;
-        double innerRadius = style == 1 ? 0.19 : style == 2 ? 0.12 : INNER_RADIUS;
-        double coneHeight = style == 1 ? 0.29 : style == 2 ? 0.68 : CONE_HEIGHT;
+        double brimRadius = switch (style) { case 1 -> 0.78; case 2 -> 0.54; case 3 -> 0.66; case 4 -> 0.48; case 5 -> 0.72; default -> BRIM_RADIUS; };
+        double innerRadius = switch (style) { case 1 -> 0.19; case 2 -> 0.12; case 3 -> 0.08; case 4 -> 0.20; case 5 -> 0.14; default -> INNER_RADIUS; };
+        double coneHeight = switch (style) { case 1 -> 0.29; case 2 -> 0.68; case 3 -> 0.08; case 4 -> 0.24; case 5 -> 0.52; default -> CONE_HEIGHT; };
 
         for (int i = 0; i < SEGMENTS; i++) {
             double a0 = Math.PI * 2.0 * i / SEGMENTS;
@@ -85,8 +95,8 @@ public final class ChinaHatRenderer {
             float outerY = 0.025f;
             float innerY = 0.045f;
             int shade = (i % 4 == 0) ? 177 : 145;
-            int brimRed = style == 2 ? 125 : 91;
-            int brimGreen = style == 2 ? 76 : 48;
+            int brimRed = style == 2 ? 125 : style == 3 ? 70 : style == 4 ? 42 : style == 5 ? 170 : 91;
+            int brimGreen = style == 2 ? 76 : style == 3 ? 190 : style == 4 ? 115 : style == 5 ? 70 : 48;
 
             vertex(out, matrix, brimRadius * Math.cos(a0), outerY, brimRadius * Math.sin(a0), brimRed, brimGreen, shade, 220);
             vertex(out, matrix, brimRadius * Math.cos(a1), outerY, brimRadius * Math.sin(a1), brimRed, brimGreen, shade, 220);
@@ -99,8 +109,8 @@ public final class ChinaHatRenderer {
             double a1 = Math.PI * 2.0 * (i + 1) / SEGMENTS;
             int side = (i % 2 == 0) ? 202 : 157;
 
-            int coneRed = style == 2 ? 226 : 211;
-            int coneGreen = style == 1 ? 151 : 176;
+            int coneRed = style == 3 ? 95 : style == 4 ? 82 : style == 5 ? 238 : style == 2 ? 226 : 211;
+            int coneGreen = style == 3 ? 220 : style == 4 ? 190 : style == 5 ? 155 : style == 1 ? 151 : 176;
             vertex(out, matrix, innerRadius * Math.cos(a0), 0.035, innerRadius * Math.sin(a0), 105, 61, side, 225);
             vertex(out, matrix, innerRadius * Math.cos(a1), 0.035, innerRadius * Math.sin(a1), 105, 61, side, 225);
             vertex(out, matrix, 0.0, coneHeight, 0.0, coneRed, coneGreen, 255, 235);
@@ -113,10 +123,36 @@ public final class ChinaHatRenderer {
      * opposite direction of travel, creating a soft motion-streak effect.
      */
     public static String getStyleName() {
-        return switch (style) { case 1 -> "WIDE"; case 2 -> "PRISM"; default -> "CLASSIC"; };
+        return switch (style) { case 1 -> "WIDE"; case 2 -> "PRISM"; case 3 -> "HALO"; case 4 -> "BEANIE"; case 5 -> "CROWN"; default -> "CLASSIC"; };
     }
 
-    public static void nextStyle() { style = (style + 1) % 3; }
+    public static void nextStyle() { style = (style + 1) % 6; }
+    public static void nextWingStyle() { wingStyle = (wingStyle + 1) % 3; }
+    public static String getWingStyleName() { return switch (wingStyle) { case 1 -> "ETHEREAL"; case 2 -> "CYBER"; default -> "ANGEL"; }; }
+
+    private static void drawWings(VertexConsumer out, MatrixStack matrices, double phase) {
+        Matrix4f matrix = matrices.peek().getPositionMatrix();
+        double flap = Math.sin(phase * 1.35) * 0.10;
+        for (int side : new int[]{-1, 1}) {
+            for (int feather = 0; feather < 5; feather++) {
+                double t = feather / 4.0;
+                double rootX = side * (0.10 + t * 0.06);
+                double tipX = side * (0.36 + t * 0.42);
+                double rootY = 0.20 - t * 0.05;
+                double tipY = 0.54 + Math.sin(t * Math.PI) * 0.12 + flap * (1.0 - t);
+                double rootZ = -0.015 - t * 0.018;
+                double tipZ = -0.10 - t * 0.035;
+                int r = wingStyle == 2 ? 100 : wingStyle == 1 ? 165 : 221;
+                int g = wingStyle == 2 ? 195 : wingStyle == 1 ? 130 : 211;
+                int b = wingStyle == 2 ? 255 : wingStyle == 1 ? 255 : 255;
+                int alpha = 190 - feather * 15;
+                vertex(out, matrix, rootX, rootY, rootZ, r, g, b, alpha);
+                vertex(out, matrix, tipX, tipY, tipZ, r, g, b, alpha);
+                vertex(out, matrix, side * (0.20 + t * 0.12), rootY - 0.13, rootZ + 0.025, r / 2 + 90, g / 2 + 80, b, alpha);
+                vertex(out, matrix, side * (0.18 + t * 0.12), rootY - 0.13, rootZ + 0.025, r, g, b, alpha / 2);
+            }
+        }
+    }
 
     private static void drawMovementSwoosh(VertexConsumer out, MatrixStack matrices,
                                            Vec3d movement, double speed, double phase, double hatHeight) {
