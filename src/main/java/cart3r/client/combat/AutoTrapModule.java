@@ -104,12 +104,13 @@ public final class AutoTrapModule {
             client.player.getInventory().selectedSlot = slot;
             try {
                 boolean accepted = client.interactionManager.interactBlock(client.player, Hand.MAIN_HAND, result).isAccepted();
-                if (accepted) client.player.swingHand(Hand.MAIN_HAND);
-                return accepted;
+                if (accepted) {
+                    client.player.swingHand(Hand.MAIN_HAND);
+                    return true;
+                }
             } finally {
                 client.player.getInventory().selectedSlot = previousSlot;
             }
-            return false;
         }
         return false;
     }
