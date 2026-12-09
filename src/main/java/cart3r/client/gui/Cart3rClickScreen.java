@@ -432,6 +432,12 @@ public final class Cart3rClickScreen extends Screen {
             saveSettings();
             return true;
         }
+        if (scaledMouseY >= top + 780 && scaledMouseY <= top + 806) {
+            if (scaledMouseX >= left + 260) CrosshairVisuals.nextStyle();
+            else CrosshairVisuals.enabled = !CrosshairVisuals.enabled;
+            saveSettings();
+            return true;
+        }
         return super.mouseClicked(mouseX, mouseY, button);
     }
 
