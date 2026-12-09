@@ -18,6 +18,8 @@ import org.joml.Matrix4f;
  */
 public final class ChinaHatRenderer {
     public static boolean enabled = true;
+    /** 0 = classic cone, 1 = wide kasa, 2 = tall prism. */
+    public static int style = 0;
 
     private static final int SEGMENTS = 48;
     private static final double BRIM_RADIUS = 0.62;
@@ -69,6 +71,9 @@ public final class ChinaHatRenderer {
     private static void drawHat(VertexConsumer out, MatrixStack matrices) {
         MatrixStack.Entry entry = matrices.peek();
         Matrix4f matrix = entry.getPositionMatrix();
+        double brimRadius = style == 1 ? 0.78 : style == 2 ? 0.54 : BRIM_RADIUS;
+        double innerRadius = style == 1 ? 0.19 : style == 2 ? 0.12 : INNER_RADIUS;
+        double coneHeight = style == 1 ? 0.29 : style == 2 ? 0.68 : CONE_HEIGHT;
 
         for (int i = 0; i < SEGMENTS; i++) {
             double a0 = Math.PI * 2.0 * i / SEGMENTS;
@@ -76,11 +81,13 @@ public final class ChinaHatRenderer {
             float outerY = 0.025f;
             float innerY = 0.045f;
             int shade = (i % 4 == 0) ? 177 : 145;
+            int brimRed = style == 2 ? 125 : 91;
+            int brimGreen = style == 2 ? 76 : 48;
 
-            vertex(out, matrix, BRIM_RADIUS * Math.cos(a0), outerY, BRIM_RADIUS * Math.sin(a0), 91, 48, shade, 220);
-            vertex(out, matrix, BRIM_RADIUS * Math.cos(a1), outerY, BRIM_RADIUS * Math.sin(a1), 91, 48, shade, 220);
-            vertex(out, matrix, INNER_RADIUS * Math.cos(a1), innerY, INNER_RADIUS * Math.sin(a1), 35, 20, 52, 235);
-            vertex(out, matrix, INNER_RADIUS * Math.cos(a0), innerY, INNER_RADIUS * Math.sin(a0), 35, 20, 52, 235);
+            vertex(out, matrix, brimRadius * Math.cos(a0), outerY, brimRadius * Math.sin(a0), brimRed, brimGreen, shade, 220);
+            vertex(out, matrix, brimRadius * Math.cos(a1), outerY, brimRadius * Math.sin(a1), brimRed, brimGreen, shade, 220);
+            vertex(out, matrix, innerRadius * Math.cos(a1), innerY, innerRadius * Math.sin(a1), 35, 20, 52, 235);
+            vertex(out, matrix, innerRadius * Math.cos(a0), innerY, innerRadius * Math.sin(a0), 35, 20, 52, 235);
         }
 
         for (int i = 0; i < SEGMENTS; i++) {
@@ -88,10 +95,12 @@ public final class ChinaHatRenderer {
             double a1 = Math.PI * 2.0 * (i + 1) / SEGMENTS;
             int side = (i % 2 == 0) ? 202 : 157;
 
-            vertex(out, matrix, INNER_RADIUS * Math.cos(a0), 0.035, INNER_RADIUS * Math.sin(a0), 105, 61, side, 225);
-            vertex(out, matrix, INNER_RADIUS * Math.cos(a1), 0.035, INNER_RADIUS * Math.sin(a1), 105, 61, side, 225);
-            vertex(out, matrix, 0.0, CONE_HEIGHT, 0.0, 211, 176, 255, 235);
-            vertex(out, matrix, 0.0, CONE_HEIGHT, 0.0, 211, 176, 255, 235);
+            int coneRed = style == 2 ? 226 : 211;
+            int coneGreen = style == 1 ? 151 : 176;
+            vertex(out, matrix, innerRadius * Math.cos(a0), 0.035, innerRadius * Math.sin(a0), 105, 61, side, 225);
+            vertex(out, matrix, innerRadius * Math.cos(a1), 0.035, innerRadius * Math.sin(a1), 105, 61, side, 225);
+            vertex(out, matrix, 0.0, coneHeight, 0.0, coneRed, coneGreen, 255, 235);
+            vertex(out, matrix, 0.0, coneHeight, 0.0, coneRed, coneGreen, 255, 235);
         }
     }
 
@@ -99,6 +108,12 @@ public final class ChinaHatRenderer {
      * Three slim curved ribbons float above and behind the hat in the
      * opposite direction of travel, creating a soft motion-streak effect.
      */
+    public static String getStyleName() {
+        return switch (style) { case 1 -> "WIDE"; case 2 -> "PRISM"; default -> "CLASSIC"; };
+    }
+
+    public static void nextStyle() { style = (style + 1) % 3; }
+
     private static void drawMovementSwoosh(VertexConsumer out, MatrixStack matrices,
                                            Vec3d movement, double speed, double phase) {
         Matrix4f matrix = matrices.peek().getPositionMatrix();
