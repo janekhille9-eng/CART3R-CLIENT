@@ -7,7 +7,6 @@ import net.minecraft.entity.mob.HostileEntity;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.util.Hand;
 import net.minecraft.util.math.Box;
-import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.Vec3d;
 
 /**
@@ -50,18 +49,6 @@ public final class KillAuraModule {
 
             double distance = self.squaredDistanceTo(candidate);
             if (distance > nearest) continue;
-
-            Vec3d aimPoint = candidate.getBoundingBox().getCenter();
-            float targetYaw = (float) (MathHelper.atan2(aimPoint.z - self.getZ(),
-                    aimPoint.x - self.getX()) * (180.0 / Math.PI)) - 90.0F;
-            float targetPitch = (float) (-(MathHelper.atan2(
-                    aimPoint.y - self.getEyeY(),
-                    Math.sqrt(Math.pow(aimPoint.x - self.getX(), 2)
-                            + Math.pow(aimPoint.z - self.getZ(), 2))) * (180.0 / Math.PI)));
-
-            float yawDelta = Math.abs(MathHelper.wrapDegrees(targetYaw - self.getYaw()));
-            float pitchDelta = Math.abs(targetPitch - self.getPitch());
-            if (yawDelta > 75.0F || pitchDelta > 65.0F) continue;
 
             target = candidate;
             nearest = distance;
