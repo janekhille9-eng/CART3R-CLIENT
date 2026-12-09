@@ -25,6 +25,7 @@ public class Cart3rClient implements ClientModInitializer {
     private static KeyBinding toggleChinaHatKey;
     private static KeyBinding toggleKeystrokesKey;
     private static KeyBinding openHudEditorKey;
+    private static KeyBinding toggleWingsKey;
 
     @Override
     public void onInitializeClient() {
@@ -57,6 +58,8 @@ public class Cart3rClient implements ClientModInitializer {
         ));
         openHudEditorKey = KeyBindingHelper.registerKeyBinding(new KeyBinding(
                 "key.cart3r.hud_editor", InputUtil.Type.KEYSYM, GLFW.GLFW_KEY_F6, "category.cart3r"));
+        toggleWingsKey = KeyBindingHelper.registerKeyBinding(new KeyBinding(
+                "key.cart3r.toggle_wings", InputUtil.Type.KEYSYM, GLFW.GLFW_KEY_B, "category.cart3r"));
         toggleKeystrokesKey = KeyBindingHelper.registerKeyBinding(new KeyBinding(
                 "key.cart3r.toggle_keystrokes",
                 InputUtil.Type.KEYSYM,
@@ -83,6 +86,10 @@ public class Cart3rClient implements ClientModInitializer {
                 ChinaHatRenderer.enabled = !ChinaHatRenderer.enabled;
                 Cart3rClickScreen.saveSettings();
             }
+            while (toggleWingsKey.wasPressed()) {
+                ChinaHatRenderer.wingsEnabled = !ChinaHatRenderer.wingsEnabled;
+                Cart3rClickScreen.saveSettings();
+            }
             while (toggleKeystrokesKey.wasPressed()) {
                 Cart3rHUD.showKeystrokes = !Cart3rHUD.showKeystrokes;
                 Cart3rClickScreen.saveSettings();
@@ -98,6 +105,7 @@ public class Cart3rClient implements ClientModInitializer {
         System.out.println("       V: CHINA HAT ON/OFF");
         System.out.println("       K: KEYSTROKES ON/OFF");
         System.out.println("       F6: HUD EDITOR");
+        System.out.println("       B: WINGS ON/OFF");
         System.out.println("================================");
     }
 }
