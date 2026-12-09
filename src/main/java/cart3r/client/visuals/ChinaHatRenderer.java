@@ -35,7 +35,7 @@ public final class ChinaHatRenderer {
 
         MatrixStack matrices = context.matrixStack();
         VertexConsumerProvider consumers = context.consumers();
-        if (matrices == null || consumers == null) return;
+        if (matrices == null || consumers == null || context.camera() == null) return;
 
         Vec3d camera = context.camera().getPos();
         VertexConsumer vertices = consumers.getBuffer(RenderLayer.getDebugQuads());
