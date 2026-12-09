@@ -96,6 +96,7 @@ public final class Cart3rClickScreen extends Screen {
         SwordAnimations.style = Math.max(0, Math.min(4, readInt(properties, "visual.swordAnimationStyle", SwordAnimations.style)));
         VisualEffectsRenderer.trailStyle = Math.max(0, Math.min(3, readInt(properties, "visual.trailStyle", VisualEffectsRenderer.trailStyle)));
         VisualEffectsRenderer.jumpStyle = Math.max(0, Math.min(5, readInt(properties, "visual.jumpStyle", VisualEffectsRenderer.jumpStyle)));
+        VisualEffectsRenderer.jumpBrightness = Math.max(0, Math.min(100, readInt(properties, "visual.jumpBrightness", VisualEffectsRenderer.jumpBrightness)));
         CombatVisuals.targetRenderEnabled = readBoolean(properties, "visual.targetRender", CombatVisuals.targetRenderEnabled);
         CombatVisuals.targetStyle = Math.max(0, Math.min(1, readInt(properties, "visual.targetStyle", CombatVisuals.targetStyle)));
         CombatVisuals.killEffectEnabled = readBoolean(properties, "visual.killEffect", CombatVisuals.killEffectEnabled);
@@ -179,6 +180,7 @@ public final class Cart3rClickScreen extends Screen {
         properties.setProperty("visual.swordAnimationStyle", Integer.toString(SwordAnimations.style));
         properties.setProperty("visual.trailStyle", Integer.toString(VisualEffectsRenderer.trailStyle));
         properties.setProperty("visual.jumpStyle", Integer.toString(VisualEffectsRenderer.jumpStyle));
+        properties.setProperty("visual.jumpBrightness", Integer.toString(VisualEffectsRenderer.jumpBrightness));
         properties.setProperty("visual.targetRender", Boolean.toString(CombatVisuals.targetRenderEnabled));
         properties.setProperty("visual.targetStyle", Integer.toString(CombatVisuals.targetStyle));
         properties.setProperty("visual.killEffect", Boolean.toString(CombatVisuals.killEffectEnabled));
