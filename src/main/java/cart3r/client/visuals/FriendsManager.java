@@ -15,7 +15,11 @@ public final class FriendsManager {
     private FriendsManager() {}
 
     public static boolean isFriend(PlayerEntity player) {
-        return player != null && FRIENDS.contains(player.getUuid());
+        return player != null && isFriend(player.getUuid());
+    }
+
+    public static boolean isFriend(UUID id) {
+        return id != null && FRIENDS.contains(id);
     }
 
     public static boolean toggle(PlayerEntity player) {
