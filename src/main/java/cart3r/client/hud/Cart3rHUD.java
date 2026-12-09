@@ -50,7 +50,7 @@ public final class Cart3rHUD {
         List<Integer> colors = new ArrayList<>();
         int fps = client.getCurrentFps();
         lines.add("FPS  " + fps);
-        colors.add(fps >= 120 ? 0xFF9FE6C0 : fps >= 60 ? TEXT : 0xFFFFA0B8);
+        colors.add(fps >= 120 ? 0xFFFF72B6 : fps >= 60 ? TEXT : 0xFFFF72B6);
 
         if (showCoordinates) {
             lines.add(String.format(java.util.Locale.ROOT, Cart3rClickScreen.tr("XYZ  %.1f  /  %.1f  /  %.1f", "XYZ  %.1f  /  %.1f  /  %.1f"),
@@ -63,12 +63,12 @@ public final class Cart3rHUD {
                     : client.getNetworkHandler().getPlayerListEntry(client.player.getUuid());
             int latency = entry == null ? -1 : entry.getLatency();
             lines.add(latency < 0 ? "PING  --" : "PING  " + latency + " ms");
-            colors.add(latency < 0 ? MUTED : latency < 80 ? 0xFF9FE6C0 : latency < 160 ? 0xFFFFD58F : 0xFFFFA0B8);
+            colors.add(latency < 0 ? MUTED : latency < 80 ? 0xFFFF72B6 : latency < 160 ? 0xFFFFD58F : 0xFFFF72B6);
         }
 
         if (showCPS) {
             lines.add(Cart3rClickScreen.tr("CPS  L ", "CPS  L ") + CPSCounter.getLeftCps() + Cart3rClickScreen.tr("  /  R ", "  /  P ") + CPSCounter.getRightCps());
-            colors.add(0xFFD4B2FF);
+            colors.add(0xFFFF72B6);
         }
 
         // Size the card from its actual contents so long coordinates and ping
@@ -90,7 +90,7 @@ public final class Cart3rHUD {
         context.getMatrices().scale(mainScaleFactor, mainScaleFactor, 1.0f);
         context.getMatrices().translate(-x, -y, 0.0f);
         drawPanel(context, x, y, width, height);
-        context.drawTextWithShadow(client.textRenderer, hudText("CART3R"), x + 9, y + 7, 0xFFC9A3FF);
+        context.drawTextWithShadow(client.textRenderer, hudText("CART3R"), x + 9, y + 7, 0xFFFF72B6);
         if (width >= 190) {
             context.drawTextWithShadow(client.textRenderer, hudText("COSMIC GLASS  /  " + Cart3rClient.VERSION), x + 73, y + 7, MUTED);
         }
@@ -164,12 +164,12 @@ public final class Cart3rHUD {
         double pulse = (Math.sin(now / 420.0) + 1.0) * 0.5;
         int glowAlpha = 90 + (int) (90 * pulse);
 
-        context.fill(panelX + 3, panelY, panelX + panelWidth - 3, panelY + panelHeight, 0xB90D0A16);
+        context.fill(panelX + 3, panelY, panelX + panelWidth - 3, panelY + panelHeight, 0x99FFFFFF);
         context.fill(panelX + 6, panelY + 2, panelX + panelWidth - 6, panelY + 5, 0x2EFFFFFF);
         context.fill(panelX + 6, panelY + 5, panelX + panelWidth - 6, panelY + 6, 0x247F6AB0);
-        context.fill(panelX, panelY + 3, panelX + 3, panelY + panelHeight - 3, 0xE9090810);
-        context.fill(panelX + panelWidth - 3, panelY + 3, panelX + panelWidth, panelY + panelHeight - 3, 0xE9090810);
-        context.fill(panelX + 3, panelY, panelX + panelWidth - 3, panelY + 1, 0xFF8D55C7);
+        context.fill(panelX, panelY + 3, panelX + 3, panelY + panelHeight - 3, 0x99FFFFFF);
+        context.fill(panelX + panelWidth - 3, panelY + 3, panelX + panelWidth, panelY + panelHeight - 3, 0x99FFFFFF);
+        context.fill(panelX + 3, panelY, panelX + panelWidth - 3, panelY + 1, 0x99FFFFFF);
         context.fill(panelX + 3, panelY + panelHeight - 1, panelX + panelWidth - 3, panelY + panelHeight, EDGE);
 
         // Inventory armor order is boots, leggings, chestplate, helmet; display helmet first.
@@ -206,7 +206,7 @@ public final class Cart3rHUD {
                             slotX + slotWidth / 2, slotY + 28, color);
                 } else {
                     context.drawCenteredTextWithShadow(client.textRenderer, hudText("∞"),
-                            slotX + slotWidth / 2, slotY + 28, 0xFFC9A3FF);
+                            slotX + slotWidth / 2, slotY + 28, 0xFFFF72B6);
                 }
             } else {
                 context.drawCenteredTextWithShadow(client.textRenderer, hudText("—"),
