@@ -151,6 +151,9 @@ public final class VisualEffectsRenderer {
         double renderSeconds = System.nanoTime() / 1_000_000_000.0;
 
         for (PlayerEntity player : client.world.getPlayers()) {
+            // Suppress trails, rings, speed/jump/landing and damage effects on our
+            // own model in first person; they remain visible on everyone else and in F5.
+            if (player == client.player && client.options.getPerspective().isFirstPerson()) continue;
             if (player.isInvisible() || player.isSpectator() || player.squaredDistanceTo(camera) > 48 * 48) continue;
             Track track = TRACKS.get(player.getUuid());
             if (track == null) continue;
