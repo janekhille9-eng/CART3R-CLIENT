@@ -1,5 +1,6 @@
 package cart3r.client.visuals;
 
+import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.rendering.v1.HudLayerRegistrationCallback;
 import net.fabricmc.fabric.api.client.rendering.v1.IdentifiedLayer;
 import net.fabricmc.fabric.api.client.rendering.v1.WorldRenderContext;
@@ -21,6 +22,14 @@ import net.minecraft.util.math.Box;
 import net.minecraft.util.math.Vec3d;
 import org.joml.Matrix4f;
 
+import java.util.ArrayDeque;
+import java.util.Deque;
+import java.util.HashMap;
+import java.util.HashSet;
+import java.util.Iterator;
+import java.util.Map;
+import java.util.Set;
+
 /** Soup-inspired target card and ender-pearl cosmetics, implemented for CART3R. */
 public final class CombatVisuals {
     public static boolean targetRenderEnabled = true;
@@ -29,6 +38,7 @@ public final class CombatVisuals {
     private static final Identifier HUD_LAYER = Identifier.of("cart3r", "combat_visuals");
     private static final int PURPLE = 0xFFB98AE8;
     private static final int PANEL = 0xE90A0712;
+    private static final Map<Integer, Deque<Vec3d>> PEARL_PATHS = new HashMap<>();
 
     private CombatVisuals() {}
 
@@ -36,6 +46,7 @@ public final class CombatVisuals {
         HudLayerRegistrationCallback.EVENT.register(drawer ->
                 drawer.attachLayerBefore(IdentifiedLayer.CHAT, HUD_LAYER, CombatVisuals::renderHud));
         WorldRenderEvents.AFTER_ENTITIES.register(CombatVisuals::renderPearls);
+        ClientTickEvents.END_CLIENT_TICK.register(CombatVisuals::tickPearls);
         WorldRenderEvents.BEFORE_DEBUG_RENDER.register(CombatVisuals::renderBlockHighlight);
     }
 
@@ -70,6 +81,23 @@ public final class CombatVisuals {
                 x + width - 45, y + 34, 0xFFB9AFC5);
     }
 
+    private static void tickPearls(MinecraftClient client) {
+        if (client.world == null || client.player == null || !pearlTrailEnabled) {
+            PEARL_PATHS.clear();
+            return;
+        }
+        Set<Integer> active = new HashSet<>();
+        for (EnderPearlEntity pearl : client.world.getEntitiesByClass(EnderPearlEntity.class,
+                client.player.getBoundingBox().expand(96.0), Entity::isAlive)) {
+            active.add(pearl.getId());
+            Deque<Vec3d> path = PEARL_PATHS.computeIfAbsent(pearl.getId(), ignored -> new ArrayDeque<>());
+            path.addFirst(pearl.getPos().add(0.0, 0.02, 0.0));
+            while (path.size() > 18) path.removeLast();
+        }
+        Iterator<Integer> iterator = PEARL_PATHS.keySet().iterator();
+        while (iterator.hasNext()) if (!active.contains(iterator.next())) iterator.remove();
+    }
+
     private static void renderBlockHighlight(WorldRenderContext context) {
         MinecraftClient client = MinecraftClient.getInstance();
         if (!blockHighlightEnabled || client.world == null || client.player == null
@@ -94,19 +122,31 @@ public final class CombatVisuals {
         Vec3d camera = context.camera().getPos();
         VertexConsumer out = context.consumers().getBuffer(RenderLayer.getDebugQuads());
         Matrix4f matrix = context.matrixStack().peek().getPositionMatrix();
-        for (EnderPearlEntity pearl : client.world.getEntitiesByClass(EnderPearlEntity.class,
-                client.player.getBoundingBox().expand(96.0), Entity::isAlive)) {
-            if (pearl.squaredDistanceTo(camera) > 96.0 * 96.0) continue;
-            Vec3d pos = pearl.getPos().subtract(camera);
-            double pulse = 0.045 + (Math.sin((client.world.getTime() + pearl.getId()) * 0.45) + 1.0) * 0.018;
-            double[][] points = {
-                    {pos.x - pulse, pos.y, pos.z}, {pos.x, pos.y - pulse, pos.z},
-                    {pos.x + pulse, pos.y, pos.z}, {pos.x, pos.y + pulse, pos.z}
-            };
-            for (int i = 0; i < 4; i++) {
-                double[] a = points[i], b = points[(i + 1) % 4];
-                quad(out, matrix, a[0], a[1], a[2], b[0], b[1], b[2],
-                        b[0], b[1] + 0.012, b[2], a[0], a[1] + 0.012, a[2], 190, 125, 255, 205);
+
+        for (Deque<Vec3d> path : PEARL_PATHS.values()) {
+            if (path.size() < 2) continue;
+            Vec3d previous = null;
+            int index = 0;
+            for (Vec3d worldPoint : path) {
+                Vec3d point = worldPoint.subtract(camera);
+                if (previous != null) {
+                    Vec3d delta = point.subtract(previous);
+                    double horizontal = Math.sqrt(delta.x * delta.x + delta.z * delta.z);
+                    if (horizontal > 0.0001) {
+                        double width = 0.045 * (1.0 - index / 18.0);
+                        double sideX = -delta.z / horizontal * width;
+                        double sideZ = delta.x / horizontal * width;
+                        int alpha = Math.max(0, (int)(210 * (1.0 - index / 18.0)));
+                        quad(out, matrix,
+                                previous.x + sideX, previous.y, previous.z + sideZ,
+                                previous.x - sideX, previous.y, previous.z - sideZ,
+                                point.x - sideX, point.y, point.z - sideZ,
+                                point.x + sideX, point.y, point.z + sideZ,
+                                184, 112, 255, alpha);
+                    }
+                }
+                previous = point;
+                index++;
             }
         }
     }
