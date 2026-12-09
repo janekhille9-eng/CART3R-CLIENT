@@ -138,7 +138,9 @@ public final class CinematicMenuScreen extends Screen {
                     contentX, y + panelH - 44, MUTED);
         }
 
-        if (selectedTab == 4) {\n            ctx.drawTextWithShadow(textRenderer, Text.literal("SELECT A CELESTIAL WORLD • CLICK A PRESET"), contentX, y + panelH - 72, MUTED);\n        } else if (selectedTab == 2) {
+        if (selectedTab == 4) {
+            ctx.drawTextWithShadow(textRenderer, Text.literal("SELECT A CELESTIAL WORLD • CLICK A PRESET"), contentX, y + panelH - 72, MUTED);
+        } else if (selectedTab == 2) {
             int hintY = y + panelH - 72;
             ctx.drawTextWithShadow(textRenderer, Text.literal("LEFT CLICK  toggle   •   RIGHT CLICK  cycle style"), contentX, hintY, MUTED);
         } else if (selectedTab == 0) {
@@ -355,7 +357,8 @@ public final class CinematicMenuScreen extends Screen {
             case 0 -> "Movement cosmetics, trails and landing choreography";
             case 1 -> "Target visuals, combat feedback and weapon feel";
             case 2 -> "Player cosmetics, world accents and visual styles";
-            case 3 -> "HUD widgets and on-screen layout";\n            default -> "Celestial presets • violet, emerald, storm, Saturn, Jupiter and Moon";
+            case 3 -> "HUD widgets and on-screen layout";
+            default -> "Celestial presets • violet, emerald, storm, Saturn, Jupiter and Moon";
         };
     }
 
@@ -446,7 +449,11 @@ public final class CinematicMenuScreen extends Screen {
             case "ping" -> Cart3rHUD.showPing;
             case "cps" -> Cart3rHUD.showCPS;
             case "armor" -> Cart3rHUD.showArmor;
-            case "sky0" -> skyStyle == 0; case "sky1" -> skyStyle == 1;\n            case "sky2" -> skyStyle == 2; case "sky3" -> skyStyle == 3;\n            case "sky4" -> skyStyle == 4; case "sky5" -> skyStyle == 5;\n            case "sky6" -> skyStyle == 6; case "sky7" -> skyStyle == 7;\n            case "sky" -> skyStyle != 0;
+            case "sky0" -> skyStyle == 0; case "sky1" -> skyStyle == 1;
+            case "sky2" -> skyStyle == 2; case "sky3" -> skyStyle == 3;
+            case "sky4" -> skyStyle == 4; case "sky5" -> skyStyle == 5;
+            case "sky6" -> skyStyle == 6; case "sky7" -> skyStyle == 7;
+            case "sky" -> skyStyle != 0;
             default -> false;
         };
     }
