@@ -161,37 +161,64 @@ public final class ChinaHatRenderer {
     private static void drawWings(VertexConsumer out, MatrixStack matrices, double phase, PlayerEntity player) {
         Matrix4f matrix = matrices.peek().getPositionMatrix();
         Vec3d velocity = player.getVelocity();
-        double speed = Math.min(1.0, Math.sqrt(velocity.x * velocity.x + velocity.z * velocity.z) * 4.0);
-        double flap = Math.sin(phase * (1.25 + speed * 0.9)) * (0.12 + speed * 0.10)
-                + Math.sin(phase * 2.15 + velocity.y * 3.0) * 0.045;
-        double fold = Math.min(0.20, speed * 0.14);
-        int[] palette = paletteColor(phase);
+        double horizontalSpeed = Math.sqrt(velocity.x * velocity.x + velocity.z * velocity.z);
+        double speed = Math.min(1.0, horizontalSpeed * 3.2);
+        // A slower, eased flap with a distinct recovery stroke feels less mechanical.
+        double cycle = phase * (1.55 + speed * 0.48);
+        double flap = Math.sin(cycle) * (0.105 + speed * 0.075)
+                + Math.sin(cycle * 0.5 + 0.65) * 0.025
+                + Math.max(-0.035, Math.min(0.035, velocity.y * 0.035));
+        double fold = Math.min(0.16, speed * 0.12);
+        int[] palette = paletteColor(phase * 0.45);
         for (int side : new int[]{-1, 1}) {
-            for (int feather = 0; feather < 11; feather++) {
-                double t = feather / 10.0;
-                double rootX = side * (0.10 + t * 0.07);
-                double tipX = side * (wingStyle == 1 ? 0.36 + t * 0.82 : wingStyle == 2 ? 0.48 + t * 0.82 : 0.43 + t * 0.94 - fold * t);
-                double rootY = 0.20 - t * 0.025;
-                double featherWave = Math.sin(phase * 1.7 - t * 2.4 + side * 0.3) * 0.045;
-                double tipY = (wingStyle == 1 ? 0.76 : wingStyle == 2 ? 0.42 + (feather % 2) * 0.11 : 0.60 + Math.sin(t * Math.PI) * 0.25)
-                        + flap * (wingStyle == 2 ? 0.25 : 1.0 - t * 0.45) + featherWave;
-                double rootZ = -0.015 - t * 0.025;
-                double tipZ = (wingStyle == 1 ? -0.22 - t * 0.12 : wingStyle == 2 ? -0.05 - (feather % 2) * 0.08 : -0.13 - t * 0.075)
-                        + Math.cos(phase + t * 2.0) * 0.035;
-                int r = wingStyle == 2 ? (palette[0] + 100) / 2 : wingStyle == 1 ? (palette[0] + 165) / 2 : palette[0];
-                int g = wingStyle == 2 ? (palette[1] + 195) / 2 : wingStyle == 1 ? (palette[1] + 130) / 2 : palette[1];
+            // Primary flight feathers plus layered secondary feathers.
+            for (int feather = 0; feather < 14; feather++) {
+                double t = feather / 13.0;
+                double rootX = side * (0.105 + t * 0.045);
+                double span = wingStyle == 1 ? 0.40 + t * 0.76
+                        : wingStyle == 2 ? 0.48 + t * 0.72
+                        : 0.42 + t * 0.88 - fold * t;
+                double tipX = side * span;
+                double rootY = 0.205 - t * 0.018;
+                double featherWave = Math.sin(cycle * 0.82 - t * 2.0 + side * 0.25) * 0.018;
+                double fan = Math.sin(t * Math.PI) * 0.075;
+                double baseTipY = wingStyle == 1 ? 0.70 + fan
+                        : wingStyle == 2 ? 0.40 + (feather % 2) * 0.075
+                        : 0.56 + fan;
+                double tipY = baseTipY + flap * (1.0 - t * 0.28) + featherWave;
+                double rootZ = -0.025 - t * 0.012;
+                double tipZ = (wingStyle == 1 ? -0.18 - t * 0.09
+                        : wingStyle == 2 ? -0.055 - (feather % 2) * 0.055
+                        : -0.12 - t * 0.065) + Math.cos(cycle * 0.72 + t * 1.7) * 0.018;
+                int r = wingStyle == 2 ? (palette[0] + 105) / 2
+                        : wingStyle == 1 ? (palette[0] + 178) / 2 : palette[0];
+                int g = wingStyle == 2 ? (palette[1] + 205) / 2
+                        : wingStyle == 1 ? (palette[1] + 155) / 2 : palette[1];
                 int blue = wingStyle == 2 || wingStyle == 1 ? 255 : palette[2];
-                int alpha = wingStyle == 1 ? Math.max(65, 155 - feather * 7) : wingStyle == 2 ? 235 : Math.max(90, 225 - feather * 10);
-                vertex(out, matrix, rootX, rootY, rootZ, r / 2 + 100, g / 2 + 90, blue, alpha);
-                vertex(out, matrix, tipX, tipY, tipZ, r, g, blue, alpha);
-                vertex(out, matrix, tipX - side * 0.12, tipY - 0.13, tipZ + 0.045,
-                        Math.min(255, r + 18), Math.min(255, g + 18), blue, alpha);
-                vertex(out, matrix, rootX - side * 0.10, rootY - 0.13, rootZ + 0.045,
-                        r, g, blue, alpha / 2);
+                int alpha = wingStyle == 1 ? Math.max(75, 170 - feather * 6)
+                        : wingStyle == 2 ? 220 : Math.max(105, 228 - feather * 8);
+                // Each feather is a tapered quad; the inner edge overlaps slightly for a natural fan.
+                double innerX = rootX - side * (0.035 + t * 0.025);
+                double innerY = rootY - 0.075;
+                double outerX = tipX - side * (0.105 - t * 0.025);
+                double outerY = tipY - (wingStyle == 2 ? 0.085 : 0.105);
+                quad(out, matrix,
+                        (float)rootX, (float)rootY, (float)rootZ,
+                        (float)tipX, (float)tipY, (float)tipZ,
+                        (float)outerX, (float)outerY, (float)(tipZ + 0.035),
+                        (float)innerX, (float)innerY, (float)(rootZ + 0.035),
+                        Math.min(255, r + 28), Math.min(255, g + 25), blue, alpha);
+                // Fine luminous shaft, inset so it never produces stray vertex streaks.
+                double shaftX = rootX + (tipX - rootX) * 0.58;
+                double shaftY = rootY + (tipY - rootY) * 0.58;
+                quad(out, matrix,
+                        (float)(rootX - side * 0.008), (float)(rootY - 0.012), (float)(rootZ - 0.006),
+                        (float)(shaftX - side * 0.006), (float)(shaftY - 0.012), (float)(tipZ - 0.002),
+                        (float)(shaftX + side * 0.006), (float)(shaftY + 0.012), (float)(tipZ - 0.002),
+                        (float)(rootX + side * 0.008), (float)(rootY + 0.012), (float)(rootZ - 0.006),
+                        255, 242, 255, Math.max(25, alpha / 3));
             }
         }
-        // Keep the mesh strictly quad-aligned. The old 3-vertex accents
-        // broke the debug-quad vertex stream and produced long stray streaks.
     }
 
     /** Cloth mesh with a velocity-driven wave, luminous piping and a CART3R insignia. */
