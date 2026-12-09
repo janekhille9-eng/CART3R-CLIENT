@@ -258,7 +258,7 @@ public final class SpotifyManager {
             if (!ensureToken()) { status = "Spotify is reconnecting — try again in a moment"; return; }
             try {
                 HttpResponse<String> response = sendApi(method, API + "/me/player" + endpoint, null);
-                if (response.statusCode() == 204) {
+                if (response.statusCode() == 204 || response.statusCode() == 202) {
                     status = "Spotify command sent";
                     refreshPlayback();
                 } else if (response.statusCode() == 401) {
