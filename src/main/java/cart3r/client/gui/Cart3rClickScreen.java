@@ -234,8 +234,8 @@ public final class Cart3rClickScreen extends Screen {
         drawOption(context, left + 18, top + 672, tr("Ender Pearl Trail", "Smuga perły kresu"), CombatVisuals.pearlTrailEnabled);
         drawOption(context, left + 18, top + 700, tr("Block Highlight", "Podświetlenie bloku"), CombatVisuals.blockHighlightEnabled);
         drawOption(context, left + 18, top + 728, tr("Hit Sound", "Dźwięk trafienia"), HitSoundEffects.enabled);
-        context.drawTextWithShadow(textRenderer, Text.literal(tr("SOUND STYLE", "RODZAJ DŹWIĘKU")), left + 18, top + 728, PURPLE);
-        context.drawTextWithShadow(textRenderer, Text.literal(HitSoundEffects.getStyleName()), left + 285, top + 728, TEXT);
+        context.drawTextWithShadow(textRenderer, Text.literal(tr("SOUND STYLE", "RODZAJ DŹWIĘKU")), left + 18, top + 756, PURPLE);
+        context.drawTextWithShadow(textRenderer, Text.literal(HitSoundEffects.getStyleName()), left + 285, top + 756, TEXT);
         context.drawTextWithShadow(textRenderer, Text.literal(tr("ASPECT RATIO", "PROPORCJE EKRANU")), left + 18, top + 782, PURPLE);
         context.drawTextWithShadow(textRenderer, Text.literal(String.format(java.util.Locale.ROOT, "%.2f:1", aspectRatio)),
                 left + panelW - 72, top + 782, TEXT);
@@ -248,7 +248,7 @@ public final class Cart3rClickScreen extends Screen {
         context.fill(trackLeft, trackY, trackRight, trackY + 4, 0xFF302638);
         context.fill(trackLeft, trackY, knobX, trackY + 4, sliderColor);
         context.fill(knobX - 4, trackY - 4, knobX + 5, trackY + 8, fullscreen ? 0xFF81758B : 0xFFD8B8FF);
-        context.drawTextWithShadow(textRenderer, Text.literal("21:9"), trackLeft, top + 786, MUTED);
+        context.drawTextWithShadow(textRenderer, Text.literal("21:9"), trackLeft, top + 814, MUTED);
         context.drawTextWithShadow(textRenderer, Text.literal("4:3"), trackRight - 20, top + 814, MUTED);
 
         String aspectHint = fullscreen ? tr("EXIT FULLSCREEN TO CHANGE RATIO", "WYŁĄCZ PEŁNY EKRAN, ABY ZMIENIĆ") : tr("WINDOWED MODE  •  DRAG TO ADJUST", "TRYB OKIENKOWY  •  PRZECIĄGNIJ");
@@ -418,7 +418,8 @@ public final class Cart3rClickScreen extends Screen {
         if (slider >= 0) { draggingVisualSlider = slider; updateVisualSlider(scaledMouseX, slider, left); saveSettings(); return true; }
         if (scaledMouseY >= top + 640 && scaledMouseY <= top + 666) { CombatVisuals.targetRenderEnabled = !CombatVisuals.targetRenderEnabled; saveSettings(); return true; }
         if (scaledMouseY >= top + 668 && scaledMouseY <= top + 694) { CombatVisuals.pearlTrailEnabled = !CombatVisuals.pearlTrailEnabled; saveSettings(); return true; }
-        if (scaledMouseY >= top + 696 && scaledMouseY <= top + 722) { CombatVisuals.blockHighlightEnabled = !CombatVisuals.blockHighlightEnabled; saveSettings(); return true; }\n        if (scaledMouseY >= top + 724 && scaledMouseY <= top + 750) { HitSoundEffects.enabled = !HitSoundEffects.enabled; saveSettings(); return true; }
+        if (scaledMouseY >= top + 696 && scaledMouseY <= top + 722) { CombatVisuals.blockHighlightEnabled = !CombatVisuals.blockHighlightEnabled; saveSettings(); return true; }
+        if (scaledMouseY >= top + 724 && scaledMouseY <= top + 750) { HitSoundEffects.enabled = !HitSoundEffects.enabled; saveSettings(); return true; }
         if (scaledMouseY >= top + 752 && scaledMouseY <= top + 776) {
             HitSoundEffects.nextStyle();
             saveSettings();
