@@ -48,10 +48,6 @@ public final class CinematicMenuScreen extends Screen {
         int x = (width - panelW) / 2;
         int y = (height - panelH) / 2;
         int railW = 164;
-        if (inside((int)mx, (int)my, x + panelW - 176, y + 16, 150, 34)) {
-            Cart3rClickScreen.saveSettings();
-            return true;
-        }
         int contentX = x + railW + 24;
         int contentW = panelW - railW - 48;
         double transition = Math.min(1.0, Math.max(0.0, (now - tabChangedAt) / 220.0));
@@ -526,6 +522,10 @@ public final class CinematicMenuScreen extends Screen {
         int panelH = Math.min(690, height - 32);
         int x = (width - panelW) / 2, y = (height - panelH) / 2;
         int railW = 164;
+        if (inside((int)mx, (int)my, x + panelW - 176, y + 16, 150, 34)) {
+            Cart3rClickScreen.saveSettings();
+            return true;
+        }
         int contentX = x + railW + 24;
         int contentW = panelW - railW - 48;
 
