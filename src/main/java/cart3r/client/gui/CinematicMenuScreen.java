@@ -25,7 +25,8 @@ public final class CinematicMenuScreen extends Screen {
     private int selectedTab = 0;
     private int skyStyle = 0;
     private int scrollOffset = 0;
-    private long openedAt;\n    private long tabChangedAt = System.currentTimeMillis();
+    private long openedAt;
+    private long tabChangedAt = System.currentTimeMillis();
     private int panelOffsetX = 0, panelOffsetY = 0;
     private boolean draggingPanel = false;
     private double dragStartX, dragStartY;
@@ -391,7 +392,8 @@ public final class CinematicMenuScreen extends Screen {
             case "jump" -> VisualEffectsRenderer.jumpEnabled;
             case "landing" -> VisualEffectsRenderer.landingEnabled;
             case "circle" -> VisualEffectsRenderer.circleEnabled;
-            case "wings" -> ChinaHatRenderer.wingsEnabled;\n            case "aura" -> ChinaHatRenderer.auraEnabled;
+            case "wings" -> ChinaHatRenderer.wingsEnabled;
+            case "aura" -> ChinaHatRenderer.auraEnabled;
             case "targetAura" -> CombatVisuals.targetRenderEnabled;
             case "targetHighlight" -> CombatVisuals.targetHighlightEnabled;
             case "pearl" -> CombatVisuals.pearlTrailEnabled;
@@ -433,7 +435,8 @@ public final class CinematicMenuScreen extends Screen {
                 case "jump" -> VisualEffectsRenderer.jumpEnabled = !VisualEffectsRenderer.jumpEnabled;
                 case "landing" -> VisualEffectsRenderer.landingEnabled = !VisualEffectsRenderer.landingEnabled;
                 case "circle" -> VisualEffectsRenderer.circleEnabled = !VisualEffectsRenderer.circleEnabled;
-                case "wings" -> ChinaHatRenderer.wingsEnabled = !ChinaHatRenderer.wingsEnabled;\n                case "aura" -> ChinaHatRenderer.auraEnabled = !ChinaHatRenderer.auraEnabled;
+                case "wings" -> ChinaHatRenderer.wingsEnabled = !ChinaHatRenderer.wingsEnabled;
+                case "aura" -> ChinaHatRenderer.auraEnabled = !ChinaHatRenderer.auraEnabled;
                 case "targetAura" -> CombatVisuals.targetRenderEnabled = !CombatVisuals.targetRenderEnabled;
                 case "targetHighlight" -> CombatVisuals.targetHighlightEnabled = !CombatVisuals.targetHighlightEnabled;
                 case "pearl" -> CombatVisuals.pearlTrailEnabled = !CombatVisuals.pearlTrailEnabled;
