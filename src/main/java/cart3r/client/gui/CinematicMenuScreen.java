@@ -30,7 +30,6 @@ public final class CinematicMenuScreen extends Screen {
     private boolean draggingPanel = false;
     private double dragStartX, dragStartY;
     private int dragOriginX, dragOriginY;
-    private long tabChangedAt = System.currentTimeMillis();
 
     public CinematicMenuScreen() {
         super(Text.literal("CART3R // COSMIC GLASS"));
