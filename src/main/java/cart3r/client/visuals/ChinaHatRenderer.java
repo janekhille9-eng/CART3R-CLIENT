@@ -23,11 +23,12 @@ public final class ChinaHatRenderer {
     public static int style = 0;
     public static boolean wingsEnabled = true;
     public static int wingStyle = 0;
+    public static int colorStyle = 0;
 
     private static final int SEGMENTS = 48;
-    private static final double BRIM_RADIUS = 0.62;
+    private static final double BRIM_RADIUS = 0.76;
     private static final double INNER_RADIUS = 0.15;
-    private static final double CONE_HEIGHT = 0.43;
+    private static final double CONE_HEIGHT = 0.52;
     private ChinaHatRenderer() {}
 
     public static void register() {
@@ -56,7 +57,7 @@ public final class ChinaHatRenderer {
             Vec3d renderPos = player.getLerpedPos(tickDelta);
             matrices.translate(
                     renderPos.x - camera.x,
-                    renderPos.y + player.getHeight() + 0.12 - camera.y,
+                    renderPos.y + player.getHeight() + 0.025 - camera.y,
                     renderPos.z - camera.z
             );
             if (enabled) drawHat(vertices, matrices);
@@ -64,7 +65,7 @@ public final class ChinaHatRenderer {
                 matrices.push();
                 matrices.translate(0.0, -player.getHeight() + 0.62, -0.18);
                 matrices.multiply(RotationAxis.POSITIVE_Y.rotationDegrees(-player.getBodyYaw()));
-                drawWings(vertices, matrices, animationPhase + player.getId() * 0.41);
+                drawWings(vertices, matrices, animationPhase + player.getId() * 0.41, player);
                 matrices.pop();
             }
 
@@ -89,14 +90,15 @@ public final class ChinaHatRenderer {
         double innerRadius = switch (style) { case 1 -> 0.19; case 2 -> 0.12; case 3 -> 0.08; case 4 -> 0.20; case 5 -> 0.14; default -> INNER_RADIUS; };
         double coneHeight = switch (style) { case 1 -> 0.29; case 2 -> 0.68; case 3 -> 0.08; case 4 -> 0.24; case 5 -> 0.52; default -> CONE_HEIGHT; };
 
+        int[] hatColor = paletteColor(System.nanoTime() / 1_000_000_000.0);
         for (int i = 0; i < SEGMENTS; i++) {
             double a0 = Math.PI * 2.0 * i / SEGMENTS;
             double a1 = Math.PI * 2.0 * (i + 1) / SEGMENTS;
             float outerY = 0.025f;
             float innerY = 0.045f;
             int shade = (i % 4 == 0) ? 177 : 145;
-            int brimRed = style == 2 ? 125 : style == 3 ? 70 : style == 4 ? 42 : style == 5 ? 170 : 91;
-            int brimGreen = style == 2 ? 76 : style == 3 ? 190 : style == 4 ? 115 : style == 5 ? 70 : 48;
+            int brimRed = hatColor[0];
+            int brimGreen = hatColor[1];
 
             vertex(out, matrix, brimRadius * Math.cos(a0), outerY, brimRadius * Math.sin(a0), brimRed, brimGreen, shade, 220);
             vertex(out, matrix, brimRadius * Math.cos(a1), outerY, brimRadius * Math.sin(a1), brimRed, brimGreen, shade, 220);
@@ -109,11 +111,11 @@ public final class ChinaHatRenderer {
             double a1 = Math.PI * 2.0 * (i + 1) / SEGMENTS;
             int side = (i % 2 == 0) ? 202 : 157;
 
-            int coneRed = style == 3 ? 95 : style == 4 ? 82 : style == 5 ? 238 : style == 2 ? 226 : 211;
-            int coneGreen = style == 3 ? 220 : style == 4 ? 190 : style == 5 ? 155 : style == 1 ? 151 : 176;
+            int coneRed = Math.min(255, hatColor[0] + 28);
+            int coneGreen = Math.min(255, hatColor[1] + 28);
             vertex(out, matrix, innerRadius * Math.cos(a0), 0.035, innerRadius * Math.sin(a0), 105, 61, side, 225);
             vertex(out, matrix, innerRadius * Math.cos(a1), 0.035, innerRadius * Math.sin(a1), 105, 61, side, 225);
-            vertex(out, matrix, 0.0, coneHeight, 0.0, coneRed, coneGreen, 255, 235);
+            vertex(out, matrix, 0.0, coneHeight, 0.0, coneRed, coneGreen, hatColor[2], 235);
             vertex(out, matrix, 0.0, coneHeight, 0.0, coneRed, coneGreen, 255, 235);
         }
     }
@@ -128,30 +130,73 @@ public final class ChinaHatRenderer {
 
     public static void nextStyle() { style = (style + 1) % 6; }
     public static void nextWingStyle() { wingStyle = (wingStyle + 1) % 3; }
+    public static void nextColorStyle() { colorStyle = (colorStyle + 1) % 6; }
+    public static String getColorStyleName() { return switch (colorStyle) { case 1 -> "ICE"; case 2 -> "ROSE"; case 3 -> "GOLD"; case 4 -> "EMERALD"; case 5 -> "RAINBOW"; default -> "VIOLET"; }; }
     public static String getWingStyleName() { return switch (wingStyle) { case 1 -> "ETHEREAL"; case 2 -> "CYBER"; default -> "ANGEL"; }; }
 
-    private static void drawWings(VertexConsumer out, MatrixStack matrices, double phase) {
+    private static void drawWings(VertexConsumer out, MatrixStack matrices, double phase, PlayerEntity player) {
         Matrix4f matrix = matrices.peek().getPositionMatrix();
-        double flap = Math.sin(phase * 1.35) * 0.10;
+        Vec3d velocity = player.getVelocity();
+        double speed = Math.min(1.0, Math.sqrt(velocity.x * velocity.x + velocity.z * velocity.z) * 4.0);
+        double flap = Math.sin(phase * (1.25 + speed * 0.9)) * (0.12 + speed * 0.10)
+                + Math.sin(phase * 2.15 + velocity.y * 3.0) * 0.045;
+        double fold = Math.min(0.20, speed * 0.14);
+        int[] palette = paletteColor(phase);
         for (int side : new int[]{-1, 1}) {
-            for (int feather = 0; feather < 7; feather++) {
-                double t = feather / 6.0;
-                double rootX = side * (0.10 + t * 0.06);
-                double tipX = side * (0.34 + t * 0.48);
-                double rootY = 0.19 - t * 0.035;
-                double tipY = 0.48 + Math.sin(t * Math.PI) * 0.18 + flap * (1.0 - t);
-                double rootZ = -0.015 - t * 0.018;
-                double tipZ = -0.10 - t * 0.035;
-                int r = wingStyle == 2 ? 100 : wingStyle == 1 ? 165 : 221;
-                int g = wingStyle == 2 ? 195 : wingStyle == 1 ? 130 : 211;
-                int b = wingStyle == 2 ? 255 : wingStyle == 1 ? 255 : 255;
-                int alpha = 205 - feather * 13;
-                vertex(out, matrix, rootX, rootY, rootZ, r, g, b, alpha);
-                vertex(out, matrix, tipX, tipY, tipZ, r, g, b, alpha);
-                vertex(out, matrix, side * (0.20 + t * 0.12), rootY - 0.13, rootZ + 0.025, r / 2 + 90, g / 2 + 80, b, alpha);
-                vertex(out, matrix, side * (0.18 + t * 0.12), rootY - 0.13, rootZ + 0.025, r, g, b, alpha / 2);
+            for (int feather = 0; feather < 11; feather++) {
+                double t = feather / 10.0;
+                double rootX = side * (0.10 + t * 0.07);
+                double tipX = side * (0.43 + t * 0.94 - fold * t);
+                double rootY = 0.20 - t * 0.025;
+                double featherWave = Math.sin(phase * 1.7 - t * 2.4 + side * 0.3) * 0.045;
+                double tipY = 0.60 + Math.sin(t * Math.PI) * 0.25 + flap * (1.0 - t * 0.45) + featherWave;
+                double rootZ = -0.015 - t * 0.025;
+                double tipZ = -0.13 - t * 0.075 + Math.cos(phase + t * 2.0) * 0.035;
+                int r = wingStyle == 2 ? 100 : wingStyle == 1 ? 165 : palette[0];
+                int g = wingStyle == 2 ? 195 : wingStyle == 1 ? 130 : palette[1];
+                int blue = wingStyle == 2 ? 255 : palette[2];
+                int alpha = Math.max(90, 225 - feather * 10);
+                vertex(out, matrix, rootX, rootY, rootZ, r / 2 + 100, g / 2 + 90, blue, alpha);
+                vertex(out, matrix, tipX, tipY, tipZ, r, g, blue, alpha);
+                vertex(out, matrix, side * (0.23 + t * 0.20), rootY - 0.15, rootZ + 0.035,
+                        Math.min(255, r + 18), Math.min(255, g + 18), blue, alpha);
+                vertex(out, matrix, side * (0.18 + t * 0.16), rootY - 0.15, rootZ + 0.035,
+                        r, g, blue, alpha / 2);
             }
         }
+        for (int side : new int[]{-1, 1}) {
+            vertex(out, matrix, side * 0.08, 0.18, 0.02, palette[0], palette[1], palette[2], 210);
+            vertex(out, matrix, side * 0.72, 0.66 + flap, -0.10, palette[0], palette[1], palette[2], 220);
+            vertex(out, matrix, side * 0.30, 0.02, 0.04, palette[0] / 2 + 80, palette[1] / 2 + 80, palette[2], 190);
+        }
+    }
+
+    private static int[] paletteColor(double phase) {
+        return switch (colorStyle) {
+            case 1 -> new int[]{135, 220, 255};
+            case 2 -> new int[]{255, 125, 205};
+            case 3 -> new int[]{255, 205, 105};
+            case 4 -> new int[]{105, 235, 180};
+            case 5 -> hsv(phase * 0.08, 0.62, 1.0);
+            default -> new int[]{190, 132, 255};
+        };
+    }
+
+    private static int[] hsv(double hue, double saturation, double value) {
+        double h = (hue - Math.floor(hue)) * 6.0;
+        int sector = (int) h;
+        double f = h - sector, p = value * (1.0 - saturation);
+        double q = value * (1.0 - saturation * f), t = value * (1.0 - saturation * (1.0 - f));
+        double r, g, blue;
+        switch (sector % 6) {
+            case 0 -> { r = value; g = t; blue = p; }
+            case 1 -> { r = q; g = value; blue = p; }
+            case 2 -> { r = p; g = value; blue = t; }
+            case 3 -> { r = p; g = q; blue = value; }
+            case 4 -> { r = t; g = p; blue = value; }
+            default -> { r = value; g = p; blue = q; }
+        }
+        return new int[]{(int)(r * 255), (int)(g * 255), (int)(blue * 255)};
     }
 
     private static void drawMovementSwoosh(VertexConsumer out, MatrixStack matrices,
