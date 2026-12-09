@@ -41,10 +41,16 @@ jobs:
       - name: Verify packaged mod JAR
         run: python3 .github/scripts/verify-mod.py
 
+      - name: Rename mod JAR to version 2.8.1
+        run: |
+          JAR=$(find build/libs -maxdepth 1 -type f -name '*.jar' ! -name '*-sources.jar' ! -name '*-javadoc.jar' | head -n 1)
+          test -n "$JAR"
+          mv "$JAR" build/libs/CART3R-CLIENT-2.8.1-1.21.4.jar
+
       - name: Upload CART3R CLIENT
         uses: actions/upload-artifact@v4
         with:
-          name: CART3R-CLIENT-1.21.4
-          path: build/libs/*.jar
+          name: CART3R-CLIENT-2.8.1-1.21.4
+          path: build/libs/CART3R-CLIENT-2.8.1-1.21.4.jar
           if-no-files-found: error
           retention-days: 14
