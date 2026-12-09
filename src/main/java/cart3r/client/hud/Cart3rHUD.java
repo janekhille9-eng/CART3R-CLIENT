@@ -133,7 +133,7 @@ public final class Cart3rHUD {
 
     private static void drawPanel(DrawContext context, int x, int y, int width, int height) {
         context.fill(x + 3, y, x + width - 3, y + height, 0xB8FFFFFF);
-        context.fill(x + 5, y + 2, x + width - 5, y + 5, 0x247F6AB0);
+        context.fill(x + 5, y + 2, x + width - 5, y + 5, 0x33FFFFFF);
         context.fill(x + 5, y + 5, x + width - 5, y + 6, 0x16FFFFFF);
         context.fill(x + 1, y + 2, x + 3, y + height - 2, DEEP);
         context.fill(x + width - 3, y + 2, x + width - 1, y + height - 2, DEEP);
@@ -224,10 +224,10 @@ public final class Cart3rHUD {
 
     private static void drawKey(DrawContext context, MinecraftClient client, int x, int y,
                                 int width, int height, String label, boolean pressed) {
-        context.fill(x, y, x + width, y + height, pressed ? 0xC95A347B : 0xA6FFFFFF);
-        context.fill(x + 1, y + 1, x + width - 1, y + 3, pressed ? 0x55F0D8FF : 0x25FFFFFF);
+        context.fill(x, y, x + width, y + height, pressed ? 0xD9FFFFFF : 0xA6FFFFFF);
+        context.fill(x + 1, y + 1, x + width - 1, y + 3, pressed ? 0x55FFFFFF : 0x25FFFFFF);
         context.fill(x, y, x + width, y + 1, pressed ? 0xFFFFA8CE : EDGE);
-        context.fill(x, y + height - 1, x + width, y + height, 0x557E62A7);
+        context.fill(x, y + height - 1, x + width, y + height, 0x66FFFFFF);
         context.drawCenteredTextWithShadow(client.textRenderer, hudText(label),
                 x + width / 2, y + (height - 8) / 2, TEXT);
     }
