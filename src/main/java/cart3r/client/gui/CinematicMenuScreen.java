@@ -20,6 +20,7 @@ public final class CinematicMenuScreen extends Screen {
     private int selectedTab = 0;
     private int scrollOffset = 0;
     private long openedAt;
+    private long tabChangedAt;
 
     private static Text menuText(String value) {
         return Text.literal(value).styled(style -> style.withBold(true).withItalic(true).withColor(0xFFFF72B6));
@@ -49,6 +50,9 @@ public final class CinematicMenuScreen extends Screen {
         int railW = 164;
         int contentX = x + railW + 24;
         int contentW = panelW - railW - 48;
+        double transition = Math.min(1.0, Math.max(0.0, (now - tabChangedAt) / 220.0));
+        double eased = 1.0 - Math.pow(1.0 - transition, 3.0);
+        contentX += (int)Math.round((1.0 - eased) * 24.0);
 
         // Main frosted-glass shell. The low-alpha fill intentionally leaves the world visible.
         glass(ctx, x, y, panelW, panelH, 0x66FFF7FA, 0xCCFFB7D2);
@@ -460,8 +464,9 @@ public final class CinematicMenuScreen extends Screen {
 
         for (int i = 0; i < TABS.length; i++) {
             int ty = y + 104 + i * 54;
-            if (inside((int)mx, (int)my, x + 12, ty - 8, railW - 24, 46)) {
+            if (inside((int)mx, (int)my, x + 10, ty - 7, railW - 20, 43)) {
                 selectedTab = i;
+                tabChangedAt = System.currentTimeMillis();
                 scrollOffset = 0;
                 return true;
             }
@@ -494,7 +499,7 @@ public final class CinematicMenuScreen extends Screen {
     public boolean mouseScrolled(double mouseX, double mouseY, double horizontalAmount, double verticalAmount) {
         int panelH = Math.min(690, height - 32);
         int contentW = Math.min(1120, width - 36) - 164 - 48;
-        int columns = contentW >= 360 ? 2 : 1;
+        int columns = contentW >= 560 ? 2 : 1;
         int totalRows = (modulesForTab().size() + columns - 1) / columns;
         int visibleRows = Math.max(1, (panelH - 214) / 82);
         int maxOffset = Math.max(0, totalRows - visibleRows);
