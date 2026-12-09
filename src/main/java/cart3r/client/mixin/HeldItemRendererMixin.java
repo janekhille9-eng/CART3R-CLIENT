@@ -16,17 +16,12 @@ import org.spongepowered.asm.mixin.injection.ModifyVariable;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
-/** First-person cosmetic rendering hooks. */
+/**
+ * Optional first-person cosmetic hooks. Keep the vanilla arm renderer intact:
+ * cancelling renderArm can break custom launchers that replace held-item rendering.
+ */
 @Mixin(HeldItemRenderer.class)
 public abstract class HeldItemRendererMixin {
-    /** Hide only the first-person skin arm; held items are rendered separately. */
-    public static boolean hideFirstPersonArm = true;
-
-    @Inject(method = "renderArm", at = @At("HEAD"), cancellable = true, require = 0)
-    private void cart3r$hideFirstPersonArm(CallbackInfo ci) {
-        if (hideFirstPersonArm) ci.cancel();
-    }
-
     @ModifyVariable(method = "renderArm", at = @At("HEAD"), argsOnly = true, ordinal = 0, require = 0)
     private VertexConsumerProvider cart3r$tintFirstPersonArm(VertexConsumerProvider original) {
         return HandShader.enabled ? HandShader.tintProvider(original) : original;
@@ -41,9 +36,7 @@ public abstract class HeldItemRendererMixin {
         float degrees = SwordAnimations.rotationDegrees(swingProgress);
         if (Math.abs(degrees) < 0.01f) return;
 
-        // Keep this transform scoped to the held-item render call.
         matrices.push();
-        // Pivot near the grip instead of spinning around the camera origin.
         matrices.translate(0.48f, -0.34f, 0.0f);
         switch (SwordAnimations.rotationAxis()) {
             case 1 -> matrices.multiply(RotationAxis.POSITIVE_X.rotationDegrees(degrees));
