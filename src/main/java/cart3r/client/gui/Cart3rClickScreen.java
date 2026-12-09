@@ -93,7 +93,7 @@ public final class Cart3rClickScreen extends Screen {
         SwordAnimations.enabled = readBoolean(properties, "visual.swordAnimations", SwordAnimations.enabled);
         SwordAnimations.style = Math.max(0, Math.min(4, readInt(properties, "visual.swordAnimationStyle", SwordAnimations.style)));
         VisualEffectsRenderer.trailStyle = Math.max(0, Math.min(3, readInt(properties, "visual.trailStyle", VisualEffectsRenderer.trailStyle)));
-        VisualEffectsRenderer.jumpStyle = Math.max(0, Math.min(3, readInt(properties, "visual.jumpStyle", VisualEffectsRenderer.jumpStyle)));
+        VisualEffectsRenderer.jumpStyle = Math.max(0, Math.min(5, readInt(properties, "visual.jumpStyle", VisualEffectsRenderer.jumpStyle)));
         CombatVisuals.targetRenderEnabled = readBoolean(properties, "visual.targetRender", CombatVisuals.targetRenderEnabled);
         CombatVisuals.pearlTrailEnabled = readBoolean(properties, "visual.pearlTrail", CombatVisuals.pearlTrailEnabled);
         CombatVisuals.blockHighlightEnabled = readBoolean(properties, "visual.blockHighlight", CombatVisuals.blockHighlightEnabled);
@@ -293,6 +293,7 @@ public final class Cart3rClickScreen extends Screen {
         drawOption(context, left + 18, top + 354, tr("Damage Effect", "Efekt obrażeń"), VisualEffectsRenderer.damageEnabled);
         drawOption(context, left + 18, top + 380, tr("Circle Effect", "Okrąg pod graczem"), VisualEffectsRenderer.circleEnabled);
         drawOption(context, left + 18, top + 406, tr("Jump Effect", "Efekt skoku"), VisualEffectsRenderer.jumpEnabled);
+        context.drawTextWithShadow(textRenderer, Text.literal(VisualEffectsRenderer.getJumpStyleName()), left + 285, top + 408, 0xFFD8B8FF);
         drawOption(context, left + 18, top + 432, tr("Landing Effect", "Efekt lądowania"), VisualEffectsRenderer.landingEnabled);
         drawVisualSlider(context, left, top + 466, tr("PARTICLE AMOUNT", "ILOŚĆ CZĄSTECZEK"), VisualEffectsRenderer.particleAmount);
         drawVisualSlider(context, left, top + 502, tr("TRAIL LENGTH", "DŁUGOŚĆ SMUGI"), VisualEffectsRenderer.trailLength);
@@ -462,6 +463,9 @@ public final class Cart3rClickScreen extends Screen {
             double rx = menuMouse[0], ry = menuMouse[1];
             if (ry >= 282 && ry <= 304 && rx >= 28 && rx <= 382) {
                 ChinaHatRenderer.nextWingStyle(); saveSettings(); return true;
+            }
+            if (ry >= 402 && ry <= 424 && rx >= 270 && rx <= 382) {
+                VisualEffectsRenderer.nextJumpStyle(); saveSettings(); return true;
             }
             if (ry >= 790 && ry <= 816 && rx >= 270 && rx <= 382) {
                 SwordAnimations.nextStyle(); saveSettings(); return true;
