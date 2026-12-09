@@ -5,6 +5,7 @@ import net.minecraft.client.MinecraftClient;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.BlockItem;
+import net.minecraft.item.Items;
 import net.minecraft.block.BlockState;
 import net.minecraft.util.Hand;
 import net.minecraft.util.hit.BlockHitResult;
@@ -20,6 +21,8 @@ import net.minecraft.world.World;
 public final class AutoTrapModule {
     public static boolean enabled;
     public static double range = 4.5;
+    /** 0 = any solid block, 1 = obsidian, 2 = crying obsidian, 3 = end stone. */
+    public static int blockMode = 0;
     private static int tickDelay;
 
     private AutoTrapModule() {}
@@ -81,12 +84,33 @@ public final class AutoTrapModule {
         for (int slot = 0; slot < 9; slot++) {
             ItemStack stack = player.getInventory().getStack(slot);
             if (!(stack.getItem() instanceof BlockItem blockItem)) continue;
+            if (!matchesBlockMode(stack)) continue;
             BlockState state = blockItem.getBlock().getDefaultState();
             if (state.isAir() || !state.isSolidBlock(client.world, anchor)) continue;
             return slot;
         }
         return -1;
     }
+
+    private static boolean matchesBlockMode(ItemStack stack) {
+        return switch (blockMode) {
+            case 1 -> stack.isOf(Items.OBSIDIAN);
+            case 2 -> stack.isOf(Items.CRYING_OBSIDIAN);
+            case 3 -> stack.isOf(Items.END_STONE);
+            default -> true;
+        };
+    }
+
+    public static String getBlockModeName() {
+        return switch (blockMode) {
+            case 1 -> "OBSIDIAN";
+            case 2 -> "CRYING OBSIDIAN";
+            case 3 -> "END STONE";
+            default -> "ANY SOLID";
+        };
+    }
+
+    public static void cycleBlockMode() { blockMode = (blockMode + 1) % 4; }
 
     private static boolean placeAgainstSupport(MinecraftClient client, BlockPos placement, int slot) {
         World world = client.world;
