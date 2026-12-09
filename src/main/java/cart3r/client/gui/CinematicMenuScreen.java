@@ -21,6 +21,7 @@ public final class CinematicMenuScreen extends Screen {
     private static final String[] TABS = {"MOVEMENT", "COMBAT", "VISUALS", "HUD"};
     private int selectedTab = 0;
     private int skyStyle = 0;
+    private int scrollOffset = 0;
     private long openedAt;
 
     public CinematicMenuScreen() {
@@ -81,16 +82,24 @@ public final class CinematicMenuScreen extends Screen {
         ctx.fill(contentX, y + 68, contentX + contentW, y + 69, 0x557E62A9);
 
         List<String> modules = modulesForTab();
-        int columns = contentW >= 450 ? 2 : 1;
+        int columns = contentW >= 360 ? 2 : 1;
         int gap = 12;
         int cardW = (contentW - gap * (columns - 1)) / columns;
         int cardH = 62;
+        int visibleRows = Math.max(1, (panelH - 204) / 72);
+        int totalRows = (modules.size() + columns - 1) / columns;
+        scrollOffset = Math.max(0, Math.min(scrollOffset, Math.max(0, totalRows - visibleRows)));
         for (int i = 0; i < modules.size(); i++) {
             int col = i % columns;
             int row = i / columns;
+            if (row < scrollOffset || row >= scrollOffset + visibleRows) continue;
             int cx = contentX + col * (cardW + gap);
-            int cy = y + 88 + row * (cardH + 10);
+            int cy = y + 88 + (row - scrollOffset) * (cardH + 10);
             drawModule(ctx, cx, cy, cardW, cardH, modules.get(i), mouseX, mouseY);
+        }
+        if (totalRows > visibleRows) {
+            ctx.drawTextWithShadow(textRenderer, Text.literal("SCROLL  •  " + (scrollOffset + 1) + " / " + totalRows),
+                    contentX, y + panelH - 44, MUTED);
         }
 
         if (selectedTab == 2) {
@@ -160,7 +169,7 @@ public final class CinematicMenuScreen extends Screen {
         ctx.drawTextWithShadow(textRenderer, Text.literal("♫  SPOTIFY"), x + 15, y + 16, 0xFFD9C1FF);
         ctx.drawTextWithShadow(textRenderer, Text.literal(SpotifyManager.isConnected() ? "CONNECTED" : "NOT CONNECTED"),
                 x + 15, y + 34, SpotifyManager.isConnected() ? 0xFF9CE4BD : MUTED);
-        int artX = x + 15, artY = y + 64, art = w - 30;
+        int artX = x + 15, artY = y + 64, art = Math.min(w - 30, Math.max(76, h / 4));
         glass(ctx, artX, artY, art, art, 0x6C35244D, 0x667F60AA);
         // Animated abstract album-art orb; real album art is not exposed by the current API integration.
         int pulse = (int)(18 + 14 * (0.5 + 0.5 * Math.sin(now / 340.0)));
@@ -388,6 +397,7 @@ public final class CinematicMenuScreen extends Screen {
             int ty = y + 108 + i * 58;
             if (inside((int)mx, (int)my, x + 12, ty - 8, railW - 24, 46)) {
                 selectedTab = i;
+                scrollOffset = 0;
                 return true;
             }
         }
@@ -417,18 +427,32 @@ public final class CinematicMenuScreen extends Screen {
         }
 
         List<String> modules = modulesForTab();
-        int columns = contentW >= 450 ? 2 : 1;
+        int columns = contentW >= 360 ? 2 : 1;
         int gap = 12;
         int cardW = (contentW - gap * (columns - 1)) / columns;
+        int visibleRows = Math.max(1, (panelH - 204) / 72);
         for (int i = 0; i < modules.size(); i++) {
             int col = i % columns, row = i / columns;
-            int cx = contentX + col * (cardW + gap), cy = y + 88 + row * 72;
+            if (row < scrollOffset || row >= scrollOffset + visibleRows) continue;
+            int cx = contentX + col * (cardW + gap), cy = y + 88 + (row - scrollOffset) * 72;
             if (inside((int)mx, (int)my, cx, cy, cardW, 62)) {
                 toggle(modules.get(i), button);
                 return true;
             }
         }
         return super.mouseClicked(mx, my, button);
+    }
+
+    @Override
+    public boolean mouseScrolled(double mouseX, double mouseY, double horizontalAmount, double verticalAmount) {
+        int panelH = Math.min(650, height - 32);
+        int contentW = Math.min(1040, width - 36) - 164 - 204 - 56;
+        int columns = contentW >= 360 ? 2 : 1;
+        int totalRows = (modulesForTab().size() + columns - 1) / columns;
+        int visibleRows = Math.max(1, (panelH - 204) / 72);
+        int maxOffset = Math.max(0, totalRows - visibleRows);
+        scrollOffset = Math.max(0, Math.min(maxOffset, scrollOffset - (int)Math.signum(verticalAmount)));
+        return true;
     }
 
     private boolean inside(int mx, int my, int x, int y, int w, int h) {
