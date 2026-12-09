@@ -177,6 +177,9 @@ public final class VisualEffectsRenderer {
         VertexConsumer out = context.consumers().getBuffer(RenderLayer.getDebugQuads());
         // Drive cosmetic rotations from frame time rather than the 20 TPS world clock.
         double renderSeconds = System.nanoTime() / 1_000_000_000.0;
+        // TextRenderer switches the provider's active render layer. Defer text until
+        // every vertex for the debug-quad layer has been submitted.
+        List<Matrix4f> deferredBrandMatrices = new ArrayList<>();
 
         for (PlayerEntity player : client.world.getPlayers()) {
             // In first person, keep the local jump ring but suppress effects that
@@ -294,10 +297,7 @@ public final class VisualEffectsRenderer {
                     matrices.multiply(RotationAxis.POSITIVE_Y.rotation((float)(-phase * 1.15)));
                     matrices.multiply(RotationAxis.POSITIVE_X.rotationDegrees(90.0F));
                     matrices.scale(0.0072F, 0.0072F, 0.0072F);
-                    client.textRenderer.draw(Text.literal("CART3R VISUALS"), 0.0F, 0.0F,
-                            0xFFFFD6E8, false, matrices.peek().getPositionMatrix(),
-                            context.consumers(), net.minecraft.client.font.TextRenderer.TextLayerType.NORMAL,
-                            0, LightmapTextureManager.MAX_LIGHT_COORDINATE);
+                    deferredBrandMatrices.add(new Matrix4f(matrices.peek().getPositionMatrix()));
                     matrices.pop();
                 }
                 matrices.pop();
@@ -350,6 +350,15 @@ public final class VisualEffectsRenderer {
                         size, size, 0, -size, size, 0, tint[0], tint[1], tint[2], alpha);
             }
             matrices.pop();
+        }
+
+        // Draw text last: TextRenderer may flush/switch the provider's render layer,
+        // which would invalidate the previously acquired debug-quad VertexConsumer.
+        for (Matrix4f brandMatrix : deferredBrandMatrices) {
+            client.textRenderer.draw(Text.literal("CART3R VISUALS"), 0.0F, 0.0F,
+                    0xFFFFD6E8, false, brandMatrix, context.consumers(),
+                    net.minecraft.client.font.TextRenderer.TextLayerType.NORMAL,
+                    0, LightmapTextureManager.MAX_LIGHT_COORDINATE);
         }
     }
 
