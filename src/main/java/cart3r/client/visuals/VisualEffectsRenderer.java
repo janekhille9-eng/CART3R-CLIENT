@@ -196,7 +196,26 @@ public final class VisualEffectsRenderer {
                 double radius = 0.48 + progress * 0.42;
                 double fade = Math.pow(1.0 - progress, 1.35) * intensity;
                 int alpha = (int)(245 * fade);
-                if (jumpStyle == 1) {
+                if (jumpStyle == 5) {
+                    // HEXAGON: a six-sided energy seal with layered glow and rotating inner geometry.
+                    double rotation = phase * 0.22;
+                    drawHexRing(out, jumpMatrix, radius * 1.04, 0.008, rotation, 133, 87, 255, (int)(alpha * 0.13), 8.5);
+                    drawHexRing(out, jumpMatrix, radius * 1.04, 0.010, rotation, 166, 119, 255, (int)(alpha * 0.34), 4.2);
+                    drawHexRing(out, jumpMatrix, radius * 1.04, 0.012, rotation, 218, 194, 255, alpha, 1.8);
+                    drawHexRing(out, jumpMatrix, radius * 0.72, 0.016, -rotation * 1.7, 151, 221, 255, (int)(alpha * 0.78), 1.35);
+                    for (int corner = 0; corner < 6; corner++) {
+                        double angle = rotation + corner * Math.PI / 3.0;
+                        double cr = radius * 1.04;
+                        float cx = (float)(Math.cos(angle) * cr);
+                        float cz = (float)(Math.sin(angle) * cr);
+                        double spark = 0.035 + 0.018 * Math.sin(phase * 3.0 + corner);
+                        quad(out, jumpMatrix, cx - (float)spark, 0.018f, cz,
+                                cx, 0.018f, cz - (float)spark,
+                                cx + (float)spark, 0.018f, cz,
+                                cx, 0.018f, cz + (float)spark,
+                                231, 218, 255, (int)(alpha * 0.9));
+                    }
+                } else if (jumpStyle == 1) {
                     // SOUP: bright mint-green portal ring, soft multi-pass glow and a crisp core.
                     double pulse = 1.0 + Math.sin(phase * 2.8) * 0.035;
                     drawRing(out, jumpMatrix, radius * pulse, 0.006, phase * 0.10,
@@ -334,6 +353,27 @@ public final class VisualEffectsRenderer {
         }
     }
 
+    private static void drawHexRing(VertexConsumer out, Matrix4f m, double radius, double y, double rotation,
+                                    int r, int g, int b, int alpha, double width) {
+        if (alpha <= 0) return;
+        double halfWidth = 0.026 * width;
+        for (int side = 0; side < 6; side++) {
+            double a0 = rotation + side * Math.PI / 3.0;
+            double a1 = rotation + (side + 1) * Math.PI / 3.0;
+            double x0 = Math.cos(a0) * radius, z0 = Math.sin(a0) * radius;
+            double x1 = Math.cos(a1) * radius, z1 = Math.sin(a1) * radius;
+            double dx = x1 - x0, dz = z1 - z0;
+            double len = Math.sqrt(dx * dx + dz * dz);
+            double ox = -dz / len * halfWidth, oz = dx / len * halfWidth;
+            quad(out, m,
+                    (float)(x0 + ox), (float)y, (float)(z0 + oz),
+                    (float)(x0 - ox), (float)y, (float)(z0 - oz),
+                    (float)(x1 - ox), (float)y, (float)(z1 - oz),
+                    (float)(x1 + ox), (float)y, (float)(z1 + oz),
+                    r, g, b, alpha);
+        }
+    }
+
     private static void drawSpeedStreaks(VertexConsumer out, Matrix4f m, double phase, double speed, double intensity) {
         for (int i=0;i<8;i++) {
             double a=phase+i*Math.PI/4;
@@ -362,10 +402,10 @@ public final class VisualEffectsRenderer {
     }
 
     public static void nextTrailStyle() { trailStyle = (trailStyle + 1) % 4; }
-    public static void nextJumpStyle() { jumpStyle = (jumpStyle + 1) % 5; }
+    public static void nextJumpStyle() { jumpStyle = (jumpStyle + 1) % 6; }
     public static String getJumpStyleName() { return switch (jumpStyle) {
         case 0 -> "PORTAL"; case 1 -> "SOUP"; case 2 -> "TRIPLE HALO";
-        case 3 -> "SHOCKWAVE"; default -> "STARBURST";
+        case 3 -> "SHOCKWAVE"; case 4 -> "STARBURST"; default -> "HEXAGON";
     }; }
 
     private static final class Track {
