@@ -2,6 +2,7 @@ package cart3r.client.hud;
 
 import cart3r.client.Cart3rClient;
 import cart3r.client.gui.Cart3rClickScreen;
+import cart3r.client.theme.ClientTheme;
 import net.fabricmc.fabric.api.client.rendering.v1.HudRenderCallback;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.gui.DrawContext;
@@ -23,11 +24,11 @@ public final class Cart3rHUD {
     public static int keysX = 190, keysY = 10;
     public static int armorX = -1, armorY = -1;
 
-    private static final int TEXT = 0xFFF4F0FF;
-    private static final int MUTED = 0xFFB7A9C9;
-    private static final int PURPLE = 0xFF8D55C7;
-    private static final int DEEP = 0x58120D1D;
-    private static final int EDGE = 0x887D5AA5;
+    private static int TEXT = 0xFFF4F0FF;
+    private static int MUTED = MUTED;
+    private static int PURPLE = PURPLE;
+    private static int DEEP = 0x58120D1D;
+    private static int EDGE = 0x887D5AA5;
 
     private Cart3rHUD() {}
 
@@ -40,6 +41,9 @@ public final class Cart3rHUD {
     private static void render(DrawContext context, net.minecraft.client.render.RenderTickCounter tickCounter) {
         MinecraftClient client = MinecraftClient.getInstance();
         if (!enabled || client.player == null || client.world == null || client.options.hudHidden) return;
+        ClientTheme.Palette palette = ClientTheme.current();
+        TEXT = palette.text; MUTED = palette.muted; PURPLE = palette.accent;
+        DEEP = palette.panel; EDGE = palette.edge;
 
         List<String> lines = new ArrayList<>();
         List<Integer> colors = new ArrayList<>();
@@ -63,7 +67,7 @@ public final class Cart3rHUD {
 
         if (showCPS) {
             lines.add(Cart3rClickScreen.tr("CPS  L ", "CPS  L ") + CPSCounter.getLeftCps() + Cart3rClickScreen.tr("  /  R ", "  /  P ") + CPSCounter.getRightCps());
-            colors.add(0xFFD4B2FF);
+            colors.add(PURPLE);
         }
 
         // Size the card from its actual contents so long coordinates and ping
@@ -78,7 +82,7 @@ public final class Cart3rHUD {
         int y = Math.max(0, Math.min(mainY, client.getWindow().getScaledHeight() - height));
 
         drawPanel(context, x, y, width, height);
-        context.drawTextWithShadow(client.textRenderer, Text.literal("CART3R"), x + 9, y + 7, 0xFFC9A3FF);
+        context.drawTextWithShadow(client.textRenderer, Text.literal("CART3R"), x + 9, y + 7, PURPLE);
         if (width >= 190) {
             context.drawTextWithShadow(client.textRenderer, Text.literal("COSMIC GLASS  /  " + Cart3rClient.VERSION), x + 73, y + 7, MUTED);
         }
@@ -95,7 +99,7 @@ public final class Cart3rHUD {
             int kx = Math.max(0, Math.min(keysX, screenWidth - 82));
             int ky = Math.max(0, Math.min(keysY, client.getWindow().getScaledHeight() - 74));
             context.fill(kx - 4, ky - 4, kx + 78, ky + 70, 0x4C120D1D);
-            context.fill(kx, ky - 2, kx + 74, ky, 0x99D9B7FF);
+            context.fill(kx, ky - 2, kx + 74, ky, EDGE);
             context.fill(kx + 2, ky + 2, kx + 72, ky + 4, 0x24FFFFFF);
             drawKey(context, client, kx + 25, ky, 24, 20, "W", client.options.forwardKey.isPressed());
             drawKey(context, client, kx, ky + 22, 24, 20, "A", client.options.leftKey.isPressed());
@@ -193,9 +197,9 @@ public final class Cart3rHUD {
 
     private static void drawKey(DrawContext context, MinecraftClient client, int x, int y,
                                 int width, int height, String label, boolean pressed) {
-        context.fill(x, y, x + width, y + height, pressed ? 0x995A347B : 0x55120D1D);
+        context.fill(x, y, x + width, y + height, pressed ? (0x995A347B & 0xFF000000) | (palette.accent & 0x00FFFFFF) : 0x55120D1D);
         context.fill(x + 1, y + 1, x + width - 1, y + 3, pressed ? 0x55F0D8FF : 0x25FFFFFF);
-        context.fill(x, y, x + width, y + 1, pressed ? 0xFFD8B5FF : EDGE);
+        context.fill(x, y, x + width, y + 1, pressed ? palette.bright : EDGE);
         context.fill(x, y + height - 1, x + width, y + height, 0x557E62A7);
         context.drawCenteredTextWithShadow(client.textRenderer, Text.literal(label),
                 x + width / 2, y + (height - 8) / 2, TEXT);
