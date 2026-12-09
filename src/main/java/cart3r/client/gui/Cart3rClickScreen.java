@@ -280,10 +280,11 @@ public final class Cart3rClickScreen extends Screen {
         drawOption(context, left + 18, top + 228, tr("Armor HUD", "HUD zbroi"), Cart3rHUD.showArmor);
 
         context.drawTextWithShadow(textRenderer, Text.literal(tr("VISUALS", "WIZUALNE")), left + 18, top + 256, PURPLE);
-        drawOption(context, left + 18, top + 276, tr("China Hat", "Chiński kapelusz"), ChinaHatRenderer.enabled);
-        context.drawTextWithShadow(textRenderer, Text.literal("HAT " + ChinaHatRenderer.getStyleName()), left + 222, top + 278, 0xFFD8B8FF);
-        context.drawTextWithShadow(textRenderer, Text.literal(ChinaHatRenderer.getColorStyleName() + " / " + ChinaHatRenderer.getWingStyleName()), left + 278, top + 278, 0xFFE4C8FF);
-        context.drawTextWithShadow(textRenderer, Text.literal(ChinaHatRenderer.wingsEnabled ? "W:ON" : "W:OFF"), left + 348, top + 278, ChinaHatRenderer.wingsEnabled ? 0xFFD8B8FF : MUTED);
+        drawOptionCompact(context, left + 18, top + 276, tr("China Hat", "Chiński kapelusz"), ChinaHatRenderer.enabled);
+        String wingCode = switch (ChinaHatRenderer.wingStyle) { case 1 -> "E"; case 2 -> "C"; default -> "A"; };
+        context.drawTextWithShadow(textRenderer, Text.literal("HAT " + ChinaHatRenderer.getStyleName()), left + 210, top + 278, 0xFFD8B8FF);
+        context.drawTextWithShadow(textRenderer, Text.literal(ChinaHatRenderer.getColorStyleName() + "/" + wingCode), left + 270, top + 278, 0xFFE4C8FF);
+        context.drawTextWithShadow(textRenderer, Text.literal(ChinaHatRenderer.wingsEnabled ? "W:ON" : "W:OFF"), left + 345, top + 278, ChinaHatRenderer.wingsEnabled ? 0xFFD8B8FF : MUTED);
         drawOption(context, left + 18, top + 302, tr("Player Trails", "Smugi gracza"), VisualEffectsRenderer.trailsEnabled);
         context.drawTextWithShadow(textRenderer, Text.literal(VisualEffectsRenderer.getTrailStyleName()), left + 222, top + 304, 0xFFD8B8FF);
         drawOption(context, left + 18, top + 328, tr("Speed Effect", "Efekt prędkości"), VisualEffectsRenderer.speedEnabled);
@@ -372,6 +373,18 @@ public final class Cart3rClickScreen extends Screen {
         context.drawTextWithShadow(textRenderer, Text.literal(enabled ? "✓" : "×"), x + 2, y + 2, TEXT);
         context.drawTextWithShadow(textRenderer, Text.literal(label), x + 22, y + 2, enabled ? TEXT : MUTED);
         context.drawTextWithShadow(textRenderer, Text.literal(enabled ? tr("ON", "WŁ.") : tr("OFF", "WYŁ.")), x + 285, y + 2, color);
+    }
+
+    private void drawOptionCompact(DrawContext context, int x, int y, String label, boolean enabled) {
+        boolean hovered = renderMouseX >= x - 6 && renderMouseX <= x + 360
+                && renderMouseY >= y - 4 && renderMouseY <= y + 17;
+        if (hovered) {
+            context.fill(x - 6, y - 4, x + 360, y + 17, 0x559B62D5);
+            context.fill(x - 6, y - 4, x - 4, y + 17, 0xFFD8B8FF);
+        }
+        context.fill(x, y, x + 12, y + 12, enabled ? 0xFF603C7F : 0xFF29242F);
+        context.drawTextWithShadow(textRenderer, Text.literal(enabled ? "✓" : "×"), x + 2, y + 2, TEXT);
+        context.drawTextWithShadow(textRenderer, Text.literal(label), x + 22, y + 2, enabled ? TEXT : MUTED);
     }
 
     private void drawGlassCard(DrawContext context, int x, int y, int cardWidth, int cardHeight, int fill) {
