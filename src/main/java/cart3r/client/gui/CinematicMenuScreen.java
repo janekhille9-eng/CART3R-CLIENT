@@ -118,33 +118,75 @@ public final class CinematicMenuScreen extends Screen {
         ctx.drawTextWithShadow(textRenderer, menuText("ESC  CLOSE"), x + panelW - 88, y + panelH - 20, 0xFF8F7EA5);
     }
 
-    /** Layered sakura silhouette behind the frosted menu; branches sway subtly. */
+    /** Layered sakura with a tapered, gently swaying trunk, curved limbs and blossom clusters. */
     private void drawSakuraTree(DrawContext ctx, long now) {
-        int baseX = width - 34;
-        int baseY = height + 12;
-        double sway = Math.sin(now / 1700.0) * 5.0;
-        // Trunk and major limbs.
-        ctx.fill(baseX - 8, baseY - 250, baseX + 8, baseY, 0x886E5260);
-        ctx.fill(baseX - 5, baseY - 245, baseX + 3, baseY - 80, 0x997D5A68);
-        for (int branch = 0; branch < 6; branch++) {
-            int by = baseY - 54 - branch * 34;
-            int direction = branch % 2 == 0 ? -1 : 1;
-            int bx = baseX + direction * (28 + branch * 5) + (int)sway;
-            ctx.fill(Math.min(baseX, bx), by - 2, Math.max(baseX, bx) + 3, by + 3, 0x887D5A68);
-            for (int leaf = 0; leaf < 5; leaf++) {
-                int lx = bx + direction * (leaf * 7 - 12);
-                int ly = by - 9 - (leaf % 2) * 7;
-                ctx.fill(lx - 5, ly - 3, lx + 7, ly + 4, 0x77E9A9C3);
-                ctx.fill(lx - 2, ly - 6, lx + 4, ly + 6, 0x66FFD6E5);
+        int rootX = width - 34;
+        int rootY = height + 12;
+        double wind = Math.sin(now / 2100.0) * 7.0;
+        // Tapered trunk with subtle bark highlights.
+        for (int i = 0; i < 34; i++) {
+            double t = i / 33.0;
+            int y = rootY - (int)(t * Math.min(390, height * 0.72));
+            int x = rootX + (int)(Math.sin(t * 2.4) * 11 + wind * t);
+            int half = Math.max(2, 9 - (int)(t * 6));
+            ctx.fill(x - half, y - 5, x + half, y + 5, 0x99745B63);
+            ctx.fill(x - half + 2, y - 4, x - half + 4, y + 4, 0x668F747A);
+        }
+        // Branches split into fine twigs; their endpoints sway independently in the breeze.
+        for (int branch = 0; branch < 8; branch++) {
+            double side = branch % 2 == 0 ? -1.0 : 1.0;
+            double t = 0.26 + (branch / 2) * 0.16;
+            int originX = rootX + (int)(Math.sin(t * 2.4) * 11 + wind * t);
+            int originY = rootY - (int)(t * Math.min(390, height * 0.72));
+            int reach = 44 + (branch % 3) * 17;
+            int tipX = originX + (int)(side * reach + wind * 0.65);
+            int tipY = originY - 38 - (branch % 4) * 13;
+            drawSakuraLimb(ctx, originX, originY, tipX, tipY, branch % 3 == 0 ? 4 : 3, 0x997B6069);
+            for (int twig = 0; twig < 3; twig++) {
+                int tx = originX + (tipX - originX) * (twig + 1) / 4;
+                int ty = originY + (tipY - originY) * (twig + 1) / 4;
+                int forkX = tx + (int)(side * (13 + twig * 4));
+                int forkY = ty - 16 - twig * 5;
+                drawSakuraLimb(ctx, tx, ty, forkX, forkY, 2, 0x887B6069);
+                drawBlossomCluster(ctx, forkX, forkY, now, branch * 3 + twig);
+            }
+            drawBlossomCluster(ctx, tipX, tipY, now, branch + 21);
+        }
+        // Backlit canopy layers: translucent pink petals with pale centers.
+        for (int layer = 0; layer < 3; layer++) {
+            for (int i = 0; i < 15; i++) {
+                int cx = rootX - 115 + Math.floorMod(i * 37 + layer * 19, 220)
+                        + (int)(Math.sin(now / 1700.0 + i) * 4);
+                int cy = rootY - 300 + Math.floorMod(i * 23 + layer * 31, 150);
+                int alpha = 30 + layer * 9;
+                ctx.fill(cx - 13, cy - 5, cx + 14, cy + 7, (alpha << 24) | 0xEFAFC8);
+                ctx.fill(cx - 6, cy - 11, cx + 8, cy + 11, ((alpha + 8) << 24) | 0xFFD9E5);
+                ctx.fill(cx - 2, cy - 2, cx + 3, cy + 3, 0x66FFF8FA);
             }
         }
-        // Soft canopy clusters create depth without obscuring menu text.
-        for (int i = 0; i < 24; i++) {
-            int cx = baseX - 92 + Math.floorMod(i * 31, 174) + (int)(Math.sin(now / 1200.0 + i) * 3);
-            int cy = baseY - 286 + Math.floorMod(i * 19, 118);
-            ctx.fill(cx - 8, cy - 5, cx + 9, cy + 6, 0x447F496C);
-            ctx.fill(cx - 5, cy - 8, cx + 6, cy + 8, 0x55F0B4CA);
+    }
+
+    private void drawSakuraLimb(DrawContext ctx, int x0, int y0, int x1, int y1, int thickness, int color) {
+        int steps = Math.max(1, Math.max(Math.abs(x1 - x0), Math.abs(y1 - y0)));
+        for (int i = 0; i <= steps; i++) {
+            double t = i / (double)steps;
+            int x = (int)Math.round(x0 + (x1 - x0) * t);
+            int y = (int)Math.round(y0 + (y1 - y0) * t);
+            ctx.fill(x - thickness / 2, y - thickness / 2, x + (thickness + 1) / 2, y + (thickness + 1) / 2, color);
         }
+    }
+
+    private void drawBlossomCluster(DrawContext ctx, int cx, int cy, long now, int seed) {
+        double sway = Math.sin(now / 720.0 + seed * 0.83) * 3.0;
+        int x = cx + (int)sway;
+        for (int petal = 0; petal < 5; petal++) {
+            double angle = petal * Math.PI * 2.0 / 5.0 + seed * 0.13;
+            int px = x + (int)(Math.cos(angle) * 7);
+            int py = cy + (int)(Math.sin(angle) * 5);
+            ctx.fill(px - 4, py - 3, px + 5, py + 4, 0x99EAA3C1);
+            ctx.fill(px - 2, py - 4, px + 3, py + 5, 0x88FFDCE8);
+        }
+        ctx.fill(x - 2, cy - 2, x + 3, cy + 3, 0x99FFF4F8);
     }
 
     /** Animated sakura branches and drifting cherry-blossom petals around the white glass UI. */
