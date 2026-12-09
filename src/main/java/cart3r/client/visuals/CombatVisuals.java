@@ -16,6 +16,10 @@ import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.mob.HostileEntity;
 import net.minecraft.util.Hand;
 import net.minecraft.entity.player.PlayerEntity;
+import net.minecraft.block.Blocks;
+import net.minecraft.item.Items;
+import net.minecraft.item.ArmorItem;
+import net.minecraft.util.math.Direction;
 import net.minecraft.particle.ParticleTypes;
 import net.minecraft.text.Text;
 import net.minecraft.util.Identifier;
@@ -79,6 +83,8 @@ public final class CombatVisuals {
         ClientTickEvents.END_CLIENT_TICK.register(CombatVisuals::tickAimAssist);
         ClientTickEvents.END_CLIENT_TICK.register(CombatVisuals::tickTriggerBot);
         ClientTickEvents.END_CLIENT_TICK.register(CombatVisuals::tickAutoTotem);
+        ClientTickEvents.END_CLIENT_TICK.register(CombatVisuals::tickAutoCrystal);
+        ClientTickEvents.END_CLIENT_TICK.register(CombatVisuals::tickAutoArmor);
         WorldRenderEvents.BEFORE_DEBUG_RENDER.register(CombatVisuals::renderBlockHighlight);
         WorldRenderEvents.BEFORE_DEBUG_RENDER.register(CombatVisuals::renderTargetHighlight);
         WorldRenderEvents.BEFORE_DEBUG_RENDER.register(CombatVisuals::renderBetterGlow);
@@ -192,6 +198,34 @@ public final class CombatVisuals {
                 automationCooldown = 8;
                 return;
             }
+        }
+    }
+
+
+    private static void tickAutoCrystal(MinecraftClient client) {
+        if (!autoCrystalEnabled || client.player == null || client.world == null
+                || client.interactionManager == null || client.currentScreen != null
+                || automationCooldown > 0 || !client.player.getMainHandStack().isOf(Items.END_CRYSTAL)
+                || !(client.crosshairTarget instanceof BlockHitResult hit)) return;
+        var state = client.world.getBlockState(hit.getBlockPos());
+        if (!state.isOf(Blocks.OBSIDIAN) && !state.isOf(Blocks.BEDROCK)) return;
+        var result = client.interactionManager.interactBlock(client.player, Hand.MAIN_HAND, hit);
+        if (result.isAccepted()) {
+            client.player.swingHand(Hand.MAIN_HAND);
+            automationCooldown = 4;
+        }
+    }
+
+    private static void tickAutoArmor(MinecraftClient client) {
+        if (!autoArmorEnabled || client.player == null || client.interactionManager == null
+                || client.currentScreen != null || automationCooldown > 0) return;
+        for (int slot = 9; slot < 36; slot++) {
+            var stack = client.player.getInventory().getStack(slot);
+            if (!(stack.getItem() instanceof ArmorItem)) continue;
+            client.interactionManager.clickSlot(0, slot, 0,
+                    net.minecraft.screen.slot.SlotActionType.QUICK_MOVE, client.player);
+            automationCooldown = 6;
+            return;
         }
     }
 
