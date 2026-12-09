@@ -107,6 +107,7 @@ public final class ProfileManager {
             set(p, "visual.circle", true); set(p, "visual.jump", true);
             set(p, "visual.landing", true); set(p, "visual.targetRender", true);
             set(p, "visual.pearlTrail", true); set(p, "visual.blockHighlight", true);
+            set(p, "visual.targetHighlight", true);
             set(p, "visual.customCrosshair", true); set(p, "visual.playerList", true);
             set(p, "sound.hit.enabled", true); p.setProperty("sound.hit.style", "1");
             p.setProperty("visual.particles", "75"); p.setProperty("visual.trailLength", "80");
