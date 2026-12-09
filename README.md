@@ -46,7 +46,7 @@ Open the Click GUI and drag the **ASPECT RATIO** slider. The left end is 21:9 (w
 
 ## Build
 
-The GitHub Actions workflow builds the mod with Java 21 and Gradle 8.11.1 on pushes to `main` and `feature/china-hat`. The resulting JAR is uploaded as a workflow artifact.
+The GitHub Actions workflow builds the mod with Java 21 and Gradle 8.11.1 on pushes to `main` and `feature/**`. The resulting JAR is uploaded as a workflow artifact.
 
 
 ### Hit sound effects
