@@ -94,6 +94,8 @@ public final class Cart3rClickScreen extends Screen {
         ChinaHatRenderer.style = Math.max(0, Math.min(5, readInt(properties, "visual.chinaHatStyle", ChinaHatRenderer.style)));
         ChinaHatRenderer.wingsEnabled = readBoolean(properties, "visual.wings", ChinaHatRenderer.wingsEnabled);
         ChinaHatRenderer.wingStyle = Math.max(0, Math.min(2, readInt(properties, "visual.wingStyle", ChinaHatRenderer.wingStyle)));
+        ChinaHatRenderer.cosmeticMode = Math.max(0, Math.min(1, readInt(properties, "visual.cosmeticMode", ChinaHatRenderer.cosmeticMode)));
+        ChinaHatRenderer.capeStyle = Math.max(0, Math.min(3, readInt(properties, "visual.capeStyle", ChinaHatRenderer.capeStyle)));
         ChinaHatRenderer.colorStyle = Math.max(0, Math.min(5, readInt(properties, "visual.colorStyle", ChinaHatRenderer.colorStyle)));
         SwordAnimations.enabled = readBoolean(properties, "visual.swordAnimations", SwordAnimations.enabled);
         SwordAnimations.style = Math.max(0, Math.min(4, readInt(properties, "visual.swordAnimationStyle", SwordAnimations.style)));
@@ -125,6 +127,7 @@ public final class Cart3rClickScreen extends Screen {
         VisualEffectsRenderer.jumpEnabled = readBoolean(properties, "visual.jump", VisualEffectsRenderer.jumpEnabled);
         VisualEffectsRenderer.landingEnabled = readBoolean(properties, "visual.landing", VisualEffectsRenderer.landingEnabled);
         VisualEffectsRenderer.ambientEnabled = readBoolean(properties, "visual.ambient", VisualEffectsRenderer.ambientEnabled);
+        VisualEffectsRenderer.particleStyle = Math.max(0, Math.min(3, readInt(properties, "visual.particleStyle", VisualEffectsRenderer.particleStyle)));
         VisualEffectsRenderer.particleAmount = Math.max(0, Math.min(100, readInt(properties, "visual.particles", VisualEffectsRenderer.particleAmount)));
         VisualEffectsRenderer.trailLength = Math.max(0, Math.min(100, readInt(properties, "visual.trailLength", VisualEffectsRenderer.trailLength)));
         VisualEffectsRenderer.circleSize = Math.max(0, Math.min(100, readInt(properties, "visual.circleSize", VisualEffectsRenderer.circleSize)));
@@ -181,6 +184,8 @@ public final class Cart3rClickScreen extends Screen {
         properties.setProperty("visual.chinaHatStyle", Integer.toString(ChinaHatRenderer.style));
         properties.setProperty("visual.wings", Boolean.toString(ChinaHatRenderer.wingsEnabled));
         properties.setProperty("visual.wingStyle", Integer.toString(ChinaHatRenderer.wingStyle));
+        properties.setProperty("visual.cosmeticMode", Integer.toString(ChinaHatRenderer.cosmeticMode));
+        properties.setProperty("visual.capeStyle", Integer.toString(ChinaHatRenderer.capeStyle));
         properties.setProperty("visual.colorStyle", Integer.toString(ChinaHatRenderer.colorStyle));
         properties.setProperty("visual.swordAnimations", Boolean.toString(SwordAnimations.enabled));
         properties.setProperty("visual.swordAnimationStyle", Integer.toString(SwordAnimations.style));
@@ -211,6 +216,7 @@ public final class Cart3rClickScreen extends Screen {
         properties.setProperty("visual.jump", Boolean.toString(VisualEffectsRenderer.jumpEnabled));
         properties.setProperty("visual.landing", Boolean.toString(VisualEffectsRenderer.landingEnabled));
         properties.setProperty("visual.ambient", Boolean.toString(VisualEffectsRenderer.ambientEnabled));
+        properties.setProperty("visual.particleStyle", Integer.toString(VisualEffectsRenderer.particleStyle));
         properties.setProperty("visual.particles", Integer.toString(VisualEffectsRenderer.particleAmount));
         properties.setProperty("visual.trailLength", Integer.toString(VisualEffectsRenderer.trailLength));
         properties.setProperty("visual.circleSize", Integer.toString(VisualEffectsRenderer.circleSize));
@@ -309,10 +315,9 @@ public final class Cart3rClickScreen extends Screen {
 
         context.drawTextWithShadow(textRenderer, Text.literal(tr("VISUALS", "WIZUALNE")), left + 18, top + 256, PURPLE);
         drawOptionCompact(context, left + 18, top + 276, tr("China Hat", "Chiński kapelusz"), ChinaHatRenderer.enabled);
-        String wingCode = switch (ChinaHatRenderer.wingStyle) { case 1 -> "E"; case 2 -> "C"; default -> "A"; };
+        String cosmeticModeLabel = ChinaHatRenderer.cosmeticMode == 1 ? "CAPE" : "WINGS";
         context.drawTextWithShadow(textRenderer, Text.literal("HAT " + ChinaHatRenderer.getStyleName()), left + 210, top + 278, 0xFFD8B8FF);
-        context.drawTextWithShadow(textRenderer, Text.literal(ChinaHatRenderer.getColorStyleName() + "/" + wingCode), left + 270, top + 278, 0xFFE4C8FF);
-        context.drawTextWithShadow(textRenderer, Text.literal(ChinaHatRenderer.wingsEnabled ? "W:ON" : "W:OFF"), left + 345, top + 278, ChinaHatRenderer.wingsEnabled ? 0xFFD8B8FF : MUTED);
+        context.drawTextWithShadow(textRenderer, Text.literal("MODE: " + cosmeticModeLabel), left + 270, top + 278, 0xFFE4C8FF);
         drawOption(context, left + 18, top + 302, tr("Player Trails", "Smugi gracza"), VisualEffectsRenderer.trailsEnabled);
         context.drawTextWithShadow(textRenderer, Text.literal(VisualEffectsRenderer.getTrailStyleName()), left + 222, top + 304, 0xFFD8B8FF);
         drawOption(context, left + 18, top + 328, tr("Speed Effect", "Efekt prędkości"), VisualEffectsRenderer.speedEnabled);
@@ -321,6 +326,9 @@ public final class Cart3rClickScreen extends Screen {
         drawOption(context, left + 18, top + 406, tr("Jump Effect", "Efekt skoku"), VisualEffectsRenderer.jumpEnabled);
         context.drawTextWithShadow(textRenderer, Text.literal(VisualEffectsRenderer.getJumpStyleName()), left + 285, top + 408, 0xFFD8B8FF);
         drawOption(context, left + 18, top + 432, tr("Landing Effect", "Efekt lądowania"), VisualEffectsRenderer.landingEnabled);
+        context.drawTextWithShadow(textRenderer, Text.literal(tr("AIR FX: ", "EFEKTY POWIETRZNE: ")
+                + VisualEffectsRenderer.getParticleStyleName()
+                + (VisualEffectsRenderer.ambientEnabled ? "  ON" : "  OFF")), left + 18, top + 454, 0xFFBFA6E8);
         drawVisualSlider(context, left, top + 466, tr("PARTICLE AMOUNT", "ILOŚĆ CZĄSTECZEK"), VisualEffectsRenderer.particleAmount);
         drawVisualSlider(context, left, top + 502, tr("TRAIL LENGTH", "DŁUGOŚĆ SMUGI"), VisualEffectsRenderer.trailLength);
         drawVisualSlider(context, left, top + 538, tr("CIRCLE SIZE", "ROZMIAR OKRĘGU"), VisualEffectsRenderer.circleSize);
@@ -488,7 +496,12 @@ public final class Cart3rClickScreen extends Screen {
         if (button == 1) {
             double rx = menuMouse[0], ry = menuMouse[1];
             if (ry >= 282 && ry <= 304 && rx >= 28 && rx <= 382) {
-                ChinaHatRenderer.nextWingStyle(); saveSettings(); return true;
+                if (ChinaHatRenderer.cosmeticMode == 1) ChinaHatRenderer.nextCapeStyle();
+                else ChinaHatRenderer.nextWingStyle();
+                saveSettings(); return true;
+            }
+            if (ry >= 460 && ry <= 476 && rx >= 18 && rx <= 150) {
+                VisualEffectsRenderer.nextParticleStyle(); saveSettings(); return true;
             }
             if (ry >= 402 && ry <= 424 && rx >= 270 && rx <= 382) {
                 VisualEffectsRenderer.nextJumpStyle(); saveSettings(); return true;
@@ -569,7 +582,7 @@ public final class Cart3rClickScreen extends Screen {
         }
         if (scaledMouseY >= top + 272 && scaledMouseY <= top + 294) {
             if (scaledMouseX >= left + 315) ChinaHatRenderer.wingsEnabled = !ChinaHatRenderer.wingsEnabled;
-            else if (scaledMouseX >= left + 265) ChinaHatRenderer.nextColorStyle();
+            else if (scaledMouseX >= left + 265) ChinaHatRenderer.nextCosmeticMode();
             else if (scaledMouseX >= left + 210) ChinaHatRenderer.nextStyle();
             else ChinaHatRenderer.enabled = !ChinaHatRenderer.enabled;
             saveSettings();
@@ -586,6 +599,9 @@ public final class Cart3rClickScreen extends Screen {
         if (scaledMouseY >= top + 376 && scaledMouseY <= top + 398) { VisualEffectsRenderer.circleEnabled = !VisualEffectsRenderer.circleEnabled; saveSettings(); return true; }
         if (scaledMouseY >= top + 402 && scaledMouseY <= top + 424) { VisualEffectsRenderer.jumpEnabled = !VisualEffectsRenderer.jumpEnabled; saveSettings(); return true; }
         if (scaledMouseY >= top + 428 && scaledMouseY <= top + 450) { VisualEffectsRenderer.landingEnabled = !VisualEffectsRenderer.landingEnabled; saveSettings(); return true; }
+        if (scaledMouseY >= top + 450 && scaledMouseY <= top + 466 && scaledMouseX >= left + 18 && scaledMouseX <= left + 150) {
+            VisualEffectsRenderer.ambientEnabled = !VisualEffectsRenderer.ambientEnabled; saveSettings(); return true;
+        }
         int slider = visualSliderAt(scaledMouseX, scaledMouseY, left, top);
         if (slider >= 0) { draggingVisualSlider = slider; updateVisualSlider(scaledMouseX, slider, left); saveSettings(); return true; }
         if (scaledMouseY >= top + 640 && scaledMouseY <= top + 666) { CombatVisuals.targetRenderEnabled = !CombatVisuals.targetRenderEnabled; saveSettings(); return true; }

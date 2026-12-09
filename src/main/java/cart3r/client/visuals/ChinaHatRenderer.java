@@ -24,6 +24,10 @@ public final class ChinaHatRenderer {
     public static boolean wingsEnabled = true;
     public static int wingStyle = 0;
     public static int colorStyle = 0;
+    /** 0 = animated wings, 1 = branded CART3R cape. */
+    public static int cosmeticMode = 0;
+    /** 0 = nebula, 1 = royal, 2 = cyber, 3 = solar. */
+    public static int capeStyle = 0;
 
     private static final int SEGMENTS = 48;
     private static final double BRIM_RADIUS = 0.76;
@@ -72,9 +76,14 @@ public final class ChinaHatRenderer {
             if (enabled) drawHat(vertices, matrices);
             if (wingsEnabled) {
                 matrices.push();
-                matrices.translate(0.0, -player.getHeight() + 0.62, -0.18);
+                matrices.translate(0.0, -player.getHeight() + 1.24, -0.20);
                 matrices.multiply(RotationAxis.POSITIVE_Y.rotationDegrees(-player.getBodyYaw()));
-                drawWings(vertices, matrices, animationPhase + player.getId() * 0.41, player);
+                if (cosmeticMode == 1) {
+                    drawCape(vertices, matrices, animationPhase + player.getId() * 0.41,
+                            player.getVelocity().horizontalLength());
+                } else {
+                    drawWings(vertices, matrices, animationPhase + player.getId() * 0.41, player);
+                }
                 matrices.pop();
             }
 
@@ -83,11 +92,8 @@ public final class ChinaHatRenderer {
             // swoosh flicker at ordinary frame rates.
             Vec3d movement = player.getVelocity();
             double horizontalSpeed = Math.sqrt(movement.x * movement.x + movement.z * movement.z);
-            if (enabled && horizontalSpeed > 0.012) {
-                drawMovementSwoosh(vertices, matrices, movement, horizontalSpeed,
-                        animationPhase + player.getId() * 0.37,
-                        style == 1 ? 0.29 : style == 2 ? 0.68 : CONE_HEIGHT);
-            }
+            // No movement ribbons here: they looked like long detached streaks
+            // when the player accelerated or changed direction.
             matrices.pop();
         }
     }
@@ -140,6 +146,14 @@ public final class ChinaHatRenderer {
 
     public static void nextStyle() { style = (style + 1) % 6; }
     public static void nextWingStyle() { wingStyle = (wingStyle + 1) % 3; }
+    public static void nextCosmeticMode() { cosmeticMode = (cosmeticMode + 1) % 2; }
+    public static void nextCapeStyle() { capeStyle = (capeStyle + 1) % 4; }
+    public static String getCosmeticName() {
+        return cosmeticMode == 1 ? getCapeStyleName() + " CAPE" : getWingStyleName() + " WINGS";
+    }
+    public static String getCapeStyleName() {
+        return switch (capeStyle) { case 1 -> "ROYAL"; case 2 -> "CYBER"; case 3 -> "SOLAR"; default -> "NEBULA"; };
+    }
     public static void nextColorStyle() { colorStyle = (colorStyle + 1) % 6; }
     public static String getColorStyleName() { return switch (colorStyle) { case 1 -> "ICE"; case 2 -> "ROSE"; case 3 -> "GOLD"; case 4 -> "EMERALD"; case 5 -> "RAINBOW"; default -> "VIOLET"; }; }
     public static String getWingStyleName() { return switch (wingStyle) { case 1 -> "ETHEREAL"; case 2 -> "CYBER"; default -> "ANGEL"; }; }
@@ -176,11 +190,58 @@ public final class ChinaHatRenderer {
                         r, g, blue, alpha / 2);
             }
         }
-        for (int side : new int[]{-1, 1}) {
-            vertex(out, matrix, side * 0.08, 0.18, 0.02, palette[0], palette[1], palette[2], 210);
-            vertex(out, matrix, side * 0.72, 0.66 + flap, -0.10, palette[0], palette[1], palette[2], 220);
-            vertex(out, matrix, side * 0.30, 0.02, 0.04, palette[0] / 2 + 80, palette[1] / 2 + 80, palette[2], 190);
+        // Keep the mesh strictly quad-aligned. The old 3-vertex accents
+        // broke the debug-quad vertex stream and produced long stray streaks.
+    }
+
+    /** Cloth mesh with a velocity-driven wave, luminous piping and a CART3R insignia. */
+    private static void drawCape(VertexConsumer out, MatrixStack matrices, double phase, double speed) {
+        Matrix4f matrix = matrices.peek().getPositionMatrix();
+        int[][] palette = {{113,73,190},{55,91,190},{38,205,220},{235,105,72}};
+        int[] color = palette[Math.floorMod(capeStyle, palette.length)];
+        double sway = Math.sin(phase * 0.72) * 0.055 + Math.min(0.16, speed * 0.65);
+        int columns = 8, rows = 9;
+        for (int row = 0; row < rows; row++) {
+            double v0 = row / (double) rows, v1 = (row + 1) / (double) rows;
+            for (int col = 0; col < columns; col++) {
+                double u0 = col / (double) columns, u1 = (col + 1) / (double) columns;
+                double x0 = (u0 - 0.5) * 0.72, x1 = (u1 - 0.5) * 0.72;
+                double y0 = -v0 * 0.92, y1 = -v1 * 0.92;
+                double z00 = 0.025 + v0 * 0.12 + Math.sin(phase + u0 * 5.0 + v0 * 3.2) * sway * v0;
+                double z10 = 0.025 + v0 * 0.12 + Math.sin(phase + u1 * 5.0 + v0 * 3.2) * sway * v0;
+                double z01 = 0.025 + v1 * 0.12 + Math.sin(phase + u0 * 5.0 + v1 * 3.2) * sway * v1;
+                double z11 = 0.025 + v1 * 0.12 + Math.sin(phase + u1 * 5.0 + v1 * 3.2) * sway * v1;
+                int shade = 235 - row * 9 + ((col + row) % 3) * 5;
+                quad(out,matrix,(float)x0,(float)y0,(float)z00,(float)x1,(float)y0,(float)z10,
+                        (float)x1,(float)y1,(float)z11,(float)x0,(float)y1,(float)z01,
+                        color[0]*shade/235,color[1]*shade/235,color[2]*shade/235,235);
+            }
         }
+        for (int side : new int[]{-1, 1}) {
+            double x = side * 0.355;
+            quad(out,matrix,(float)x,0.0f,0.045f,(float)(x-side*0.012),0.0f,0.045f,
+                    (float)(x-side*0.012),-0.92f,0.17f,(float)x,-0.92f,0.17f,205,178,255,220);
+        }
+        // Three luminous bars and a central slash make the branded crest readable in-game.
+        for (int bar = 0; bar < 3; bar++) {
+            double y = -0.16 - bar * 0.055;
+            double half = 0.105 - bar * 0.012;
+            quad(out,matrix,(float)-half,(float)y,0.085f,(float)half,(float)y,0.085f,
+                    (float)half,(float)(y-0.018),0.085f,(float)-half,(float)(y-0.018),0.085f,
+                    245,230,255,245);
+        }
+        quad(out,matrix,-0.012f,-0.13f,0.09f,0.012f,-0.13f,0.09f,
+                0.012f,-0.31f,0.11f,-0.012f,-0.31f,0.11f,255,255,255,235);
+    }
+
+    private static void quad(VertexConsumer out, Matrix4f matrix,
+                             float x0,float y0,float z0,float x1,float y1,float z1,
+                             float x2,float y2,float z2,float x3,float y3,float z3,
+                             int red,int green,int blue,int alpha) {
+        vertex(out,matrix,x0,y0,z0,red,green,blue,alpha);
+        vertex(out,matrix,x1,y1,z1,red,green,blue,alpha);
+        vertex(out,matrix,x2,y2,z2,red,green,blue,alpha);
+        vertex(out,matrix,x3,y3,z3,red,green,blue,alpha);
     }
 
     private static int[] paletteColor(double phase) {
