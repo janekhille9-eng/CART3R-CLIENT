@@ -109,15 +109,15 @@ public final class CombatVisuals {
         boolean friendTarget = living instanceof PlayerEntity playerTarget && FriendsManager.isFriend(playerTarget);
         String name = (friendTarget ? "✦ " : "") + living.getDisplayName().getString();
         context.drawTextWithShadow(client.textRenderer,
-                Text.literal(client.textRenderer.trimToWidth(name, width - 18)), x + 9, y + 7, friendTarget ? 0xFF8FE0B2 : 0xFFF5F0FF);
+                Text.literal(client.textRenderer.trimToWidth(name, width - 18)).styled(style -> style.withBold(true).withItalic(true).withColor(0xFFFF72B6)), x + 9, y + 7, 0xFFFF72B6);
         float max = Math.max(1.0f, living.getMaxHealth());
         float health = Math.max(0.0f, Math.min(max, living.getHealth()));
         float displayedHealth = Math.min(max, health + Math.max(0.0f, living.getAbsorptionAmount()));
         int barX = x + 9, barY = y + 24, barW = width - 18;
         context.fill(barX, barY, barX + barW, barY + 6, 0xFF302638);
-        context.fill(barX, barY, barX + Math.round(barW * displayedHealth / max), barY + 6, friendTarget ? 0xFF63D6A0 : PURPLE);
+        context.fill(barX, barY, barX + Math.round(barW * displayedHealth / max), barY + 6, 0xFFFFFFFF);
         String hp = String.format(java.util.Locale.ROOT, "%.1f / %.1f HP", displayedHealth, max);
-        context.drawTextWithShadow(client.textRenderer, Text.literal(hp), x + 9, y + 34, 0xFFD8B8FF);
+        context.drawTextWithShadow(client.textRenderer, Text.literal(hp).styled(style -> style.withBold(true).withItalic(true).withColor(0xFFFF72B6)), x + 9, y + 34, 0xFFFF72B6);
         context.drawTextWithShadow(client.textRenderer,
                 Text.literal(String.format(java.util.Locale.ROOT, "%.1fm", Math.sqrt(entity.squaredDistanceTo(client.player)))),
                 x + width - 45, y + 34, 0xFFB9AFC5);
@@ -203,7 +203,7 @@ public final class CombatVisuals {
 
 
     private static void tickAutoCrystal(MinecraftClient client) {
-        if (!autoCrystalEnabled || client.player == null || client.world == null
+        if (automationCooldown > 0) { automationCooldown--; return; }\n        if (!autoCrystalEnabled || client.player == null || client.world == null
                 || client.interactionManager == null || client.currentScreen != null
                 || automationCooldown > 0 || !client.player.getMainHandStack().isOf(Items.END_CRYSTAL)
                 || !(client.crosshairTarget instanceof BlockHitResult hit)) return;
@@ -217,7 +217,7 @@ public final class CombatVisuals {
     }
 
     private static void tickAutoArmor(MinecraftClient client) {
-        if (!autoArmorEnabled || client.player == null || client.interactionManager == null
+        if (automationCooldown > 0) { automationCooldown--; return; }\n        if (!autoArmorEnabled || client.player == null || client.interactionManager == null
                 || client.currentScreen != null || automationCooldown > 0) return;
         for (int slot = 9; slot < 36; slot++) {
             var stack = client.player.getInventory().getStack(slot);
