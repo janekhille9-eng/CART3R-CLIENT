@@ -34,7 +34,11 @@ public final class Cart3rHUD {
     private static final int DEEP = 0x66FFFFFF;
     private static final int EDGE = 0xCCFFFFFF;
 
-    private Cart3rHUD() {}\n\n    private static Text hudText(String value) {\n        return Text.literal(value).styled(style -> style.withBold(true).withItalic(true).withColor(0xFFFF72B6));\n    }
+    private Cart3rHUD() {}
+
+    private static Text hudText(String value) {
+        return Text.literal(value).styled(style -> style.withBold(true).withItalic(true).withColor(0xFFFF72B6));
+    }
 
     public static void register() {
         // Render after the complete vanilla HUD so the CART3R overlay remains visible
