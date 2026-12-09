@@ -72,7 +72,12 @@ public final class Cart3rCheatScreen extends Screen {
     }
 
     private static float parseReach(String value, float fallback) {
-        try { return Float.parseFloat(value); } catch (RuntimeException ignored) { return fallback; }
+        try {
+            float parsed = Float.parseFloat(value);
+            return Float.isFinite(parsed) ? Math.max(3.0F, Math.min(6.0F, parsed)) : fallback;
+        } catch (RuntimeException ignored) {
+            return fallback;
+        }
     }
 
     private static String key(String label) {
@@ -274,7 +279,7 @@ public final class Cart3rCheatScreen extends Screen {
     public boolean mouseClicked(double mouseX, double mouseY, int button) {
         if (button != 0) return super.mouseClicked(mouseX, mouseY, button);
         int panelW = Math.min(560, width - 24);
-        int panelH = Math.min(430, height - 24);
+        int panelH = Math.min(480, height - 24);
         int left = (width - panelW) / 2;
         int top = (height - panelH) / 2;
         int buttonY = top + panelH - 34;
