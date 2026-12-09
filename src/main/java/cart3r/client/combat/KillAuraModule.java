@@ -20,7 +20,9 @@ public final class KillAuraModule {
     /** Disables the client-side visibility filter; the server may still reject attacks through blocks. */
     public static boolean throughWalls = false;
     public static float reach = 3.0F;
-    public static float rotationSmoothing = 0.24F;
+    public static float rotationSmoothing = 0.18F;
+    private static LivingEntity cachedTarget;
+    private static int targetScanCooldown;
 
     private KillAuraModule() {}
 
@@ -35,29 +37,22 @@ public final class KillAuraModule {
         PlayerEntity self = client.player;
         double range = Math.max(3.0, Math.min(6.0, reach));
         Box search = self.getBoundingBox().expand(range);
-        LivingEntity target = null;
-        double nearest = range * range;
-
-        for (LivingEntity candidate : client.world.getEntitiesByClass(
-                LivingEntity.class, search, entity -> entity != self && entity.isAlive())) {
-            if (candidate.isSpectator() || (!throughWalls && !self.canSee(candidate))) continue;
-
-            boolean isPlayer = candidate instanceof PlayerEntity;
-            boolean isHostileMob = hostileMobs && candidate instanceof HostileEntity;
-            if (!isPlayer && !isHostileMob) continue;
-
-            if (candidate instanceof PlayerEntity player
-                    && (player.isSpectator() || player.isCreative() || player.isTeammate(self))) {
-                continue;
+        LivingEntity target = cachedTarget;
+        boolean rescan = targetScanCooldown-- <= 0 || !isValidTarget(client, self, target, range);
+        if (rescan) {
+            targetScanCooldown = 2; // Refresh target selection every third tick to reduce entity scans.
+            cachedTarget = null;
+            double nearest = range * range;
+            for (LivingEntity candidate : client.world.getEntitiesByClass(
+                    LivingEntity.class, search, entity -> entity != self && entity.isAlive())) {
+                if (!isEligibleTarget(self, candidate)) continue;
+                double distance = self.squaredDistanceTo(candidate);
+                if (distance > nearest) continue;
+                cachedTarget = candidate;
+                nearest = distance;
             }
-
-            double distance = self.squaredDistanceTo(candidate);
-            if (distance > nearest) continue;
-
-            target = candidate;
-            nearest = distance;
+            target = cachedTarget;
         }
-
         if (target == null) return;
 
         Vec3d aimPoint = target.getBoundingBox().getCenter();
@@ -77,8 +72,28 @@ public final class KillAuraModule {
         }
     }
 
+    private static boolean isValidTarget(MinecraftClient client, PlayerEntity self,
+                                         LivingEntity target, double range) {
+        return target != null && target.isAlive()
+                && client.world.getEntityById(target.getId()) == target
+                && self.squaredDistanceTo(target) <= range * range
+                && isEligibleTarget(self, target);
+    }
+
+    private static boolean isEligibleTarget(PlayerEntity self, LivingEntity candidate) {
+        if (candidate == null || !candidate.isAlive() || candidate.isSpectator()
+                || (!throughWalls && !self.canSee(candidate))) return false;
+        boolean isPlayer = candidate instanceof PlayerEntity;
+        boolean isHostileMob = hostileMobs && candidate instanceof HostileEntity;
+        if (!isPlayer && !isHostileMob) return false;
+        return !(candidate instanceof PlayerEntity player
+                && (player.isSpectator() || player.isCreative() || player.isTeammate(self)));
+    }
+
     public static void setReach(float value) {
         if (!Float.isFinite(value)) return;
         reach = Math.max(3.0F, Math.min(6.0F, value));
+        cachedTarget = null;
+        targetScanCooldown = 0;
     }
 }
