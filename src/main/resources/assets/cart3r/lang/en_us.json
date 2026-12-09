@@ -6,11 +6,11 @@
   "key.cart3r.toggle_keystrokes": "Toggle Keystrokes HUD",
   "key.cart3r.hud_editor": "Open HUD Layout Editor",
   "key.cart3r.toggle_wings": "Toggle Cosmetic Wings",
-  "key.cart3r.spotify": "Open CART3R Spotify Player"
-,
+  "key.cart3r.spotify": "Open CART3R Spotify Player",
   "key.cart3r.kill_aura": "Toggle Kill Aura",
   "key.cart3r.auto_trap": "Toggle Auto Trap",
   "key.cart3r.auto_web": "Toggle Auto Web",
   "key.cart3r.aim_assist": "Toggle Aim Assist",
-  "key.cart3r.trigger_bot": "Toggle Trigger Bot"
+  "key.cart3r.trigger_bot": "Toggle Trigger Bot",
+  "key.cart3r.fake_lag_sim": "Toggle Fake Lag Visual Simulator"
 }
