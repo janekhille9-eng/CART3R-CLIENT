@@ -39,6 +39,10 @@ public final class ProfileManager {
         settings.setProperty("profile.active", Integer.toString(activeProfile));
     }
 
+    public static void addActiveProperty(Properties settings) {
+        settings.setProperty("profile.active", Integer.toString(activeProfile));
+    }
+
     public static void saveSnapshot(Properties settings) {
         settings.setProperty("profile.active", Integer.toString(activeProfile));
         Path file = profilePath(activeProfile);
