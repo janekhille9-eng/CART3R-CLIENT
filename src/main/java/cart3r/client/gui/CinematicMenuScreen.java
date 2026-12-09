@@ -20,7 +20,6 @@ public final class CinematicMenuScreen extends Screen {
     private static final int PURPLE = 0xFFD7C5FF;
     private static final String[] TABS = {"MOVEMENT", "COMBAT", "VISUALS", "HUD"};
     private int selectedTab = 0;
-    private int skyStyle = 0;
     private int scrollOffset = 0;
     private long openedAt;
 
@@ -138,8 +137,8 @@ public final class CinematicMenuScreen extends Screen {
             int bandY = Math.floorMod((int)(now / (70 + i * 19) + i * 163), Math.max(1, height));
             ctx.fill(0, bandY, width, bandY + 1, 0x08000000);
         }
-        if (skyStyle == 1) drawSaturn(ctx, width - 105, 78, now);
-        else if (skyStyle == 2) drawEclipse(ctx, width - 105, 78, now);
+        if (Cart3rSkyRenderer.style == 3) drawSaturn(ctx, width - 105, 78, now);
+        else if (Cart3rSkyRenderer.style == 4) drawEclipse(ctx, width - 105, 78, now);
         else drawNebula(ctx, width - 110, 82, now);
     }
 
@@ -249,7 +248,7 @@ public final class CinematicMenuScreen extends Screen {
         ctx.fill(x + 6, y + h - 2, x + w - 6, y + h - 1, 0x33FFFFFF);
     }
 
-    private String skyName() { return switch (skyStyle) { case 1 -> "SATURN RISE"; case 2 -> "ECLIPSE"; default -> "VIOLET NEBULA"; }; }
+    private String skyName() { return Cart3rSkyRenderer.getStyleName(); }
     private String tabSubtitle() {
         return switch (selectedTab) {
             case 0 -> "Movement cosmetics, trails and landing choreography";
@@ -278,7 +277,7 @@ public final class CinematicMenuScreen extends Screen {
             case "soundStyle" -> "Sound Profile"; case "sword" -> "Sword Animations"; case "swordStyle" -> "Sword Style";
             case "hat" -> "China Hat"; case "hatStyle" -> "Hat Shape"; case "hatColor" -> "Cosmetic Palette";
             case "crosshair" -> "Custom Crosshair"; case "playerList" -> "Player List"; case "handShader" -> "Hand Shader";
-            case "sky" -> "Menu Sky"; case "hud" -> "Main HUD"; case "coordinates" -> "Coordinates";
+            case "sky" -> "World Sky"; case "hud" -> "Main HUD"; case "coordinates" -> "Coordinates";
             case "keystrokes" -> "Keystrokes"; case "ping" -> "Ping"; case "cps" -> "CPS Counter";
             case "armor" -> "Armor HUD"; default -> "HUD Editor";
         };
@@ -289,7 +288,7 @@ public final class CinematicMenuScreen extends Screen {
             case "targetAura" -> "Smooth orbit around your current target";
             case "sword" -> "Custom first-person sword swing curves";
             case "hat" -> "Hide local hat in first-person view";
-            case "sky" -> "Animated menu-only celestial backdrop";
+            case "sky" -> "Replace the Overworld sky with CART3R 3D celestial scene";
             case "hudEditor" -> "Drag widgets to reposition them";
             case "trailStyle" -> "Ribbon, pulse, dash or aurora";
             case "jumpStyle" -> "Triple halo, orbit, shockwave or starburst";
@@ -340,7 +339,7 @@ public final class CinematicMenuScreen extends Screen {
             case "ping" -> Cart3rHUD.showPing;
             case "cps" -> Cart3rHUD.showCPS;
             case "armor" -> Cart3rHUD.showArmor;
-            case "sky" -> skyStyle != 0;
+            case "sky" -> Cart3rSkyRenderer.enabled;
             default -> false;
         };
     }
@@ -355,7 +354,7 @@ public final class CinematicMenuScreen extends Screen {
                 case "hatColor" -> ChinaHatRenderer.nextColorStyle();
                 case "swordStyle" -> SwordAnimations.nextStyle();
                 case "soundStyle" -> HitSoundEffects.nextStyle();
-                case "sky" -> skyStyle = (skyStyle + 1) % 3;
+                case "sky" -> Cart3rSkyRenderer.nextStyle();
                 default -> { return; }
             }
         } else {
@@ -376,6 +375,7 @@ public final class CinematicMenuScreen extends Screen {
                 case "crosshair" -> CrosshairVisuals.enabled = !CrosshairVisuals.enabled;
                 case "playerList" -> PlayerListVisuals.enabled = !PlayerListVisuals.enabled;
                 case "handShader" -> HandShader.enabled = !HandShader.enabled;
+                case "sky" -> Cart3rSkyRenderer.enabled = !Cart3rSkyRenderer.enabled;
                 case "hud" -> Cart3rHUD.enabled = !Cart3rHUD.enabled;
                 case "coordinates" -> Cart3rHUD.showCoordinates = !Cart3rHUD.showCoordinates;
                 case "keystrokes" -> Cart3rHUD.showKeystrokes = !Cart3rHUD.showKeystrokes;
@@ -409,7 +409,7 @@ public final class CinematicMenuScreen extends Screen {
         }
         int skyY = y + panelH - 86;
         if (inside((int)mx, (int)my, x + 14, skyY, railW - 28, 48)) {
-            skyStyle = (skyStyle + 1) % 3;
+            Cart3rSkyRenderer.nextStyle();
             return true;
         }
 
