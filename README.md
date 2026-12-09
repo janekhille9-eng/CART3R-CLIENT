@@ -1,6 +1,6 @@
 # CART3R CLIENT
 
-A client-side Fabric mod for **Minecraft Java 1.21.4** (CART3R 2.6.0).
+A client-side Fabric mod for **Minecraft Java 1.21.4** (CART3R 2.9.0).
 
 ## Current features
 
