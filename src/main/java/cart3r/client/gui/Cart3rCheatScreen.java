@@ -1,6 +1,7 @@
 package cart3r.client.gui;
 
 import net.fabricmc.loader.api.FabricLoader;
+import cart3r.client.combat.KillAuraModule;
 import net.minecraft.client.gui.DrawContext;
 import net.minecraft.client.gui.screen.Screen;
 import net.minecraft.text.Text;
@@ -27,6 +28,7 @@ public final class Cart3rCheatScreen extends Screen {
             "Air Anchor", "Crystal Optimizer"
     };
     private final boolean[] enabled = new boolean[MODULES.length];
+    private boolean draggingReach;
 
     public Cart3rCheatScreen() {
         super(Text.literal("CART3R CLIENT - CHEAT"));
@@ -46,6 +48,8 @@ public final class Cart3rCheatScreen extends Screen {
             for (int i = 0; i < MODULES.length; i++) {
                 enabled[i] = Boolean.parseBoolean(p.getProperty("module." + key(MODULES[i]), "false"));
             }
+            enabled[0] = KillAuraModule.enabled;
+            KillAuraModule.setReach(parseReach(p.getProperty("killaura.reach"), 3.0F));
         } catch (IOException ex) {
             System.err.println("[CART3R CLIENT] Could not load CHEAT settings: " + ex.getMessage());
         }
@@ -56,6 +60,7 @@ public final class Cart3rCheatScreen extends Screen {
         for (int i = 0; i < MODULES.length; i++) {
             p.setProperty("module." + key(MODULES[i]), Boolean.toString(enabled[i]));
         }
+        p.setProperty("killaura.reach", Float.toString(KillAuraModule.reach));
         try {
             Files.createDirectories(configPath().getParent());
             try (OutputStream out = Files.newOutputStream(configPath())) {
@@ -64,6 +69,10 @@ public final class Cart3rCheatScreen extends Screen {
         } catch (IOException ex) {
             System.err.println("[CART3R CLIENT] Could not save CHEAT settings: " + ex.getMessage());
         }
+    }
+
+    private static float parseReach(String value, float fallback) {
+        try { return Float.parseFloat(value); } catch (RuntimeException ignored) { return fallback; }
     }
 
     private static String key(String label) {
@@ -75,7 +84,7 @@ public final class Cart3rCheatScreen extends Screen {
         super.render(context, mouseX, mouseY, delta);
         context.fill(0, 0, width, height, 0xB9000000);
         int panelW = Math.min(560, width - 24);
-        int panelH = Math.min(430, height - 24);
+        int panelH = Math.min(480, height - 24);
         int left = (width - panelW) / 2;
         int top = (height - panelH) / 2;
 
@@ -100,11 +109,21 @@ public final class Cart3rCheatScreen extends Screen {
                     x + colW - 28, y + 2, enabled[i] ? 0xFFB98AE8 : MUTED);
         }
 
+        int sliderY = top + 350;
+        context.drawTextWithShadow(textRenderer, Text.literal("KILL AURA REACH"), left + 18, sliderY, PURPLE);
+        context.drawTextWithShadow(textRenderer, Text.literal(String.format(java.util.Locale.ROOT, "%.1f blocks", KillAuraModule.reach)), left + panelW - 112, sliderY, TEXT);
+        int sx0 = left + 170, sx1 = left + panelW - 32, sy = sliderY + 19;
+        int sknob = sx0 + Math.round((sx1 - sx0) * (KillAuraModule.reach - 3.0F) / 3.0F);
+        context.fill(sx0, sy, sx1, sy + 4, 0xFF302638);
+        context.fill(sx0, sy, sknob, sy + 4, PURPLE);
+        context.fill(sknob - 4, sy - 4, sknob + 5, sy + 8, 0xFFD8B8FF);
+        context.drawTextWithShadow(textRenderer, Text.literal("3.0"), sx0, sy + 10, MUTED);
+        context.drawTextWithShadow(textRenderer, Text.literal("6.0"), sx1 - 16, sy + 10, MUTED);
         int buttonY = top + panelH - 34;
         context.fill(left + 18, buttonY - 5, left + 112, buttonY + 17, 0xFF392747);
         context.drawCenteredTextWithShadow(textRenderer, Text.literal("BACK"), left + 65, buttonY + 1, TEXT);
         context.drawTextWithShadow(textRenderer,
-                Text.literal("Preferences only — gameplay handlers are not connected yet."),
+                Text.literal("Kill Aura works when enabled; other switches are preferences only."),
                 left + 126, buttonY + 1, MUTED);
     }
 
@@ -131,6 +150,7 @@ public final class Cart3rCheatScreen extends Screen {
             if (mouseX >= x - 5 && mouseX <= x + colW
                     && mouseY >= y - 5 && mouseY <= y + 22) {
                 enabled[i] = !enabled[i];
+                if (i == 0) KillAuraModule.enabled = enabled[i];
                 save();
                 return true;
             }
