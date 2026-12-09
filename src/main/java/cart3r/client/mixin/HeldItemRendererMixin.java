@@ -12,10 +12,20 @@ import net.minecraft.client.render.item.HeldItemRenderer;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.ModifyVariable;
+import org.spongepowered.asm.mixin.injection.Inject;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 /** Tints only the arm's vertex stream, leaving held item textures untouched. */
 @Mixin(HeldItemRenderer.class)
 public abstract class HeldItemRendererMixin {
+    /** Hide only the first-person skin arm; held items are rendered separately. */
+    public static boolean hideFirstPersonArm = true;
+
+    @Inject(method = "renderArm", at = @At("HEAD"), cancellable = true)
+    private void cart3r$hideFirstPersonArm(CallbackInfo ci) {
+        if (hideFirstPersonArm) ci.cancel();
+    }
+
     @ModifyVariable(method = "renderArm", at = @At("HEAD"), argsOnly = true, ordinal = 0)
     private VertexConsumerProvider cart3r$tintFirstPersonArm(VertexConsumerProvider original) {
         return HandShader.enabled ? HandShader.tintProvider(original) : original;
