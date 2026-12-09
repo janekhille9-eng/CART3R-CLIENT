@@ -73,9 +73,9 @@ public final class Cart3rHUD {
         int desiredWidth = 166;
         for (String line : lines) desiredWidth = Math.max(desiredWidth, client.textRenderer.getWidth(line) + 18);
         int width = Math.min(desiredWidth, availableWidth);
+        int height = 48 + lines.size() * 14;
         int x = Math.max(0, Math.min(mainX, screenWidth - width));
         int y = Math.max(0, Math.min(mainY, client.getWindow().getScaledHeight() - height));
-        int height = 48 + lines.size() * 14;
 
         drawPanel(context, x, y, width, height);
         context.drawTextWithShadow(client.textRenderer, Text.literal("CART3R"), x + 9, y + 7, 0xFFC9A3FF);
