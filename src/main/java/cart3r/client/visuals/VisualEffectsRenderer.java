@@ -16,10 +16,12 @@ import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.Deque;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
+import java.util.Set;
 
 /** Client-only cosmetic trails, movement, damage, circle and jump effects. */
 public final class VisualEffectsRenderer {
@@ -36,6 +38,7 @@ public final class VisualEffectsRenderer {
     public static int effectIntensity = 70;
 
     private static final Map<UUID, Track> TRACKS = new HashMap<>();
+    private static Object trackedWorld;
     private static final List<Particle> PARTICLES = new ArrayList<>();
     private static final int SEGMENTS = 40;
 
@@ -47,35 +50,50 @@ public final class VisualEffectsRenderer {
     }
 
     private static void tick(MinecraftClient client) {
+        if (trackedWorld != client.world) {
+            TRACKS.clear();
+            PARTICLES.clear();
+            trackedWorld = client.world;
+        }
         if (client.world == null) {
             TRACKS.clear();
             PARTICLES.clear();
             return;
         }
+        Set<UUID> activePlayers = new HashSet<>();
         for (PlayerEntity player : client.world.getPlayers()) {
-            Track track = TRACKS.computeIfAbsent(player.getUuid(), id -> new Track(player));
+            UUID playerId = player.getUuid();
+            activePlayers.add(playerId);
+            Track track = TRACKS.computeIfAbsent(playerId, id -> new Track(player));
             Vec3d pos = player.getPos().add(0, 0.04, 0);
-            if (trailsEnabled && player.getVelocity().horizontalLengthSquared() > 0.00015) {
-                track.positions.addFirst(pos);
-                int max = 8 + trailLength * 2;
-                while (track.positions.size() > max) track.positions.removeLast();
-            } else if (!trailsEnabled) {
+            if (trailsEnabled) {
+                if (player.getVelocity().horizontalLengthSquared() > 0.00015) {
+                    track.positions.addFirst(pos);
+                    int max = 4 + trailLength * 2;
+                    while (track.positions.size() > max) track.positions.removeLast();
+                } else if (!track.positions.isEmpty()) {
+                    // Retire the oldest segment each tick so a stopped player leaves
+                    // a short, smoothly fading tail instead of a permanent ribbon.
+                    track.positions.removeLast();
+                }
+            } else {
                 track.positions.clear();
             }
 
+            boolean nearby = client.player == null || player.squaredDistanceTo(client.player) <= 48.0 * 48.0;
             float health = player.getHealth();
-            if (damageEnabled && health < track.health - 0.01f) {
+            if (damageEnabled && nearby && health < track.health - 0.01f) {
                 spawnBurst(pos.add(0, player.getHeight() * 0.58, 0), 5 + particleAmount / 5, 0.075);
                 track.damageTicks = 9;
             }
             track.health = health;
 
             boolean grounded = player.isOnGround();
-            if (jumpEnabled && track.wasGrounded && !grounded && player.getVelocity().y > 0.08) {
+            if (nearby && jumpEnabled && track.wasGrounded && !grounded && player.getVelocity().y > 0.08) {
                 track.jumpTicks = 12;
                 spawnBurst(pos, 3 + particleAmount / 12, 0.035);
             }
-            if (landingEnabled && !track.wasGrounded && grounded) {
+            if (nearby && landingEnabled && !track.wasGrounded && grounded) {
                 track.landTicks = 12;
                 spawnBurst(pos, 5 + particleAmount / 6, 0.055);
             }
@@ -84,6 +102,9 @@ public final class VisualEffectsRenderer {
             if (track.landTicks > 0) track.landTicks--;
             if (track.damageTicks > 0) track.damageTicks--;
         }
+        // Drop departed players immediately; otherwise UUID tracks accumulate
+        // across dimension changes and long sessions.
+        TRACKS.keySet().removeIf(id -> !activePlayers.contains(id));
 
         Iterator<Particle> iterator = PARTICLES.iterator();
         while (iterator.hasNext()) {
@@ -97,7 +118,9 @@ public final class VisualEffectsRenderer {
     }
 
     private static void spawnBurst(Vec3d origin, int count, double speed) {
-        int bounded = Math.max(1, Math.min(24, count));
+        if (particleAmount <= 0 || effectIntensity <= 0) return;
+        int bounded = Math.max(0, Math.min(24, count));
+        if (bounded == 0) return;
         for (int i = 0; i < bounded; i++) {
             double a = Math.PI * 2 * i / bounded;
             double y = ((i % 5) - 2) * 0.45;
@@ -108,10 +131,13 @@ public final class VisualEffectsRenderer {
 
     private static void render(WorldRenderContext context) {
         MinecraftClient client = MinecraftClient.getInstance();
-        if (client.world == null || client.player == null || context.matrixStack() == null || context.consumers() == null) return;
+        if (client.world == null || client.player == null || context.matrixStack() == null
+                || context.consumers() == null || context.camera() == null || effectIntensity <= 0) return;
         Vec3d camera = context.camera().getPos();
         MatrixStack matrices = context.matrixStack();
         VertexConsumer out = context.consumers().getBuffer(RenderLayer.getDebugQuads());
+        // Drive cosmetic rotations from frame time rather than the 20 TPS world clock.
+        double renderSeconds = System.nanoTime() / 1_000_000_000.0;
 
         for (PlayerEntity player : client.world.getPlayers()) {
             if (player.isInvisible() || player.isSpectator() || player.squaredDistanceTo(camera) > 48 * 48) continue;
@@ -120,7 +146,7 @@ public final class VisualEffectsRenderer {
             matrices.push();
             matrices.translate(player.getX() - camera.x, player.getY() - camera.y, player.getZ() - camera.z);
             Matrix4f matrix = matrices.peek().getPositionMatrix();
-            double phase = (client.world.getTime() + player.getId() * 7) * 0.075 * (0.25 + animationSpeed / 65.0);
+            double phase = renderSeconds * (animationSpeed / 55.0) + player.getId() * 0.53;
             double intensity = effectIntensity / 100.0;
 
             if (trailsEnabled) drawTrail(out, matrix, track.positions, player.getPos(), intensity);
