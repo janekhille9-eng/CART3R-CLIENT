@@ -36,7 +36,7 @@ public final class ChinaHatRenderer {
 
     private static void render(WorldRenderContext context) {
         MinecraftClient client = MinecraftClient.getInstance();
-        if (!enabled || client.world == null || client.player == null) return;
+        if ((!enabled && !wingsEnabled) || client.world == null || client.player == null) return;
 
         MatrixStack matrices = context.matrixStack();
         VertexConsumerProvider consumers = context.consumers();
@@ -59,7 +59,7 @@ public final class ChinaHatRenderer {
                     renderPos.y + player.getHeight() + 0.12 - camera.y,
                     renderPos.z - camera.z
             );
-            drawHat(vertices, matrices);
+            if (enabled) drawHat(vertices, matrices);
             if (wingsEnabled) {
                 matrices.push();
                 matrices.translate(0.0, -player.getHeight() + 0.62, -0.18);
@@ -73,7 +73,7 @@ public final class ChinaHatRenderer {
             // swoosh flicker at ordinary frame rates.
             Vec3d movement = player.getVelocity();
             double horizontalSpeed = Math.sqrt(movement.x * movement.x + movement.z * movement.z);
-            if (horizontalSpeed > 0.012) {
+            if (enabled && horizontalSpeed > 0.012) {
                 drawMovementSwoosh(vertices, matrices, movement, horizontalSpeed,
                         animationPhase + player.getId() * 0.37,
                         style == 1 ? 0.29 : style == 2 ? 0.68 : CONE_HEIGHT);
@@ -134,18 +134,18 @@ public final class ChinaHatRenderer {
         Matrix4f matrix = matrices.peek().getPositionMatrix();
         double flap = Math.sin(phase * 1.35) * 0.10;
         for (int side : new int[]{-1, 1}) {
-            for (int feather = 0; feather < 5; feather++) {
-                double t = feather / 4.0;
+            for (int feather = 0; feather < 7; feather++) {
+                double t = feather / 6.0;
                 double rootX = side * (0.10 + t * 0.06);
-                double tipX = side * (0.36 + t * 0.42);
-                double rootY = 0.20 - t * 0.05;
-                double tipY = 0.54 + Math.sin(t * Math.PI) * 0.12 + flap * (1.0 - t);
+                double tipX = side * (0.34 + t * 0.48);
+                double rootY = 0.19 - t * 0.035;
+                double tipY = 0.48 + Math.sin(t * Math.PI) * 0.18 + flap * (1.0 - t);
                 double rootZ = -0.015 - t * 0.018;
                 double tipZ = -0.10 - t * 0.035;
                 int r = wingStyle == 2 ? 100 : wingStyle == 1 ? 165 : 221;
                 int g = wingStyle == 2 ? 195 : wingStyle == 1 ? 130 : 211;
                 int b = wingStyle == 2 ? 255 : wingStyle == 1 ? 255 : 255;
-                int alpha = 190 - feather * 15;
+                int alpha = 205 - feather * 13;
                 vertex(out, matrix, rootX, rootY, rootZ, r, g, b, alpha);
                 vertex(out, matrix, tipX, tipY, tipZ, r, g, b, alpha);
                 vertex(out, matrix, side * (0.20 + t * 0.12), rootY - 0.13, rootZ + 0.025, r / 2 + 90, g / 2 + 80, b, alpha);
