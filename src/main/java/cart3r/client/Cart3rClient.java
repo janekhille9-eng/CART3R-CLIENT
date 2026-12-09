@@ -4,6 +4,7 @@ import cart3r.client.gui.Cart3rClickScreen;
 import cart3r.client.gui.HudEditorScreen;
 import cart3r.client.combat.KillAuraModule;
 import cart3r.client.combat.AutoTrapModule;
+import cart3r.client.combat.AutoWebModule;
 import cart3r.client.combat.CombatAssistModule;
 import cart3r.client.hud.Cart3rHUD;
 import cart3r.client.hud.CPSCounter;
@@ -32,12 +33,18 @@ public class Cart3rClient implements ClientModInitializer {
     private static KeyBinding openHudEditorKey;
     private static KeyBinding toggleWingsKey;
     private static KeyBinding openSpotifyKey;
+    private static KeyBinding killAuraKey;
+    private static KeyBinding autoTrapKey;
+    private static KeyBinding autoWebKey;
+    private static KeyBinding aimAssistKey;
+    private static KeyBinding triggerBotKey;
 
     @Override
     public void onInitializeClient() {
         Cart3rClickScreen.loadSettings();
         KillAuraModule.register();
         AutoTrapModule.register();
+        AutoWebModule.register();
         CombatAssistModule.register();
         SpotifyManager.load();
         Cart3rHUD.register();
@@ -79,6 +86,18 @@ public class Cart3rClient implements ClientModInitializer {
                 "category.cart3r"
         ));
 
+        // Module binds also appear in Minecraft Options > Controls and can be reassigned there.
+        killAuraKey = KeyBindingHelper.registerKeyBinding(new KeyBinding(
+                "key.cart3r.kill_aura", InputUtil.Type.KEYSYM, GLFW.GLFW_KEY_J, "category.cart3r"));
+        autoTrapKey = KeyBindingHelper.registerKeyBinding(new KeyBinding(
+                "key.cart3r.auto_trap", InputUtil.Type.KEYSYM, GLFW.GLFW_KEY_L, "category.cart3r"));
+        autoWebKey = KeyBindingHelper.registerKeyBinding(new KeyBinding(
+                "key.cart3r.auto_web", InputUtil.Type.KEYSYM, GLFW.GLFW_KEY_N, "category.cart3r"));
+        aimAssistKey = KeyBindingHelper.registerKeyBinding(new KeyBinding(
+                "key.cart3r.aim_assist", InputUtil.Type.KEYSYM, GLFW.GLFW_KEY_U, "category.cart3r"));
+        triggerBotKey = KeyBindingHelper.registerKeyBinding(new KeyBinding(
+                "key.cart3r.trigger_bot", InputUtil.Type.KEYSYM, GLFW.GLFW_KEY_M, "category.cart3r"));
+
         ClientTickEvents.END_CLIENT_TICK.register(client -> {
             SpotifyManager.tick();
             while (openMenuKey.wasPressed()) {
@@ -110,6 +129,11 @@ public class Cart3rClient implements ClientModInitializer {
                 Cart3rHUD.showKeystrokes = !Cart3rHUD.showKeystrokes;
                 Cart3rClickScreen.saveSettings();
             }
+            while (killAuraKey.wasPressed()) KillAuraModule.enabled = !KillAuraModule.enabled;
+            while (autoTrapKey.wasPressed()) AutoTrapModule.enabled = !AutoTrapModule.enabled;
+            while (autoWebKey.wasPressed()) AutoWebModule.enabled = !AutoWebModule.enabled;
+            while (aimAssistKey.wasPressed()) CombatAssistModule.aimAssistEnabled = !CombatAssistModule.aimAssistEnabled;
+            while (triggerBotKey.wasPressed()) CombatAssistModule.triggerBotEnabled = !CombatAssistModule.triggerBotEnabled;
         });
 
         System.out.println("================================");
