@@ -239,11 +239,11 @@ public final class Cart3rClickScreen extends Screen {
         context.fill(trackLeft, trackY, knobX, trackY + 4, sliderColor);
         context.fill(knobX - 4, trackY - 4, knobX + 5, trackY + 8, fullscreen ? 0xFF81758B : 0xFFD8B8FF);
         context.drawTextWithShadow(textRenderer, Text.literal("21:9"), trackLeft, top + 730, MUTED);
-        context.drawTextWithShadow(textRenderer, Text.literal("4:3"), trackRight - 20, top + 392, MUTED);
+        context.drawTextWithShadow(textRenderer, Text.literal("4:3"), trackRight - 20, top + 730, MUTED);
 
         String aspectHint = fullscreen ? tr("EXIT FULLSCREEN TO CHANGE RATIO", "WYŁĄCZ PEŁNY EKRAN, ABY ZMIENIĆ") : tr("WINDOWED MODE  •  DRAG TO ADJUST", "TRYB OKIENKOWY  •  PRZECIĄGNIJ");
         context.drawTextWithShadow(textRenderer, Text.literal(aspectHint), left + 18, top + 752, MUTED);
-        context.drawTextWithShadow(textRenderer, Text.literal(tr("BUILD 1.3.0", "WERSJA 1.3.0")), left + panelW - 100, top + 416, 0xFF806B94);
+        context.drawTextWithShadow(textRenderer, Text.literal(tr("BUILD 1.3.0", "WERSJA 1.3.0")), left + panelW - 100, top + 752, 0xFF806B94);
         context.getMatrices().pop();
         super.render(context, mouseX, mouseY, delta);
     }
