@@ -14,6 +14,7 @@ public final class HudEditorScreen extends Screen {
 
     @Override
     public void render(DrawContext context, int mouseX, int mouseY, float delta) {
+        super.render(context, mouseX, mouseY, delta);
         context.fill(0, 0, width, height, 0xA9000000);
         context.fill(18, 18, width - 18, height - 18, 0xA90C0914);
         context.fill(22, 22, width - 22, 24, 0xCCB78AE8);
@@ -32,7 +33,6 @@ public final class HudEditorScreen extends Screen {
         }
         context.drawCenteredTextWithShadow(textRenderer, Text.literal("LIQUID GLASS  •  CUSTOM POSITIONS"),
                 width / 2, height - 34, 0xFFD6B9FF);
-        super.render(context, mouseX, mouseY, delta);
     }
 
     private void drawWidget(DrawContext context, int x, int y, int w, int h, String title, String preview, int fill) {
