@@ -43,8 +43,8 @@ public final class CinematicMenuScreen extends Screen {
         drawSakuraTree(ctx, now);
         drawSakuraPetals(ctx, now);
 
-        int panelW = Math.min(1120, width - 36);
-        int panelH = Math.min(690, height - 32);
+        int panelW = Math.min(1240, width - 24);
+        int panelH = Math.min(740, height - 24);
         int x = (width - panelW) / 2;
         int y = (height - panelH) / 2;
         int railW = 164;
@@ -120,50 +120,66 @@ public final class CinematicMenuScreen extends Screen {
         ctx.drawTextWithShadow(textRenderer, menuText("ESC  CLOSE"), x + panelW - 88, y + panelH - 20, 0xFF8F7EA5);
     }
 
-    /** Layered sakura with a tapered, gently swaying trunk, curved limbs and blossom clusters. */
+    /** Dense, layered sakura canopy with a sculpted trunk, branching silhouettes and luminous blossoms. */
     private void drawSakuraTree(DrawContext ctx, long now) {
         int rootX = width / 2;
-        int rootY = height + 12;
-        double wind = Math.sin(now / 2100.0) * 7.0;
-        // Tapered trunk with subtle bark highlights.
-        for (int i = 0; i < 34; i++) {
-            double t = i / 33.0;
-            int y = rootY - (int)(t * Math.min(390, height * 0.72));
-            int x = rootX + (int)(Math.sin(t * 2.4) * 11 + wind * t);
-            int half = Math.max(2, 9 - (int)(t * 6));
-            ctx.fill(x - half, y - 5, x + half, y + 5, 0x99745B63);
-            ctx.fill(x - half + 2, y - 4, x - half + 4, y + 4, 0x668F747A);
+        int treeHeight = Math.min(500, (int)(height * 0.82));
+        int rootY = height + 18;
+        double wind = Math.sin(now / 1900.0) * 9.0;
+        // A broad, tapered trunk with alternating bark ridges and a soft inner highlight.
+        for (int i = 0; i < 54; i++) {
+            double t = i / 53.0;
+            int y = rootY - (int)(t * treeHeight);
+            int x = rootX + (int)(Math.sin(t * 2.6) * 17 + wind * t);
+            int half = Math.max(2, 13 - (int)(t * 9));
+            int shade = 0xAA6E535F;
+            ctx.fill(x - half, y - 7, x + half + 1, y + 7, shade);
+            ctx.fill(x - half + 3, y - 6, x - half + 6, y + 6, 0x668F727F);
+            ctx.fill(x + half - 3, y - 5, x + half, y + 5, 0x557A5B68);
         }
-        // Branches split into fine twigs; their endpoints sway independently in the breeze.
-        for (int branch = 0; branch < 8; branch++) {
+        // Primary limbs fan outward in alternating tiers; secondary twigs create a natural silhouette.
+        for (int branch = 0; branch < 14; branch++) {
             double side = branch % 2 == 0 ? -1.0 : 1.0;
-            double t = 0.26 + (branch / 2) * 0.16;
-            int originX = rootX + (int)(Math.sin(t * 2.4) * 11 + wind * t);
-            int originY = rootY - (int)(t * Math.min(390, height * 0.72));
-            int reach = 44 + (branch % 3) * 17;
-            int tipX = originX + (int)(side * reach + wind * 0.65);
-            int tipY = originY - 38 - (branch % 4) * 13;
-            drawSakuraLimb(ctx, originX, originY, tipX, tipY, branch % 3 == 0 ? 4 : 3, 0x997B6069);
-            for (int twig = 0; twig < 3; twig++) {
-                int tx = originX + (tipX - originX) * (twig + 1) / 4;
-                int ty = originY + (tipY - originY) * (twig + 1) / 4;
-                int forkX = tx + (int)(side * (13 + twig * 4));
-                int forkY = ty - 16 - twig * 5;
-                drawSakuraLimb(ctx, tx, ty, forkX, forkY, 2, 0x887B6069);
-                drawBlossomCluster(ctx, forkX, forkY, now, branch * 3 + twig);
+            double tier = 0.23 + (branch / 2) * 0.105;
+            int originX = rootX + (int)(Math.sin(tier * 2.6) * 17 + wind * tier);
+            int originY = rootY - (int)(tier * treeHeight);
+            int reach = 58 + (branch % 4) * 18;
+            int tipX = originX + (int)(side * reach + wind * 0.72);
+            int tipY = originY - 43 - (branch % 5) * 14;
+            drawSakuraLimb(ctx, originX, originY, tipX, tipY, branch % 3 == 0 ? 5 : 3, 0xAA705560);
+            for (int twig = 0; twig < 4; twig++) {
+                int tx = originX + (tipX - originX) * (twig + 1) / 5;
+                int ty = originY + (tipY - originY) * (twig + 1) / 5;
+                int forkX = tx + (int)(side * (17 + twig * 5));
+                int forkY = ty - 18 - twig * 6;
+                drawSakuraLimb(ctx, tx, ty, forkX, forkY, 2, 0x997B606C);
+                drawBlossomCluster(ctx, forkX, forkY, now, branch * 7 + twig);
             }
-            drawBlossomCluster(ctx, tipX, tipY, now, branch + 21);
+            drawBlossomCluster(ctx, tipX, tipY, now, branch + 42);
         }
-        // Backlit canopy layers: translucent pink petals with pale centers.
-        for (int layer = 0; layer < 3; layer++) {
-            for (int i = 0; i < 15; i++) {
-                int cx = rootX - 115 + Math.floorMod(i * 37 + layer * 19, 220)
-                        + (int)(Math.sin(now / 1700.0 + i) * 4);
-                int cy = rootY - 300 + Math.floorMod(i * 23 + layer * 31, 150);
-                int alpha = 30 + layer * 9;
-                ctx.fill(cx - 13, cy - 5, cx + 14, cy + 7, (alpha << 24) | 0xEFAFC8);
-                ctx.fill(cx - 6, cy - 11, cx + 8, cy + 11, ((alpha + 8) << 24) | 0xFFD9E5);
-                ctx.fill(cx - 2, cy - 2, cx + 3, cy + 3, 0x66FFF8FA);
+        // Layered canopy: overlapping translucent cloud masses, then dozens of individual flower clusters.
+        for (int layer = 0; layer < 5; layer++) {
+            for (int i = 0; i < 24; i++) {
+                int cx = rootX - 178 + Math.floorMod(i * 47 + layer * 31, 352)
+                        + (int)(Math.sin(now / 1550.0 + i * 0.7) * 5);
+                int cy = rootY - treeHeight + 42 + Math.floorMod(i * 29 + layer * 23, 205);
+                int alpha = 24 + layer * 7;
+                int widthCloud = 20 + (i % 4) * 5;
+                ctx.fill(cx - widthCloud, cy - 8, cx + widthCloud + 1, cy + 10, (alpha << 24) | 0xE99BB9);
+                ctx.fill(cx - 12, cy - 15, cx + 15, cy + 17, ((alpha + 10) << 24) | 0xFFD1E0);
+                ctx.fill(cx - 4, cy - 5, cx + 5, cy + 5, 0x77FFF8FC);
+                if (i % 2 == 0) drawBlossomCluster(ctx, cx, cy, now, layer * 29 + i);
+            }
+        }
+        // A few fine hanging blossom sprays add depth at the canopy edges.
+        for (int spray = 0; spray < 10; spray++) {
+            int sx = rootX + (spray % 2 == 0 ? -1 : 1) * (105 + (spray % 5) * 18);
+            int sy = rootY - treeHeight + 120 + (spray % 4) * 38;
+            for (int petal = 0; petal < 5; petal++) {
+                int px = sx + (int)(Math.sin(now / 650.0 + spray + petal) * 5);
+                int py = sy + petal * 9;
+                ctx.fill(px - 3, py - 2, px + 4, py + 4, 0xBFEFAFCB);
+                ctx.fill(px - 1, py - 4, px + 2, py + 5, 0x99FFE2EC);
             }
         }
     }
@@ -343,7 +359,7 @@ public final class CinematicMenuScreen extends Screen {
 
     private List<String> modulesForTab() {
         return switch (selectedTab) {
-            case 0 -> List.of("trails", "speed", "jump", "landing", "circle", "ambient", "jumpStyle", "jumpBright", "wings", "trailStyle", "wingStyle");
+            case 0 -> List.of("trails", "speed", "jump", "landing", "circle", "ambient", "lowGlideDash", "jumpStyle", "jumpBright", "wings", "trailStyle", "wingStyle");
             case 1 -> List.of("targetAura", "mobAura", "aimAssist", "triggerBot", "autoTotem", "autoCrystal", "autoArmor", "targetHighlight", "friendTarget", "betterGlow", "killEffect", "pearl", "block", "hitSound", "soundStyle", "sword", "swordStyle");
             case 2 -> List.of("hat", "hatStyle", "hatColor", "crosshair", "playerList", "handShader", "wingStyle", "sky");
             case 3 -> List.of("hud", "coordinates", "keystrokes", "ping", "cps", "armor", "mainScale", "keysScale", "armorScale", "hudEditor");
@@ -354,7 +370,7 @@ public final class CinematicMenuScreen extends Screen {
     private String moduleName(String id) {
         return switch (id) {
             case "trails" -> "Player Trails"; case "speed" -> "Velocity Aura"; case "jump" -> "Jump Rings";
-            case "landing" -> "Landing Burst"; case "circle" -> "Ground Circles"; case "ambient" -> "Ambient Particles"; case "wings" -> "Animated Wings";
+            case "lowGlideDash" -> "Double SPACE Dash"; case "landing" -> "Landing Burst"; case "circle" -> "Ground Circles"; case "ambient" -> "Ambient Particles"; case "wings" -> "Animated Wings";
             case "trailStyle" -> "Trail Style"; case "jumpStyle" -> "Jump Ring Style"; case "jumpBright" -> "Jump Brightness"; case "wingStyle" -> "Wing Style";
             case "targetAura" -> "Target Aura"; case "mobAura" -> "Hostile Mob KillAura";
             case "aimAssist" -> "Aim Assist"; case "triggerBot" -> "Trigger Bot"; case "autoTotem" -> "Automatic Totem"; case "autoCrystal" -> "Auto Crystal"; case "autoArmor" -> "Auto Armor"; case "targetHighlight" -> "Target Outline"; case "friendTarget" -> "Friend Target"; case "betterGlow" -> "Better Glow"; case "killEffect" -> "Kill Effect";
@@ -372,7 +388,7 @@ public final class CinematicMenuScreen extends Screen {
         return switch (id) {
             case "targetAura" -> "Orbit aura or floating Crystalis shards around target";
             case "mobAura" -> "Automatically attacks hostile mobs only within 4.25 blocks";
-            case "aimAssist" -> "Smooth camera assistance; right-click cycles strength";
+            case "aimAssist" -> "Sticky hitbox lock follows the selected player or mob until invalid";
             case "triggerBot" -> "Attacks the living entity under your crosshair";
             case "autoTotem" -> "Moves a totem into the offhand when available";
             case "autoCrystal" -> "Places crystals on targeted obsidian or bedrock; right-click adjusts delay";
@@ -429,6 +445,7 @@ public final class CinematicMenuScreen extends Screen {
             case "jump" -> VisualEffectsRenderer.jumpEnabled;
             case "jumpBright" -> VisualEffectsRenderer.jumpBrightness > 0;
             case "landing" -> VisualEffectsRenderer.landingEnabled;
+            case "lowGlideDash" -> CombatVisuals.lowGlideDashEnabled;
             case "ambient" -> VisualEffectsRenderer.ambientEnabled;
             case "circle" -> VisualEffectsRenderer.circleEnabled;
             case "wings" -> ChinaHatRenderer.wingsEnabled;
@@ -491,6 +508,7 @@ public final class CinematicMenuScreen extends Screen {
                 case "jump" -> VisualEffectsRenderer.jumpEnabled = !VisualEffectsRenderer.jumpEnabled;
                 case "jumpBright" -> VisualEffectsRenderer.jumpBrightness = VisualEffectsRenderer.jumpBrightness > 0 ? 0 : 85;
                 case "landing" -> VisualEffectsRenderer.landingEnabled = !VisualEffectsRenderer.landingEnabled;
+                case "lowGlideDash" -> CombatVisuals.lowGlideDashEnabled = !CombatVisuals.lowGlideDashEnabled;
                 case "ambient" -> VisualEffectsRenderer.ambientEnabled = !VisualEffectsRenderer.ambientEnabled;
                 case "circle" -> VisualEffectsRenderer.circleEnabled = !VisualEffectsRenderer.circleEnabled;
                 case "wings" -> ChinaHatRenderer.wingsEnabled = !ChinaHatRenderer.wingsEnabled;
