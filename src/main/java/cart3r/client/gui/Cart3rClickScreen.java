@@ -282,8 +282,8 @@ public final class Cart3rClickScreen extends Screen {
         context.drawTextWithShadow(textRenderer, Text.literal(tr("VISUALS", "WIZUALNE")), left + 18, top + 256, PURPLE);
         drawOption(context, left + 18, top + 276, tr("China Hat", "Chiński kapelusz"), ChinaHatRenderer.enabled);
         context.drawTextWithShadow(textRenderer, Text.literal("HAT " + ChinaHatRenderer.getStyleName()), left + 222, top + 278, 0xFFD8B8FF);
-        context.drawTextWithShadow(textRenderer, Text.literal(ChinaHatRenderer.getColorStyleName()), left + 278, top + 278, 0xFFE4C8FF);
-        context.drawTextWithShadow(textRenderer, Text.literal(ChinaHatRenderer.wingsEnabled ? "WINGS ON" : "WINGS OFF"), left + 326, top + 278, ChinaHatRenderer.wingsEnabled ? 0xFFD8B8FF : MUTED);
+        context.drawTextWithShadow(textRenderer, Text.literal(ChinaHatRenderer.getColorStyleName() + " / " + ChinaHatRenderer.getWingStyleName()), left + 278, top + 278, 0xFFE4C8FF);
+        context.drawTextWithShadow(textRenderer, Text.literal(ChinaHatRenderer.wingsEnabled ? "W:ON" : "W:OFF"), left + 348, top + 278, ChinaHatRenderer.wingsEnabled ? 0xFFD8B8FF : MUTED);
         drawOption(context, left + 18, top + 302, tr("Player Trails", "Smugi gracza"), VisualEffectsRenderer.trailsEnabled);
         context.drawTextWithShadow(textRenderer, Text.literal(VisualEffectsRenderer.getTrailStyleName()), left + 222, top + 304, 0xFFD8B8FF);
         drawOption(context, left + 18, top + 328, tr("Speed Effect", "Efekt prędkości"), VisualEffectsRenderer.speedEnabled);
@@ -301,11 +301,7 @@ public final class Cart3rClickScreen extends Screen {
         drawOption(context, left + 18, top + 672, tr("Ender Pearl Trail", "Smuga perły kresu"), CombatVisuals.pearlTrailEnabled);
         drawOption(context, left + 18, top + 700, tr("Block Highlight", "Podświetlenie bloku"), CombatVisuals.blockHighlightEnabled);
         drawOption(context, left + 18, top + 728, tr("Hit Sound", "Dźwięk trafienia"), HitSoundEffects.enabled);
-        drawOption(context, left + 18, top + 784, tr("Custom Crosshair", "Własny celownik"), CrosshairVisuals.enabled);
-        drawOption(context, left + 18, top + 812, tr("Player List", "Lista graczy"), PlayerListVisuals.enabled);
-        drawOption(context, left + 18, top + 840, tr("Target Highlight", "Podświetlenie celu"), CombatVisuals.targetHighlightEnabled);
-        drawOption(context, left + 18, top + 868, tr("Hand Shader", "Shader dłoni"), HandShader.enabled);
-        context.drawTextWithShadow(textRenderer, Text.literal(CrosshairVisuals.getStyleName()), left + 285, top + 786, TEXT);
+        context.drawTextWithShadow(textRenderer, Text.literal(CrosshairVisuals.getStyleName()), left + 285, top + 814, TEXT);
         context.drawTextWithShadow(textRenderer, Text.literal(tr("SOUND STYLE", "RODZAJ DŹWIĘKU")), left + 18, top + 756, PURPLE);
         context.drawTextWithShadow(textRenderer, Text.literal(HitSoundEffects.getStyleName()), left + 285, top + 756, TEXT);
         drawOption(context, left + 18, top + 784, tr("Sword Animations", "Animacje miecza"), SwordAnimations.enabled);
@@ -451,6 +447,9 @@ public final class Cart3rClickScreen extends Screen {
             double rx = menuMouse[0], ry = menuMouse[1];
             if (ry >= 282 && ry <= 304 && rx >= 28 && rx <= 382) {
                 ChinaHatRenderer.nextWingStyle(); saveSettings(); return true;
+            }
+            if (ry >= 812 && ry <= 834 && rx >= 270 && rx <= 382) {
+                SwordAnimations.nextStyle(); saveSettings(); return true;
             }
             return super.mouseClicked(mouseX, mouseY, button);
         }
