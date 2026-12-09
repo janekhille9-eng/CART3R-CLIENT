@@ -8,6 +8,8 @@ import cart3r.client.visuals.PlayerListVisuals;
 import cart3r.client.visuals.HitSoundEffects;
 import cart3r.client.visuals.HandShader;
 import cart3r.client.visuals.VisualEffectsRenderer;
+import cart3r.client.visuals.SwordAnimations;
+import cart3r.client.spotify.SpotifyScreen;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.gui.DrawContext;
 import net.minecraft.client.gui.screen.Screen;
@@ -87,6 +89,9 @@ public final class Cart3rClickScreen extends Screen {
         ChinaHatRenderer.style = Math.max(0, Math.min(5, readInt(properties, "visual.chinaHatStyle", ChinaHatRenderer.style)));
         ChinaHatRenderer.wingsEnabled = readBoolean(properties, "visual.wings", ChinaHatRenderer.wingsEnabled);
         ChinaHatRenderer.wingStyle = Math.max(0, Math.min(2, readInt(properties, "visual.wingStyle", ChinaHatRenderer.wingStyle)));
+        ChinaHatRenderer.colorStyle = Math.max(0, Math.min(5, readInt(properties, "visual.colorStyle", ChinaHatRenderer.colorStyle)));
+        SwordAnimations.enabled = readBoolean(properties, "visual.swordAnimations", SwordAnimations.enabled);
+        SwordAnimations.style = Math.max(0, Math.min(4, readInt(properties, "visual.swordAnimationStyle", SwordAnimations.style)));
         VisualEffectsRenderer.trailStyle = Math.max(0, Math.min(3, readInt(properties, "visual.trailStyle", VisualEffectsRenderer.trailStyle)));
         CombatVisuals.targetRenderEnabled = readBoolean(properties, "visual.targetRender", CombatVisuals.targetRenderEnabled);
         CombatVisuals.pearlTrailEnabled = readBoolean(properties, "visual.pearlTrail", CombatVisuals.pearlTrailEnabled);
@@ -158,6 +163,9 @@ public final class Cart3rClickScreen extends Screen {
         properties.setProperty("visual.chinaHatStyle", Integer.toString(ChinaHatRenderer.style));
         properties.setProperty("visual.wings", Boolean.toString(ChinaHatRenderer.wingsEnabled));
         properties.setProperty("visual.wingStyle", Integer.toString(ChinaHatRenderer.wingStyle));
+        properties.setProperty("visual.colorStyle", Integer.toString(ChinaHatRenderer.colorStyle));
+        properties.setProperty("visual.swordAnimations", Boolean.toString(SwordAnimations.enabled));
+        properties.setProperty("visual.swordAnimationStyle", Integer.toString(SwordAnimations.style));
         properties.setProperty("visual.trailStyle", Integer.toString(VisualEffectsRenderer.trailStyle));
         properties.setProperty("visual.targetRender", Boolean.toString(CombatVisuals.targetRenderEnabled));
         properties.setProperty("visual.pearlTrail", Boolean.toString(CombatVisuals.pearlTrailEnabled));
