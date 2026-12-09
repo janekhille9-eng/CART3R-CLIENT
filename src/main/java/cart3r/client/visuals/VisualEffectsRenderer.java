@@ -38,6 +38,7 @@ public final class VisualEffectsRenderer {
     public static int effectIntensity = 70;
 
     private static final Map<UUID, Track> TRACKS = new HashMap<>();
+    private static Object trackedWorld;
     private static final List<Particle> PARTICLES = new ArrayList<>();
     private static final int SEGMENTS = 40;
 
@@ -49,6 +50,11 @@ public final class VisualEffectsRenderer {
     }
 
     private static void tick(MinecraftClient client) {
+        if (trackedWorld != client.world) {
+            TRACKS.clear();
+            PARTICLES.clear();
+            trackedWorld = client.world;
+        }
         if (client.world == null) {
             TRACKS.clear();
             PARTICLES.clear();
