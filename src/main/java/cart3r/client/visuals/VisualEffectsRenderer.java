@@ -1,0 +1,244 @@
+package cart3r.client.visuals;
+
+import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
+import net.fabricmc.fabric.api.client.rendering.v1.WorldRenderContext;
+import net.fabricmc.fabric.api.client.rendering.v1.WorldRenderEvents;
+import net.minecraft.client.MinecraftClient;
+import net.minecraft.client.render.RenderLayer;
+import net.minecraft.client.render.VertexConsumer;
+import net.minecraft.client.render.VertexConsumerProvider;
+import net.minecraft.client.util.math.MatrixStack;
+import net.minecraft.entity.player.PlayerEntity;
+import net.minecraft.util.math.Vec3d;
+import org.joml.Matrix4f;
+
+import java.util.ArrayDeque;
+import java.util.ArrayList;
+import java.util.Deque;
+import java.util.HashMap;
+import java.util.Iterator;
+import java.util.List;
+import java.util.Map;
+import java.util.UUID;
+
+/** Client-only cosmetic trails, movement, damage, circle and jump effects. */
+public final class VisualEffectsRenderer {
+    public static boolean trailsEnabled = true;
+    public static boolean speedEnabled = true;
+    public static boolean damageEnabled = true;
+    public static boolean circleEnabled = true;
+    public static boolean jumpEnabled = true;
+    public static boolean landingEnabled = true;
+    public static int particleAmount = 55;
+    public static int trailLength = 65;
+    public static int circleSize = 50;
+    public static int animationSpeed = 55;
+    public static int effectIntensity = 70;
+
+    private static final Map<UUID, Track> TRACKS = new HashMap<>();
+    private static final List<Particle> PARTICLES = new ArrayList<>();
+    private static final int SEGMENTS = 40;
+
+    private VisualEffectsRenderer() {}
+
+    public static void register() {
+        ClientTickEvents.END_CLIENT_TICK.register(client -> tick(client));
+        WorldRenderEvents.AFTER_ENTITIES.register(VisualEffectsRenderer::render);
+    }
+
+    private static void tick(MinecraftClient client) {
+        if (client.world == null) {
+            TRACKS.clear();
+            PARTICLES.clear();
+            return;
+        }
+        for (PlayerEntity player : client.world.getPlayers()) {
+            Track track = TRACKS.computeIfAbsent(player.getUuid(), id -> new Track(player));
+            Vec3d pos = player.getPos().add(0, 0.04, 0);
+            if (trailsEnabled && player.getVelocity().horizontalLengthSquared() > 0.00015) {
+                track.positions.addFirst(pos);
+                int max = 8 + trailLength * 2;
+                while (track.positions.size() > max) track.positions.removeLast();
+            } else if (!trailsEnabled) {
+                track.positions.clear();
+            }
+
+            float health = player.getHealth();
+            if (damageEnabled && health < track.health - 0.01f) {
+                spawnBurst(pos.add(0, player.getHeight() * 0.58, 0), 5 + particleAmount / 5, 0.075);
+                track.damageTicks = 9;
+            }
+            track.health = health;
+
+            boolean grounded = player.isOnGround();
+            if (jumpEnabled && track.wasGrounded && !grounded && player.getVelocity().y > 0.08) {
+                track.jumpTicks = 12;
+                spawnBurst(pos, 3 + particleAmount / 12, 0.035);
+            }
+            if (landingEnabled && !track.wasGrounded && grounded) {
+                track.landTicks = 12;
+                spawnBurst(pos, 5 + particleAmount / 6, 0.055);
+            }
+            track.wasGrounded = grounded;
+            if (track.jumpTicks > 0) track.jumpTicks--;
+            if (track.landTicks > 0) track.landTicks--;
+            if (track.damageTicks > 0) track.damageTicks--;
+        }
+
+        Iterator<Particle> iterator = PARTICLES.iterator();
+        while (iterator.hasNext()) {
+            Particle p = iterator.next();
+            p.position = p.position.add(p.velocity);
+            p.velocity = p.velocity.multiply(0.94).add(0, -0.002, 0);
+            p.age++;
+            if (p.age >= p.life) iterator.remove();
+        }
+        if (PARTICLES.size() > 900) PARTICLES.subList(0, PARTICLES.size() - 900).clear();
+    }
+
+    private static void spawnBurst(Vec3d origin, int count, double speed) {
+        int bounded = Math.max(1, Math.min(24, count));
+        for (int i = 0; i < bounded; i++) {
+            double a = Math.PI * 2 * i / bounded;
+            double y = ((i % 5) - 2) * 0.45;
+            Vec3d velocity = new Vec3d(Math.cos(a) * speed, y * speed, Math.sin(a) * speed);
+            PARTICLES.add(new Particle(origin, velocity, 18 + (i % 9)));
+        }
+    }
+
+    private static void render(WorldRenderContext context) {
+        MinecraftClient client = MinecraftClient.getInstance();
+        if (client.world == null || client.player == null || context.matrixStack() == null || context.consumers() == null) return;
+        Vec3d camera = context.camera().getPos();
+        MatrixStack matrices = context.matrixStack();
+        VertexConsumer out = context.consumers().getBuffer(RenderLayer.getDebugQuads());
+
+        for (PlayerEntity player : client.world.getPlayers()) {
+            if (player.isInvisible() || player.isSpectator() || player.squaredDistanceTo(camera) > 48 * 48) continue;
+            Track track = TRACKS.get(player.getUuid());
+            if (track == null) continue;
+            matrices.push();
+            matrices.translate(player.getX() - camera.x, player.getY() - camera.y, player.getZ() - camera.z);
+            Matrix4f matrix = matrices.peek().getPositionMatrix();
+            double phase = (client.world.getTime() + player.getId() * 7) * 0.075 * (0.25 + animationSpeed / 65.0);
+            double intensity = effectIntensity / 100.0;
+
+            if (trailsEnabled) drawTrail(out, matrix, track.positions, intensity);
+            if (circleEnabled) {
+                double radius = 0.42 + circleSize / 100.0 * 0.55;
+                drawRing(out, matrix, radius, 0.045, phase, 160, 105, 235, (int)(210 * intensity), 1.0);
+            }
+            double speed = player.getVelocity().horizontalLength();
+            if (speedEnabled && speed > 0.035) {
+                double pulse = 0.85 + Math.sin(phase * 2.2) * 0.12;
+                drawRing(out, matrix, 0.48 * pulse, 0.22, -phase, 190, 125, 255,
+                        (int)(125 * Math.min(1.0, speed * 5.0) * intensity), 0.45);
+                drawSpeedStreaks(out, matrix, phase, speed, intensity);
+            }
+            if (jumpEnabled && track.jumpTicks > 0) {
+                double progress = 1.0 - track.jumpTicks / 12.0;
+                drawRing(out, matrix, 0.35 + progress * 0.75, 0.018, 0,
+                        199, 155, 255, (int)(210 * (1.0 - progress) * intensity), 1.0);
+            }
+            if (landingEnabled && track.landTicks > 0) {
+                double progress = 1.0 - track.landTicks / 12.0;
+                drawRing(out, matrix, 0.35 + progress * 0.95, 0.025, 0,
+                        164, 103, 235, (int)(210 * (1.0 - progress) * intensity), 1.0);
+            }
+            if (damageEnabled && track.damageTicks > 0) {
+                drawRing(out, matrix, 0.43, player.getHeight() * 0.58, phase,
+                        255, 105, 190, (int)(120 * track.damageTicks / 9.0 * intensity), 0.55);
+            }
+            matrices.pop();
+        }
+
+        for (Particle p : PARTICLES) {
+            if (p.position.squaredDistanceTo(camera) > 48 * 48) continue;
+            float x = (float)(p.position.x - camera.x);
+            float y = (float)(p.position.y - camera.y);
+            float z = (float)(p.position.z - camera.z);
+            int alpha = (int)(230 * (1.0 - p.age / (double)p.life) * effectIntensity / 100.0);
+            float size = 0.018f + 0.018f * (1.0f - p.age / (float)p.life);
+            quad(out, context.matrixStack().peek().getPositionMatrix(), x-size,y-size,z, x+size,y-size,z,
+                    x+size,y+size,z, x-size,y+size,z, 190,135,255,alpha);
+        }
+    }
+
+    private static void drawTrail(VertexConsumer out, Matrix4f m, Deque<Vec3d> points, double intensity) {
+        if (points.size() < 2) return;
+        Vec3d previous = null;
+        int index = 0;
+        int count = points.size();
+        for (Vec3d point : points) {
+            if (previous != null) {
+                Vec3d delta = point.subtract(previous);
+                double len = Math.sqrt(delta.x * delta.x + delta.z * delta.z);
+                if (len > 0.0001) {
+                    double width = (0.025 + trailLength / 100.0 * 0.045) * (1.0 - index / (double)count);
+                    double sx = -delta.z / len * width;
+                    double sz = delta.x / len * width;
+                    int alpha = (int)(190 * (1.0 - index / (double)count) * intensity);
+                    quad(out,m,(float)(previous.x+sx),(float)previous.y,(float)(previous.z+sz),
+                            (float)(previous.x-sx),(float)previous.y,(float)(previous.z-sz),
+                            (float)(point.x-sx),(float)point.y,(float)(point.z-sz),
+                            (float)(point.x+sx),(float)point.y,(float)(point.z+sz),180,115,255,alpha);
+                }
+            }
+            previous = point;
+            index++;
+        }
+    }
+
+    private static void drawRing(VertexConsumer out, Matrix4f m, double radius, double y, double rotation,
+                                 int r, int g, int b, int alpha, double width) {
+        if (alpha <= 0) return;
+        for (int i=0;i<SEGMENTS;i++) {
+            double a0 = Math.PI*2*i/SEGMENTS+rotation;
+            double a1 = Math.PI*2*(i+1)/SEGMENTS+rotation;
+            double x0=Math.cos(a0)*radius, z0=Math.sin(a0)*radius;
+            double x1=Math.cos(a1)*radius, z1=Math.sin(a1)*radius;
+            double w=0.012*width;
+            quad(out,m,(float)(x0-Math.sin(a0)*w),(float)y,(float)(z0+Math.cos(a0)*w),
+                    (float)(x0+Math.sin(a0)*w),(float)y,(float)(z0-Math.cos(a0)*w),
+                    (float)(x1+Math.sin(a1)*w),(float)y,(float)(z1-Math.cos(a1)*w),
+                    (float)(x1-Math.sin(a1)*w),(float)y,(float)(z1+Math.cos(a1)*w),r,g,b,alpha);
+        }
+    }
+
+    private static void drawSpeedStreaks(VertexConsumer out, Matrix4f m, double phase, double speed, double intensity) {
+        for (int i=0;i<8;i++) {
+            double a=phase+i*Math.PI/4;
+            double inner=0.55, outer=inner+Math.min(0.55,speed*3.0);
+            float x0=(float)(Math.cos(a)*inner), z0=(float)(Math.sin(a)*inner);
+            float x1=(float)(Math.cos(a)*outer), z1=(float)(Math.sin(a)*outer);
+            quad(out,m,x0,0.12f,z0,x0,0.145f,z0,x1,0.145f,z1,x1,0.12f,z1,
+                    195,145,255,(int)(130*intensity));
+        }
+    }
+
+    private static void quad(VertexConsumer out, Matrix4f m,
+                             float x0,float y0,float z0,float x1,float y1,float z1,
+                             float x2,float y2,float z2,float x3,float y3,float z3,
+                             int r,int g,int b,int a) {
+        if (a <= 0) return;
+        vertex(out,m,x0,y0,z0,r,g,b,a); vertex(out,m,x1,y1,z1,r,g,b,a);
+        vertex(out,m,x2,y2,z2,r,g,b,a); vertex(out,m,x3,y3,z3,r,g,b,a);
+    }
+    private static void vertex(VertexConsumer out, Matrix4f m,float x,float y,float z,int r,int g,int b,int a) {
+        out.vertex(m,x,y,z).color(r,g,b,a).normal(0,1,0);
+    }
+
+    private static final class Track {
+        final Deque<Vec3d> positions = new ArrayDeque<>();
+        float health;
+        boolean wasGrounded;
+        int jumpTicks, landTicks, damageTicks;
+        Track(PlayerEntity player) { health=player.getHealth(); wasGrounded=player.isOnGround(); }
+    }
+    private static final class Particle {
+        Vec3d position, velocity;
+        final int life;
+        int age;
+        Particle(Vec3d position, Vec3d velocity, int life) { this.position=position; this.velocity=velocity; this.life=life; }
+    }
+}
