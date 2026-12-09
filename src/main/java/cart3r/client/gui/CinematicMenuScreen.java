@@ -25,7 +25,7 @@ public final class CinematicMenuScreen extends Screen {
     private int selectedTab = 0;
     private int skyStyle = 0;
     private int scrollOffset = 0;
-    private long openedAt;
+    private long openedAt;\n    private long tabChangedAt = System.currentTimeMillis();
     private int panelOffsetX = 0, panelOffsetY = 0;
     private boolean draggingPanel = false;
     private double dragStartX, dragStartY;
@@ -70,16 +70,24 @@ public final class CinematicMenuScreen extends Screen {
         ctx.drawTextWithShadow(textRenderer, Text.literal("COSMIC CONTROL  /  " + Cart3rClient.VERSION), x + 24, y + 43, MUTED);
         ctx.drawTextWithShadow(textRenderer, Text.literal("● LIVE CLIENT"), x + 24, y + panelH - 31, PURPLE);
 
-        // Category rail.
-        ctx.drawTextWithShadow(textRenderer, Text.literal("WORKSPACES"), x + 22, y + 82, 0xFF9B80BA);
+        // Horizontal Liquid Glass workspace dock. The active tab glides into place.
+        int tabY = y + 62;
+        int tabGap = 8;
+        int tabW = (contentW - tabGap * (TABS.length - 1)) / TABS.length;
+        double tabEase = Math.min(1.0, (now - tabChangedAt) / 280.0);
+        tabEase = 1.0 - Math.pow(1.0 - tabEase, 3.0);
         for (int i = 0; i < TABS.length; i++) {
-            int ty = y + 108 + i * 58;
+            int tx = contentX + i * (tabW + tabGap);
             boolean active = selectedTab == i;
-            boolean hover = inside(mouseX, mouseY, x + 12, ty - 8, railW - 24, 46);
-            if (active || hover) glass(ctx, x + 12, ty - 8, railW - 24, 46,
-                    active ? 0x30105D91 : 0x24105B8A, active ? 0xD86FD8FF : 0x776FCBFF);
-            ctx.drawTextWithShadow(textRenderer, Text.literal((active ? "◆  " : "◇  ") + TABS[i]),
-                    x + 26, ty + 7, active ? WHITE : MUTED);
+            boolean hover = inside(mouseX, mouseY, tx, tabY, tabW, 34);
+            if (active || hover) {
+                int alpha = active ? (int)(0x20 + 0x28 * tabEase) : 0x20;
+                glass(ctx, tx, tabY, tabW, 34, (alpha << 24) | 0x105D91,
+                        active ? 0xCC83EFFF : 0x667ADFFF);
+            }
+            ctx.drawCenteredTextWithShadow(textRenderer,
+                    Text.literal((active ? "◆  " : "◇  ") + TABS[i]),
+                    tx + tabW / 2, tabY + 12, active ? WHITE : MUTED);
         }
 
         // Theme selector: first preset is Diamond Ice, second is Amethyst.
@@ -465,10 +473,14 @@ public final class CinematicMenuScreen extends Screen {
             dragOriginX = panelOffsetX; dragOriginY = panelOffsetY; return true;
         }
 
+        int tabY = y + 62;
+        int tabGap = 8;
+        int tabW = (contentW - tabGap * (TABS.length - 1)) / TABS.length;
         for (int i = 0; i < TABS.length; i++) {
-            int ty = y + 108 + i * 58;
-            if (inside((int)mx, (int)my, x + 12, ty - 8, railW - 24, 46)) {
+            int tx = contentX + i * (tabW + tabGap);
+            if (inside((int)mx, (int)my, tx, tabY, tabW, 34)) {
                 selectedTab = i;
+                tabChangedAt = System.currentTimeMillis();
                 scrollOffset = 0;
                 playGlassClick();
                 return true;
@@ -550,7 +562,7 @@ public final class CinematicMenuScreen extends Screen {
         int contentW = Math.min(1040, width - 36) - 164 - 204 - 56;
         int columns = contentW >= 360 ? 2 : 1;
         int totalRows = (modulesForTab().size() + columns - 1) / columns;
-        int visibleRows = Math.max(1, (panelH - 214) / 82);
+        int visibleRows = Math.max(1, (panelH - 238) / 82);
         int maxOffset = Math.max(0, totalRows - visibleRows);
         scrollOffset = Math.max(0, Math.min(maxOffset, scrollOffset - (int)Math.signum(verticalAmount)));
         return true;
