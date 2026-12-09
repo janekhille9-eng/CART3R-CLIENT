@@ -47,3 +47,8 @@ Open the Click GUI and drag the **ASPECT RATIO** slider. The left end is 21:9 (w
 ## Build
 
 The GitHub Actions workflow builds the mod with Java 21 and Gradle 8.11.1 on pushes to `main` and `feature/china-hat`. The resulting JAR is uploaded as a workflow artifact.
+
+
+### Hit sound effects
+
+Client-side hit feedback with selectable POP, PLING, CHIME, SLIME, and CLICK sounds. Configure the effect and sound style in the CART3R Click GUI. This is cosmetic only and does not change combat mechanics.

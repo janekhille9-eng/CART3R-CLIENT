@@ -4,6 +4,7 @@ import cart3r.client.gui.Cart3rClickScreen;
 import cart3r.client.hud.Cart3rHUD;
 import cart3r.client.hud.CPSCounter;
 import cart3r.client.visuals.ChinaHatRenderer;
+import cart3r.client.visuals.HitSoundEffects;
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.keybinding.v1.KeyBindingHelper;
@@ -26,6 +27,7 @@ public class Cart3rClient implements ClientModInitializer {
         Cart3rHUD.register();
         CPSCounter.register();
         ChinaHatRenderer.register();
+        HitSoundEffects.register();
 
         openMenuKey = KeyBindingHelper.registerKeyBinding(new KeyBinding(
                 "key.cart3r.open_menu",
