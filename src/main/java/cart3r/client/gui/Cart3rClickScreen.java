@@ -282,7 +282,7 @@ public final class Cart3rClickScreen extends Screen {
         context.drawTextWithShadow(textRenderer, Text.literal(ChinaHatRenderer.getStyleName() + "  •  " + ChinaHatRenderer.getCosmeticName()), left + 222, top + 278, 0xFFD8B8FF);
         drawOption(context, left + 18, top + 302, tr("Player Trails", "Smugi gracza"), VisualEffectsRenderer.trailsEnabled);
         context.drawTextWithShadow(textRenderer, Text.literal(VisualEffectsRenderer.getTrailStyleName()), left + 222, top + 304, 0xFFD8B8FF);
-        context.drawTextWithShadow(textRenderer, Text.literal(tr("AIR FX: ", "EFEKTY POWIETRZNE: ") + VisualEffectsRenderer.getParticleStyleName()),
+        context.drawTextWithShadow(textRenderer, Text.literal(tr("AIR FX: ", "EFEKTY POWIETRZNE: ") + VisualEffectsRenderer.getParticleStyleName() + (VisualEffectsRenderer.airParticlesEnabled ? "  ON" : "  OFF")),
                 left + 18, top + 454, 0xFFBFA6E8);
         drawOption(context, left + 18, top + 328, tr("Speed Effect", "Efekt prędkości"), VisualEffectsRenderer.speedEnabled);
         drawOption(context, left + 18, top + 354, tr("Damage Effect", "Efekt obrażeń"), VisualEffectsRenderer.damageEnabled);
