@@ -35,6 +35,7 @@ public final class CombatVisuals {
     public static boolean targetRenderEnabled = true;
     public static boolean pearlTrailEnabled = true;
     public static boolean blockHighlightEnabled = true;
+    public static boolean targetHighlightEnabled = true;
     private static final Identifier HUD_LAYER = Identifier.of("cart3r", "combat_visuals");
     private static final int PURPLE = 0xFFB98AE8;
     private static final int PANEL = 0xE90A0712;
@@ -48,6 +49,7 @@ public final class CombatVisuals {
         WorldRenderEvents.AFTER_ENTITIES.register(CombatVisuals::renderPearls);
         ClientTickEvents.END_CLIENT_TICK.register(CombatVisuals::tickPearls);
         WorldRenderEvents.BEFORE_DEBUG_RENDER.register(CombatVisuals::renderBlockHighlight);
+        WorldRenderEvents.BEFORE_DEBUG_RENDER.register(CombatVisuals::renderTargetHighlight);
     }
 
     private static void renderHud(DrawContext context, net.minecraft.client.render.RenderTickCounter tickCounter) {
@@ -96,6 +98,20 @@ public final class CombatVisuals {
         }
         Iterator<Integer> iterator = PEARL_PATHS.keySet().iterator();
         while (iterator.hasNext()) if (!active.contains(iterator.next())) iterator.remove();
+    }
+
+    private static void renderTargetHighlight(WorldRenderContext context) {
+        MinecraftClient client = MinecraftClient.getInstance();
+        if (!targetHighlightEnabled || client.world == null || client.player == null
+                || client.options.hudHidden || !(client.crosshairTarget instanceof EntityHitResult hit)
+                || context.matrixStack() == null || context.consumers() == null || context.camera() == null) return;
+        Entity entity = hit.getEntity();
+        if (!(entity instanceof LivingEntity) || entity == client.player || !entity.isAlive() || entity.isInvisible()) return;
+
+        Vec3d camera = context.camera().getPos();
+        Box box = entity.getBoundingBox().expand(0.055).offset(-camera.x, -camera.y, -camera.z);
+        VertexConsumer lines = context.consumers().getBuffer(RenderLayer.getLines());
+        VertexRendering.drawBox(context.matrixStack(), lines, box, 0.72f, 0.43f, 1.0f, 0.95f);
     }
 
     private static void renderBlockHighlight(WorldRenderContext context) {
