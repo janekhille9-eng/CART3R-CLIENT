@@ -394,6 +394,7 @@ public final class CinematicMenuScreen extends Screen {
             case "targetAura" -> CombatVisuals.getTargetStyleName();
             case "aimAssist" -> CombatVisuals.aimAssistStrength + "% power";
             case "triggerBot" -> CombatVisuals.triggerReach + " block reach";
+            case "autoCrystal" -> "speed " + (21 - CombatVisuals.crystalDelay) + "/20";
             case "jumpStyle" -> VisualEffectsRenderer.getJumpStyleName();
             case "jumpBright" -> VisualEffectsRenderer.jumpBrightness + "%";
             case "wingStyle" -> ChinaHatRenderer.getWingStyleName();
@@ -456,6 +457,8 @@ public final class CinematicMenuScreen extends Screen {
                 case "trailStyle" -> VisualEffectsRenderer.nextTrailStyle();
                 case "targetAura" -> CombatVisuals.nextTargetStyle();
                 case "aimAssist" -> CombatVisuals.aimAssistStrength = CombatVisuals.aimAssistStrength >= 100 ? 10 : CombatVisuals.aimAssistStrength + 10;
+                case "triggerBot" -> CombatVisuals.triggerReach = CombatVisuals.triggerReach >= 6 ? 2 : CombatVisuals.triggerReach + 1;
+                case "autoCrystal" -> CombatVisuals.crystalDelay = CombatVisuals.crystalDelay >= 20 ? 1 : CombatVisuals.crystalDelay + 1;
                 case "jumpStyle" -> VisualEffectsRenderer.nextJumpStyle();
                 case "jumpBright" -> VisualEffectsRenderer.nextJumpBrightness();
                 case "wingStyle" -> ChinaHatRenderer.nextWingStyle();
