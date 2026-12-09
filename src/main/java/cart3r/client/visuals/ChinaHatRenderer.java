@@ -156,8 +156,8 @@ public final class ChinaHatRenderer {
             for (int segment = 0; segment < 48; segment++) {
                 double a0 = Math.PI * 2.0 * segment / 48.0 + rotation;
                 double a1 = Math.PI * 2.0 * (segment + 1) / 48.0 + rotation;
-                double y0 = -0.18 + Math.cos(a0) * (0.72 + speed * 0.10);
-                double y1 = -0.18 + Math.cos(a1) * (0.72 + speed * 0.10);
+                double y0 = -0.88 + Math.cos(a0) * (0.70 + speed * 0.08);
+                double y1 = -0.88 + Math.cos(a1) * (0.70 + speed * 0.08);
                 double x0 = Math.sin(a0) * radiusX;
                 double x1 = Math.sin(a1) * radiusX;
                 double z0 = Math.cos(a0 * 1.08 + orbit) * radiusZ;
@@ -176,7 +176,7 @@ public final class ChinaHatRenderer {
             double angle = phase * 0.8 + mote * Math.PI / 4.0;
             double x = Math.cos(angle) * 0.62;
             double z = Math.sin(angle) * 0.40;
-            double y = 0.48 + Math.sin(phase * 1.7 + mote) * 0.12;
+            double y = -0.22 + Math.sin(phase * 1.7 + mote) * 0.10;
             double size = 0.025 + 0.012 * Math.sin(phase * 2.2 + mote);
             int alpha = 150 + (int)(75 * (0.5 + 0.5 * Math.sin(phase + mote)));
             vertex(out, matrix, x - size, y, z, 160, 220, 255, alpha);
