@@ -216,7 +216,8 @@ public final class Cart3rClickScreen extends Screen {
         double[] menuMouse = toMenuCoordinates(mouseX, mouseY);
         renderMouseX = (int) menuMouse[0];
         renderMouseY = (int) menuMouse[1];
-        context.fill(0, 0, width, height, 0xDDEEF1F5);\n        drawSakuraBackdrop(context, System.currentTimeMillis());
+        context.fill(0, 0, width, height, 0xDDEEF1F5);
+        drawSakuraBackdrop(context, System.currentTimeMillis());
 
         // Subtle animated starfield: deterministic positions avoid per-frame
         // allocations while slow drift and twinkle keep the menu feeling alive.
@@ -349,7 +350,8 @@ public final class Cart3rClickScreen extends Screen {
             context.fill(x + drift, y, x + drift + 4, y + 3, 0xBFE8A1B9);
         }
     }
-\n    private void drawVisualSlider(DrawContext context, int left, int y, String label, int value) {
+
+    private void drawVisualSlider(DrawContext context, int left, int y, String label, int value) {
         boolean hovered = renderMouseX >= left + 12 && renderMouseX <= left + 378
                 && renderMouseY >= y - 4 && renderMouseY <= y + 22;
         if (hovered) context.fill(left + 12, y - 4, left + 378, y + 25, 0x22D68AA6);
