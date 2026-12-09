@@ -22,6 +22,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 import java.util.Set;
+import java.util.concurrent.ThreadLocalRandom;
 
 /** Client-only cosmetic trails, movement, damage, circle and jump effects. */
 public final class VisualEffectsRenderer {
@@ -31,13 +32,18 @@ public final class VisualEffectsRenderer {
     public static boolean circleEnabled = true;
     public static boolean jumpEnabled = true;
     public static boolean landingEnabled = true;
+    public static boolean ambientEnabled = false;
+    private static int ambientTick;
     public static int particleAmount = 55;
     public static int trailLength = 65;
     public static int circleSize = 50;
     public static int animationSpeed = 55;
     public static int effectIntensity = 70;
+    public static int jumpBrightness = 85;
     /** 0 = smooth ribbon, 1 = animated pulse, 2 = segmented dash. */
     public static int trailStyle = 0;
+    /** 0 triple halo, 1 orbit, 2 shockwave, 3 starburst. */
+    public static int jumpStyle = 1; // Soup-style mint portal ring by default
 
     private static final Map<UUID, Track> TRACKS = new HashMap<>();
     private static Object trackedWorld;
@@ -62,6 +68,9 @@ public final class VisualEffectsRenderer {
             TRACKS.clear();
             PARTICLES.clear();
             return;
+        }
+        if (ambientEnabled && client.player != null && ++ambientTick % 5 == 0 && PARTICLES.size() < MAX_PARTICLES - 4) {
+            spawnAmbient(client.player.getPos());
         }
         Set<UUID> activePlayers = new HashSet<>();
         for (PlayerEntity player : client.world.getPlayers()) {
@@ -94,7 +103,8 @@ public final class VisualEffectsRenderer {
 
             boolean grounded = player.isOnGround();
             if (nearby && jumpEnabled && track.wasGrounded && !grounded && player.getVelocity().y > 0.08) {
-                track.jumpTicks = 12;
+                track.jumpTicks = 22;
+                track.jumpOrigin = player.getPos();
                 spawnBurst(pos, 3 + particleAmount / 12, 0.035);
             }
             if (nearby && landingEnabled && !track.wasGrounded && grounded) {
@@ -114,23 +124,38 @@ public final class VisualEffectsRenderer {
         while (iterator.hasNext()) {
             Particle p = iterator.next();
             p.position = p.position.add(p.velocity);
-            p.velocity = p.velocity.multiply(0.94).add(0, -0.002, 0);
+            p.velocity = p.velocity.multiply(0.91).add(0, -0.0012, 0);
             p.age++;
             if (p.age >= p.life) iterator.remove();
         }
         if (PARTICLES.size() > MAX_PARTICLES) PARTICLES.subList(0, PARTICLES.size() - MAX_PARTICLES).clear();
     }
 
+    private static void spawnAmbient(Vec3d origin) {
+        ThreadLocalRandom random = ThreadLocalRandom.current();
+        int count = 2 + random.nextInt(3);
+        for (int i = 0; i < count; i++) {
+            double angle = random.nextDouble(Math.PI * 2.0);
+            double radius = random.nextDouble(0.35, 1.65);
+            Vec3d position = origin.add(Math.cos(angle) * radius,
+                    random.nextDouble(0.25, 2.15), Math.sin(angle) * radius);
+            Vec3d velocity = new Vec3d(Math.cos(angle) * 0.002, random.nextDouble(0.004, 0.012),
+                    Math.sin(angle) * 0.002);
+            PARTICLES.add(new Particle(position, velocity, 48 + random.nextInt(32)));
+        }
+    }
+
     private static void spawnBurst(Vec3d origin, int count, double speed) {
         if (particleAmount <= 0 || effectIntensity <= 0) return;
         int remaining = Math.max(0, MAX_PARTICLES - PARTICLES.size());
-        int bounded = Math.max(0, Math.min(24, Math.min(count, remaining)));
+        int bounded = Math.max(0, Math.min(16, Math.min(count, remaining)));
         if (bounded == 0) return;
         for (int i = 0; i < bounded; i++) {
-            double a = Math.PI * 2 * i / bounded;
-            double y = ((i % 5) - 2) * 0.45;
-            Vec3d velocity = new Vec3d(Math.cos(a) * speed, y * speed, Math.sin(a) * speed);
-            PARTICLES.add(new Particle(origin, velocity, 18 + (i % 9)));
+            double a = Math.PI * 2.0 * i / bounded;
+            double lift = Math.sin(a * 2.0) * 0.22 + ((i % 2 == 0) ? 0.08 : -0.04);
+            double radial = speed * (0.78 + 0.16 * Math.cos(a * 3.0));
+            Vec3d velocity = new Vec3d(Math.cos(a) * radial, lift * speed, Math.sin(a) * radial);
+            PARTICLES.add(new Particle(origin, velocity, 22 + (i % 5)));
         }
     }
 
@@ -139,7 +164,7 @@ public final class VisualEffectsRenderer {
         if (client.world == null || client.player == null || context.matrixStack() == null
                 || context.consumers() == null || context.camera() == null || effectIntensity <= 0) return;
         if (!trailsEnabled && !speedEnabled && !damageEnabled && !circleEnabled
-                && !jumpEnabled && !landingEnabled && PARTICLES.isEmpty()) return;
+                && !jumpEnabled && !landingEnabled && !ambientEnabled && PARTICLES.isEmpty()) return;
         Vec3d camera = context.camera().getPos();
         float tickDelta = context.tickCounter().getTickDelta(false);
         MatrixStack matrices = context.matrixStack();
@@ -148,6 +173,9 @@ public final class VisualEffectsRenderer {
         double renderSeconds = System.nanoTime() / 1_000_000_000.0;
 
         for (PlayerEntity player : client.world.getPlayers()) {
+            // Suppress trails, rings, speed/jump/landing and damage effects on our
+            // own model in first person; they remain visible on everyone else and in F5.
+            if (player == client.player && client.options.getPerspective().isFirstPerson()) continue;
             if (player.isInvisible() || player.isSpectator() || player.squaredDistanceTo(camera) > 48 * 48) continue;
             Track track = TRACKS.get(player.getUuid());
             if (track == null) continue;
@@ -162,12 +190,12 @@ public final class VisualEffectsRenderer {
             if (circleEnabled) {
                 double radius = 0.42 + circleSize / 100.0 * 0.55;
                 // Layered halos give the ground marker depth without filling it as a disc.
-                drawRing(out, matrix, radius * 1.10, 0.042, -phase * 0.55,
-                        111, 73, 176, (int)(72 * intensity), 1.35);
-                drawRing(out, matrix, radius, 0.045, phase,
-                        178, 126, 255, (int)(225 * intensity), 1.25);
-                drawRing(out, matrix, radius * 0.72, 0.048, -phase * 0.72,
-                        218, 183, 255, (int)(95 * intensity), 0.85);
+                drawRing(out, matrix, radius * 1.18, 0.035 + Math.sin(phase * 1.4) * 0.025, -phase * 0.72,
+                        111, 73, 176, (int)(145 * intensity), 2.4);
+                drawRing(out, matrix, radius, 0.045 + Math.sin(phase * 1.8) * 0.025, phase,
+                        198, 151, 255, (int)(255 * intensity), 2.7);
+                drawRing(out, matrix, radius * 0.72, 0.052 + Math.cos(phase * 1.2) * 0.02, -phase * 0.92,
+                        235, 211, 255, (int)(190 * intensity), 1.8);
             }
             double speed = player.getVelocity().horizontalLength();
             if (speedEnabled && speed > 0.035) {
@@ -180,25 +208,74 @@ public final class VisualEffectsRenderer {
                 drawSpeedStreaks(out, matrix, phase, speed, intensity);
             }
             if (jumpEnabled && track.jumpTicks > 0) {
-                double progress = 1.0 - track.jumpTicks / 12.0;
-                double expansion = 0.28 + progress * 1.15;
-                int alpha = (int)(235 * (1.0 - progress) * intensity);
-                drawRing(out, matrix, expansion, 0.025, phase * 0.7,
-                        205, 158, 255, alpha, 1.7);
-                drawRing(out, matrix, expansion * 0.72, 0.045, -phase * 0.9,
-                        130, 88, 225, alpha * 3 / 4, 1.0);
-                drawRing(out, matrix, expansion * 0.48, 0.065, phase * 1.25,
-                        238, 210, 255, alpha / 2, 0.7);
-                for (int ray = 0; ray < 8; ray++) {
-                    double angle = phase + ray * Math.PI / 4.0;
-                    double radius = 0.35 + progress * 0.65;
-                    float x0 = (float)(Math.cos(angle) * radius);
-                    float z0 = (float)(Math.sin(angle) * radius);
-                    float x1 = (float)(Math.cos(angle) * (radius + 0.22));
-                    float z1 = (float)(Math.sin(angle) * (radius + 0.22));
-                    quad(out, matrix, x0, 0.04f, z0, x0, 0.075f, z0, x1, 0.075f, z1, x1, 0.04f, z1,
-                            225, 190, 255, alpha * 2 / 3);
+                double progress = 1.0 - track.jumpTicks / 22.0;
+                // Keep the circle planted at the take-off point while the player rises.
+                Vec3d origin = track.jumpOrigin == null ? renderPos : track.jumpOrigin;
+                matrices.push();
+                matrices.translate(origin.x - renderPos.x, origin.y - renderPos.y + 0.035, origin.z - renderPos.z);
+                Matrix4f jumpMatrix = matrices.peek().getPositionMatrix();
+                double radius = 0.48 + progress * 0.42;
+                double fade = Math.pow(1.0 - progress, 1.35) * intensity * (jumpBrightness / 100.0);
+                int alpha = (int)(245 * fade);
+                if (jumpStyle == 5) {
+                    // HEXAGON: a six-sided energy seal with layered glow and rotating inner geometry.
+                    double rotation = phase * 0.22;
+                    drawHexRing(out, jumpMatrix, radius * 1.04, 0.008, rotation, 133, 87, 255, (int)(alpha * 0.13), 8.5);
+                    drawHexRing(out, jumpMatrix, radius * 1.04, 0.010, rotation, 166, 119, 255, (int)(alpha * 0.34), 4.2);
+                    drawHexRing(out, jumpMatrix, radius * 1.04, 0.012, rotation, 218, 194, 255, alpha, 1.8);
+                    drawHexRing(out, jumpMatrix, radius * 0.72, 0.016, -rotation * 1.7, 151, 221, 255, (int)(alpha * 0.78), 1.35);
+                    for (int corner = 0; corner < 6; corner++) {
+                        double angle = rotation + corner * Math.PI / 3.0;
+                        double cr = radius * 1.04;
+                        float cx = (float)(Math.cos(angle) * cr);
+                        float cz = (float)(Math.sin(angle) * cr);
+                        double spark = 0.035 + 0.018 * Math.sin(phase * 3.0 + corner);
+                        quad(out, jumpMatrix, cx - (float)spark, 0.018f, cz,
+                                cx, 0.018f, cz - (float)spark,
+                                cx + (float)spark, 0.018f, cz,
+                                cx, 0.018f, cz + (float)spark,
+                                231, 218, 255, (int)(alpha * 0.9));
+                    }
+                } else if (jumpStyle == 1) {
+                    // SOUP: bright mint-green portal ring, soft multi-pass glow and a crisp core.
+                    double pulse = 1.0 + Math.sin(phase * 2.8) * 0.035;
+                    drawRing(out, jumpMatrix, radius * pulse, 0.006, phase * 0.10,
+                            105, 255, 164, (int)(alpha * 0.12), 9.0);
+                    drawRing(out, jumpMatrix, radius * pulse, 0.008, phase * 0.10,
+                            125, 255, 177, (int)(alpha * 0.25), 5.2);
+                    drawRing(out, jumpMatrix, radius * pulse, 0.010, phase * 0.10,
+                            155, 255, 194, (int)(alpha * 0.72), 2.2);
+                    drawRing(out, jumpMatrix, radius * 0.91, 0.012, -phase * 0.22,
+                            211, 255, 222, (int)(alpha * 0.55), 1.0);
+                    drawRing(out, jumpMatrix, radius * 0.78, 0.014, phase * 0.34,
+                            112, 244, 157, (int)(alpha * 0.26), 1.1);
+                } else if (jumpStyle == 0) {
+                    // PORTAL: clean cyan-white luminous ring with a broad atmospheric halo.
+                    drawRing(out, jumpMatrix, radius, 0.008, 0,
+                            120, 255, 211, (int)(alpha * 0.14), 9.0);
+                    drawRing(out, jumpMatrix, radius, 0.010, 0,
+                            160, 255, 225, (int)(alpha * 0.42), 4.0);
+                    drawRing(out, jumpMatrix, radius, 0.012, 0,
+                            222, 255, 246, alpha, 1.8);
+                    drawRing(out, jumpMatrix, radius * 0.91, 0.014, phase * 0.16,
+                            139, 255, 218, (int)(alpha * 0.55), 1.0);
+                } else if (jumpStyle == 2) {
+                    drawRing(out, jumpMatrix, radius, 0.01, phase * 0.45, 205, 158, 255, alpha, 3.2);
+                    drawRing(out, jumpMatrix, radius * 0.72, 0.02, -phase * 0.6, 130, 88, 225, alpha * 2 / 3, 1.4);
+                } else if (jumpStyle == 3) {
+                    drawRing(out, jumpMatrix, radius, 0.01, phase * 0.2, 225, 190, 255, alpha, 1.8);
+                    for (int ray = 0; ray < 12; ray++) {
+                        double angle = phase * 0.45 + ray * Math.PI / 6.0;
+                        double r0 = radius * 1.02, r1 = radius * 1.24;
+                        float x0 = (float)(Math.cos(angle) * r0), z0 = (float)(Math.sin(angle) * r0);
+                        float x1 = (float)(Math.cos(angle) * r1), z1 = (float)(Math.sin(angle) * r1);
+                        quad(out, jumpMatrix, x0, 0.015f, z0, x0, 0.045f, z0,
+                                x1, 0.045f, z1, x1, 0.015f, z1, 225, 190, 255, alpha * 2 / 3);
+                    }
+                } else {
+                    drawRing(out, jumpMatrix, radius, 0.01, phase, 225, 190, 255, alpha, 2.0);
                 }
+                matrices.pop();
             }
             if (landingEnabled && track.landTicks > 0) {
                 double progress = 1.0 - track.landTicks / 12.0;
@@ -214,13 +291,21 @@ public final class VisualEffectsRenderer {
 
         for (Particle p : PARTICLES) {
             if (p.position.squaredDistanceTo(camera) > 48 * 48) continue;
-            float x = (float)(p.position.x - camera.x);
-            float y = (float)(p.position.y - camera.y);
-            float z = (float)(p.position.z - camera.z);
-            int alpha = (int)(230 * (1.0 - p.age / (double)p.life) * effectIntensity / 100.0);
-            float size = 0.018f + 0.018f * (1.0f - p.age / (float)p.life);
-            quad(out, context.matrixStack().peek().getPositionMatrix(), x-size,y-size,z, x+size,y-size,z,
-                    x+size,y+size,z, x-size,y+size,z, 190,135,255,alpha);
+            double fade = 1.0 - p.age / (double) p.life;
+            int alpha = (int)(205 * fade * effectIntensity / 100.0);
+            float size = 0.014f + 0.018f * (float)fade;
+            // Billboard each mote toward the camera so the particles remain round and
+            // visually consistent instead of turning into flat world-aligned slashes.
+            matrices.push();
+            matrices.translate(p.position.x - camera.x, p.position.y - camera.y, p.position.z - camera.z);
+            matrices.multiply(context.camera().getRotation());
+            Matrix4f particleMatrix = matrices.peek().getPositionMatrix();
+            quad(out, particleMatrix, -size * 1.45f, -size * 0.35f, 0,
+                    0, -size * 1.45f, 0, size * 1.45f, size * 0.35f, 0,
+                    0, size * 1.45f, 0, 198, 155, 255, alpha / 3);
+            quad(out, particleMatrix, -size, -size, 0, size, -size, 0,
+                    size, size, 0, -size, size, 0, 221, 193, 255, alpha);
+            matrices.pop();
         }
     }
 
@@ -240,7 +325,7 @@ public final class VisualEffectsRenderer {
                 if (len > 0.0001) {
                     double fade = 1.0 - index / (double)count;
                     double pulse = 0.58 + 0.42 * (0.5 + 0.5 * Math.sin(phase * 2.0 - index * 0.42));
-                    double width = (0.025 + trailLength / 100.0 * 0.045) * fade;
+                    double width = (0.052 + trailLength / 100.0 * 0.095) * fade;
                     if (style == 1 || style == 3) width *= pulse;
                     if (style == 2) width *= 0.62;
                     if (style == 3) width *= 1.45;
@@ -252,7 +337,7 @@ public final class VisualEffectsRenderer {
                     int blue = 255;
                     // Broad low-alpha underglow plus a sharper colored core:
                     // this gives the ribbon a glass/neon edge without changing its path.
-                    double glow = width * 2.8;
+                    double glow = width * 3.6;
                     quad(out,m,(float)(previous.x+(-delta.z/len)*glow),(float)previous.y,
                             (float)(previous.z+(delta.x/len)*glow),
                             (float)(previous.x-(-delta.z/len)*glow),(float)previous.y,
@@ -260,7 +345,7 @@ public final class VisualEffectsRenderer {
                             (float)(point.x-(-delta.z/len)*glow),(float)point.y,
                             (float)(point.z-(delta.x/len)*glow),
                             (float)(point.x+(-delta.z/len)*glow),(float)point.y,
-                            (float)(point.z+(delta.x/len)*glow),red,green,blue,Math.max(1, alpha / 4));
+                            (float)(point.z+(delta.x/len)*glow),red,green,blue,Math.max(1, alpha / 3));
                     quad(out,m,(float)(previous.x+sx),(float)previous.y,(float)(previous.z+sz),
                             (float)(previous.x-sx),(float)previous.y,(float)(previous.z-sz),
                             (float)(point.x-sx),(float)point.y,(float)(point.z-sz),
@@ -281,11 +366,32 @@ public final class VisualEffectsRenderer {
             double a1 = Math.PI*2*(i+1)/SEGMENTS+rotation;
             double x0=Math.cos(a0)*radius, z0=Math.sin(a0)*radius;
             double x1=Math.cos(a1)*radius, z1=Math.sin(a1)*radius;
-            double w=0.012*width;
+            double w=0.026*width;
             quad(out,m,(float)(x0-Math.sin(a0)*w),(float)y,(float)(z0+Math.cos(a0)*w),
                     (float)(x0+Math.sin(a0)*w),(float)y,(float)(z0-Math.cos(a0)*w),
                     (float)(x1+Math.sin(a1)*w),(float)y,(float)(z1-Math.cos(a1)*w),
                     (float)(x1-Math.sin(a1)*w),(float)y,(float)(z1+Math.cos(a1)*w),r,g,b,alpha);
+        }
+    }
+
+    private static void drawHexRing(VertexConsumer out, Matrix4f m, double radius, double y, double rotation,
+                                    int r, int g, int b, int alpha, double width) {
+        if (alpha <= 0) return;
+        double halfWidth = 0.026 * width;
+        for (int side = 0; side < 6; side++) {
+            double a0 = rotation + side * Math.PI / 3.0;
+            double a1 = rotation + (side + 1) * Math.PI / 3.0;
+            double x0 = Math.cos(a0) * radius, z0 = Math.sin(a0) * radius;
+            double x1 = Math.cos(a1) * radius, z1 = Math.sin(a1) * radius;
+            double dx = x1 - x0, dz = z1 - z0;
+            double len = Math.sqrt(dx * dx + dz * dz);
+            double ox = -dz / len * halfWidth, oz = dx / len * halfWidth;
+            quad(out, m,
+                    (float)(x0 + ox), (float)y, (float)(z0 + oz),
+                    (float)(x0 - ox), (float)y, (float)(z0 - oz),
+                    (float)(x1 - ox), (float)y, (float)(z1 - oz),
+                    (float)(x1 + ox), (float)y, (float)(z1 + oz),
+                    r, g, b, alpha);
         }
     }
 
@@ -317,12 +423,19 @@ public final class VisualEffectsRenderer {
     }
 
     public static void nextTrailStyle() { trailStyle = (trailStyle + 1) % 4; }
+    public static void nextJumpStyle() { jumpStyle = (jumpStyle + 1) % 6; }
+    public static void nextJumpBrightness() { jumpBrightness = jumpBrightness >= 100 ? 10 : jumpBrightness + 15; }
+    public static String getJumpStyleName() { return switch (jumpStyle) {
+        case 0 -> "PORTAL"; case 1 -> "SOUP"; case 2 -> "TRIPLE HALO";
+        case 3 -> "SHOCKWAVE"; case 4 -> "STARBURST"; default -> "HEXAGON";
+    }; }
 
     private static final class Track {
         final Deque<Vec3d> positions = new ArrayDeque<>();
         float health;
         boolean wasGrounded;
         int jumpTicks, landTicks, damageTicks;
+        Vec3d jumpOrigin;
         Track(PlayerEntity player) { health=player.getHealth(); wasGrounded=player.isOnGround(); }
     }
     private static final class Particle {

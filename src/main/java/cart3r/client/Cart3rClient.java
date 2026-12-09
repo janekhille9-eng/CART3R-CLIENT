@@ -1,6 +1,7 @@
 package cart3r.client;
 
 import cart3r.client.gui.Cart3rClickScreen;
+import cart3r.client.gui.CinematicMenuScreen;
 import cart3r.client.gui.HudEditorScreen;
 import cart3r.client.hud.Cart3rHUD;
 import cart3r.client.hud.CPSCounter;
@@ -9,6 +10,7 @@ import cart3r.client.visuals.CombatVisuals;
 import cart3r.client.visuals.CrosshairVisuals;
 import cart3r.client.visuals.HitSoundEffects;
 import cart3r.client.visuals.VisualEffectsRenderer;
+import cart3r.client.visuals.Cart3rSkyRenderer;
 import cart3r.client.spotify.SpotifyManager;
 import cart3r.client.spotify.SpotifyScreen;
 import net.fabricmc.api.ClientModInitializer;
@@ -20,7 +22,7 @@ import org.lwjgl.glfw.GLFW;
 
 public class Cart3rClient implements ClientModInitializer {
     public static final String NAME = "CART3R CLIENT";
-    public static final String VERSION = "2.5.0";
+    public static final String VERSION = "2.8.0";
 
     private static KeyBinding openMenuKey;
     private static KeyBinding toggleHudKey;
@@ -41,6 +43,7 @@ public class Cart3rClient implements ClientModInitializer {
         VisualEffectsRenderer.register();
         CombatVisuals.register();
         CrosshairVisuals.register();
+        Cart3rSkyRenderer.register();
 
         openMenuKey = KeyBindingHelper.registerKeyBinding(new KeyBinding(
                 "key.cart3r.open_menu",
@@ -77,7 +80,7 @@ public class Cart3rClient implements ClientModInitializer {
             SpotifyManager.tick();
             while (openMenuKey.wasPressed()) {
                 if (client.currentScreen == null) {
-                    client.setScreen(new Cart3rClickScreen());
+                    client.setScreen(new CinematicMenuScreen());
                 } else if (client.currentScreen instanceof Cart3rClickScreen) {
                     client.setScreen(null);
                 }

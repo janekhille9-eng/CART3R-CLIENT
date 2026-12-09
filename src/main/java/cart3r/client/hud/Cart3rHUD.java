@@ -22,6 +22,11 @@ public final class Cart3rHUD {
     public static int mainX = 10, mainY = 10;
     public static int keysX = 190, keysY = 10;
     public static int armorX = -1, armorY = -1;
+    public static int mainScale = 100, keysScale = 100, armorScale = 100;
+
+    public static void nextMainScale() { mainScale = mainScale >= 150 ? 75 : mainScale + 5; }
+    public static void nextKeysScale() { keysScale = keysScale >= 150 ? 75 : keysScale + 5; }
+    public static void nextArmorScale() { armorScale = armorScale >= 150 ? 75 : armorScale + 5; }
 
     private static final int TEXT = 0xFFF4F0FF;
     private static final int MUTED = 0xFFB7A9C9;
@@ -74,9 +79,16 @@ public final class Cart3rHUD {
         for (String line : lines) desiredWidth = Math.max(desiredWidth, client.textRenderer.getWidth(line) + 18);
         int width = Math.min(desiredWidth, availableWidth);
         int height = 48 + lines.size() * 14;
-        int x = Math.max(0, Math.min(mainX, screenWidth - width));
-        int y = Math.max(0, Math.min(mainY, client.getWindow().getScaledHeight() - height));
+        float mainScaleFactor = mainScale / 100.0f;
+        int scaledWidth = Math.round(width * mainScaleFactor);
+        int scaledHeight = Math.round(height * mainScaleFactor);
+        int x = Math.max(0, Math.min(mainX, screenWidth - scaledWidth));
+        int y = Math.max(0, Math.min(mainY, client.getWindow().getScaledHeight() - scaledHeight));
 
+        context.getMatrices().push();
+        context.getMatrices().translate(x, y, 0.0f);
+        context.getMatrices().scale(mainScaleFactor, mainScaleFactor, 1.0f);
+        context.getMatrices().translate(-x, -y, 0.0f);
         drawPanel(context, x, y, width, height);
         context.drawTextWithShadow(client.textRenderer, Text.literal("CART3R"), x + 9, y + 7, 0xFFC9A3FF);
         if (width >= 190) {
@@ -90,10 +102,16 @@ public final class Cart3rHUD {
             context.drawTextWithShadow(client.textRenderer, Text.literal(visibleLine), x + 9, lineY, colors.get(i));
             lineY += 14;
         }
+        context.getMatrices().pop();
 
         if (showKeystrokes) {
-            int kx = Math.max(0, Math.min(keysX, screenWidth - 64));
-            int ky = Math.max(0, Math.min(keysY, client.getWindow().getScaledHeight() - 54));
+            float keysScaleFactor = keysScale / 100.0f;
+            int kx = Math.max(0, Math.min(keysX, screenWidth - Math.round(64 * keysScaleFactor)));
+            int ky = Math.max(0, Math.min(keysY, client.getWindow().getScaledHeight() - Math.round(54 * keysScaleFactor)));
+            context.getMatrices().push();
+            context.getMatrices().translate(kx, ky, 0.0f);
+            context.getMatrices().scale(keysScaleFactor, keysScaleFactor, 1.0f);
+            context.getMatrices().translate(-kx, -ky, 0.0f);
             context.fill(kx - 3, ky - 3, kx + 63, ky + 53, 0x990B0814);
             context.fill(kx, ky - 2, kx + 60, ky, 0x66D9B7FF);
             context.fill(kx + 2, ky + 2, kx + 58, ky + 4, 0x20FFFFFF);
@@ -103,6 +121,7 @@ public final class Cart3rHUD {
             drawKey(context, client, kx + 36, ky + 18, 24, 16, "D", client.options.rightKey.isPressed());
             drawKey(context, client, kx, ky + 36, 34, 14, "SHIFT", client.options.sneakKey.isPressed());
             drawKey(context, client, kx + 36, ky + 36, 24, 14, "JUMP", client.options.jumpKey.isPressed());
+            context.getMatrices().pop();
         }
 
         if (showArmor) drawArmor(context, client);
@@ -131,8 +150,15 @@ public final class Cart3rHUD {
         int screenWidth = client.getWindow().getScaledWidth();
         int screenHeight = client.getWindow().getScaledHeight();
         if (screenWidth < panelWidth + 8 || screenHeight < panelHeight + 8) return;
-        int panelX = armorX < 0 ? Math.max(4, (screenWidth - panelWidth) / 2) : Math.max(0, Math.min(armorX, screenWidth - panelWidth));
-        int panelY = armorY < 0 ? Math.max(4, screenHeight - panelHeight - 34) : Math.max(0, Math.min(armorY, screenHeight - panelHeight));
+        float armorScaleFactor = armorScale / 100.0f;
+        int scaledPanelWidth = Math.round(panelWidth * armorScaleFactor);
+        int scaledPanelHeight = Math.round(panelHeight * armorScaleFactor);
+        int panelX = armorX < 0 ? Math.max(4, (screenWidth - scaledPanelWidth) / 2) : Math.max(0, Math.min(armorX, screenWidth - scaledPanelWidth));
+        int panelY = armorY < 0 ? Math.max(4, screenHeight - scaledPanelHeight - 34) : Math.max(0, Math.min(armorY, screenHeight - scaledPanelHeight));
+        context.getMatrices().push();
+        context.getMatrices().translate(panelX, panelY, 0.0f);
+        context.getMatrices().scale(armorScaleFactor, armorScaleFactor, 1.0f);
+        context.getMatrices().translate(-panelX, -panelY, 0.0f);
 
         long now = System.currentTimeMillis();
         double pulse = (Math.sin(now / 420.0) + 1.0) * 0.5;
@@ -189,6 +215,7 @@ public final class Cart3rHUD {
                         slotX + slotWidth / 2, slotY + 28, 0xFF756782);
             }
         }
+        context.getMatrices().pop();
     }
 
     private static void drawKey(DrawContext context, MinecraftClient client, int x, int y,
