@@ -60,9 +60,5 @@ public final class HandShader {
             return this;
         }
 
-        @Override
-        public void next() {
-            delegate.next();
-        }
     }
 }
