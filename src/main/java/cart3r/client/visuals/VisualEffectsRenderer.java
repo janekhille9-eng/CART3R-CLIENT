@@ -136,6 +136,8 @@ public final class VisualEffectsRenderer {
         Vec3d camera = context.camera().getPos();
         MatrixStack matrices = context.matrixStack();
         VertexConsumer out = context.consumers().getBuffer(RenderLayer.getDebugQuads());
+        // Drive cosmetic rotations from frame time rather than the 20 TPS world clock.
+        double renderSeconds = System.nanoTime() / 1_000_000_000.0;
 
         for (PlayerEntity player : client.world.getPlayers()) {
             if (player.isInvisible() || player.isSpectator() || player.squaredDistanceTo(camera) > 48 * 48) continue;
@@ -144,7 +146,7 @@ public final class VisualEffectsRenderer {
             matrices.push();
             matrices.translate(player.getX() - camera.x, player.getY() - camera.y, player.getZ() - camera.z);
             Matrix4f matrix = matrices.peek().getPositionMatrix();
-            double phase = (client.world.getTime() + player.getId() * 7) * 0.075 * (0.25 + animationSpeed / 65.0);
+            double phase = renderSeconds * (animationSpeed / 55.0) + player.getId() * 0.53;
             double intensity = effectIntensity / 100.0;
 
             if (trailsEnabled) drawTrail(out, matrix, track.positions, player.getPos(), intensity);
