@@ -24,7 +24,7 @@ import org.lwjgl.glfw.GLFW;
 
 public class Cart3rClient implements ClientModInitializer {
     public static final String NAME = "CART3R CLIENT";
-    public static final String VERSION = "2.5.0";
+    public static final String VERSION = "2.5.1";
 
     private static KeyBinding openMenuKey;
     private static KeyBinding toggleHudKey;
@@ -38,6 +38,7 @@ public class Cart3rClient implements ClientModInitializer {
     private static KeyBinding autoWebKey;
     private static KeyBinding aimAssistKey;
     private static KeyBinding triggerBotKey;
+    private static KeyBinding fakeLagSimKey;
 
     @Override
     public void onInitializeClient() {
@@ -97,6 +98,9 @@ public class Cart3rClient implements ClientModInitializer {
                 "key.cart3r.aim_assist", InputUtil.Type.KEYSYM, GLFW.GLFW_KEY_U, "category.cart3r"));
         triggerBotKey = KeyBindingHelper.registerKeyBinding(new KeyBinding(
                 "key.cart3r.trigger_bot", InputUtil.Type.KEYSYM, GLFW.GLFW_KEY_M, "category.cart3r"));
+        fakeLagSimKey = KeyBindingHelper.registerKeyBinding(new KeyBinding(
+                "key.cart3r.fake_lag_sim", InputUtil.Type.KEYSYM, GLFW.GLFW_KEY_F7, "category.cart3r"));
+        cart3r.client.visuals.FakeLagSimulator.register();
 
         ClientTickEvents.END_CLIENT_TICK.register(client -> {
             SpotifyManager.tick();
@@ -134,6 +138,7 @@ public class Cart3rClient implements ClientModInitializer {
             while (autoWebKey.wasPressed()) AutoWebModule.enabled = !AutoWebModule.enabled;
             while (aimAssistKey.wasPressed()) CombatAssistModule.aimAssistEnabled = !CombatAssistModule.aimAssistEnabled;
             while (triggerBotKey.wasPressed()) CombatAssistModule.triggerBotEnabled = !CombatAssistModule.triggerBotEnabled;
+            while (fakeLagSimKey.wasPressed()) cart3r.client.visuals.FakeLagSimulator.enabled = !cart3r.client.visuals.FakeLagSimulator.enabled;
         });
 
         System.out.println("================================");
