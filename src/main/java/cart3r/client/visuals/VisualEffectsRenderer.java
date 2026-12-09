@@ -39,7 +39,7 @@ public final class VisualEffectsRenderer {
     /** 0 = smooth ribbon, 1 = animated pulse, 2 = segmented dash. */
     public static int trailStyle = 0;
     /** 0 triple halo, 1 orbit, 2 shockwave, 3 starburst. */
-    public static int jumpStyle = 0;
+    public static int jumpStyle = 1; // Soup-style mint portal ring by default
 
     private static final Map<UUID, Track> TRACKS = new HashMap<>();
     private static Object trackedWorld;
@@ -96,7 +96,8 @@ public final class VisualEffectsRenderer {
 
             boolean grounded = player.isOnGround();
             if (nearby && jumpEnabled && track.wasGrounded && !grounded && player.getVelocity().y > 0.08) {
-                track.jumpTicks = 12;
+                track.jumpTicks = 22;
+                track.jumpOrigin = player.getPos();
                 spawnBurst(pos, 3 + particleAmount / 12, 0.035);
             }
             if (nearby && landingEnabled && !track.wasGrounded && grounded) {
@@ -186,34 +187,55 @@ public final class VisualEffectsRenderer {
                 drawSpeedStreaks(out, matrix, phase, speed, intensity);
             }
             if (jumpEnabled && track.jumpTicks > 0) {
-                double progress = 1.0 - track.jumpTicks / 12.0;
-                double expansion = 0.30 + progress * 1.12;
-                int alpha = (int)(235 * (1.0 - progress) * intensity);
-                if (jumpStyle == 0) {
-                    drawRing(out, matrix, expansion, 0.025, phase * 0.7, 205, 158, 255, alpha, 1.9);
-                    drawRing(out, matrix, expansion * 0.72, 0.045, -phase * 0.9, 130, 88, 225, alpha * 3 / 4, 1.2);
-                    drawRing(out, matrix, expansion * 0.48, 0.065, phase * 1.25, 238, 210, 255, alpha / 2, 0.8);
-                } else if (jumpStyle == 1) {
-                    drawRing(out, matrix, expansion, 0.035, phase * 1.25, 198, 151, 255, alpha, 1.8);
-                    drawRing(out, matrix, expansion * 0.78, 0.12, -phase * 1.05, 127, 91, 231, alpha * 3 / 4, 0.9);
+                double progress = 1.0 - track.jumpTicks / 22.0;
+                // Keep the circle planted at the take-off point while the player rises.
+                Vec3d origin = track.jumpOrigin == null ? renderPos : track.jumpOrigin;
+                matrices.push();
+                matrices.translate(origin.x - renderPos.x, origin.y - renderPos.y + 0.035, origin.z - renderPos.z);
+                Matrix4f jumpMatrix = matrices.peek().getPositionMatrix();
+                double radius = 0.48 + progress * 0.42;
+                double fade = Math.pow(1.0 - progress, 1.35) * intensity;
+                int alpha = (int)(245 * fade);
+                if (jumpStyle == 1) {
+                    // SOUP: bright mint-green portal ring, soft multi-pass glow and a crisp core.
+                    double pulse = 1.0 + Math.sin(phase * 2.8) * 0.035;
+                    drawRing(out, jumpMatrix, radius * pulse, 0.006, phase * 0.10,
+                            105, 255, 164, (int)(alpha * 0.12), 9.0);
+                    drawRing(out, jumpMatrix, radius * pulse, 0.008, phase * 0.10,
+                            125, 255, 177, (int)(alpha * 0.25), 5.2);
+                    drawRing(out, jumpMatrix, radius * pulse, 0.010, phase * 0.10,
+                            155, 255, 194, (int)(alpha * 0.72), 2.2);
+                    drawRing(out, jumpMatrix, radius * 0.91, 0.012, -phase * 0.22,
+                            211, 255, 222, (int)(alpha * 0.55), 1.0);
+                    drawRing(out, jumpMatrix, radius * 0.78, 0.014, phase * 0.34,
+                            112, 244, 157, (int)(alpha * 0.26), 1.1);
+                } else if (jumpStyle == 0) {
+                    // PORTAL: clean cyan-white luminous ring with a broad atmospheric halo.
+                    drawRing(out, jumpMatrix, radius, 0.008, 0,
+                            120, 255, 211, (int)(alpha * 0.14), 9.0);
+                    drawRing(out, jumpMatrix, radius, 0.010, 0,
+                            160, 255, 225, (int)(alpha * 0.42), 4.0);
+                    drawRing(out, jumpMatrix, radius, 0.012, 0,
+                            222, 255, 246, alpha, 1.8);
+                    drawRing(out, jumpMatrix, radius * 0.91, 0.014, phase * 0.16,
+                            139, 255, 218, (int)(alpha * 0.55), 1.0);
                 } else if (jumpStyle == 2) {
-                    drawRing(out, matrix, expansion, 0.025, 0, 225, 185, 255, alpha, 3.0);
-                    drawRing(out, matrix, expansion * 0.62, 0.04, 0, 143, 101, 238, alpha / 2, 1.4);
+                    drawRing(out, jumpMatrix, radius, 0.01, phase * 0.45, 205, 158, 255, alpha, 3.2);
+                    drawRing(out, jumpMatrix, radius * 0.72, 0.02, -phase * 0.6, 130, 88, 225, alpha * 2 / 3, 1.4);
+                } else if (jumpStyle == 3) {
+                    drawRing(out, jumpMatrix, radius, 0.01, phase * 0.2, 225, 190, 255, alpha, 1.8);
+                    for (int ray = 0; ray < 12; ray++) {
+                        double angle = phase * 0.45 + ray * Math.PI / 6.0;
+                        double r0 = radius * 1.02, r1 = radius * 1.24;
+                        float x0 = (float)(Math.cos(angle) * r0), z0 = (float)(Math.sin(angle) * r0);
+                        float x1 = (float)(Math.cos(angle) * r1), z1 = (float)(Math.sin(angle) * r1);
+                        quad(out, jumpMatrix, x0, 0.015f, z0, x0, 0.045f, z0,
+                                x1, 0.045f, z1, x1, 0.015f, z1, 225, 190, 255, alpha * 2 / 3);
+                    }
                 } else {
-                    drawRing(out, matrix, expansion, 0.025, phase * 0.25, 225, 190, 255, alpha, 1.5);
+                    drawRing(out, jumpMatrix, radius, 0.01, phase, 225, 190, 255, alpha, 2.0);
                 }
-                int rays = jumpStyle == 3 ? 12 : jumpStyle == 1 ? 4 : 8;
-                for (int ray = 0; ray < rays; ray++) {
-                    double angle = phase * (jumpStyle == 1 ? -0.8 : 1.0) + ray * Math.PI * 2.0 / rays;
-                    double radius = 0.35 + progress * 0.65;
-                    double length = jumpStyle == 3 ? 0.34 : jumpStyle == 1 ? 0.16 : 0.22;
-                    float x0 = (float)(Math.cos(angle) * radius);
-                    float z0 = (float)(Math.sin(angle) * radius);
-                    float x1 = (float)(Math.cos(angle) * (radius + length));
-                    float z1 = (float)(Math.sin(angle) * (radius + length));
-                    quad(out, matrix, x0, 0.04f, z0, x0, 0.075f, z0, x1, 0.075f, z1, x1, 0.04f, z1,
-                            225, 190, 255, alpha * 2 / 3);
-                }
+                matrices.pop();
             }
             if (landingEnabled && track.landTicks > 0) {
                 double progress = 1.0 - track.landTicks / 12.0;
@@ -340,14 +362,18 @@ public final class VisualEffectsRenderer {
     }
 
     public static void nextTrailStyle() { trailStyle = (trailStyle + 1) % 4; }
-    public static void nextJumpStyle() { jumpStyle = (jumpStyle + 1) % 4; }
-    public static String getJumpStyleName() { return switch (jumpStyle) { case 1 -> "ORBIT"; case 2 -> "SHOCKWAVE"; case 3 -> "STARBURST"; default -> "TRIPLE HALO"; }; }
+    public static void nextJumpStyle() { jumpStyle = (jumpStyle + 1) % 5; }
+    public static String getJumpStyleName() { return switch (jumpStyle) {
+        case 0 -> "PORTAL"; case 1 -> "SOUP"; case 2 -> "TRIPLE HALO";
+        case 3 -> "SHOCKWAVE"; default -> "STARBURST";
+    }; }
 
     private static final class Track {
         final Deque<Vec3d> positions = new ArrayDeque<>();
         float health;
         boolean wasGrounded;
         int jumpTicks, landTicks, damageTicks;
+        Vec3d jumpOrigin;
         Track(PlayerEntity player) { health=player.getHealth(); wasGrounded=player.isOnGround(); }
     }
     private static final class Particle {
