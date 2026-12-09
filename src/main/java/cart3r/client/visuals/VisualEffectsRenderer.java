@@ -250,10 +250,22 @@ public final class VisualEffectsRenderer {
                     int red = style == 2 ? 145 : style == 1 ? 207 : style == 3 ? (int)(125 + 80 * fade) : 180;
                     int green = style == 2 ? 92 : style == 1 ? 157 : style == 3 ? (int)(95 + 130 * (1.0 - fade)) : 115;
                     int blue = 255;
+                    // Broad low-alpha underglow plus a sharper colored core:
+                    // this gives the ribbon a glass/neon edge without changing its path.
+                    double glow = width * 2.8;
+                    quad(out,m,(float)(previous.x+(-delta.z/len)*glow),(float)previous.y,
+                            (float)(previous.z+(delta.x/len)*glow),
+                            (float)(previous.x-(-delta.z/len)*glow),(float)previous.y,
+                            (float)(previous.z-(delta.x/len)*glow),
+                            (float)(point.x-(-delta.z/len)*glow),(float)point.y,
+                            (float)(point.z-(delta.x/len)*glow),
+                            (float)(point.x+(-delta.z/len)*glow),(float)point.y,
+                            (float)(point.z+(delta.x/len)*glow),red,green,blue,Math.max(1, alpha / 4));
                     quad(out,m,(float)(previous.x+sx),(float)previous.y,(float)(previous.z+sz),
                             (float)(previous.x-sx),(float)previous.y,(float)(previous.z-sz),
                             (float)(point.x-sx),(float)point.y,(float)(point.z-sz),
-                            (float)(point.x+sx),(float)point.y,(float)(point.z+sz),red,green,blue,alpha);
+                            (float)(point.x+sx),(float)point.y,(float)(point.z+sz),
+                            Math.min(255, red + 22),Math.min(255, green + 22),blue,alpha);
                 }
             }
             previous = point;
