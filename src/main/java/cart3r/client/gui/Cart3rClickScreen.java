@@ -77,6 +77,12 @@ public final class Cart3rClickScreen extends Screen {
         Cart3rHUD.showPing = readBoolean(properties, "hud.ping", Cart3rHUD.showPing);
         Cart3rHUD.showCPS = readBoolean(properties, "hud.cps", Cart3rHUD.showCPS);
         Cart3rHUD.showArmor = readBoolean(properties, "hud.armor", Cart3rHUD.showArmor);
+        Cart3rHUD.mainX = readInt(properties, "hud.mainX", Cart3rHUD.mainX);
+        Cart3rHUD.mainY = readInt(properties, "hud.mainY", Cart3rHUD.mainY);
+        Cart3rHUD.keysX = readInt(properties, "hud.keysX", Cart3rHUD.keysX);
+        Cart3rHUD.keysY = readInt(properties, "hud.keysY", Cart3rHUD.keysY);
+        Cart3rHUD.armorX = readInt(properties, "hud.armorX", Cart3rHUD.armorX);
+        Cart3rHUD.armorY = readInt(properties, "hud.armorY", Cart3rHUD.armorY);
         ChinaHatRenderer.enabled = readBoolean(properties, "visual.chinaHat", ChinaHatRenderer.enabled);
         ChinaHatRenderer.style = Math.max(0, Math.min(2, readInt(properties, "visual.chinaHatStyle", ChinaHatRenderer.style)));
         VisualEffectsRenderer.trailStyle = Math.max(0, Math.min(2, readInt(properties, "visual.trailStyle", VisualEffectsRenderer.trailStyle)));
@@ -140,6 +146,12 @@ public final class Cart3rClickScreen extends Screen {
         properties.setProperty("hud.ping", Boolean.toString(Cart3rHUD.showPing));
         properties.setProperty("hud.cps", Boolean.toString(Cart3rHUD.showCPS));
         properties.setProperty("hud.armor", Boolean.toString(Cart3rHUD.showArmor));
+        properties.setProperty("hud.mainX", Integer.toString(Cart3rHUD.mainX));
+        properties.setProperty("hud.mainY", Integer.toString(Cart3rHUD.mainY));
+        properties.setProperty("hud.keysX", Integer.toString(Cart3rHUD.keysX));
+        properties.setProperty("hud.keysY", Integer.toString(Cart3rHUD.keysY));
+        properties.setProperty("hud.armorX", Integer.toString(Cart3rHUD.armorX));
+        properties.setProperty("hud.armorY", Integer.toString(Cart3rHUD.armorY));
         properties.setProperty("visual.chinaHat", Boolean.toString(ChinaHatRenderer.enabled));
         properties.setProperty("visual.chinaHatStyle", Integer.toString(ChinaHatRenderer.style));
         properties.setProperty("visual.trailStyle", Integer.toString(VisualEffectsRenderer.trailStyle));
@@ -229,6 +241,8 @@ public final class Cart3rClickScreen extends Screen {
         context.fill(left + panelW - 1, top + 5, left + panelW, top + panelH - 5, EDGE);
 
         context.drawTextWithShadow(textRenderer, Text.literal("CART3R CLIENT"), left + 18, top + 17, 0xFFD4B2FF);
+        drawGlassCard(context, left + 252, top + 39, 120, 17, 0x4A7D58A8);
+        context.drawCenteredTextWithShadow(textRenderer, Text.literal(tr("HUD LAYOUT  ↗", "UKŁAD HUD  ↗")), left + 312, top + 44, 0xFFE7D7FF);
         context.drawTextWithShadow(textRenderer, Text.literal("COSMIC GLASS  •  1.21.4"), left + 18, top + 32, MUTED);
         context.drawTextWithShadow(textRenderer, Text.literal(polishLanguage ? "JĘZYK: PL" : "LANG: EN"),
                 left + panelW - 88, top + 17, 0xFFD4B2FF);
@@ -409,13 +423,18 @@ public final class Cart3rClickScreen extends Screen {
         double scaledMouseX = menuMouse[0];
         double scaledMouseY = menuMouse[1];
         int left = 10;
-        int top = (height - 972) / 2;
+        int top = 10;
 
         if (!MinecraftClient.getInstance().getWindow().isFullscreen()
                 && scaledMouseY >= top + 912 && scaledMouseY <= top + 940
                 && scaledMouseX >= left + 18 && scaledMouseX <= left + 372) {
             draggingAspectSlider = true;
             updateAspectFromMouse(scaledMouseX);
+            return true;
+        }
+
+        if (scaledMouseY >= top + 39 && scaledMouseY <= top + 57 && scaledMouseX >= left + 252 && scaledMouseX <= left + 372) {
+            MinecraftClient.getInstance().setScreen(new HudEditorScreen());
             return true;
         }
 
