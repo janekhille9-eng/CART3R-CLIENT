@@ -54,7 +54,7 @@ The GitHub Actions workflow builds the mod with Java 21 and Gradle 8.11.1 on pus
 Client-side hit feedback with selectable POP, PLING, CHIME, SLIME, and CLICK sounds. Configure the effect and sound style in the CART3R Click GUI. This is cosmetic only and does not change combat mechanics.
 
 
-## CART3R Visual Effects 1.6.0
+## CART3R Visual Effects 1.7.0
 
 - Player Trails: fading purple movement ribbons.
 - Speed Effect: animated speed ring and motion streaks.
@@ -72,4 +72,5 @@ All effects are rendered client-side and do not alter movement, combat, hitboxes
 - Ender Pearl Trail: a fading purple ribbon that follows nearby ender pearls.
 - Block Highlight: a purple outline around the block currently targeted by the crosshair.
 - Custom Crosshair: replace the vanilla reticle with purple PLUS, DOT or CORNERS styles.
+- Player List: replace the vanilla Tab list with a compact CART3R panel showing online players and ping.
 - Both modules are client-side cosmetics, independently toggleable in the Click GUI, and persist in the client properties file.
