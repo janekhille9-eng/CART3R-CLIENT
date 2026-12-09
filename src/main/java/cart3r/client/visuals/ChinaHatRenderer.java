@@ -23,6 +23,10 @@ public final class ChinaHatRenderer {
     public static int style = 0;
     public static boolean wingsEnabled = true;
     public static int wingStyle = 0;
+    /** 0 = animated wings, 1 = branded CART3R cape. */
+    public static int cosmeticMode = 0;
+    /** 0 = nebula, 1 = royal, 2 = cyber, 3 = sunset. */
+    public static int capeStyle = 0;
 
     private static final int SEGMENTS = 48;
     private static final double BRIM_RADIUS = 0.62;
@@ -62,9 +66,14 @@ public final class ChinaHatRenderer {
             if (enabled) drawHat(vertices, matrices);
             if (wingsEnabled) {
                 matrices.push();
-                matrices.translate(0.0, -player.getHeight() + 0.62, -0.18);
+                matrices.translate(0.0, -player.getHeight() + 0.70, -0.20);
                 matrices.multiply(RotationAxis.POSITIVE_Y.rotationDegrees(-player.getBodyYaw()));
-                drawWings(vertices, matrices, animationPhase + player.getId() * 0.41);
+                if (cosmeticMode == 1) {
+                    drawCape(vertices, matrices, animationPhase + player.getId() * 0.41,
+                            player.getVelocity().horizontalLength());
+                } else {
+                    drawWings(vertices, matrices, animationPhase + player.getId() * 0.41);
+                }
                 matrices.pop();
             }
 
@@ -128,18 +137,67 @@ public final class ChinaHatRenderer {
 
     public static void nextStyle() { style = (style + 1) % 6; }
     public static void nextWingStyle() { wingStyle = (wingStyle + 1) % 3; }
+    public static void nextCosmeticMode() { cosmeticMode = (cosmeticMode + 1) % 2; }
+    public static void nextCapeStyle() { capeStyle = (capeStyle + 1) % 4; }
+    public static String getCosmeticName() { return cosmeticMode == 1 ? getCapeStyleName() + " CAPE" : getWingStyleName() + " WINGS"; }
+    public static String getCapeStyleName() {
+        return switch (capeStyle) { case 1 -> "ROYAL"; case 2 -> "CYBER"; case 3 -> "SOLAR"; default -> "NEBULA"; };
+    }
     public static String getWingStyleName() { return switch (wingStyle) { case 1 -> "ETHEREAL"; case 2 -> "CYBER"; default -> "ANGEL"; }; }
+
+    /** Segmented cloth with a velocity-driven wave and a small CART3R emblem. */
+    private static void drawCape(VertexConsumer out, MatrixStack matrices, double phase, double speed) {
+        Matrix4f matrix = matrices.peek().getPositionMatrix();
+        int[][] palette = {{113,73,190},{55,91,190},{38,205,220},{235,105,72}};
+        int[] color = palette[Math.floorMod(capeStyle, palette.length)];
+        double sway = Math.sin(phase * 0.72) * 0.055 + Math.min(0.16, speed * 0.65);
+        int columns = 8, rows = 9;
+        for (int row = 0; row < rows; row++) {
+            double v0 = row / (double) rows, v1 = (row + 1) / (double) rows;
+            for (int col = 0; col < columns; col++) {
+                double u0 = col / (double) columns, u1 = (col + 1) / (double) columns;
+                double x0 = (u0 - 0.5) * 0.72, x1 = (u1 - 0.5) * 0.72;
+                double y0 = -v0 * 0.92, y1 = -v1 * 0.92;
+                double z00 = 0.02 + v0 * 0.12 + Math.sin(phase + u0 * 5.0 + v0 * 3.2) * sway * v0;
+                double z10 = 0.02 + v0 * 0.12 + Math.sin(phase + u1 * 5.0 + v0 * 3.2) * sway * v0;
+                double z01 = 0.02 + v1 * 0.12 + Math.sin(phase + u0 * 5.0 + v1 * 3.2) * sway * v1;
+                double z11 = 0.02 + v1 * 0.12 + Math.sin(phase + u1 * 5.0 + v1 * 3.2) * sway * v1;
+                int shade = 235 - row * 9 + ((col + row) % 3) * 5;
+                vertex(out,matrix,x0,y0,z00,color[0]*shade/235,color[1]*shade/235,color[2]*shade/235,235);
+                vertex(out,matrix,x1,y0,z10,color[0]*shade/235,color[1]*shade/235,color[2]*shade/235,235);
+                vertex(out,matrix,x1,y1,z11,color[0]*shade/235,color[1]*shade/235,color[2]*shade/235,235);
+                vertex(out,matrix,x0,y1,z01,color[0]*shade/235,color[1]*shade/235,color[2]*shade/235,235);
+            }
+        }
+        for (int side : new int[]{-1, 1}) {
+            double x = side * 0.355;
+            vertex(out,matrix,x,0.0,0.04,205,178,255,255);
+            vertex(out,matrix,x,-0.92,0.16,205,178,255,170);
+            vertex(out,matrix,x - side * 0.012,-0.92,0.16,205,178,255,170);
+            vertex(out,matrix,x - side * 0.012,0.0,0.04,205,178,255,255);
+        }
+        // Three luminous bars and a central slash form the CART3R insignia.
+        for (int bar = 0; bar < 3; bar++) {
+            double y = -0.16 - bar * 0.055;
+            double half = 0.105 - bar * 0.012;
+            quad(out,matrix,(float)-half,(float)y,0.075f,(float)half,(float)y,0.075f,
+                    (float)half,(float)(y-0.018),0.075f,(float)-half,(float)(y-0.018),0.075f,
+                    245,230,255,245);
+        }
+        quad(out,matrix,-0.012f,-0.13f,0.078f,0.012f,-0.13f,0.078f,
+                0.012f,-0.31f,0.105f,-0.012f,-0.31f,0.105f,255,255,255,235);
+    }
 
     private static void drawWings(VertexConsumer out, MatrixStack matrices, double phase) {
         Matrix4f matrix = matrices.peek().getPositionMatrix();
-        double flap = Math.sin(phase * 1.35) * 0.10;
+        double flap = Math.sin(phase * 1.75) * 0.16;
         for (int side : new int[]{-1, 1}) {
             for (int feather = 0; feather < 7; feather++) {
                 double t = feather / 6.0;
                 double rootX = side * (0.10 + t * 0.06);
                 double tipX = side * (0.34 + t * 0.48);
                 double rootY = 0.19 - t * 0.035;
-                double tipY = 0.48 + Math.sin(t * Math.PI) * 0.18 + flap * (1.0 - t);
+                double tipY = 0.52 + Math.sin(t * Math.PI) * 0.22 + flap * (1.0 - t);
                 double rootZ = -0.015 - t * 0.018;
                 double tipZ = -0.10 - t * 0.035;
                 int r = wingStyle == 2 ? 100 : wingStyle == 1 ? 165 : 221;
