@@ -285,7 +285,7 @@ public final class CinematicMenuScreen extends Screen {
 
     private String moduleDescription(String id) {
         return switch (id) {
-            case "targetAura" -> "Smooth orbit around your current target";
+            case "targetAura" -> "Orbit aura or floating Crystalis shards around target";
             case "sword" -> "Custom first-person sword swing curves";
             case "hat" -> "Hide local hat in first-person view";
             case "sky" -> "Replace the Overworld sky with CART3R 3D celestial scene";
@@ -305,6 +305,7 @@ public final class CinematicMenuScreen extends Screen {
     private String moduleStyle(String id) {
         return switch (id) {
             case "trailStyle" -> VisualEffectsRenderer.getTrailStyleName();
+            case "targetAura" -> CombatVisuals.getTargetStyleName();
             case "jumpStyle" -> VisualEffectsRenderer.getJumpStyleName();
             case "wingStyle" -> ChinaHatRenderer.getWingStyleName();
             case "hatStyle" -> ChinaHatRenderer.getStyleName();
@@ -350,6 +351,7 @@ public final class CinematicMenuScreen extends Screen {
         if (button == 1) {
             switch (id) {
                 case "trailStyle" -> VisualEffectsRenderer.nextTrailStyle();
+                case "targetAura" -> CombatVisuals.nextTargetStyle();
                 case "jumpStyle" -> VisualEffectsRenderer.nextJumpStyle();
                 case "wingStyle" -> ChinaHatRenderer.nextWingStyle();
                 case "hatStyle" -> ChinaHatRenderer.nextStyle();
