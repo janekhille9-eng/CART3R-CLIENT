@@ -7,6 +7,7 @@ import net.fabricmc.fabric.api.client.rendering.v1.WorldRenderEvents;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.gui.DrawContext;
 import net.minecraft.client.render.RenderLayer;
+import net.minecraft.client.render.WorldRenderer;
 import net.minecraft.client.render.VertexConsumer;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.projectile.thrown.EnderPearlEntity;
@@ -15,6 +16,8 @@ import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.text.Text;
 import net.minecraft.util.Identifier;
 import net.minecraft.util.hit.EntityHitResult;
+import net.minecraft.util.hit.BlockHitResult;
+import net.minecraft.util.math.Box;
 import net.minecraft.util.math.Vec3d;
 import org.joml.Matrix4f;
 
@@ -22,6 +25,7 @@ import org.joml.Matrix4f;
 public final class CombatVisuals {
     public static boolean targetRenderEnabled = true;
     public static boolean pearlTrailEnabled = true;
+    public static boolean blockHighlightEnabled = true;
     private static final Identifier HUD_LAYER = Identifier.of("cart3r", "combat_visuals");
     private static final int PURPLE = 0xFFB98AE8;
     private static final int PANEL = 0xE90A0712;
@@ -32,6 +36,7 @@ public final class CombatVisuals {
         HudLayerRegistrationCallback.EVENT.register(drawer ->
                 drawer.attachLayerBefore(IdentifiedLayer.CHAT, HUD_LAYER, CombatVisuals::renderHud));
         WorldRenderEvents.AFTER_ENTITIES.register(CombatVisuals::renderPearls);
+        WorldRenderEvents.BEFORE_DEBUG_RENDER.register(CombatVisuals::renderBlockHighlight);
     }
 
     private static void renderHud(DrawContext context, net.minecraft.client.render.RenderTickCounter tickCounter) {
@@ -63,6 +68,23 @@ public final class CombatVisuals {
         context.drawTextWithShadow(client.textRenderer,
                 Text.literal(String.format(java.util.Locale.ROOT, "%.1fm", Math.sqrt(entity.squaredDistanceTo(client.player)))),
                 x + width - 45, y + 34, 0xFFB9AFC5);
+    }
+
+    private static void renderBlockHighlight(WorldRenderContext context) {
+        MinecraftClient client = MinecraftClient.getInstance();
+        if (!blockHighlightEnabled || client.world == null || client.player == null
+                || client.options.hudHidden || !(client.crosshairTarget instanceof BlockHitResult hit)
+                || context.matrixStack() == null || context.consumers() == null || context.camera() == null) return;
+
+        var pos = hit.getBlockPos();
+        var state = client.world.getBlockState(pos);
+        var shape = state.getOutlineShape(client.world, pos);
+        if (shape.isEmpty()) return;
+
+        Vec3d camera = context.camera().getPos();
+        Box box = shape.getBoundingBox().offset(pos).offset(-camera.x, -camera.y, -camera.z);
+        VertexConsumer lines = context.consumers().getBuffer(RenderLayer.getLines());
+        WorldRenderer.drawBox(context.matrixStack(), lines, box, 0.72f, 0.43f, 1.0f, 0.92f);
     }
 
     private static void renderPearls(WorldRenderContext context) {
