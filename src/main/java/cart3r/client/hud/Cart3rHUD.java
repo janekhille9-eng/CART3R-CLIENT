@@ -19,6 +19,9 @@ public final class Cart3rHUD {
     public static boolean showPing = true;
     public static boolean showCPS = true;
     public static boolean showArmor = true;
+    public static int mainX = 10, mainY = 10;
+    public static int keysX = 190, keysY = 10;
+    public static int armorX = -1, armorY = -1;
 
     private static final int TEXT = 0xFFF4F0FF;
     private static final int MUTED = 0xFFB7A9C9;
@@ -70,8 +73,8 @@ public final class Cart3rHUD {
         int desiredWidth = 166;
         for (String line : lines) desiredWidth = Math.max(desiredWidth, client.textRenderer.getWidth(line) + 18);
         int width = Math.min(desiredWidth, availableWidth);
-        int x = Math.max(0, Math.min(10, (screenWidth - width) / 2));
-        int y = 10;
+        int x = Math.max(0, Math.min(mainX, screenWidth - width));
+        int y = Math.max(0, Math.min(mainY, client.getWindow().getScaledHeight() - height));
         int height = 48 + lines.size() * 14;
 
         drawPanel(context, x, y, width, height);
@@ -88,27 +91,31 @@ public final class Cart3rHUD {
             lineY += 14;
         }
 
-        if (showKeystrokes && x + width + 8 + 60 <= screenWidth - 4) {
-            int kx = x + width + 8;
-            drawKey(context, client, kx + 18, y, 24, 16, "W", client.options.forwardKey.isPressed());
-            drawKey(context, client, kx, y + 18, 24, 16, "A", client.options.leftKey.isPressed());
-            drawKey(context, client, kx + 18, y + 18, 24, 16, "S", client.options.backKey.isPressed());
-            drawKey(context, client, kx + 36, y + 18, 24, 16, "D", client.options.rightKey.isPressed());
-            drawKey(context, client, kx, y + 36, 34, 14, "SHIFT", client.options.sneakKey.isPressed());
-            drawKey(context, client, kx + 36, y + 36, 24, 14, "JUMP", client.options.jumpKey.isPressed());
+        if (showKeystrokes) {
+            int kx = Math.max(0, Math.min(keysX, screenWidth - 64));
+            int ky = Math.max(0, Math.min(keysY, client.getWindow().getScaledHeight() - 54));
+            drawKey(context, client, kx + 18, ky, 24, 16, "W", client.options.forwardKey.isPressed());
+            drawKey(context, client, kx, ky + 18, 24, 16, "A", client.options.leftKey.isPressed());
+            drawKey(context, client, kx + 18, ky + 18, 24, 16, "S", client.options.backKey.isPressed());
+            drawKey(context, client, kx + 36, ky + 18, 24, 16, "D", client.options.rightKey.isPressed());
+            drawKey(context, client, kx, ky + 36, 34, 14, "SHIFT", client.options.sneakKey.isPressed());
+            drawKey(context, client, kx + 36, ky + 36, 24, 14, "JUMP", client.options.jumpKey.isPressed());
         }
 
         if (showArmor) drawArmor(context, client);
     }
 
     private static void drawPanel(DrawContext context, int x, int y, int width, int height) {
-        context.fill(x + 3, y, x + width - 3, y + height, DEEP);
+        context.fill(x + 3, y, x + width - 3, y + height, 0xB90D0A16);
+        context.fill(x + 5, y + 2, x + width - 5, y + 5, 0x247F6AB0);
+        context.fill(x + 5, y + 5, x + width - 5, y + 6, 0x16FFFFFF);
         context.fill(x + 1, y + 2, x + 3, y + height - 2, DEEP);
         context.fill(x + width - 3, y + 2, x + width - 1, y + height - 2, DEEP);
         context.fill(x + 3, y, x + width - 3, y + 1, PURPLE);
         context.fill(x + 3, y + height - 1, x + width - 3, y + height, EDGE);
         context.fill(x, y + 4, x + 1, y + height - 4, EDGE);
         context.fill(x + width - 1, y + 4, x + width, y + height - 4, EDGE);
+        context.fill(x + 5, y + height - 3, x + width - 5, y + height - 2, 0x22FFFFFF);
     }
 
     /** Draws equipped armor with animated accents and exact remaining durability percentages. */
@@ -121,8 +128,8 @@ public final class Cart3rHUD {
         int screenWidth = client.getWindow().getScaledWidth();
         int screenHeight = client.getWindow().getScaledHeight();
         if (screenWidth < panelWidth + 8 || screenHeight < panelHeight + 8) return;
-        int panelX = Math.max(4, (screenWidth - panelWidth) / 2);
-        int panelY = Math.max(4, screenHeight - panelHeight - 34);
+        int panelX = armorX < 0 ? Math.max(4, (screenWidth - panelWidth) / 2) : Math.max(0, Math.min(armorX, screenWidth - panelWidth));
+        int panelY = armorY < 0 ? Math.max(4, screenHeight - panelHeight - 34) : Math.max(0, Math.min(armorY, screenHeight - panelHeight));
 
         long now = System.currentTimeMillis();
         double pulse = (Math.sin(now / 420.0) + 1.0) * 0.5;
@@ -181,8 +188,10 @@ public final class Cart3rHUD {
 
     private static void drawKey(DrawContext context, MinecraftClient client, int x, int y,
                                 int width, int height, String label, boolean pressed) {
-        context.fill(x, y, x + width, y + height, pressed ? 0xE94C286B : 0xD90B0912);
+        context.fill(x, y, x + width, y + height, pressed ? 0xC95A347B : 0xA90B0912);
+        context.fill(x + 1, y + 1, x + width - 1, y + 3, pressed ? 0x55F0D8FF : 0x25FFFFFF);
         context.fill(x, y, x + width, y + 1, pressed ? 0xFFD8B5FF : EDGE);
+        context.fill(x, y + height - 1, x + width, y + height, 0x557E62A7);
         context.drawCenteredTextWithShadow(client.textRenderer, Text.literal(label),
                 x + width / 2, y + (height - 8) / 2, TEXT);
     }
