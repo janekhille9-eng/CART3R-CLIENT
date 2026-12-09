@@ -269,7 +269,7 @@ public final class Cart3rClickScreen extends Screen {
         // Layered glass cards visually separate the module groups without changing click coordinates.
         drawGlassCard(context, left + 12, top + 60, panelW - 24, 190, 0x321C1428);
         drawGlassCard(context, left + 12, top + 252, panelW - 24, 378, 0x28160F20);
-        drawGlassCard(context, left + 12, top + 632, panelW - 24, 258, 0x321C1428);
+        drawGlassCard(context, left + 12, top + 632, panelW - 24, 294, 0x321C1428);
 
         context.drawTextWithShadow(textRenderer, Text.literal(tr("HUD MODULES", "MODUŁY HUD")), left + 18, top + 66, PURPLE);
         drawOption(context, left + 18, top + 88, tr("Main HUD", "Główny HUD"), Cart3rHUD.enabled);
@@ -323,7 +323,7 @@ public final class Cart3rClickScreen extends Screen {
         context.fill(trackLeft, trackY, knobX, trackY + 4, sliderColor);
         context.fill(knobX - 4, trackY - 4, knobX + 5, trackY + 8, fullscreen ? 0xFF81758B : 0xFFD8B8FF);
         context.drawTextWithShadow(textRenderer, Text.literal("21:9"), trackLeft, top + 956, MUTED);
-        context.drawTextWithShadow(textRenderer, Text.literal("4:3"), trackRight - 20, top + 926, MUTED);
+        context.drawTextWithShadow(textRenderer, Text.literal("4:3"), trackRight - 20, top + 956, MUTED);
 
         String aspectHint = fullscreen ? tr("EXIT FULLSCREEN TO CHANGE RATIO", "WYŁĄCZ PEŁNY EKRAN, ABY ZMIENIĆ") : tr("WINDOWED MODE  •  DRAG TO ADJUST", "TRYB OKIENKOWY  •  PRZECIĄGNIJ");
         context.drawTextWithShadow(textRenderer, Text.literal(aspectHint), left + 18, top + 978, MUTED);
