@@ -2,6 +2,7 @@ package cart3r.client.gui;
 
 import cart3r.client.hud.Cart3rHUD;
 import cart3r.client.visuals.ChinaHatRenderer;
+import cart3r.client.visuals.HitSoundEffects;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.gui.DrawContext;
 import net.minecraft.client.gui.screen.Screen;
@@ -68,6 +69,9 @@ public final class Cart3rClickScreen extends Screen {
         Cart3rHUD.showCPS = readBoolean(properties, "hud.cps", Cart3rHUD.showCPS);
         Cart3rHUD.showArmor = readBoolean(properties, "hud.armor", Cart3rHUD.showArmor);
         ChinaHatRenderer.enabled = readBoolean(properties, "visual.chinaHat", ChinaHatRenderer.enabled);
+        HitSoundEffects.enabled = readBoolean(properties, "sound.hit.enabled", HitSoundEffects.enabled);
+        HitSoundEffects.soundStyle = Math.max(0, Math.min(HitSoundEffects.STYLES.length - 1,
+                readInt(properties, "sound.hit.style", HitSoundEffects.soundStyle)));
     }
 
     private static float readAspectRatio(String value, float fallback) {
@@ -82,7 +86,7 @@ public final class Cart3rClickScreen extends Screen {
         }
     }
 
-    private static boolean readBoolean(Properties properties, String key, boolean fallback) {
+    private static int readInt(Properties properties, String key, int fallback) {\n        try { return Integer.parseInt(properties.getProperty(key, Integer.toString(fallback)).trim()); }\n        catch (NumberFormatException ignored) { return fallback; }\n    }\n\n    private static boolean readBoolean(Properties properties, String key, boolean fallback) {
         String value = properties.getProperty(key);
         if (value == null) return fallback;
         if ("true".equalsIgnoreCase(value.trim())) return true;
@@ -101,6 +105,8 @@ public final class Cart3rClickScreen extends Screen {
         properties.setProperty("hud.cps", Boolean.toString(Cart3rHUD.showCPS));
         properties.setProperty("hud.armor", Boolean.toString(Cart3rHUD.showArmor));
         properties.setProperty("visual.chinaHat", Boolean.toString(ChinaHatRenderer.enabled));
+        properties.setProperty("sound.hit.enabled", Boolean.toString(HitSoundEffects.enabled));
+        properties.setProperty("sound.hit.style", Integer.toString(HitSoundEffects.soundStyle));
         Path path = configPath();
         Path temporaryPath = path.resolveSibling(path.getFileName() + ".tmp");
         try {
@@ -141,7 +147,7 @@ public final class Cart3rClickScreen extends Screen {
             context.fill(sx, sy, sx + size, sy + size, (alpha << 24) | rgb);
         }
 
-        float uiScale = Math.min(1.0f, Math.min(width / 410.0f, height / 420.0f));
+        float uiScale = Math.min(1.0f, Math.min(width / 410.0f, height / 464.0f));
         float offsetX = width * 0.5f * (1.0f - uiScale);
         float offsetY = height * 0.5f * (1.0f - uiScale);
         context.getMatrices().push();
@@ -149,7 +155,7 @@ public final class Cart3rClickScreen extends Screen {
         context.getMatrices().scale(uiScale, uiScale, 1.0f);
 
         int panelW = 390;
-        int panelH = 400;
+        int panelH = 444;
         int left = (width - panelW) / 2;
         int top = (height - panelH) / 2;
 
@@ -178,24 +184,24 @@ public final class Cart3rClickScreen extends Screen {
         context.drawTextWithShadow(textRenderer, Text.literal(tr("VISUALS", "WIZUALNE")), left + 18, top + 256, PURPLE);
         drawOption(context, left + 18, top + 276, tr("China Hat", "Chiński kapelusz"), ChinaHatRenderer.enabled);
 
-        context.drawTextWithShadow(textRenderer, Text.literal(tr("ASPECT RATIO", "PROPORCJE EKRANU")), left + 18, top + 312, PURPLE);
+        drawOption(context, left + 18, top + 304, tr("Hit Sound", "Dźwięk trafienia"), HitSoundEffects.enabled);\n        context.drawTextWithShadow(textRenderer, Text.literal(tr("SOUND STYLE", "RODZAJ DŹWIĘKU")), left + 18, top + 332, PURPLE);\n        context.drawTextWithShadow(textRenderer, Text.literal(HitSoundEffects.getStyleName()), left + 285, top + 332, TEXT);\n\n        context.drawTextWithShadow(textRenderer, Text.literal(tr("ASPECT RATIO", "PROPORCJE EKRANU")), left + 18, top + 360, PURPLE);
         context.drawTextWithShadow(textRenderer, Text.literal(String.format(java.util.Locale.ROOT, "%.2f:1", aspectRatio)),
-                left + panelW - 72, top + 312, TEXT);
+                left + panelW - 72, top + 360, TEXT);
         int trackLeft = left + 22;
         int trackRight = left + panelW - 22;
-        int trackY = top + 334;
+        int trackY = top + 382;
         boolean fullscreen = MinecraftClient.getInstance().getWindow().isFullscreen();
         int knobX = trackLeft + Math.round((MAX_ASPECT - aspectRatio) / (MAX_ASPECT - MIN_ASPECT) * (trackRight - trackLeft));
         int sliderColor = fullscreen ? 0xFF51475A : PURPLE;
         context.fill(trackLeft, trackY, trackRight, trackY + 4, 0xFF302638);
         context.fill(trackLeft, trackY, knobX, trackY + 4, sliderColor);
         context.fill(knobX - 4, trackY - 4, knobX + 5, trackY + 8, fullscreen ? 0xFF81758B : 0xFFD8B8FF);
-        context.drawTextWithShadow(textRenderer, Text.literal("21:9"), trackLeft, top + 344, MUTED);
+        context.drawTextWithShadow(textRenderer, Text.literal("21:9"), trackLeft, top + 392, MUTED);
         context.drawTextWithShadow(textRenderer, Text.literal("4:3"), trackRight - 20, top + 344, MUTED);
 
         String aspectHint = fullscreen ? tr("EXIT FULLSCREEN TO CHANGE RATIO", "WYŁĄCZ PEŁNY EKRAN, ABY ZMIENIĆ") : tr("WINDOWED MODE  •  DRAG TO ADJUST", "TRYB OKIENKOWY  •  PRZECIĄGNIJ");
-        context.drawTextWithShadow(textRenderer, Text.literal(aspectHint), left + 18, top + 370, MUTED);
-        context.drawTextWithShadow(textRenderer, Text.literal(tr("BUILD 1.2.1", "WERSJA 1.2.1")), left + panelW - 100, top + 370, 0xFF806B94);
+        context.drawTextWithShadow(textRenderer, Text.literal(aspectHint), left + 18, top + 416, MUTED);
+        context.drawTextWithShadow(textRenderer, Text.literal(tr("BUILD 1.2.1", "WERSJA 1.2.1")), left + panelW - 100, top + 416, 0xFF806B94);
         context.getMatrices().pop();
         super.render(context, mouseX, mouseY, delta);
     }
@@ -269,10 +275,10 @@ public final class Cart3rClickScreen extends Screen {
         double scaledMouseX = menuMouse[0];
         double scaledMouseY = menuMouse[1];
         int left = (width - 390) / 2;
-        int top = (height - 400) / 2;
+        int top = (height - 444) / 2;
 
         if (!MinecraftClient.getInstance().getWindow().isFullscreen()
-                && scaledMouseY >= top + 324 && scaledMouseY <= top + 352
+                && scaledMouseY >= top + 372 && scaledMouseY <= top + 400
                 && scaledMouseX >= left + 18 && scaledMouseX <= left + 372) {
             draggingAspectSlider = true;
             updateAspectFromMouse(scaledMouseX);
