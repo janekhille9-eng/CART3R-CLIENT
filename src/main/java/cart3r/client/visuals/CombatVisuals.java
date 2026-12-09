@@ -58,6 +58,11 @@ public final class CombatVisuals {
     private static int automationCooldown = 0;
     private static int hostileMobAttackCooldown = 0;
     private static LivingEntity watchedTarget;
+    private static LivingEntity lockedTarget;
+    public static boolean lowGlideDashEnabled = false;
+    private static boolean jumpWasDown = false;
+    private static long lastJumpTap = 0L;
+    private static int dashTicks = 0;
     private static int watchedTargetTicks;
     private static boolean watchedTargetEffectPlayed;
     /** 0 orbit aura, 1 Crystalis crystal cage. */
@@ -82,6 +87,7 @@ public final class CombatVisuals {
         ClientTickEvents.END_CLIENT_TICK.register(CombatVisuals::tickKillEffect);
         ClientTickEvents.END_CLIENT_TICK.register(CombatVisuals::tickHostileMobAura);
         ClientTickEvents.END_CLIENT_TICK.register(CombatVisuals::tickAimAssist);
+        ClientTickEvents.END_CLIENT_TICK.register(CombatVisuals::tickLowGlideDash);
         ClientTickEvents.END_CLIENT_TICK.register(CombatVisuals::tickTriggerBot);
         ClientTickEvents.END_CLIENT_TICK.register(CombatVisuals::tickAutoTotem);
         ClientTickEvents.END_CLIENT_TICK.register(CombatVisuals::tickAutoCrystal);
@@ -149,21 +155,88 @@ public final class CombatVisuals {
     }
 
 
+    /** Sticky hitbox lock: keeps the selected living entity tracked even when the crosshair briefly slips off it. */
     private static void tickAimAssist(MinecraftClient client) {
-        if (!aimAssistEnabled || client.player == null || client.world == null
-                || client.currentScreen != null || !(client.crosshairTarget instanceof EntityHitResult hit)
-                || !(hit.getEntity() instanceof LivingEntity target) || target == client.player
-                || !target.isAlive() || target.isInvisible()) return;
-        Vec3d delta = target.getEyePos().subtract(client.player.getEyePos());
+        if (!aimAssistEnabled || client.player == null || client.world == null || client.currentScreen != null
+                || client.player.isSpectator()) {
+            lockedTarget = null;
+            return;
+        }
+        Vec3d eye = client.player.getEyePos();
+        Vec3d look = client.player.getRotationVec(1.0F).normalize();
+        if (lockedTarget != null && (!lockedTarget.isAlive() || lockedTarget.isInvisible()
+                || lockedTarget == client.player || lockedTarget.squaredDistanceTo(client.player) > 14.0 * 14.0)) {
+            lockedTarget = null;
+        }
+        if (lockedTarget == null) {
+            lockedTarget = client.world.getEntitiesByClass(LivingEntity.class,
+                    client.player.getBoundingBox().expand(14.0),
+                    entity -> entity != client.player && entity.isAlive() && !entity.isInvisible()
+                            && !entity.isSpectator() && client.player.canSee(entity))
+                    .stream()
+                    .filter(entity -> {
+                        Vec3d point = entity.getBoundingBox().getCenter();
+                        Vec3d direction = point.subtract(eye).normalize();
+                        return look.dotProduct(direction) >= Math.cos(Math.toRadians(52.0));
+                    })
+                    .min(java.util.Comparator.comparingDouble(entity -> {
+                        Vec3d direction = entity.getBoundingBox().getCenter().subtract(eye).normalize();
+                        return 1.0 - look.dotProduct(direction) + entity.squaredDistanceTo(client.player) * 0.0007;
+                    }))
+                    .orElse(null);
+        }
+        if (lockedTarget == null) return;
+
+        Vec3d hitPoint = new Vec3d(
+                (lockedTarget.getBoundingBox().minX + lockedTarget.getBoundingBox().maxX) * 0.5,
+                lockedTarget.getBoundingBox().minY + lockedTarget.getHeight() * 0.56,
+                (lockedTarget.getBoundingBox().minZ + lockedTarget.getBoundingBox().maxZ) * 0.5);
+        Vec3d delta = hitPoint.subtract(eye);
         double horizontal = Math.sqrt(delta.x * delta.x + delta.z * delta.z);
         float wantedYaw = (float)(Math.toDegrees(Math.atan2(delta.z, delta.x)) - 90.0);
         float wantedPitch = (float)-Math.toDegrees(Math.atan2(delta.y, horizontal));
-        float strength = Math.max(0.05f, Math.min(1.0f, aimAssistStrength / 100.0f));
+        float strength = Math.max(0.10f, Math.min(1.0f, aimAssistStrength / 100.0f));
         float yawDelta = wantedYaw - client.player.getYaw();
         yawDelta = ((yawDelta + 180.0f) % 360.0f + 360.0f) % 360.0f - 180.0f;
-        client.player.setYaw(client.player.getYaw() + Math.max(-7.0f, Math.min(7.0f, yawDelta * strength * 0.22f)));
-        client.player.setPitch(Math.max(-90.0f, Math.min(90.0f, client.player.getPitch()
-                + Math.max(-5.0f, Math.min(5.0f, (wantedPitch - client.player.getPitch()) * strength * 0.22f)))));
+        float turnRate = 3.0f + strength * 25.0f;
+        client.player.setYaw(client.player.getYaw() + Math.max(-turnRate, Math.min(turnRate, yawDelta)));
+        float pitchDelta = wantedPitch - client.player.getPitch();
+        client.player.setPitch(Math.max(-90.0f, Math.min(90.0f,
+                client.player.getPitch() + Math.max(-turnRate * 0.72f, Math.min(turnRate * 0.72f, pitchDelta)))));
+    }
+
+    /** Two quick SPACE presses trigger a short, ground-hugging horizontal burst. */
+    private static void tickLowGlideDash(MinecraftClient client) {
+        if (client.player == null || client.world == null || client.currentScreen != null) {
+            jumpWasDown = false;
+            dashTicks = 0;
+            return;
+        }
+        boolean down = client.options.jumpKey.isPressed();
+        long now = System.currentTimeMillis();
+        if (down && !jumpWasDown && lowGlideDashEnabled) {
+            if (now - lastJumpTap <= 320L && client.player.isOnGround()
+                    && !client.player.isSpectator() && !client.player.isFallFlying()
+                    && !client.player.isTouchingWater() && !client.player.isClimbing()) {
+                dashTicks = 5;
+                lastJumpTap = 0L;
+            } else {
+                lastJumpTap = now;
+            }
+        }
+        jumpWasDown = down;
+        if (dashTicks <= 0) return;
+        if (client.player.horizontalCollision || client.player.isTouchingWater()
+                || client.player.isFallFlying() || client.player.isClimbing()) {
+            dashTicks = 0;
+            return;
+        }
+        double yaw = Math.toRadians(client.player.getYaw());
+        double forwardX = -Math.sin(yaw);
+        double forwardZ = Math.cos(yaw);
+        Vec3d velocity = client.player.getVelocity();
+        client.player.setVelocity(forwardX * 1.82, Math.min(0.02, velocity.y), forwardZ * 1.82);
+        dashTicks--;
     }
 
     private static void tickTriggerBot(MinecraftClient client) {
@@ -332,9 +405,10 @@ public final class CombatVisuals {
     private static void renderTargetHighlight(WorldRenderContext context) {
         MinecraftClient client = MinecraftClient.getInstance();
         if ((!targetHighlightEnabled && !targetRenderEnabled) || client.world == null || client.player == null
-                || client.options.hudHidden || !(client.crosshairTarget instanceof EntityHitResult hit)
-                || context.matrixStack() == null || context.consumers() == null || context.camera() == null) return;
-        Entity entity = hit.getEntity();
+                || client.options.hudHidden || context.matrixStack() == null
+                || context.consumers() == null || context.camera() == null) return;
+        Entity entity = lockedTarget != null && lockedTarget.isAlive() ? lockedTarget
+                : client.crosshairTarget instanceof EntityHitResult hit ? hit.getEntity() : null;
         if (!(entity instanceof LivingEntity) || entity == client.player || !entity.isAlive() || entity.isInvisible()) return;
 
         Vec3d camera = context.camera().getPos();
@@ -344,7 +418,11 @@ public final class CombatVisuals {
             VertexConsumer lines = context.consumers().getBuffer(RenderLayer.getLines());
             boolean friend = entity instanceof PlayerEntity playerTarget && FriendsManager.isFriend(playerTarget);
             VertexRendering.drawBox(context.matrixStack(), lines, box,
-                    friend ? 0.35f : 0.72f, friend ? 1.0f : 0.43f, friend ? 0.68f : 1.0f, 0.82f);
+                    friend ? 0.35f : 1.0f, friend ? 1.0f : 0.38f, friend ? 0.68f : 0.78f, 0.95f);
+            // Pulsing, hollow square corners emphasize the actual entity hitbox.
+            double pulse = 0.06 + 0.025 * Math.sin(System.nanoTime() / 170_000_000.0);
+            VertexRendering.drawBox(context.matrixStack(), context.consumers().getBuffer(RenderLayer.getLines()),
+                    worldBox.expand(pulse).offset(-camera.x, -camera.y, -camera.z), 1.0f, 0.48f, 0.82f, 0.95f);
         }
         if (targetRenderEnabled) drawTargetAura(context, worldBox, camera);
     }
