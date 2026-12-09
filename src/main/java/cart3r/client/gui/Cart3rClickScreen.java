@@ -9,6 +9,7 @@ import cart3r.client.visuals.HitSoundEffects;
 import cart3r.client.visuals.HandShader;
 import cart3r.client.visuals.VisualEffectsRenderer;
 import cart3r.client.visuals.Cart3rSkyRenderer;
+import cart3r.client.visuals.FriendsManager;
 import cart3r.client.visuals.SwordAnimations;
 import cart3r.client.spotify.SpotifyScreen;
 import net.minecraft.client.MinecraftClient;
@@ -105,6 +106,7 @@ public final class Cart3rClickScreen extends Screen {
         HandShader.style = Math.max(0, Math.min(2, readInt(properties, "visual.handShaderStyle", HandShader.style)));
         Cart3rSkyRenderer.enabled = readBoolean(properties, "visual.worldSky", Cart3rSkyRenderer.enabled);
         Cart3rSkyRenderer.style = Math.max(0, Math.min(8, readInt(properties, "visual.worldSkyStyle", Cart3rSkyRenderer.style)));
+        FriendsManager.load(properties.getProperty("friends.uuids", ""));
         CrosshairVisuals.enabled = readBoolean(properties, "visual.customCrosshair", CrosshairVisuals.enabled);
         CrosshairVisuals.style = Math.max(0, Math.min(2, readInt(properties, "visual.crosshairStyle", CrosshairVisuals.style)));
         PlayerListVisuals.enabled = readBoolean(properties, "visual.playerList", PlayerListVisuals.enabled);
@@ -185,6 +187,7 @@ public final class Cart3rClickScreen extends Screen {
         properties.setProperty("visual.handShaderStyle", Integer.toString(HandShader.style));
         properties.setProperty("visual.worldSky", Boolean.toString(Cart3rSkyRenderer.enabled));
         properties.setProperty("visual.worldSkyStyle", Integer.toString(Cart3rSkyRenderer.style));
+        properties.setProperty("friends.uuids", FriendsManager.serialize());
         properties.setProperty("visual.customCrosshair", Boolean.toString(CrosshairVisuals.enabled));
         properties.setProperty("visual.crosshairStyle", Integer.toString(CrosshairVisuals.style));
         properties.setProperty("visual.playerList", Boolean.toString(PlayerListVisuals.enabled));
