@@ -94,6 +94,9 @@ public final class Cart3rHUD {
         if (showKeystrokes) {
             int kx = Math.max(0, Math.min(keysX, screenWidth - 64));
             int ky = Math.max(0, Math.min(keysY, client.getWindow().getScaledHeight() - 54));
+            context.fill(kx - 3, ky - 3, kx + 63, ky + 53, 0x990B0814);
+            context.fill(kx, ky - 2, kx + 60, ky, 0x66D9B7FF);
+            context.fill(kx + 2, ky + 2, kx + 58, ky + 4, 0x20FFFFFF);
             drawKey(context, client, kx + 18, ky, 24, 16, "W", client.options.forwardKey.isPressed());
             drawKey(context, client, kx, ky + 18, 24, 16, "A", client.options.leftKey.isPressed());
             drawKey(context, client, kx + 18, ky + 18, 24, 16, "S", client.options.backKey.isPressed());
@@ -135,7 +138,9 @@ public final class Cart3rHUD {
         double pulse = (Math.sin(now / 420.0) + 1.0) * 0.5;
         int glowAlpha = 90 + (int) (90 * pulse);
 
-        context.fill(panelX + 3, panelY, panelX + panelWidth - 3, panelY + panelHeight, 0xE9090810);
+        context.fill(panelX + 3, panelY, panelX + panelWidth - 3, panelY + panelHeight, 0xB90D0A16);
+        context.fill(panelX + 6, panelY + 2, panelX + panelWidth - 6, panelY + 5, 0x2EFFFFFF);
+        context.fill(panelX + 6, panelY + 5, panelX + panelWidth - 6, panelY + 6, 0x247F6AB0);
         context.fill(panelX, panelY + 3, panelX + 3, panelY + panelHeight - 3, 0xE9090810);
         context.fill(panelX + panelWidth - 3, panelY + 3, panelX + panelWidth, panelY + panelHeight - 3, 0xE9090810);
         context.fill(panelX + 3, panelY, panelX + panelWidth - 3, panelY + 1, 0xFF8D55C7);
