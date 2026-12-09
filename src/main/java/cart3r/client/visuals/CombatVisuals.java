@@ -205,7 +205,7 @@ public final class CombatVisuals {
     private static void tickAutoCrystal(MinecraftClient client) {
         if (automationCooldown > 0) { automationCooldown--; return; }\n        if (!autoCrystalEnabled || client.player == null || client.world == null
                 || client.interactionManager == null || client.currentScreen != null
-                || automationCooldown > 0 || !client.player.getMainHandStack().isOf(Items.END_CRYSTAL)
+                || !client.player.getMainHandStack().isOf(Items.END_CRYSTAL)
                 || !(client.crosshairTarget instanceof BlockHitResult hit)) return;
         var state = client.world.getBlockState(hit.getBlockPos());
         if (!state.isOf(Blocks.OBSIDIAN) && !state.isOf(Blocks.BEDROCK)) return;
@@ -218,7 +218,7 @@ public final class CombatVisuals {
 
     private static void tickAutoArmor(MinecraftClient client) {
         if (automationCooldown > 0) { automationCooldown--; return; }\n        if (!autoArmorEnabled || client.player == null || client.interactionManager == null
-                || client.currentScreen != null || automationCooldown > 0) return;
+                || client.currentScreen != null) return;
         for (int slot = 9; slot < 36; slot++) {
             var stack = client.player.getInventory().getStack(slot);
             if (!(stack.getItem() instanceof ArmorItem)) continue;
