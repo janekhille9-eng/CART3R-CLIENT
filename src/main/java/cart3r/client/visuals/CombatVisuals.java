@@ -14,6 +14,7 @@ import net.minecraft.entity.Entity;
 import net.minecraft.entity.projectile.thrown.EnderPearlEntity;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.player.PlayerEntity;
+import net.minecraft.particle.ParticleTypes;
 import net.minecraft.text.Text;
 import net.minecraft.util.Identifier;
 import net.minecraft.util.hit.EntityHitResult;
@@ -36,6 +37,10 @@ public final class CombatVisuals {
     public static boolean pearlTrailEnabled = true;
     public static boolean blockHighlightEnabled = true;
     public static boolean targetHighlightEnabled = true;
+    public static boolean killEffectEnabled = true;
+    private static LivingEntity watchedTarget;
+    private static int watchedTargetTicks;
+    private static boolean watchedTargetEffectPlayed;
     /** 0 orbit aura, 1 Crystalis crystal cage. */
     public static int targetStyle = 0;
     public static void nextTargetStyle() { targetStyle = (targetStyle + 1) % 2; }
@@ -55,6 +60,7 @@ public final class CombatVisuals {
                 drawer.attachLayerBefore(IdentifiedLayer.CHAT, HUD_LAYER, CombatVisuals::renderHud));
         WorldRenderEvents.AFTER_ENTITIES.register(CombatVisuals::renderPearls);
         ClientTickEvents.END_CLIENT_TICK.register(CombatVisuals::tickPearls);
+        ClientTickEvents.END_CLIENT_TICK.register(CombatVisuals::tickKillEffect);
         WorldRenderEvents.BEFORE_DEBUG_RENDER.register(CombatVisuals::renderBlockHighlight);
         WorldRenderEvents.BEFORE_DEBUG_RENDER.register(CombatVisuals::renderTargetHighlight);
     }
@@ -88,6 +94,42 @@ public final class CombatVisuals {
         context.drawTextWithShadow(client.textRenderer,
                 Text.literal(String.format(java.util.Locale.ROOT, "%.1fm", Math.sqrt(entity.squaredDistanceTo(client.player)))),
                 x + width - 45, y + 34, 0xFFB9AFC5);
+    }
+
+    private static void tickKillEffect(MinecraftClient client) {
+        if (client.world == null || client.player == null || !killEffectEnabled) {
+            watchedTarget = null;
+            watchedTargetTicks = 0;
+            watchedTargetEffectPlayed = false;
+            return;
+        }
+        if (watchedTarget != null) {
+            watchedTargetTicks++;
+            if (!watchedTarget.isAlive() && !watchedTargetEffectPlayed) {
+                Vec3d p = watchedTarget.getPos().add(0.0, watchedTarget.getHeight() * 0.55, 0.0);
+                for (int i = 0; i < 28; i++) {
+                    double a = Math.PI * 2.0 * i / 28.0;
+                    double radius = 0.22 + (i % 4) * 0.035;
+                    client.world.addParticle(ParticleTypes.TOTEM_OF_UNDYING,
+                            p.x + Math.cos(a) * radius, p.y + (i % 7) * 0.10, p.z + Math.sin(a) * radius,
+                            Math.cos(a) * 0.025, 0.035 + (i % 3) * 0.012, Math.sin(a) * 0.025);
+                }
+                client.world.addParticle(ParticleTypes.FIREWORK, p.x, p.y, p.z, 0.0, 0.04, 0.0);
+                watchedTargetEffectPlayed = true;
+            }
+            if (watchedTargetTicks > 100 || !watchedTarget.isAlive()) {
+                watchedTarget = null;
+                watchedTargetTicks = 0;
+                watchedTargetEffectPlayed = false;
+            }
+        }
+        if (client.crosshairTarget instanceof EntityHitResult hit
+                && hit.getEntity() instanceof LivingEntity living
+                && living != client.player && living.isAlive()) {
+            watchedTarget = living;
+            watchedTargetTicks = 0;
+            watchedTargetEffectPlayed = false;
+        }
     }
 
     private static void tickPearls(MinecraftClient client) {
