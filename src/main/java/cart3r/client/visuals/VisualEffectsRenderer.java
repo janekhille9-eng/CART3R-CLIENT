@@ -193,8 +193,8 @@ public final class VisualEffectsRenderer {
                 matrices.push();
                 matrices.translate(origin.x - renderPos.x, origin.y - renderPos.y + 0.035, origin.z - renderPos.z);
                 Matrix4f jumpMatrix = matrices.peek().getPositionMatrix();
-                double radius = 0.48 + progress * 0.42;
-                double fade = Math.pow(1.0 - progress, 1.35) * intensity;
+                double radius = 1.18 + progress * 0.82;
+                double fade = Math.pow(1.0 - progress, 1.15) * intensity;
                 int alpha = (int)(245 * fade);
                 if (jumpStyle == 5) {
                     // HEXAGON: a six-sided energy seal with layered glow and rotating inner geometry.
