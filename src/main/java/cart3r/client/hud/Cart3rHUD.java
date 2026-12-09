@@ -79,10 +79,12 @@ public final class Cart3rHUD {
         for (String line : lines) desiredWidth = Math.max(desiredWidth, client.textRenderer.getWidth(line) + 18);
         int width = Math.min(desiredWidth, availableWidth);
         int height = 48 + lines.size() * 14;
-        int x = Math.max(0, Math.min(mainX, screenWidth - width));
-        int y = Math.max(0, Math.min(mainY, client.getWindow().getScaledHeight() - height));
-
         float mainScaleFactor = mainScale / 100.0f;
+        int scaledWidth = Math.round(width * mainScaleFactor);
+        int scaledHeight = Math.round(height * mainScaleFactor);
+        int x = Math.max(0, Math.min(mainX, screenWidth - scaledWidth));
+        int y = Math.max(0, Math.min(mainY, client.getWindow().getScaledHeight() - scaledHeight));
+
         context.getMatrices().push();
         context.getMatrices().translate(x, y, 0.0f);
         context.getMatrices().scale(mainScaleFactor, mainScaleFactor, 1.0f);
@@ -103,9 +105,9 @@ public final class Cart3rHUD {
         context.getMatrices().pop();
 
         if (showKeystrokes) {
-            int kx = Math.max(0, Math.min(keysX, screenWidth - 64));
-            int ky = Math.max(0, Math.min(keysY, client.getWindow().getScaledHeight() - 54));
             float keysScaleFactor = keysScale / 100.0f;
+            int kx = Math.max(0, Math.min(keysX, screenWidth - Math.round(64 * keysScaleFactor)));
+            int ky = Math.max(0, Math.min(keysY, client.getWindow().getScaledHeight() - Math.round(54 * keysScaleFactor)));
             context.getMatrices().push();
             context.getMatrices().translate(kx, ky, 0.0f);
             context.getMatrices().scale(keysScaleFactor, keysScaleFactor, 1.0f);
@@ -148,9 +150,11 @@ public final class Cart3rHUD {
         int screenWidth = client.getWindow().getScaledWidth();
         int screenHeight = client.getWindow().getScaledHeight();
         if (screenWidth < panelWidth + 8 || screenHeight < panelHeight + 8) return;
-        int panelX = armorX < 0 ? Math.max(4, (screenWidth - panelWidth) / 2) : Math.max(0, Math.min(armorX, screenWidth - panelWidth));
-        int panelY = armorY < 0 ? Math.max(4, screenHeight - panelHeight - 34) : Math.max(0, Math.min(armorY, screenHeight - panelHeight));
         float armorScaleFactor = armorScale / 100.0f;
+        int scaledPanelWidth = Math.round(panelWidth * armorScaleFactor);
+        int scaledPanelHeight = Math.round(panelHeight * armorScaleFactor);
+        int panelX = armorX < 0 ? Math.max(4, (screenWidth - scaledPanelWidth) / 2) : Math.max(0, Math.min(armorX, screenWidth - scaledPanelWidth));
+        int panelY = armorY < 0 ? Math.max(4, screenHeight - scaledPanelHeight - 34) : Math.max(0, Math.min(armorY, screenHeight - scaledPanelHeight));
         context.getMatrices().push();
         context.getMatrices().translate(panelX, panelY, 0.0f);
         context.getMatrices().scale(armorScaleFactor, armorScaleFactor, 1.0f);
