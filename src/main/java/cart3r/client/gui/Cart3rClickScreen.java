@@ -30,7 +30,7 @@ public final class Cart3rClickScreen extends Screen {
     private static final int PURPLE = 0xFF9B62D5;
     private static final int TEXT = 0xFFF5F0FF;
     private static final int MUTED = 0xFFB9AFC5;
-    private static final int PANEL = 0xF00A0910;
+    private static final int PANEL = 0xB90A0910;
     private static final int EDGE = 0xFF49305F;
     private static final float MIN_ASPECT = 4.0f / 3.0f;
     private static final float MAX_ASPECT = 21.0f / 9.0f;
@@ -268,7 +268,7 @@ public final class Cart3rClickScreen extends Screen {
 
         context.drawTextWithShadow(textRenderer, Text.literal(tr("VISUALS", "WIZUALNE")), left + 18, top + 256, PURPLE);
         drawOption(context, left + 18, top + 276, tr("China Hat", "Chiński kapelusz"), ChinaHatRenderer.enabled);
-        context.drawTextWithShadow(textRenderer, Text.literal(ChinaHatRenderer.getStyleName() + "  •  WINGS " + (ChinaHatRenderer.wingsEnabled ? "ON" : "OFF")), left + 222, top + 278, 0xFFD8B8FF);
+        context.drawTextWithShadow(textRenderer, Text.literal(ChinaHatRenderer.getStyleName() + "  •  " + ChinaHatRenderer.getWingStyleName()), left + 222, top + 278, 0xFFD8B8FF);
         drawOption(context, left + 18, top + 302, tr("Player Trails", "Smugi gracza"), VisualEffectsRenderer.trailsEnabled);
         context.drawTextWithShadow(textRenderer, Text.literal(VisualEffectsRenderer.getTrailStyleName()), left + 222, top + 304, 0xFFD8B8FF);
         drawOption(context, left + 18, top + 328, tr("Speed Effect", "Efekt prędkości"), VisualEffectsRenderer.speedEnabled);
@@ -421,9 +421,15 @@ public final class Cart3rClickScreen extends Screen {
 
     @Override
     public boolean mouseClicked(double mouseX, double mouseY, int button) {
-        if (button != 0) return super.mouseClicked(mouseX, mouseY, button);
-
         double[] menuMouse = toMenuCoordinates(mouseX, mouseY);
+        if (button == 1) {
+            double rx = menuMouse[0], ry = menuMouse[1];
+            if (ry >= 282 && ry <= 304 && rx >= 325 && rx <= 382) {
+                ChinaHatRenderer.nextWingStyle(); saveSettings(); return true;
+            }
+            return super.mouseClicked(mouseX, mouseY, button);
+        }
+        if (button != 0) return super.mouseClicked(mouseX, mouseY, button);
         double scaledMouseX = menuMouse[0];
         double scaledMouseY = menuMouse[1];
         int left = 10;
