@@ -30,7 +30,7 @@ public final class Cart3rClickScreen extends Screen {
     private static final int PURPLE = 0xFF9B62D5;
     private static final int TEXT = 0xFFF5F0FF;
     private static final int MUTED = 0xFFB9AFC5;
-    private static final int PANEL = 0xB90A0910;
+    private static final int PANEL = 0x970D0A18;
     private static final int EDGE = 0xFF49305F;
     private static final float MIN_ASPECT = 4.0f / 3.0f;
     private static final float MAX_ASPECT = 21.0f / 9.0f;
@@ -206,6 +206,9 @@ public final class Cart3rClickScreen extends Screen {
 
     @Override
     public void render(DrawContext context, int mouseX, int mouseY, float delta) {
+        // Draw vanilla's dimmed world/background FIRST. Calling super.render at
+        // the end covers every custom pixel and was the cause of the black menu.
+        super.render(context, mouseX, mouseY, delta);
         double[] menuMouse = toMenuCoordinates(mouseX, mouseY);
         renderMouseX = (int) menuMouse[0];
         renderMouseY = (int) menuMouse[1];
@@ -312,7 +315,6 @@ public final class Cart3rClickScreen extends Screen {
         context.drawTextWithShadow(textRenderer, Text.literal(aspectHint), left + 18, top + 948, MUTED);
         context.drawTextWithShadow(textRenderer, Text.literal(tr("BUILD " + cart3r.client.Cart3rClient.VERSION, "WERSJA " + cart3r.client.Cart3rClient.VERSION)), left + panelW - 100, top + 948, 0xFF806B94);
         context.getMatrices().pop();
-        super.render(context, mouseX, mouseY, delta);
     }
 
     private void drawVisualSlider(DrawContext context, int left, int y, String label, int value) {
@@ -362,8 +364,13 @@ public final class Cart3rClickScreen extends Screen {
         context.fill(x + 3, y, x + cardWidth - 3, y + cardHeight, fill);
         context.fill(x, y + 3, x + 3, y + cardHeight - 3, fill);
         context.fill(x + cardWidth - 3, y + 3, x + cardWidth, y + cardHeight - 3, fill);
-        context.fill(x + 3, y, x + cardWidth - 3, y + 1, 0x554F3470);
-        context.fill(x + 3, y + cardHeight - 1, x + cardWidth - 3, y + cardHeight, 0x443D2856);
+        // Glass specular highlight, soft inner reflection and a crisp lavender rim.
+        context.fill(x + 4, y + 1, x + cardWidth - 4, y + 2, 0x66D9C5FF);
+        context.fill(x + 4, y + 2, x + cardWidth - 4, y + 5, 0x1EFFFFFF);
+        context.fill(x + 4, y + 6, x + cardWidth - 4, y + 7, 0x147D58A8);
+        context.fill(x + 3, y + cardHeight - 2, x + cardWidth - 3, y + cardHeight - 1, 0x443D2856);
+        context.fill(x + 1, y + 4, x + 2, y + cardHeight - 4, 0x448F68C8);
+        context.fill(x + cardWidth - 2, y + 4, x + cardWidth - 1, y + cardHeight - 4, 0x337F6AB0);
     }
 
     private float uiScale() {
