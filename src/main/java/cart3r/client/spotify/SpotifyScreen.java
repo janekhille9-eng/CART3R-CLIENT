@@ -1,5 +1,6 @@
 package cart3r.client.spotify;
 
+import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.gui.DrawContext;
 import net.minecraft.client.gui.screen.Screen;
 import net.minecraft.client.gui.widget.ButtonWidget;
@@ -10,10 +11,16 @@ import net.minecraft.text.Text;
 public final class SpotifyScreen extends Screen {
     private static final int PANEL = 0xD90D0A18;
     private static final int PURPLE = 0xFFB98AE8;
+    private final Screen parent;
     private TextFieldWidget clientIdField;
     private ButtonWidget playbackButton;
 
-    public SpotifyScreen() { super(Text.literal("CART3R SPOTIFY")); }
+    public SpotifyScreen() { this(null); }
+
+    public SpotifyScreen(Screen parent) {
+        super(Text.literal("CART3R SPOTIFY"));
+        this.parent = parent;
+    }
 
     @Override
     protected void init() {
@@ -78,6 +85,9 @@ public final class SpotifyScreen extends Screen {
         context.drawCenteredTextWithShadow(textRenderer, Text.literal(SpotifyManager.getStatus()),
                 width / 2, top + 196, 0xFFD4B2FF);
     }
+
+    @Override
+    public void close() { MinecraftClient.getInstance().setScreen(parent); }
 
     @Override
     public boolean shouldPause() { return false; }

@@ -162,12 +162,12 @@ public final class VisualEffectsRenderer {
             if (circleEnabled) {
                 double radius = 0.42 + circleSize / 100.0 * 0.55;
                 // Layered halos give the ground marker depth without filling it as a disc.
-                drawRing(out, matrix, radius * 1.10, 0.042, -phase * 0.55,
-                        111, 73, 176, (int)(72 * intensity), 1.35);
-                drawRing(out, matrix, radius, 0.045, phase,
-                        178, 126, 255, (int)(225 * intensity), 1.25);
-                drawRing(out, matrix, radius * 0.72, 0.048, -phase * 0.72,
-                        218, 183, 255, (int)(95 * intensity), 0.85);
+                drawRing(out, matrix, radius * 1.18, 0.035 + Math.sin(phase * 1.4) * 0.025, -phase * 0.72,
+                        111, 73, 176, (int)(145 * intensity), 2.4);
+                drawRing(out, matrix, radius, 0.045 + Math.sin(phase * 1.8) * 0.025, phase,
+                        198, 151, 255, (int)(255 * intensity), 2.7);
+                drawRing(out, matrix, radius * 0.72, 0.052 + Math.cos(phase * 1.2) * 0.02, -phase * 0.92,
+                        235, 211, 255, (int)(190 * intensity), 1.8);
             }
             double speed = player.getVelocity().horizontalLength();
             if (speedEnabled && speed > 0.035) {
@@ -240,7 +240,7 @@ public final class VisualEffectsRenderer {
                 if (len > 0.0001) {
                     double fade = 1.0 - index / (double)count;
                     double pulse = 0.58 + 0.42 * (0.5 + 0.5 * Math.sin(phase * 2.0 - index * 0.42));
-                    double width = (0.025 + trailLength / 100.0 * 0.045) * fade;
+                    double width = (0.052 + trailLength / 100.0 * 0.095) * fade;
                     if (style == 1 || style == 3) width *= pulse;
                     if (style == 2) width *= 0.62;
                     if (style == 3) width *= 1.45;
@@ -252,7 +252,7 @@ public final class VisualEffectsRenderer {
                     int blue = 255;
                     // Broad low-alpha underglow plus a sharper colored core:
                     // this gives the ribbon a glass/neon edge without changing its path.
-                    double glow = width * 2.8;
+                    double glow = width * 3.6;
                     quad(out,m,(float)(previous.x+(-delta.z/len)*glow),(float)previous.y,
                             (float)(previous.z+(delta.x/len)*glow),
                             (float)(previous.x-(-delta.z/len)*glow),(float)previous.y,
@@ -260,7 +260,7 @@ public final class VisualEffectsRenderer {
                             (float)(point.x-(-delta.z/len)*glow),(float)point.y,
                             (float)(point.z-(delta.x/len)*glow),
                             (float)(point.x+(-delta.z/len)*glow),(float)point.y,
-                            (float)(point.z+(delta.x/len)*glow),red,green,blue,Math.max(1, alpha / 4));
+                            (float)(point.z+(delta.x/len)*glow),red,green,blue,Math.max(1, alpha / 3));
                     quad(out,m,(float)(previous.x+sx),(float)previous.y,(float)(previous.z+sz),
                             (float)(previous.x-sx),(float)previous.y,(float)(previous.z-sz),
                             (float)(point.x-sx),(float)point.y,(float)(point.z-sz),
@@ -281,7 +281,7 @@ public final class VisualEffectsRenderer {
             double a1 = Math.PI*2*(i+1)/SEGMENTS+rotation;
             double x0=Math.cos(a0)*radius, z0=Math.sin(a0)*radius;
             double x1=Math.cos(a1)*radius, z1=Math.sin(a1)*radius;
-            double w=0.012*width;
+            double w=0.026*width;
             quad(out,m,(float)(x0-Math.sin(a0)*w),(float)y,(float)(z0+Math.cos(a0)*w),
                     (float)(x0+Math.sin(a0)*w),(float)y,(float)(z0-Math.cos(a0)*w),
                     (float)(x1+Math.sin(a1)*w),(float)y,(float)(z1-Math.cos(a1)*w),
