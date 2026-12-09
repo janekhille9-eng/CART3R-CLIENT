@@ -404,7 +404,7 @@ public final class CombatVisuals {
 
     private static void renderTargetHighlight(WorldRenderContext context) {
         MinecraftClient client = MinecraftClient.getInstance();
-        if ((!targetHighlightEnabled && !targetRenderEnabled) || client.world == null || client.player == null
+        if ((!targetHighlightEnabled && !targetRenderEnabled && !aimAssistEnabled) || client.world == null || client.player == null
                 || client.options.hudHidden || context.matrixStack() == null
                 || context.consumers() == null || context.camera() == null) return;
         Entity entity = lockedTarget != null && lockedTarget.isAlive() ? lockedTarget
@@ -414,7 +414,7 @@ public final class CombatVisuals {
         Vec3d camera = context.camera().getPos();
         Box worldBox = entity.getBoundingBox();
         Box box = worldBox.expand(0.055).offset(-camera.x, -camera.y, -camera.z);
-        if (targetHighlightEnabled) {
+        if (targetHighlightEnabled || (aimAssistEnabled && entity == lockedTarget)) {
             VertexConsumer lines = context.consumers().getBuffer(RenderLayer.getLines());
             boolean friend = entity instanceof PlayerEntity playerTarget && FriendsManager.isFriend(playerTarget);
             VertexRendering.drawBox(context.matrixStack(), lines, box,
