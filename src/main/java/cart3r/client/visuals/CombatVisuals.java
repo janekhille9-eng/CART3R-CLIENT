@@ -40,6 +40,8 @@ public final class CombatVisuals {
     private static final int PURPLE = 0xFFB98AE8;
     private static final int PANEL = 0xE90A0712;
     private static final Map<Integer, Deque<Vec3d>> PEARL_PATHS = new HashMap<>();
+    private static final Map<Integer, Integer> PEARL_FADE_TICKS = new HashMap<>();
+    private static Object pearlWorld;
 
     private CombatVisuals() {}
 
@@ -84,8 +86,14 @@ public final class CombatVisuals {
     }
 
     private static void tickPearls(MinecraftClient client) {
+        if (pearlWorld != client.world) {
+            PEARL_PATHS.clear();
+            PEARL_FADE_TICKS.clear();
+            pearlWorld = client.world;
+        }
         if (client.world == null || client.player == null || !pearlTrailEnabled) {
             PEARL_PATHS.clear();
+            PEARL_FADE_TICKS.clear();
             return;
         }
         Set<Integer> active = new HashSet<>();
@@ -95,9 +103,21 @@ public final class CombatVisuals {
             Deque<Vec3d> path = PEARL_PATHS.computeIfAbsent(pearl.getId(), ignored -> new ArrayDeque<>());
             path.addFirst(pearl.getPos().add(0.0, 0.02, 0.0));
             while (path.size() > 18) path.removeLast();
+            PEARL_FADE_TICKS.remove(pearl.getId());
         }
         Iterator<Integer> iterator = PEARL_PATHS.keySet().iterator();
-        while (iterator.hasNext()) if (!active.contains(iterator.next())) iterator.remove();
+        while (iterator.hasNext()) {
+            int id = iterator.next();
+            if (!active.contains(id)) {
+                int age = PEARL_FADE_TICKS.getOrDefault(id, 0) + 1;
+                if (age >= 8) {
+                    iterator.remove();
+                    PEARL_FADE_TICKS.remove(id);
+                } else {
+                    PEARL_FADE_TICKS.put(id, age);
+                }
+            }
+        }
     }
 
     private static void renderTargetHighlight(WorldRenderContext context) {
@@ -139,8 +159,10 @@ public final class CombatVisuals {
         VertexConsumer out = context.consumers().getBuffer(RenderLayer.getDebugQuads());
         Matrix4f matrix = context.matrixStack().peek().getPositionMatrix();
 
-        for (Deque<Vec3d> path : PEARL_PATHS.values()) {
+        for (Map.Entry<Integer, Deque<Vec3d>> trail : PEARL_PATHS.entrySet()) {
+            Deque<Vec3d> path = trail.getValue();
             if (path.size() < 2) continue;
+            double fade = 1.0 - PEARL_FADE_TICKS.getOrDefault(trail.getKey(), 0) / 8.0;
             Vec3d previous = null;
             int index = 0;
             for (Vec3d worldPoint : path) {
@@ -152,7 +174,7 @@ public final class CombatVisuals {
                         double width = 0.045 * (1.0 - index / 18.0);
                         double sideX = -delta.z / horizontal * width;
                         double sideZ = delta.x / horizontal * width;
-                        int alpha = Math.max(0, (int)(210 * (1.0 - index / 18.0)));
+                        int alpha = Math.max(0, (int)(210 * (1.0 - index / 18.0) * fade));
                         quad(out, matrix,
                                 previous.x + sideX, previous.y, previous.z + sideZ,
                                 previous.x - sideX, previous.y, previous.z - sideZ,
