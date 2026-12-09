@@ -1,0 +1,463 @@
+package cart3r.client.gui;
+
+import cart3r.client.Cart3rClient;
+import cart3r.client.hud.Cart3rHUD;
+import cart3r.client.spotify.SpotifyManager;
+import cart3r.client.spotify.SpotifyScreen;
+import cart3r.client.visuals.*;
+import net.minecraft.client.MinecraftClient;
+import net.minecraft.client.gui.DrawContext;
+import net.minecraft.client.gui.screen.Screen;
+import net.minecraft.text.Text;
+
+import java.util.ArrayList;
+import java.util.List;
+
+/** Full-screen, translucent CART3R control room with persistent category and Spotify rails. */
+public final class CinematicMenuScreen extends Screen {
+    private static final int WHITE = 0xFFF7F1FF;
+    private static final int MUTED = 0xFFB7A9C9;
+    private static final int PURPLE = 0xFFD4B0FF;
+    private static final String[] TABS = {"MOVEMENT", "COMBAT", "VISUALS", "HUD"};
+    private int selectedTab = 0;
+    private int skyStyle = 0;
+    private int scrollOffset = 0;
+    private long openedAt;
+
+    public CinematicMenuScreen() {
+        super(Text.literal("CART3R // COSMIC GLASS"));
+    }
+
+    @Override
+    protected void init() {
+        openedAt = System.currentTimeMillis();
+    }
+
+    @Override
+    public void render(DrawContext ctx, int mouseX, int mouseY, float delta) {
+        super.render(ctx, mouseX, mouseY, delta);
+        long now = System.currentTimeMillis();
+        drawCosmicBackdrop(ctx, now);
+
+        int panelW = Math.min(1040, width - 36);
+        int panelH = Math.min(650, height - 32);
+        int x = (width - panelW) / 2;
+        int y = (height - panelH) / 2;
+        int railW = 164;
+        int spotifyW = 204;
+        int contentX = x + railW + 22;
+        int contentW = panelW - railW - spotifyW - 56;
+        int spotifyX = x + panelW - spotifyW - 14;
+
+        // Main frosted-glass shell. The low-alpha fill intentionally leaves the world visible.
+        glass(ctx, x, y, panelW, panelH, 0xA50A0715, 0x66D9B7FF);
+        ctx.fill(x + railW, y + 18, x + railW + 1, y + panelH - 18, 0x447F5BA8);
+        ctx.fill(spotifyX - 10, y + 18, spotifyX - 9, y + panelH - 18, 0x447F5BA8);
+
+        ctx.drawTextWithShadow(textRenderer, Text.literal("C A R T 3 R"), x + 24, y + 24, PURPLE);
+        ctx.drawTextWithShadow(textRenderer, Text.literal("COSMIC CONTROL  /  " + Cart3rClient.VERSION), x + 24, y + 43, MUTED);
+        ctx.drawTextWithShadow(textRenderer, Text.literal("● LIVE CLIENT"), x + 24, y + panelH - 31, 0xFFB7F5D0);
+
+        // Category rail.
+        ctx.drawTextWithShadow(textRenderer, Text.literal("WORKSPACES"), x + 22, y + 82, 0xFF9B80BA);
+        for (int i = 0; i < TABS.length; i++) {
+            int ty = y + 108 + i * 58;
+            boolean active = selectedTab == i;
+            boolean hover = inside(mouseX, mouseY, x + 12, ty - 8, railW - 24, 46);
+            if (active || hover) glass(ctx, x + 12, ty - 8, railW - 24, 46,
+                    active ? 0x786D3C91 : 0x3D8B68B5, active ? 0xA9D7B5FF : 0x448F70B9);
+            ctx.drawTextWithShadow(textRenderer, Text.literal((active ? "◆  " : "◇  ") + TABS[i]),
+                    x + 26, ty + 7, active ? WHITE : MUTED);
+        }
+
+        // Sky preset control is visual-only and changes the menu's animated ambience.
+        int skyY = y + panelH - 86;
+        glass(ctx, x + 14, skyY, railW - 28, 48, 0x4D21162F, 0x557E62A9);
+        ctx.drawTextWithShadow(textRenderer, Text.literal("SKYSCAPE"), x + 25, skyY + 8, 0xFFBFA2E8);
+        ctx.drawTextWithShadow(textRenderer, Text.literal(skyName()), x + 25, skyY + 25, WHITE);
+
+        // Content heading and subheading.
+        ctx.drawTextWithShadow(textRenderer, Text.literal(TABS[selectedTab]), contentX, y + 28, 0xFFE7D5FF);
+        ctx.drawTextWithShadow(textRenderer, Text.literal(tabSubtitle()), contentX, y + 46, MUTED);
+        ctx.fill(contentX, y + 68, contentX + contentW, y + 69, 0x557E62A9);
+
+        List<String> modules = modulesForTab();
+        int columns = contentW >= 360 ? 2 : 1;
+        int gap = 12;
+        int cardW = (contentW - gap * (columns - 1)) / columns;
+        int cardH = 62;
+        int visibleRows = Math.max(1, (panelH - 204) / 72);
+        int totalRows = (modules.size() + columns - 1) / columns;
+        scrollOffset = Math.max(0, Math.min(scrollOffset, Math.max(0, totalRows - visibleRows)));
+        for (int i = 0; i < modules.size(); i++) {
+            int col = i % columns;
+            int row = i / columns;
+            if (row < scrollOffset || row >= scrollOffset + visibleRows) continue;
+            int cx = contentX + col * (cardW + gap);
+            int cy = y + 88 + (row - scrollOffset) * (cardH + 10);
+            drawModule(ctx, cx, cy, cardW, cardH, modules.get(i), mouseX, mouseY);
+        }
+        if (totalRows > visibleRows) {
+            ctx.drawTextWithShadow(textRenderer, Text.literal("SCROLL  •  " + (scrollOffset + 1) + " / " + totalRows),
+                    contentX, y + panelH - 44, MUTED);
+        }
+
+        if (selectedTab == 2) {
+            int hintY = y + panelH - 72;
+            ctx.drawTextWithShadow(textRenderer, Text.literal("LEFT CLICK  toggle   •   RIGHT CLICK  cycle style"), contentX, hintY, MUTED);
+        } else if (selectedTab == 0) {
+            int hintY = y + panelH - 72;
+            ctx.drawTextWithShadow(textRenderer, Text.literal("Smooth movement cosmetics • client-side visuals only"), contentX, hintY, MUTED);
+        }
+
+        drawSpotifyRail(ctx, spotifyX, y + 18, spotifyW, panelH - 36, mouseX, mouseY, now);
+        ctx.drawTextWithShadow(textRenderer, Text.literal("ESC  CLOSE"), x + panelW - 88, y + panelH - 20, 0xFF8F7EA5);
+    }
+
+    private void drawCosmicBackdrop(DrawContext ctx, long now) {
+        ctx.fill(0, 0, width, height, 0x4D05030B);
+        // Slowly drifting, sub-pixel-like star glints instead of static pixel confetti.
+        for (int i = 0; i < 118; i++) {
+            double phase = now / (i % 5 == 0 ? 1050.0 : 1850.0) + i * 2.17;
+            int sx = Math.floorMod((int)(i * 127 + Math.sin(phase) * 18), Math.max(1, width));
+            int sy = Math.floorMod((int)(i * 71 + Math.cos(phase * 0.72) * 13), Math.max(1, height));
+            int alpha = 28 + (int)(95 * (0.5 + 0.5 * Math.sin(phase * 1.7)));
+            int color = (alpha << 24) | (i % 4 == 0 ? 0xD5B7FF : 0x9D8BC5);
+            ctx.fill(sx, sy, sx + 1, sy + 2, color);
+            if (i % 13 == 0) {
+                ctx.fill(sx - 3, sy + 1, sx + 4, sy + 2, (alpha / 2 << 24) | 0xCDB4FF);
+                ctx.fill(sx, sy - 2, sx + 1, sy + 5, (alpha / 2 << 24) | 0xCDB4FF);
+            }
+        }
+        // Soft moving nebula ribbons.
+        for (int i = 0; i < 5; i++) {
+            int bandY = Math.floorMod((int)(now / (70 + i * 19) + i * 163), Math.max(1, height));
+            ctx.fill(0, bandY, width, bandY + 1, 0x087B43A8);
+        }
+        if (skyStyle == 1) drawSaturn(ctx, width - 105, 78, now);
+        else if (skyStyle == 2) drawEclipse(ctx, width - 105, 78, now);
+        else drawNebula(ctx, width - 110, 82, now);
+    }
+
+    private void drawNebula(DrawContext ctx, int cx, int cy, long now) {
+        int pulse = (int)(12 + 8 * (0.5 + 0.5 * Math.sin(now / 900.0)));
+        ctx.fill(cx - 36, cy - 18, cx + 36, cy + 18, (pulse << 24) | 0x7950B4);
+        ctx.fill(cx - 24, cy - 12, cx + 24, cy + 12, 0x187F5BC7);
+    }
+
+    private void drawSaturn(DrawContext ctx, int cx, int cy, long now) {
+        int wobble = (int)(Math.sin(now / 2200.0) * 3);
+        ctx.fill(cx - 16, cy - 16 + wobble, cx + 17, cy + 17 + wobble, 0xCCB99AD9);
+        ctx.fill(cx - 12, cy - 12 + wobble, cx + 13, cy + 13 + wobble, 0xFF8D70B8);
+        ctx.fill(cx - 9, cy - 9 + wobble, cx + 10, cy + 10 + wobble, 0xFFB69AD8);
+        for (int i = 0; i < 5; i++) {
+            int yy = cy - 8 + i * 4 + wobble;
+            ctx.fill(cx - 31 - i * 2, yy, cx + 32 + i * 2, yy + 2, 0x557F68B8);
+        }
+        ctx.fill(cx - 48, cy + 1, cx + 48, cy + 3, 0x88E1C9FF);
+    }
+
+    private void drawEclipse(DrawContext ctx, int cx, int cy, long now) {
+        int pulse = (int)(55 + 35 * (0.5 + 0.5 * Math.sin(now / 700.0)));
+        ctx.fill(cx - 25, cy - 25, cx + 25, cy + 25, (pulse << 24) | 0x9A63D7);
+        ctx.fill(cx - 18, cy - 18, cx + 18, cy + 18, 0xFF171021);
+        ctx.fill(cx + 7, cy - 16, cx + 25, cy + 16, 0xFF171021);
+    }
+
+    private void drawSpotifyRail(DrawContext ctx, int x, int y, int w, int h, int mouseX, int mouseY, long now) {
+        glass(ctx, x, y, w, h, 0x8B100B19, 0x668D6AB8);
+        ctx.drawTextWithShadow(textRenderer, Text.literal("♫  SPOTIFY"), x + 15, y + 16, 0xFFD9C1FF);
+        ctx.drawTextWithShadow(textRenderer, Text.literal(SpotifyManager.isConnected() ? "CONNECTED" : "NOT CONNECTED"),
+                x + 15, y + 34, SpotifyManager.isConnected() ? 0xFF9CE4BD : MUTED);
+        int artX = x + 15, artY = y + 64, art = Math.min(w - 30, Math.max(76, h / 4));
+        glass(ctx, artX, artY, art, art, 0x6C35244D, 0x667F60AA);
+        // Animated abstract album-art orb; real album art is not exposed by the current API integration.
+        int pulse = (int)(18 + 14 * (0.5 + 0.5 * Math.sin(now / 340.0)));
+        ctx.fill(artX + art / 2 - 22, artY + art / 2 - 22, artX + art / 2 + 22, artY + art / 2 + 22,
+                (pulse << 24) | 0xD2A8FF);
+        ctx.fill(artX + art / 2 - 14, artY + art / 2 - 14, artX + art / 2 + 14, artY + art / 2 + 14, 0xCC271C3C);
+        int textY = artY + art + 14;
+        drawWrapped(ctx, SpotifyManager.getTrack(), x + 15, textY, w - 30, 2, WHITE);
+        drawWrapped(ctx, SpotifyManager.getArtist().isBlank() ? "Connect your account to show playback" : SpotifyManager.getArtist(),
+                x + 15, textY + 32, w - 30, 2, MUTED);
+        drawWrapped(ctx, SpotifyManager.getStatus(), x + 15, textY + 61, w - 30, 3, 0xFFBBA6D8);
+
+        int controlsY = y + h - 116;
+        spotifyButton(ctx, x + 14, controlsY, w - 28, 25, "CONNECT / SETTINGS", mouseX, mouseY);
+        int smallW = (w - 36) / 3;
+        spotifyButton(ctx, x + 14, controlsY + 34, smallW, 25, "PREV", mouseX, mouseY);
+        spotifyButton(ctx, x + 18 + smallW, controlsY + 34, smallW, 25, SpotifyManager.isPlaying() ? "PAUSE" : "PLAY", mouseX, mouseY);
+        spotifyButton(ctx, x + 22 + smallW * 2, controlsY + 34, smallW, 25, "NEXT", mouseX, mouseY);
+        spotifyButton(ctx, x + 14, controlsY + 68, w - 28, 25, "REFRESH PLAYBACK", mouseX, mouseY);
+    }
+
+    private void drawWrapped(DrawContext ctx, String value, int x, int y, int maxWidth, int maxLines, int color) {
+        String text = value == null ? "" : value;
+        if (text.isBlank()) return;
+        StringBuilder line = new StringBuilder();
+        int lineNo = 0;
+        for (String word : text.split(" ")) {
+            String candidate = line.isEmpty() ? word : line + " " + word;
+            if (textRenderer.getWidth(candidate) > maxWidth && !line.isEmpty()) {
+                ctx.drawTextWithShadow(textRenderer, Text.literal(line.toString()), x, y + lineNo * 11, color);
+                line.setLength(0);
+                line.append(word);
+                if (++lineNo >= maxLines) return;
+            } else {
+                if (!line.isEmpty()) line.append(' ');
+                line.append(word);
+            }
+        }
+        if (!line.isEmpty() && lineNo < maxLines)
+            ctx.drawTextWithShadow(textRenderer, Text.literal(line.toString()), x, y + lineNo * 11, color);
+    }
+
+    private void drawModule(DrawContext ctx, int x, int y, int w, int h, String id, int mouseX, int mouseY) {
+        boolean enabled = moduleEnabled(id);
+        boolean hover = inside(mouseX, mouseY, x, y, w, h);
+        glass(ctx, x, y, w, h, hover ? 0x80502E73 : 0x68302148, hover ? 0xA8D9B8FF : 0x558F6CB6);
+        ctx.drawTextWithShadow(textRenderer, Text.literal(moduleName(id)), x + 13, y + 12, enabled ? WHITE : MUTED);
+        ctx.drawTextWithShadow(textRenderer, Text.literal(moduleDescription(id)), x + 13, y + 31, 0xFFAA9DBB);
+        int pillX = x + w - 52;
+        ctx.fill(pillX, y + 19, pillX + 39, y + 40, enabled ? 0xAA8052B2 : 0x66544A61);
+        ctx.drawCenteredTextWithShadow(textRenderer, Text.literal(enabled ? "ON" : "OFF"), pillX + 19, y + 25,
+                enabled ? 0xFFFFFFFF : 0xFFB7A9C9);
+        String style = moduleStyle(id);
+        if (!style.isBlank()) ctx.drawTextWithShadow(textRenderer, Text.literal(style), x + w - 112, y + 5, 0xFFD6B7FF);
+    }
+
+    private void spotifyButton(DrawContext ctx, int x, int y, int w, int h, String label, int mx, int my) {
+        boolean hover = inside(mx, my, x, y, w, h);
+        glass(ctx, x, y, w, h, hover ? 0x9B704A9C : 0x62402E5A, 0x668E70B8);
+        ctx.drawCenteredTextWithShadow(textRenderer, Text.literal(label), x + w / 2, y + 8, WHITE);
+    }
+
+    private void glass(DrawContext ctx, int x, int y, int w, int h, int fill, int edge) {
+        ctx.fill(x + 3, y, x + w - 3, y + h, fill);
+        ctx.fill(x, y + 3, x + 3, y + h - 3, fill);
+        ctx.fill(x + w - 3, y + 3, x + w, y + h - 3, fill);
+        ctx.fill(x + 6, y + 1, x + w - 6, y + 2, edge);
+        ctx.fill(x + 6, y + 3, x + w - 6, y + 4, 0x22FFFFFF);
+        ctx.fill(x + 2, y + 5, x + 3, y + h - 5, edge & 0x55FFFFFF);
+        ctx.fill(x + w - 3, y + 5, x + w - 2, y + h - 5, edge & 0x44FFFFFF);
+        ctx.fill(x + 6, y + h - 2, x + w - 6, y + h - 1, 0x557B58A2);
+    }
+
+    private String skyName() { return switch (skyStyle) { case 1 -> "SATURN RISE"; case 2 -> "ECLIPSE"; default -> "VIOLET NEBULA"; }; }
+    private String tabSubtitle() {
+        return switch (selectedTab) {
+            case 0 -> "Movement cosmetics, trails and landing choreography";
+            case 1 -> "Target visuals, combat feedback and weapon feel";
+            case 2 -> "Player cosmetics, world accents and visual styles";
+            default -> "HUD widgets and on-screen layout";
+        };
+    }
+
+    private List<String> modulesForTab() {
+        return switch (selectedTab) {
+            case 0 -> List.of("trails", "speed", "jump", "landing", "circle", "jumpStyle", "wings", "trailStyle", "wingStyle");
+            case 1 -> List.of("targetAura", "targetHighlight", "pearl", "block", "hitSound", "soundStyle", "sword", "swordStyle");
+            case 2 -> List.of("hat", "hatStyle", "hatColor", "crosshair", "playerList", "handShader", "wingStyle", "sky");
+            default -> List.of("hud", "coordinates", "keystrokes", "ping", "cps", "armor", "hudEditor");
+        };
+    }
+
+    private String moduleName(String id) {
+        return switch (id) {
+            case "trails" -> "Player Trails"; case "speed" -> "Velocity Aura"; case "jump" -> "Jump Rings";
+            case "landing" -> "Landing Burst"; case "circle" -> "Ground Circles"; case "wings" -> "Animated Wings";
+            case "trailStyle" -> "Trail Style"; case "jumpStyle" -> "Jump Ring Style"; case "wingStyle" -> "Wing Style";
+            case "targetAura" -> "Target Aura"; case "targetHighlight" -> "Target Outline";
+            case "pearl" -> "Pearl Trail"; case "block" -> "Block ESP"; case "hitSound" -> "Hit Sounds";
+            case "soundStyle" -> "Sound Profile"; case "sword" -> "Sword Animations"; case "swordStyle" -> "Sword Style";
+            case "hat" -> "China Hat"; case "hatStyle" -> "Hat Shape"; case "hatColor" -> "Cosmetic Palette";
+            case "crosshair" -> "Custom Crosshair"; case "playerList" -> "Player List"; case "handShader" -> "Hand Shader";
+            case "sky" -> "Menu Sky"; case "hud" -> "Main HUD"; case "coordinates" -> "Coordinates";
+            case "keystrokes" -> "Keystrokes"; case "ping" -> "Ping"; case "cps" -> "CPS Counter";
+            case "armor" -> "Armor HUD"; default -> "HUD Editor";
+        };
+    }
+
+    private String moduleDescription(String id) {
+        return switch (id) {
+            case "targetAura" -> "Smooth orbit around your current target";
+            case "sword" -> "Custom first-person sword swing curves";
+            case "hat" -> "Hide local hat in first-person view";
+            case "sky" -> "Animated menu-only celestial backdrop";
+            case "hudEditor" -> "Drag widgets to reposition them";
+            case "trailStyle" -> "Ribbon, pulse, dash or aurora";
+            case "jumpStyle" -> "Triple halo, orbit, shockwave or starburst";
+            case "wingStyle" -> "Angel, ethereal or cyber wings";
+            case "hatStyle" -> "Cycle six silhouette presets";
+            case "hatColor" -> "Violet, ice, rose, gold and more";
+            case "swordStyle" -> "Smooth, snap, heavy, arc or vanilla";
+            case "soundStyle" -> "Cycle hit sound profiles";
+            default -> "Client-side visual setting";
+        };
+    }
+
+    private String moduleStyle(String id) {
+        return switch (id) {
+            case "trailStyle" -> VisualEffectsRenderer.getTrailStyleName();
+            case "jumpStyle" -> VisualEffectsRenderer.getJumpStyleName();
+            case "wingStyle" -> ChinaHatRenderer.getWingStyleName();
+            case "hatStyle" -> ChinaHatRenderer.getStyleName();
+            case "hatColor" -> ChinaHatRenderer.getColorStyleName();
+            case "swordStyle" -> SwordAnimations.getStyleName();
+            case "soundStyle" -> HitSoundEffects.getStyleName();
+            case "sky" -> skyName();
+            default -> "";
+        };
+    }
+
+    private boolean moduleEnabled(String id) {
+        return switch (id) {
+            case "trails" -> VisualEffectsRenderer.trailsEnabled;
+            case "speed" -> VisualEffectsRenderer.speedEnabled;
+            case "jump" -> VisualEffectsRenderer.jumpEnabled;
+            case "landing" -> VisualEffectsRenderer.landingEnabled;
+            case "circle" -> VisualEffectsRenderer.circleEnabled;
+            case "wings" -> ChinaHatRenderer.wingsEnabled;
+            case "targetAura" -> CombatVisuals.targetRenderEnabled;
+            case "targetHighlight" -> CombatVisuals.targetHighlightEnabled;
+            case "pearl" -> CombatVisuals.pearlTrailEnabled;
+            case "block" -> CombatVisuals.blockHighlightEnabled;
+            case "hitSound" -> HitSoundEffects.enabled;
+            case "sword" -> SwordAnimations.enabled;
+            case "hat" -> ChinaHatRenderer.enabled;
+            case "crosshair" -> CrosshairVisuals.enabled;
+            case "playerList" -> PlayerListVisuals.enabled;
+            case "handShader" -> HandShader.enabled;
+            case "hud" -> Cart3rHUD.enabled;
+            case "coordinates" -> Cart3rHUD.showCoordinates;
+            case "keystrokes" -> Cart3rHUD.showKeystrokes;
+            case "ping" -> Cart3rHUD.showPing;
+            case "cps" -> Cart3rHUD.showCPS;
+            case "armor" -> Cart3rHUD.showArmor;
+            case "sky" -> skyStyle != 0;
+            default -> false;
+        };
+    }
+
+    private void toggle(String id, int button) {
+        if (button == 1) {
+            switch (id) {
+                case "trailStyle" -> VisualEffectsRenderer.nextTrailStyle();
+                case "jumpStyle" -> VisualEffectsRenderer.nextJumpStyle();
+                case "wingStyle" -> ChinaHatRenderer.nextWingStyle();
+                case "hatStyle" -> ChinaHatRenderer.nextStyle();
+                case "hatColor" -> ChinaHatRenderer.nextColorStyle();
+                case "swordStyle" -> SwordAnimations.nextStyle();
+                case "soundStyle" -> HitSoundEffects.nextStyle();
+                case "sky" -> skyStyle = (skyStyle + 1) % 3;
+                default -> { return; }
+            }
+        } else {
+            switch (id) {
+                case "trails" -> VisualEffectsRenderer.trailsEnabled = !VisualEffectsRenderer.trailsEnabled;
+                case "speed" -> VisualEffectsRenderer.speedEnabled = !VisualEffectsRenderer.speedEnabled;
+                case "jump" -> VisualEffectsRenderer.jumpEnabled = !VisualEffectsRenderer.jumpEnabled;
+                case "landing" -> VisualEffectsRenderer.landingEnabled = !VisualEffectsRenderer.landingEnabled;
+                case "circle" -> VisualEffectsRenderer.circleEnabled = !VisualEffectsRenderer.circleEnabled;
+                case "wings" -> ChinaHatRenderer.wingsEnabled = !ChinaHatRenderer.wingsEnabled;
+                case "targetAura" -> CombatVisuals.targetRenderEnabled = !CombatVisuals.targetRenderEnabled;
+                case "targetHighlight" -> CombatVisuals.targetHighlightEnabled = !CombatVisuals.targetHighlightEnabled;
+                case "pearl" -> CombatVisuals.pearlTrailEnabled = !CombatVisuals.pearlTrailEnabled;
+                case "block" -> CombatVisuals.blockHighlightEnabled = !CombatVisuals.blockHighlightEnabled;
+                case "hitSound" -> HitSoundEffects.enabled = !HitSoundEffects.enabled;
+                case "sword" -> SwordAnimations.enabled = !SwordAnimations.enabled;
+                case "hat" -> ChinaHatRenderer.enabled = !ChinaHatRenderer.enabled;
+                case "crosshair" -> CrosshairVisuals.enabled = !CrosshairVisuals.enabled;
+                case "playerList" -> PlayerListVisuals.enabled = !PlayerListVisuals.enabled;
+                case "handShader" -> HandShader.enabled = !HandShader.enabled;
+                case "hud" -> Cart3rHUD.enabled = !Cart3rHUD.enabled;
+                case "coordinates" -> Cart3rHUD.showCoordinates = !Cart3rHUD.showCoordinates;
+                case "keystrokes" -> Cart3rHUD.showKeystrokes = !Cart3rHUD.showKeystrokes;
+                case "ping" -> Cart3rHUD.showPing = !Cart3rHUD.showPing;
+                case "cps" -> Cart3rHUD.showCPS = !Cart3rHUD.showCPS;
+                case "armor" -> Cart3rHUD.showArmor = !Cart3rHUD.showArmor;
+                case "hudEditor" -> MinecraftClient.getInstance().setScreen(new HudEditorScreen());
+                default -> { return; }
+            }
+        }
+        Cart3rClickScreen.saveSettings();
+    }
+
+    @Override
+    public boolean mouseClicked(double mx, double my, int button) {
+        int panelW = Math.min(1040, width - 36);
+        int panelH = Math.min(650, height - 32);
+        int x = (width - panelW) / 2, y = (height - panelH) / 2;
+        int railW = 164, spotifyW = 204;
+        int contentX = x + railW + 22;
+        int contentW = panelW - railW - spotifyW - 56;
+        int spotifyX = x + panelW - spotifyW - 14;
+
+        for (int i = 0; i < TABS.length; i++) {
+            int ty = y + 108 + i * 58;
+            if (inside((int)mx, (int)my, x + 12, ty - 8, railW - 24, 46)) {
+                selectedTab = i;
+                scrollOffset = 0;
+                return true;
+            }
+        }
+        int skyY = y + panelH - 86;
+        if (inside((int)mx, (int)my, x + 14, skyY, railW - 28, 48)) {
+            skyStyle = (skyStyle + 1) % 3;
+            return true;
+        }
+
+        int controlsY = y + 18 + (panelH - 36) - 116;
+        int smallW = (spotifyW - 36) / 3;
+        if (inside((int)mx, (int)my, spotifyX + 14, controlsY, spotifyW - 28, 25)) {
+            MinecraftClient.getInstance().setScreen(new SpotifyScreen(this));
+            return true;
+        }
+        if (inside((int)mx, (int)my, spotifyX + 14, controlsY + 34, smallW, 25)) {
+            SpotifyManager.previous(); return true;
+        }
+        if (inside((int)mx, (int)my, spotifyX + 18 + smallW, controlsY + 34, smallW, 25)) {
+            SpotifyManager.togglePlayback(); return true;
+        }
+        if (inside((int)mx, (int)my, spotifyX + 22 + smallW * 2, controlsY + 34, smallW, 25)) {
+            SpotifyManager.next(); return true;
+        }
+        if (inside((int)mx, (int)my, spotifyX + 14, controlsY + 68, spotifyW - 28, 25)) {
+            SpotifyManager.refreshPlayback(); return true;
+        }
+
+        List<String> modules = modulesForTab();
+        int columns = contentW >= 360 ? 2 : 1;
+        int gap = 12;
+        int cardW = (contentW - gap * (columns - 1)) / columns;
+        int visibleRows = Math.max(1, (panelH - 204) / 72);
+        for (int i = 0; i < modules.size(); i++) {
+            int col = i % columns, row = i / columns;
+            if (row < scrollOffset || row >= scrollOffset + visibleRows) continue;
+            int cx = contentX + col * (cardW + gap), cy = y + 88 + (row - scrollOffset) * 72;
+            if (inside((int)mx, (int)my, cx, cy, cardW, 62)) {
+                toggle(modules.get(i), button);
+                return true;
+            }
+        }
+        return super.mouseClicked(mx, my, button);
+    }
+
+    @Override
+    public boolean mouseScrolled(double mouseX, double mouseY, double horizontalAmount, double verticalAmount) {
+        int panelH = Math.min(650, height - 32);
+        int contentW = Math.min(1040, width - 36) - 164 - 204 - 56;
+        int columns = contentW >= 360 ? 2 : 1;
+        int totalRows = (modulesForTab().size() + columns - 1) / columns;
+        int visibleRows = Math.max(1, (panelH - 204) / 72);
+        int maxOffset = Math.max(0, totalRows - visibleRows);
+        scrollOffset = Math.max(0, Math.min(maxOffset, scrollOffset - (int)Math.signum(verticalAmount)));
+        return true;
+    }
+
+    private boolean inside(int mx, int my, int x, int y, int w, int h) {
+        return mx >= x && mx <= x + w && my >= y && my <= y + h;
+    }
+
+    @Override public boolean shouldPause() { return false; }
+}

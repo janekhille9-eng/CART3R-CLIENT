@@ -26,6 +26,7 @@ required_entries = {
     "cart3r/client/hud/Cart3rHUD.class",
     "cart3r/client/hud/CPSCounter.class",
     "cart3r/client/visuals/ChinaHatRenderer.class",
+    "cart3r/client/visuals/SwordAnimations.class",
     "cart3r/client/visuals/HitSoundEffects.class",
     "cart3r/client/visuals/VisualEffectsRenderer.class",
     "cart3r/client/visuals/CombatVisuals.class",

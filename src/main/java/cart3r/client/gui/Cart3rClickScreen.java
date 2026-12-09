@@ -8,6 +8,8 @@ import cart3r.client.visuals.PlayerListVisuals;
 import cart3r.client.visuals.HitSoundEffects;
 import cart3r.client.visuals.HandShader;
 import cart3r.client.visuals.VisualEffectsRenderer;
+import cart3r.client.visuals.SwordAnimations;
+import cart3r.client.spotify.SpotifyScreen;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.gui.DrawContext;
 import net.minecraft.client.gui.screen.Screen;
@@ -87,7 +89,11 @@ public final class Cart3rClickScreen extends Screen {
         ChinaHatRenderer.style = Math.max(0, Math.min(5, readInt(properties, "visual.chinaHatStyle", ChinaHatRenderer.style)));
         ChinaHatRenderer.wingsEnabled = readBoolean(properties, "visual.wings", ChinaHatRenderer.wingsEnabled);
         ChinaHatRenderer.wingStyle = Math.max(0, Math.min(2, readInt(properties, "visual.wingStyle", ChinaHatRenderer.wingStyle)));
+        ChinaHatRenderer.colorStyle = Math.max(0, Math.min(5, readInt(properties, "visual.colorStyle", ChinaHatRenderer.colorStyle)));
+        SwordAnimations.enabled = readBoolean(properties, "visual.swordAnimations", SwordAnimations.enabled);
+        SwordAnimations.style = Math.max(0, Math.min(4, readInt(properties, "visual.swordAnimationStyle", SwordAnimations.style)));
         VisualEffectsRenderer.trailStyle = Math.max(0, Math.min(3, readInt(properties, "visual.trailStyle", VisualEffectsRenderer.trailStyle)));
+        VisualEffectsRenderer.jumpStyle = Math.max(0, Math.min(3, readInt(properties, "visual.jumpStyle", VisualEffectsRenderer.jumpStyle)));
         CombatVisuals.targetRenderEnabled = readBoolean(properties, "visual.targetRender", CombatVisuals.targetRenderEnabled);
         CombatVisuals.pearlTrailEnabled = readBoolean(properties, "visual.pearlTrail", CombatVisuals.pearlTrailEnabled);
         CombatVisuals.blockHighlightEnabled = readBoolean(properties, "visual.blockHighlight", CombatVisuals.blockHighlightEnabled);
@@ -158,7 +164,11 @@ public final class Cart3rClickScreen extends Screen {
         properties.setProperty("visual.chinaHatStyle", Integer.toString(ChinaHatRenderer.style));
         properties.setProperty("visual.wings", Boolean.toString(ChinaHatRenderer.wingsEnabled));
         properties.setProperty("visual.wingStyle", Integer.toString(ChinaHatRenderer.wingStyle));
+        properties.setProperty("visual.colorStyle", Integer.toString(ChinaHatRenderer.colorStyle));
+        properties.setProperty("visual.swordAnimations", Boolean.toString(SwordAnimations.enabled));
+        properties.setProperty("visual.swordAnimationStyle", Integer.toString(SwordAnimations.style));
         properties.setProperty("visual.trailStyle", Integer.toString(VisualEffectsRenderer.trailStyle));
+        properties.setProperty("visual.jumpStyle", Integer.toString(VisualEffectsRenderer.jumpStyle));
         properties.setProperty("visual.targetRender", Boolean.toString(CombatVisuals.targetRenderEnabled));
         properties.setProperty("visual.pearlTrail", Boolean.toString(CombatVisuals.pearlTrailEnabled));
         properties.setProperty("visual.blockHighlight", Boolean.toString(CombatVisuals.blockHighlightEnabled));
@@ -227,15 +237,15 @@ public final class Cart3rClickScreen extends Screen {
             context.fill(sx, sy, sx + size, sy + size, (alpha << 24) | rgb);
         }
 
-        float uiScale = Math.min(1.0f, Math.min(width / 410.0f, height / 992.0f));
+        float uiScale = Math.min(1.0f, Math.min(width / 410.0f, height / 1020.0f));
         float offsetX = (width - 410.0f * uiScale) * 0.5f;
-        float offsetY = (height - 992.0f * uiScale) * 0.5f;
+        float offsetY = (height - 1020.0f * uiScale) * 0.5f;
         context.getMatrices().push();
         context.getMatrices().translate(offsetX, offsetY, 0.0f);
         context.getMatrices().scale(uiScale, uiScale, 1.0f);
 
         int panelW = 390;
-        int panelH = 972;
+        int panelH = 1000;
         int left = 10;
         int top = 10;
 
@@ -248,18 +258,20 @@ public final class Cart3rClickScreen extends Screen {
         context.fill(left + panelW - 1, top + 5, left + panelW, top + panelH - 5, EDGE);
 
         context.drawTextWithShadow(textRenderer, Text.literal("CART3R CLIENT"), left + 18, top + 17, 0xFFD4B2FF);
-        drawGlassCard(context, left + 252, top + 39, 120, 17, 0x4A7D58A8);
-        context.drawCenteredTextWithShadow(textRenderer, Text.literal(tr("HUD LAYOUT  ↗", "UKŁAD HUD  ↗")), left + 312, top + 44, 0xFFE7D7FF);
+        drawGlassCard(context, left + 252, top + 39, 58, 17, 0x4A7D58A8);
+        drawGlassCard(context, left + 314, top + 39, 58, 17, 0x4A7D58A8);
+        context.drawCenteredTextWithShadow(textRenderer, Text.literal("HUD ↗"), left + 281, top + 44, 0xFFE7D7FF);
+        context.drawCenteredTextWithShadow(textRenderer, Text.literal("♫ SPOT"), left + 343, top + 44, 0xFFE7D7FF);
         context.drawTextWithShadow(textRenderer, Text.literal("COSMIC GLASS  •  1.21.4"), left + 18, top + 32, MUTED);
         context.drawTextWithShadow(textRenderer, Text.literal(polishLanguage ? "JĘZYK: PL" : "LANG: EN"),
                 left + panelW - 88, top + 17, 0xFFD4B2FF);
-        context.drawTextWithShadow(textRenderer, Text.literal("PROFILE: " + ProfileManager.getActiveName()), left + 218, top + 32, 0xFFD4B2FF);
+        context.drawTextWithShadow(textRenderer, Text.literal("PROFILE: " + ProfileManager.getActiveName()), left + 145, top + 32, 0xFFD4B2FF);
         context.fill(left + 18, top + 51, left + panelW - 18, top + 52, EDGE);
 
         // Layered glass cards visually separate the module groups without changing click coordinates.
         drawGlassCard(context, left + 12, top + 60, panelW - 24, 190, 0x321C1428);
         drawGlassCard(context, left + 12, top + 252, panelW - 24, 378, 0x28160F20);
-        drawGlassCard(context, left + 12, top + 632, panelW - 24, 258, 0x321C1428);
+        drawGlassCard(context, left + 12, top + 632, panelW - 24, 294, 0x321C1428);
 
         context.drawTextWithShadow(textRenderer, Text.literal(tr("HUD MODULES", "MODUŁY HUD")), left + 18, top + 66, PURPLE);
         drawOption(context, left + 18, top + 88, tr("Main HUD", "Główny HUD"), Cart3rHUD.enabled);
@@ -270,8 +282,11 @@ public final class Cart3rClickScreen extends Screen {
         drawOption(context, left + 18, top + 228, tr("Armor HUD", "HUD zbroi"), Cart3rHUD.showArmor);
 
         context.drawTextWithShadow(textRenderer, Text.literal(tr("VISUALS", "WIZUALNE")), left + 18, top + 256, PURPLE);
-        drawOption(context, left + 18, top + 276, tr("China Hat", "Chiński kapelusz"), ChinaHatRenderer.enabled);
-        context.drawTextWithShadow(textRenderer, Text.literal(ChinaHatRenderer.getStyleName() + "  •  " + ChinaHatRenderer.getWingStyleName()), left + 222, top + 278, 0xFFD8B8FF);
+        drawOptionCompact(context, left + 18, top + 276, tr("China Hat", "Chiński kapelusz"), ChinaHatRenderer.enabled);
+        String wingCode = switch (ChinaHatRenderer.wingStyle) { case 1 -> "E"; case 2 -> "C"; default -> "A"; };
+        context.drawTextWithShadow(textRenderer, Text.literal("HAT " + ChinaHatRenderer.getStyleName()), left + 210, top + 278, 0xFFD8B8FF);
+        context.drawTextWithShadow(textRenderer, Text.literal(ChinaHatRenderer.getColorStyleName() + "/" + wingCode), left + 270, top + 278, 0xFFE4C8FF);
+        context.drawTextWithShadow(textRenderer, Text.literal(ChinaHatRenderer.wingsEnabled ? "W:ON" : "W:OFF"), left + 345, top + 278, ChinaHatRenderer.wingsEnabled ? 0xFFD8B8FF : MUTED);
         drawOption(context, left + 18, top + 302, tr("Player Trails", "Smugi gracza"), VisualEffectsRenderer.trailsEnabled);
         context.drawTextWithShadow(textRenderer, Text.literal(VisualEffectsRenderer.getTrailStyleName()), left + 222, top + 304, 0xFFD8B8FF);
         drawOption(context, left + 18, top + 328, tr("Speed Effect", "Efekt prędkości"), VisualEffectsRenderer.speedEnabled);
@@ -289,31 +304,33 @@ public final class Cart3rClickScreen extends Screen {
         drawOption(context, left + 18, top + 672, tr("Ender Pearl Trail", "Smuga perły kresu"), CombatVisuals.pearlTrailEnabled);
         drawOption(context, left + 18, top + 700, tr("Block Highlight", "Podświetlenie bloku"), CombatVisuals.blockHighlightEnabled);
         drawOption(context, left + 18, top + 728, tr("Hit Sound", "Dźwięk trafienia"), HitSoundEffects.enabled);
-        drawOption(context, left + 18, top + 784, tr("Custom Crosshair", "Własny celownik"), CrosshairVisuals.enabled);
-        drawOption(context, left + 18, top + 812, tr("Player List", "Lista graczy"), PlayerListVisuals.enabled);
-        drawOption(context, left + 18, top + 840, tr("Target Highlight", "Podświetlenie celu"), CombatVisuals.targetHighlightEnabled);
-        drawOption(context, left + 18, top + 868, tr("Hand Shader", "Shader dłoni"), HandShader.enabled);
-        context.drawTextWithShadow(textRenderer, Text.literal(CrosshairVisuals.getStyleName()), left + 285, top + 786, TEXT);
+        context.drawTextWithShadow(textRenderer, Text.literal(CrosshairVisuals.getStyleName()), left + 285, top + 814, TEXT);
         context.drawTextWithShadow(textRenderer, Text.literal(tr("SOUND STYLE", "RODZAJ DŹWIĘKU")), left + 18, top + 756, PURPLE);
         context.drawTextWithShadow(textRenderer, Text.literal(HitSoundEffects.getStyleName()), left + 285, top + 756, TEXT);
-        context.drawTextWithShadow(textRenderer, Text.literal(tr("ASPECT RATIO", "PROPORCJE EKRANU")), left + 18, top + 894, PURPLE);
+        drawOptionCompact(context, left + 18, top + 784, tr("Sword Animations", "Animacje miecza"), SwordAnimations.enabled);
+        context.drawTextWithShadow(textRenderer, Text.literal(SwordAnimations.getStyleName()), left + 285, top + 786, TEXT);
+        drawOptionCompact(context, left + 18, top + 812, tr("Custom Crosshair", "Własny celownik"), CrosshairVisuals.enabled);
+        drawOption(context, left + 18, top + 840, tr("Player List", "Lista graczy"), PlayerListVisuals.enabled);
+        drawOption(context, left + 18, top + 868, tr("Target Highlight", "Podświetlenie celu"), CombatVisuals.targetHighlightEnabled);
+        drawOption(context, left + 18, top + 896, tr("Hand Shader", "Shader dłoni"), HandShader.enabled);
+        context.drawTextWithShadow(textRenderer, Text.literal(tr("ASPECT RATIO", "PROPORCJE EKRANU")), left + 18, top + 924, PURPLE);
         context.drawTextWithShadow(textRenderer, Text.literal(String.format(java.util.Locale.ROOT, "%.2f:1", aspectRatio)),
-                left + panelW - 72, top + 894, TEXT);
+                left + panelW - 72, top + 924, TEXT);
         int trackLeft = left + 22;
         int trackRight = left + panelW - 22;
-        int trackY = top + 916;
+        int trackY = top + 946;
         boolean fullscreen = MinecraftClient.getInstance().getWindow().isFullscreen();
         int knobX = trackLeft + Math.round((MAX_ASPECT - aspectRatio) / (MAX_ASPECT - MIN_ASPECT) * (trackRight - trackLeft));
         int sliderColor = fullscreen ? 0xFF51475A : PURPLE;
         context.fill(trackLeft, trackY, trackRight, trackY + 4, 0xFF302638);
         context.fill(trackLeft, trackY, knobX, trackY + 4, sliderColor);
         context.fill(knobX - 4, trackY - 4, knobX + 5, trackY + 8, fullscreen ? 0xFF81758B : 0xFFD8B8FF);
-        context.drawTextWithShadow(textRenderer, Text.literal("21:9"), trackLeft, top + 926, MUTED);
-        context.drawTextWithShadow(textRenderer, Text.literal("4:3"), trackRight - 20, top + 926, MUTED);
+        context.drawTextWithShadow(textRenderer, Text.literal("21:9"), trackLeft, top + 956, MUTED);
+        context.drawTextWithShadow(textRenderer, Text.literal("4:3"), trackRight - 20, top + 956, MUTED);
 
         String aspectHint = fullscreen ? tr("EXIT FULLSCREEN TO CHANGE RATIO", "WYŁĄCZ PEŁNY EKRAN, ABY ZMIENIĆ") : tr("WINDOWED MODE  •  DRAG TO ADJUST", "TRYB OKIENKOWY  •  PRZECIĄGNIJ");
-        context.drawTextWithShadow(textRenderer, Text.literal(aspectHint), left + 18, top + 948, MUTED);
-        context.drawTextWithShadow(textRenderer, Text.literal(tr("BUILD " + cart3r.client.Cart3rClient.VERSION, "WERSJA " + cart3r.client.Cart3rClient.VERSION)), left + panelW - 100, top + 948, 0xFF806B94);
+        context.drawTextWithShadow(textRenderer, Text.literal(aspectHint), left + 18, top + 978, MUTED);
+        context.drawTextWithShadow(textRenderer, Text.literal(tr("BUILD " + cart3r.client.Cart3rClient.VERSION, "WERSJA " + cart3r.client.Cart3rClient.VERSION)), left + panelW - 100, top + 978, 0xFF806B94);
         context.getMatrices().pop();
     }
 
@@ -360,6 +377,18 @@ public final class Cart3rClickScreen extends Screen {
         context.drawTextWithShadow(textRenderer, Text.literal(enabled ? tr("ON", "WŁ.") : tr("OFF", "WYŁ.")), x + 285, y + 2, color);
     }
 
+    private void drawOptionCompact(DrawContext context, int x, int y, String label, boolean enabled) {
+        boolean hovered = renderMouseX >= x - 6 && renderMouseX <= x + 360
+                && renderMouseY >= y - 4 && renderMouseY <= y + 17;
+        if (hovered) {
+            context.fill(x - 6, y - 4, x + 360, y + 17, 0x559B62D5);
+            context.fill(x - 6, y - 4, x - 4, y + 17, 0xFFD8B8FF);
+        }
+        context.fill(x, y, x + 12, y + 12, enabled ? 0xFF603C7F : 0xFF29242F);
+        context.drawTextWithShadow(textRenderer, Text.literal(enabled ? "✓" : "×"), x + 2, y + 2, TEXT);
+        context.drawTextWithShadow(textRenderer, Text.literal(label), x + 22, y + 2, enabled ? TEXT : MUTED);
+    }
+
     private void drawGlassCard(DrawContext context, int x, int y, int cardWidth, int cardHeight, int fill) {
         context.fill(x + 3, y, x + cardWidth - 3, y + cardHeight, fill);
         context.fill(x, y + 3, x + 3, y + cardHeight - 3, fill);
@@ -374,13 +403,13 @@ public final class Cart3rClickScreen extends Screen {
     }
 
     private float uiScale() {
-        return Math.min(1.0f, Math.min(width / 410.0f, height / 992.0f));
+        return Math.min(1.0f, Math.min(width / 410.0f, height / 1020.0f));
     }
 
     private double[] toMenuCoordinates(double mouseX, double mouseY) {
         float scale = uiScale();
         float offsetX = (width - 410.0f * scale) * 0.5f;
-        float offsetY = (height - 992.0f * scale) * 0.5f;
+        float offsetY = (height - 1020.0f * scale) * 0.5f;
         return new double[]{(mouseX - offsetX) / scale, (mouseY - offsetY) / scale};
     }
 
@@ -431,8 +460,11 @@ public final class Cart3rClickScreen extends Screen {
         double[] menuMouse = toMenuCoordinates(mouseX, mouseY);
         if (button == 1) {
             double rx = menuMouse[0], ry = menuMouse[1];
-            if (ry >= 282 && ry <= 304 && rx >= 325 && rx <= 382) {
+            if (ry >= 282 && ry <= 304 && rx >= 28 && rx <= 382) {
                 ChinaHatRenderer.nextWingStyle(); saveSettings(); return true;
+            }
+            if (ry >= 790 && ry <= 816 && rx >= 270 && rx <= 382) {
+                SwordAnimations.nextStyle(); saveSettings(); return true;
             }
             return super.mouseClicked(mouseX, mouseY, button);
         }
@@ -443,15 +475,19 @@ public final class Cart3rClickScreen extends Screen {
         int top = 10;
 
         if (!MinecraftClient.getInstance().getWindow().isFullscreen()
-                && scaledMouseY >= top + 912 && scaledMouseY <= top + 940
+                && scaledMouseY >= top + 942 && scaledMouseY <= top + 970
                 && scaledMouseX >= left + 18 && scaledMouseX <= left + 372) {
             draggingAspectSlider = true;
             updateAspectFromMouse(scaledMouseX);
             return true;
         }
 
-        if (scaledMouseY >= top + 39 && scaledMouseY <= top + 57 && scaledMouseX >= left + 252 && scaledMouseX <= left + 372) {
+        if (scaledMouseY >= top + 39 && scaledMouseY <= top + 57 && scaledMouseX >= left + 252 && scaledMouseX <= left + 310) {
             MinecraftClient.getInstance().setScreen(new HudEditorScreen());
+            return true;
+        }
+        if (scaledMouseY >= top + 39 && scaledMouseY <= top + 57 && scaledMouseX >= left + 314 && scaledMouseX <= left + 372) {
+            MinecraftClient.getInstance().setScreen(new SpotifyScreen(this));
             return true;
         }
 
@@ -463,7 +499,7 @@ public final class Cart3rClickScreen extends Screen {
         }
 
         if (scaledMouseY >= top + 28 && scaledMouseY <= top + 48
-                && scaledMouseX >= left + 210 && scaledMouseX <= left + 372) {
+                && scaledMouseX >= left + 140 && scaledMouseX <= left + 245) {
             ProfileManager.cycle();
             return true;
         }
@@ -503,6 +539,7 @@ public final class Cart3rClickScreen extends Screen {
         }
         if (scaledMouseY >= top + 272 && scaledMouseY <= top + 294) {
             if (scaledMouseX >= left + 315) ChinaHatRenderer.wingsEnabled = !ChinaHatRenderer.wingsEnabled;
+            else if (scaledMouseX >= left + 265) ChinaHatRenderer.nextColorStyle();
             else if (scaledMouseX >= left + 210) ChinaHatRenderer.nextStyle();
             else ChinaHatRenderer.enabled = !ChinaHatRenderer.enabled;
             saveSettings();
@@ -531,22 +568,27 @@ public final class Cart3rClickScreen extends Screen {
             return true;
         }
         if (scaledMouseY >= top + 780 && scaledMouseY <= top + 806) {
+            SwordAnimations.enabled = !SwordAnimations.enabled;
+            saveSettings();
+            return true;
+        }
+        if (scaledMouseY >= top + 808 && scaledMouseY <= top + 834) {
             if (scaledMouseX >= left + 260) CrosshairVisuals.nextStyle();
             else CrosshairVisuals.enabled = !CrosshairVisuals.enabled;
             saveSettings();
             return true;
         }
-        if (scaledMouseY >= top + 808 && scaledMouseY <= top + 834) {
+        if (scaledMouseY >= top + 836 && scaledMouseY <= top + 862) {
             PlayerListVisuals.enabled = !PlayerListVisuals.enabled;
             saveSettings();
             return true;
         }
-        if (scaledMouseY >= top + 836 && scaledMouseY <= top + 862) {
+        if (scaledMouseY >= top + 864 && scaledMouseY <= top + 890) {
             CombatVisuals.targetHighlightEnabled = !CombatVisuals.targetHighlightEnabled;
             saveSettings();
             return true;
         }
-        if (scaledMouseY >= top + 864 && scaledMouseY <= top + 890) {
+        if (scaledMouseY >= top + 892 && scaledMouseY <= top + 918) {
             HandShader.enabled = !HandShader.enabled;
             saveSettings();
             return true;
