@@ -304,7 +304,7 @@ public final class Cart3rClickScreen extends Screen {
     }
 
     private float uiScale() {
-        return Math.min(1.0f, Math.min(width / 410.0f, height / 880.0f));
+        return Math.min(1.0f, Math.min(width / 410.0f, height / 936.0f));
     }
 
     private double[] toMenuCoordinates(double mouseX, double mouseY) {
