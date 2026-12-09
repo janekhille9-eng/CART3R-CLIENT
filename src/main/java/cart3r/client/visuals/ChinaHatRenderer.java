@@ -76,7 +76,7 @@ public final class ChinaHatRenderer {
             if (enabled) drawHat(vertices, matrices);
             if (wingsEnabled) {
                 matrices.push();
-                matrices.translate(0.0, -player.getHeight() + 1.24, -0.20);
+                matrices.translate(0.0, -player.getHeight() + 1.08, -0.20);
                 matrices.multiply(RotationAxis.POSITIVE_Y.rotationDegrees(-player.getBodyYaw()));
                 if (cosmeticMode == 1) {
                     drawCape(vertices, matrices, animationPhase + player.getId() * 0.41,
@@ -175,11 +175,11 @@ public final class ChinaHatRenderer {
             for (int feather = 0; feather < 14; feather++) {
                 double t = feather / 13.0;
                 double rootX = side * (0.105 + t * 0.045);
-                double span = wingStyle == 1 ? 0.40 + t * 0.76
+                double span = (wingStyle == 1 ? 0.40 + t * 0.76
                         : wingStyle == 2 ? 0.48 + t * 0.72
-                        : 0.42 + t * 0.88 - fold * t;
+                        : 0.42 + t * 0.88 - fold * t) * 1.20;
                 double tipX = side * span;
-                double rootY = 0.205 - t * 0.018;
+                double rootY = 0.115 - t * 0.018;
                 double featherWave = Math.sin(cycle * 0.82 - t * 2.0 + side * 0.25) * 0.018;
                 double fan = Math.sin(t * Math.PI) * 0.075;
                 double baseTipY = wingStyle == 1 ? 0.70 + fan
