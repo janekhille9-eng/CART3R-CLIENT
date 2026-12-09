@@ -7,8 +7,9 @@ A client-side Fabric mod for **Minecraft Java 1.21.4**.
 - Dark CART3R HUD with FPS, coordinates, server ping and WASD keystrokes; FPS and latency use at-a-glance status colors.
 - Left/right CPS counters with a rolling one-second window.
 - Armor HUD with item icons, durability bars, percentages and low-durability warnings.
-- Client-side China Hat cosmetic with interpolated movement positioning and smoothly animated ribbons (64-block render range); choose CLASSIC, WIDE or PRISM hat geometry in the Click GUI.
-- Click GUI with grouped glass panels, responsive hover feedback, slider highlighting, resolution-safe scaling and persistent module settings.
+- Client-side China Hat cosmetic with interpolated movement positioning and smoothly animated ribbons (64-block render range); choose CLASSIC, WIDE, PRISM, HALO, BEANIE or CROWN geometry in the Click GUI; animated cosmetic wings have ANGEL, ETHEREAL and CYBER palettes.
+- Liquid-glass Click GUI with translucent layered cards, responsive hover feedback, slider highlighting, resolution-safe scaling and persistent module settings.
+- Drag-and-drop HUD layout editor: click HUD LAYOUT in the P menu or press F6, then drag the main HUD, keystrokes and armor widgets anywhere on screen; positions persist between launches.
 - Draggable aspect-ratio slider from 21:9 through 16:9 to 4:3; resizes the game window in windowed mode. HUD toggles, visual toggles and the selected ratio are saved in `config/cart3r-client.properties` and loaded on startup.
 - English and Polish keybinding labels are included; the in-menu language switch controls the HUD and Click GUI text.
 - Client-side only; no server-side installation is required.
@@ -37,6 +38,8 @@ A client-side Fabric mod for **Minecraft Java 1.21.4**.
 | **H** | Toggle the main HUD |
 | **V** | Toggle the China Hat cosmetic |
 | **K** | Toggle the Keystrokes HUD |
+| **F6** | Open the drag-and-drop HUD layout editor |
+| **B** | Toggle cosmetic wings |
 
 All keybinds can also be changed in Minecraft's Controls menu under the CART3R CLIENT category.
 
@@ -54,9 +57,9 @@ The GitHub Actions workflow builds the mod with Java 21 and Gradle 8.11.1 on pus
 Client-side hit feedback with selectable POP, PLING, CHIME, SLIME, and CLICK sounds. Configure the effect and sound style in the CART3R Click GUI. This is cosmetic only and does not change combat mechanics.
 
 
-## CART3R Visual & Combat Suite 2.3.1
+## CART3R Visual & Combat Suite 2.4.0
 
-- Player Trails: fading purple movement ribbons that smoothly disappear after movement stops; choose RIBBON, PULSE or DASH rendering styles in the Click GUI.
+- Player Trails: fading purple movement ribbons that smoothly disappear after movement stops; choose RIBBON, PULSE, DASH or AURORA rendering styles in the Click GUI.
 - Speed Effect: layered animated speed rings and motion streaks.
 - Damage Effect: hit flash and floating particles when player health decreases.
 - Circle Effect: rotating ring beneath players.
