@@ -4,7 +4,8 @@ import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.item.ItemStack;
-import net.minecraft.item.Items;
+import net.minecraft.item.BlockItem;
+import net.minecraft.block.BlockState;
 import net.minecraft.util.Hand;
 import net.minecraft.util.hit.BlockHitResult;
 import net.minecraft.util.math.BlockPos;
@@ -13,7 +14,7 @@ import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.World;
 
 /**
- * Places a small obsidian enclosure around the nearest visible player.
+ * Places a small enclosure using the first solid block item in the hotbar around the nearest visible player.
  * Intended only for private worlds or servers that explicitly permit automation.
  */
 public final class AutoTrapModule {
@@ -44,8 +45,8 @@ public final class AutoTrapModule {
                 .orElse(null);
         if (target == null) return;
 
-        int obsidianSlot = findObsidianSlot(self);
-        if (obsidianSlot < 0) return;
+        int blockSlot = findPlaceableBlockSlot(client, self, feetSafeTargetPos(target));
+        if (blockSlot < 0) return;
 
         BlockPos feet = target.getBlockPos();
         java.util.List<BlockPos> placements = new java.util.ArrayList<>();
@@ -65,7 +66,7 @@ public final class AutoTrapModule {
 
         for (BlockPos placement : placements) {
             if (!client.world.getBlockState(placement).isReplaceable()) continue;
-            if (placeAgainstSupport(client, placement, obsidianSlot)) {
+            if (placeAgainstSupport(client, placement, blockSlot)) {
                 tickDelay = 3;
                 return;
             }
@@ -73,10 +74,16 @@ public final class AutoTrapModule {
         tickDelay = 2;
     }
 
-    private static int findObsidianSlot(PlayerEntity player) {
+    private static BlockPos feetSafeTargetPos(PlayerEntity target) { return target.getBlockPos(); }
+
+    /** Uses any solid placeable block item in the hotbar, not only obsidian. */
+    private static int findPlaceableBlockSlot(MinecraftClient client, PlayerEntity player, BlockPos anchor) {
         for (int slot = 0; slot < 9; slot++) {
             ItemStack stack = player.getInventory().getStack(slot);
-            if (stack.isOf(Items.OBSIDIAN)) return slot;
+            if (!(stack.getItem() instanceof BlockItem blockItem)) continue;
+            BlockState state = blockItem.getBlock().getDefaultState();
+            if (state.isAir() || !state.isSolidBlock(client.world, anchor)) continue;
+            return slot;
         }
         return -1;
     }
@@ -96,12 +103,13 @@ public final class AutoTrapModule {
             int previousSlot = client.player.getInventory().selectedSlot;
             client.player.getInventory().selectedSlot = slot;
             try {
-                client.interactionManager.interactBlock(client.player, Hand.MAIN_HAND, result);
-                client.player.swingHand(Hand.MAIN_HAND);
+                boolean accepted = client.interactionManager.interactBlock(client.player, Hand.MAIN_HAND, result).isAccepted();
+                if (accepted) client.player.swingHand(Hand.MAIN_HAND);
+                return accepted;
             } finally {
                 client.player.getInventory().selectedSlot = previousSlot;
             }
-            return true;
+            return false;
         }
         return false;
     }
