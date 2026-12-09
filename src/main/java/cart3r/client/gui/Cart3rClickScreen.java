@@ -86,7 +86,12 @@ public final class Cart3rClickScreen extends Screen {
         }
     }
 
-    private static int readInt(Properties properties, String key, int fallback) {\n        try { return Integer.parseInt(properties.getProperty(key, Integer.toString(fallback)).trim()); }\n        catch (NumberFormatException ignored) { return fallback; }\n    }\n\n    private static boolean readBoolean(Properties properties, String key, boolean fallback) {
+    private static int readInt(Properties properties, String key, int fallback) {
+        try { return Integer.parseInt(properties.getProperty(key, Integer.toString(fallback)).trim()); }
+        catch (NumberFormatException ignored) { return fallback; }
+    }
+
+    private static boolean readBoolean(Properties properties, String key, boolean fallback) {
         String value = properties.getProperty(key);
         if (value == null) return fallback;
         if ("true".equalsIgnoreCase(value.trim())) return true;
@@ -184,7 +189,11 @@ public final class Cart3rClickScreen extends Screen {
         context.drawTextWithShadow(textRenderer, Text.literal(tr("VISUALS", "WIZUALNE")), left + 18, top + 256, PURPLE);
         drawOption(context, left + 18, top + 276, tr("China Hat", "Chiński kapelusz"), ChinaHatRenderer.enabled);
 
-        drawOption(context, left + 18, top + 304, tr("Hit Sound", "Dźwięk trafienia"), HitSoundEffects.enabled);\n        context.drawTextWithShadow(textRenderer, Text.literal(tr("SOUND STYLE", "RODZAJ DŹWIĘKU")), left + 18, top + 332, PURPLE);\n        context.drawTextWithShadow(textRenderer, Text.literal(HitSoundEffects.getStyleName()), left + 285, top + 332, TEXT);\n\n        context.drawTextWithShadow(textRenderer, Text.literal(tr("ASPECT RATIO", "PROPORCJE EKRANU")), left + 18, top + 360, PURPLE);
+        drawOption(context, left + 18, top + 304, tr("Hit Sound", "Dźwięk trafienia"), HitSoundEffects.enabled);
+        context.drawTextWithShadow(textRenderer, Text.literal(tr("SOUND STYLE", "RODZAJ DŹWIĘKU")), left + 18, top + 332, PURPLE);
+        context.drawTextWithShadow(textRenderer, Text.literal(HitSoundEffects.getStyleName()), left + 285, top + 332, TEXT);
+
+        context.drawTextWithShadow(textRenderer, Text.literal(tr("ASPECT RATIO", "PROPORCJE EKRANU")), left + 18, top + 360, PURPLE);
         context.drawTextWithShadow(textRenderer, Text.literal(String.format(java.util.Locale.ROOT, "%.2f:1", aspectRatio)),
                 left + panelW - 72, top + 360, TEXT);
         int trackLeft = left + 22;
@@ -197,7 +206,7 @@ public final class Cart3rClickScreen extends Screen {
         context.fill(trackLeft, trackY, knobX, trackY + 4, sliderColor);
         context.fill(knobX - 4, trackY - 4, knobX + 5, trackY + 8, fullscreen ? 0xFF81758B : 0xFFD8B8FF);
         context.drawTextWithShadow(textRenderer, Text.literal("21:9"), trackLeft, top + 392, MUTED);
-        context.drawTextWithShadow(textRenderer, Text.literal("4:3"), trackRight - 20, top + 344, MUTED);
+        context.drawTextWithShadow(textRenderer, Text.literal("4:3"), trackRight - 20, top + 392, MUTED);
 
         String aspectHint = fullscreen ? tr("EXIT FULLSCREEN TO CHANGE RATIO", "WYŁĄCZ PEŁNY EKRAN, ABY ZMIENIĆ") : tr("WINDOWED MODE  •  DRAG TO ADJUST", "TRYB OKIENKOWY  •  PRZECIĄGNIJ");
         context.drawTextWithShadow(textRenderer, Text.literal(aspectHint), left + 18, top + 416, MUTED);
@@ -215,7 +224,7 @@ public final class Cart3rClickScreen extends Screen {
     }
 
     private float uiScale() {
-        return Math.min(1.0f, Math.min(width / 410.0f, height / 420.0f));
+        return Math.min(1.0f, Math.min(width / 410.0f, height / 464.0f));
     }
 
     private double[] toMenuCoordinates(double mouseX, double mouseY) {
