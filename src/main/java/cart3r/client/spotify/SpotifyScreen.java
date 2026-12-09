@@ -11,6 +11,7 @@ public final class SpotifyScreen extends Screen {
     private static final int PANEL = 0xD90D0A18;
     private static final int PURPLE = 0xFFB98AE8;
     private TextFieldWidget clientIdField;
+    private ButtonWidget playbackButton;
 
     public SpotifyScreen() { super(Text.literal("CART3R SPOTIFY")); }
 
@@ -33,9 +34,10 @@ public final class SpotifyScreen extends Screen {
         addDrawableChild(ButtonWidget.builder(Text.literal("PREVIOUS"), button ->
                 SpotifyManager.previous())
                 .dimensions(center - 132, panelTop + 135, 82, 20).build());
-        addDrawableChild(ButtonWidget.builder(Text.literal(SpotifyManager.isPlaying() ? "PAUSE" : "PLAY"), button ->
+        playbackButton = ButtonWidget.builder(Text.literal(SpotifyManager.isPlaying() ? "PAUSE" : "PLAY"), button ->
                 SpotifyManager.togglePlayback())
-                .dimensions(center - 41, panelTop + 135, 82, 20).build());
+                .dimensions(center - 41, panelTop + 135, 82, 20).build();
+        addDrawableChild(playbackButton);
         addDrawableChild(ButtonWidget.builder(Text.literal("NEXT"), button ->
                 SpotifyManager.next())
                 .dimensions(center + 50, panelTop + 135, 82, 20).build());
@@ -49,6 +51,7 @@ public final class SpotifyScreen extends Screen {
     @Override
     public void render(DrawContext context, int mouseX, int mouseY, float delta) {
         renderBackground(context, mouseX, mouseY, delta);
+        if (playbackButton != null) playbackButton.setMessage(Text.literal(SpotifyManager.isPlaying() ? "PAUSE" : "PLAY"));
         int panelWidth = 300;
         int panelHeight = 218;
         int left = (width - panelWidth) / 2;
