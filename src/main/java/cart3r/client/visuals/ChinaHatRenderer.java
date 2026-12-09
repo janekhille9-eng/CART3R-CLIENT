@@ -146,16 +146,18 @@ public final class ChinaHatRenderer {
             for (int feather = 0; feather < 11; feather++) {
                 double t = feather / 10.0;
                 double rootX = side * (0.10 + t * 0.07);
-                double tipX = side * (0.43 + t * 0.94 - fold * t);
+                double tipX = side * (wingStyle == 1 ? 0.36 + t * 0.82 : wingStyle == 2 ? 0.48 + t * 0.82 : 0.43 + t * 0.94 - fold * t);
                 double rootY = 0.20 - t * 0.025;
                 double featherWave = Math.sin(phase * 1.7 - t * 2.4 + side * 0.3) * 0.045;
-                double tipY = 0.60 + Math.sin(t * Math.PI) * 0.25 + flap * (1.0 - t * 0.45) + featherWave;
+                double tipY = (wingStyle == 1 ? 0.76 : wingStyle == 2 ? 0.42 + (feather % 2) * 0.11 : 0.60 + Math.sin(t * Math.PI) * 0.25)
+                        + flap * (wingStyle == 2 ? 0.25 : 1.0 - t * 0.45) + featherWave;
                 double rootZ = -0.015 - t * 0.025;
-                double tipZ = -0.13 - t * 0.075 + Math.cos(phase + t * 2.0) * 0.035;
+                double tipZ = (wingStyle == 1 ? -0.22 - t * 0.12 : wingStyle == 2 ? -0.05 - (feather % 2) * 0.08 : -0.13 - t * 0.075)
+                        + Math.cos(phase + t * 2.0) * 0.035;
                 int r = wingStyle == 2 ? 100 : wingStyle == 1 ? 165 : palette[0];
                 int g = wingStyle == 2 ? 195 : wingStyle == 1 ? 130 : palette[1];
                 int blue = wingStyle == 2 ? 255 : palette[2];
-                int alpha = Math.max(90, 225 - feather * 10);
+                int alpha = wingStyle == 1 ? Math.max(65, 155 - feather * 7) : wingStyle == 2 ? 235 : Math.max(90, 225 - feather * 10);
                 vertex(out, matrix, rootX, rootY, rootZ, r / 2 + 100, g / 2 + 90, blue, alpha);
                 vertex(out, matrix, tipX, tipY, tipZ, r, g, blue, alpha);
                 vertex(out, matrix, tipX - side * 0.12, tipY - 0.13, tipZ + 0.045,
