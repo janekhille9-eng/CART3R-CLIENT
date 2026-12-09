@@ -74,6 +74,7 @@ public final class ChinaHatRenderer {
                 matrices.push();
                 matrices.translate(0.0, -player.getHeight() + 0.62, -0.18);
                 matrices.multiply(RotationAxis.POSITIVE_Y.rotationDegrees(-player.getBodyYaw()));
+                matrices.scale(1.16f, 1.12f, 1.0f);
                 drawWings(vertices, matrices, animationPhase + player.getId() * 0.41, player);
                 matrices.pop();
             }
