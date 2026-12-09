@@ -56,7 +56,7 @@ public final class PlayerListVisuals {
                     : entry.getDisplayName().getString();
             name = client.textRenderer.trimToWidth(name, 164);
             context.drawTextWithShadow(client.textRenderer, Text.literal(name), x + 12, rowY + 2,
-                    client.player.getGameProfile().getName().equals(entry.getProfile().getName()) ? 0xFFE0C4FF : TEXT);
+                    client.player.getUuid().equals(entry.getProfile().getId()) ? 0xFFE0C4FF : TEXT);
 
             int latency = entry.getLatency();
             String ping = latency < 0 ? "--" : latency + "ms";
