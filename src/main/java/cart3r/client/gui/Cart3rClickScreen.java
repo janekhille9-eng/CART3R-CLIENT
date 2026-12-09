@@ -504,7 +504,7 @@ public final class Cart3rClickScreen extends Screen {
                 else ChinaHatRenderer.nextWingStyle();
                 saveSettings(); return true;
             }
-            if (ry >= 450 && ry <= 466 && rx >= 18 && rx <= 205) {
+            if (ry >= 460 && ry <= 476 && rx >= 18 && rx <= 150) {
                 VisualEffectsRenderer.nextParticleStyle(); saveSettings(); return true;
             }
             if (ry >= 402 && ry <= 424 && rx >= 270 && rx <= 382) {
@@ -603,7 +603,7 @@ public final class Cart3rClickScreen extends Screen {
         if (scaledMouseY >= top + 376 && scaledMouseY <= top + 398) { VisualEffectsRenderer.circleEnabled = !VisualEffectsRenderer.circleEnabled; saveSettings(); return true; }
         if (scaledMouseY >= top + 402 && scaledMouseY <= top + 424) { VisualEffectsRenderer.jumpEnabled = !VisualEffectsRenderer.jumpEnabled; saveSettings(); return true; }
         if (scaledMouseY >= top + 428 && scaledMouseY <= top + 450) { VisualEffectsRenderer.landingEnabled = !VisualEffectsRenderer.landingEnabled; saveSettings(); return true; }
-        if (scaledMouseY >= top + 450 && scaledMouseY <= top + 466 && scaledMouseX >= left + 18 && scaledMouseX <= left + 205) {
+        if (scaledMouseY >= top + 450 && scaledMouseY <= top + 466 && scaledMouseX >= left + 18 && scaledMouseX <= left + 150) {
             VisualEffectsRenderer.ambientEnabled = !VisualEffectsRenderer.ambientEnabled; saveSettings(); return true;
         }
         int slider = visualSliderAt(scaledMouseX, scaledMouseY, left, top);
