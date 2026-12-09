@@ -22,6 +22,7 @@ public final class ChinaHatRenderer {
     /** 0 = classic cone, 1 = wide kasa, 2 = tall prism. */
     public static int style = 0;
     public static boolean wingsEnabled = true;
+    public static boolean auraEnabled = true;
     public static int wingStyle = 0;
     public static int colorStyle = 0;
 
@@ -37,7 +38,7 @@ public final class ChinaHatRenderer {
 
     private static void render(WorldRenderContext context) {
         MinecraftClient client = MinecraftClient.getInstance();
-        if ((!enabled && !wingsEnabled) || client.world == null || client.player == null) return;
+        if ((!enabled && !wingsEnabled && !auraEnabled) || client.world == null || client.player == null) return;
 
         MatrixStack matrices = context.matrixStack();
         VertexConsumerProvider consumers = context.consumers();
@@ -70,10 +71,12 @@ public final class ChinaHatRenderer {
                 continue;
             }
             if (enabled) drawHat(vertices, matrices);
+            if (auraEnabled) drawAura(vertices, matrices, animationPhase + player.getId() * 0.29, player);
             if (wingsEnabled) {
                 matrices.push();
                 matrices.translate(0.0, -player.getHeight() + 0.62, -0.18);
                 matrices.multiply(RotationAxis.POSITIVE_Y.rotationDegrees(-player.getBodyYaw()));
+                matrices.scale(1.16f, 1.12f, 1.0f);
                 drawWings(vertices, matrices, animationPhase + player.getId() * 0.41, player);
                 matrices.pop();
             }
@@ -83,11 +86,7 @@ public final class ChinaHatRenderer {
             // swoosh flicker at ordinary frame rates.
             Vec3d movement = player.getVelocity();
             double horizontalSpeed = Math.sqrt(movement.x * movement.x + movement.z * movement.z);
-            if (enabled && horizontalSpeed > 0.012) {
-                drawMovementSwoosh(vertices, matrices, movement, horizontalSpeed,
-                        animationPhase + player.getId() * 0.37,
-                        style == 1 ? 0.29 : style == 2 ? 0.68 : CONE_HEIGHT);
-            }
+            // Removed trailing swooshes so the wings stay clean and trail-free.
             matrices.pop();
         }
     }
@@ -143,6 +142,49 @@ public final class ChinaHatRenderer {
     public static void nextColorStyle() { colorStyle = (colorStyle + 1) % 6; }
     public static String getColorStyleName() { return switch (colorStyle) { case 1 -> "ICE"; case 2 -> "ROSE"; case 3 -> "GOLD"; case 4 -> "EMERALD"; case 5 -> "RAINBOW"; default -> "VIOLET"; }; }
     public static String getWingStyleName() { return switch (wingStyle) { case 1 -> "ETHEREAL"; case 2 -> "CYBER"; default -> "ANGEL"; }; }
+
+    /** Three independently rotating luminous orbital ribbons around the player. */
+    private static void drawAura(VertexConsumer out, MatrixStack matrices, double phase, PlayerEntity player) {
+        Matrix4f matrix = matrices.peek().getPositionMatrix();
+        double speed = Math.min(1.0, player.getVelocity().horizontalLength() * 3.5);
+        double pulse = 1.0 + Math.sin(phase * 2.0) * 0.045;
+        int[][] colors = {{95, 190, 255}, {153, 112, 255}, {205, 235, 255}};
+        for (int orbit = 0; orbit < 3; orbit++) {
+            double rotation = phase * (orbit % 2 == 0 ? 0.72 : -0.58) + orbit * 2.094;
+            double radiusX = (0.56 + orbit * 0.055) * pulse;
+            double radiusZ = 0.34 + orbit * 0.035;
+            for (int segment = 0; segment < 48; segment++) {
+                double a0 = Math.PI * 2.0 * segment / 48.0 + rotation;
+                double a1 = Math.PI * 2.0 * (segment + 1) / 48.0 + rotation;
+                double y0 = -0.88 + Math.cos(a0) * (0.70 + speed * 0.08);
+                double y1 = -0.88 + Math.cos(a1) * (0.70 + speed * 0.08);
+                double x0 = Math.sin(a0) * radiusX;
+                double x1 = Math.sin(a1) * radiusX;
+                double z0 = Math.cos(a0 * 1.08 + orbit) * radiusZ;
+                double z1 = Math.cos(a1 * 1.08 + orbit) * radiusZ;
+                double width = 0.012 + 0.006 * Math.sin(phase * 2.5 + segment * 0.18);
+                int[] color = colors[orbit];
+                int alpha = 115 + (int)(65 * (0.5 + 0.5 * Math.sin(phase * 2.0 + orbit)));
+                vertex(out, matrix, x0 - width, y0, z0, color[0], color[1], color[2], alpha / 3);
+                vertex(out, matrix, x0 + width, y0, z0, color[0], color[1], color[2], alpha);
+                vertex(out, matrix, x1 + width, y1, z1, color[0], color[1], color[2], alpha);
+                vertex(out, matrix, x1 - width, y1, z1, color[0], color[1], color[2], alpha / 3);
+            }
+        }
+        // A soft floating crown of motes adds the polished mob-aura silhouette.
+        for (int mote = 0; mote < 8; mote++) {
+            double angle = phase * 0.8 + mote * Math.PI / 4.0;
+            double x = Math.cos(angle) * 0.62;
+            double z = Math.sin(angle) * 0.40;
+            double y = -0.22 + Math.sin(phase * 1.7 + mote) * 0.10;
+            double size = 0.025 + 0.012 * Math.sin(phase * 2.2 + mote);
+            int alpha = 150 + (int)(75 * (0.5 + 0.5 * Math.sin(phase + mote)));
+            vertex(out, matrix, x - size, y, z, 160, 220, 255, alpha);
+            vertex(out, matrix, x, y + size * 2, z, 210, 240, 255, alpha);
+            vertex(out, matrix, x + size, y, z, 125, 180, 255, alpha);
+            vertex(out, matrix, x, y - size * 2, z, 185, 210, 255, alpha);
+        }
+    }
 
     private static void drawWings(VertexConsumer out, MatrixStack matrices, double phase, PlayerEntity player) {
         Matrix4f matrix = matrices.peek().getPositionMatrix();

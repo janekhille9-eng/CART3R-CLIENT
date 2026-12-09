@@ -27,11 +27,13 @@ public final class SwordAnimations {
     public static float transform(float progress) {
         if (!enabled || style == 0) return progress;
         float p = clamp(progress);
+        // Deliberately distinct swing envelopes: each preset changes the timing
+        // curve across the complete 0..1 swing instead of applying a barely visible offset.
         return switch (style) {
-            case 2 -> 1.0f - (float)Math.pow(1.0f - p, 4.0);
-            case 3 -> (float)Math.pow(p, 2.1);
-            case 4 -> clamp(p + (float)Math.sin(p * Math.PI) * 0.12f);
-            default -> clamp(p + (float)Math.sin(p * Math.PI) * 0.08f);
+            case 2 -> 1.0f - (float)Math.pow(1.0f - p, 5.0);       // quick snap
+            case 3 -> (float)Math.pow(p, 2.65);                   // weighty follow-through
+            case 4 -> clamp(p + (float)Math.sin(p * Math.PI) * 0.22f); // wide arc
+            default -> p * p * (3.0f - 2.0f * p);                // smooth ease-in/out
         };
     }
 

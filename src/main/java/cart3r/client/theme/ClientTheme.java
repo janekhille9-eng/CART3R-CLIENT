@@ -3,8 +3,8 @@ package cart3r.client.theme;
 /** Shared color palettes for CART3R's menu and HUD. */
 public final class ClientTheme {
     public enum Palette {
-        DIAMOND_ICE("DIAMOND ICE", 0xFFEAFBFF, 0xFF9EDCF4, 0xFFBDEEFF, 0xFF6CB8D8, 0xD91B3445, 0x886CB8D8),
-        AMETHYST("AMETHYST", 0xFFF7F0FF, 0xFFD4B0FF, 0xFFE7CFFF, 0xFFAD83DC, 0xD927193B, 0x887D5AA5);
+        DIAMOND_ICE("DIAMOND ICE", 0xFFEAFBFF, 0xFF9EDCF4, 0xFFBDEEFF, 0xFF6CB8D8, 0x50105B88, 0xAA6FCBFF),
+        AMETHYST("AMETHYST", 0xFFF7F0FF, 0xFFD4B0FF, 0xFFE7CFFF, 0xFFAD83DC, 0x502E1C58, 0xAAAD83DC);
         public final String label;
         public final int text, accent, bright, muted, panel, edge;
         Palette(String label, int text, int accent, int bright, int muted, int panel, int edge) {
