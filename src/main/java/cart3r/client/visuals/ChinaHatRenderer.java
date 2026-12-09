@@ -58,7 +58,8 @@ public final class ChinaHatRenderer {
             Vec3d movement = player.getVelocity();
             double horizontalSpeed = Math.sqrt(movement.x * movement.x + movement.z * movement.z);
             if (horizontalSpeed > 0.0025) {
-                drawMovementSwoosh(vertices, matrices, movement, horizontalSpeed);
+                drawMovementSwoosh(vertices, matrices, movement, horizontalSpeed,
+                        client.world.getTime() * 0.18 + player.getId() * 0.37);
             }
             matrices.pop();
         }
@@ -98,14 +99,15 @@ public final class ChinaHatRenderer {
      * opposite direction of travel, creating a soft motion-streak effect.
      */
     private static void drawMovementSwoosh(VertexConsumer out, MatrixStack matrices,
-                                           Vec3d movement, double speed) {
+                                           Vec3d movement, double speed, double phase) {
         Matrix4f matrix = matrices.peek().getPositionMatrix();
         double dirX = -movement.x / Math.sqrt(movement.x * movement.x + movement.z * movement.z);
         double dirZ = -movement.z / Math.sqrt(movement.x * movement.x + movement.z * movement.z);
         double sideX = -dirZ;
         double sideZ = dirX;
         double intensity = Math.min(1.0, speed / 0.12);
-        double length = 0.48 + intensity * 0.28;
+        double pulse = 0.88 + 0.12 * Math.sin(phase);
+        double length = (0.48 + intensity * 0.28) * pulse;
         double baseY = CONE_HEIGHT + 0.13;
 
         for (int ribbon = 0; ribbon < 3; ribbon++) {
@@ -118,15 +120,17 @@ public final class ChinaHatRenderer {
                 double z0 = dirZ * length * t0 + sideZ * sideOffset;
                 double x1 = dirX * length * t1 + sideX * sideOffset;
                 double z1 = dirZ * length * t1 + sideZ * sideOffset;
-                double y0 = baseY + Math.sin(t0 * Math.PI) * 0.10 + ribbon * 0.025;
-                double y1 = baseY + Math.sin(t1 * Math.PI) * 0.10 + ribbon * 0.025;
+                double wave0 = Math.sin(phase + t0 * 5.0 + ribbon * 0.8);
+                double wave1 = Math.sin(phase + t1 * 5.0 + ribbon * 0.8);
+                double y0 = baseY + Math.sin(t0 * Math.PI) * 0.10 + ribbon * 0.025 + wave0 * 0.025;
+                double y1 = baseY + Math.sin(t1 * Math.PI) * 0.10 + ribbon * 0.025 + wave1 * 0.025;
                 double width0 = 0.018 * (1.0 - t0) * intensity + 0.003;
                 double width1 = 0.018 * (1.0 - t1) * intensity + 0.003;
 
                 double px = sideX;
                 double pz = sideZ;
-                int alpha0 = (int) (185 * (1.0 - t0) * intensity);
-                int alpha1 = (int) (185 * (1.0 - t1) * intensity);
+                int alpha0 = (int) (185 * (1.0 - t0) * intensity * pulse);
+                int alpha1 = (int) (185 * (1.0 - t1) * intensity * pulse);
 
                 vertex(out, matrix, x0 - px * width0, y0, z0 - pz * width0, 190, 133, 255, alpha0);
                 vertex(out, matrix, x0 + px * width0, y0, z0 + pz * width0, 116, 65, 220, alpha0);
