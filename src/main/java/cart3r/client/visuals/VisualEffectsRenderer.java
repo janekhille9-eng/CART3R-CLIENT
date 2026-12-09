@@ -36,6 +36,8 @@ public final class VisualEffectsRenderer {
     public static int circleSize = 50;
     public static int animationSpeed = 55;
     public static int effectIntensity = 70;
+    /** 0 = smooth ribbon, 1 = animated pulse, 2 = segmented dash. */
+    public static int trailStyle = 0;
 
     private static final Map<UUID, Track> TRACKS = new HashMap<>();
     private static Object trackedWorld;
@@ -149,7 +151,7 @@ public final class VisualEffectsRenderer {
             double phase = renderSeconds * (animationSpeed / 55.0) + player.getId() * 0.53;
             double intensity = effectIntensity / 100.0;
 
-            if (trailsEnabled) drawTrail(out, matrix, track.positions, player.getPos(), intensity);
+            if (trailsEnabled) drawTrail(out, matrix, track.positions, player.getPos(), intensity, trailStyle, phase);
             if (circleEnabled) {
                 double radius = 0.42 + circleSize / 100.0 * 0.55;
                 drawRing(out, matrix, radius, 0.045, phase, 160, 105, 235, (int)(210 * intensity), 1.0);
@@ -190,7 +192,8 @@ public final class VisualEffectsRenderer {
         }
     }
 
-    private static void drawTrail(VertexConsumer out, Matrix4f m, Deque<Vec3d> points, Vec3d origin, double intensity) {
+    private static void drawTrail(VertexConsumer out, Matrix4f m, Deque<Vec3d> points, Vec3d origin,
+                                  double intensity, int style, double phase) {
         if (points.size() < 2) return;
         Vec3d previous = null;
         int index = 0;
@@ -198,17 +201,25 @@ public final class VisualEffectsRenderer {
         for (Vec3d worldPoint : points) {
             Vec3d point = worldPoint.subtract(origin);
             if (previous != null) {
+                if (style == 2 && index % 3 == 2) { previous = point; index++; continue; }
                 Vec3d delta = point.subtract(previous);
                 double len = Math.sqrt(delta.x * delta.x + delta.z * delta.z);
                 if (len > 0.0001) {
-                    double width = (0.025 + trailLength / 100.0 * 0.045) * (1.0 - index / (double)count);
+                    double fade = 1.0 - index / (double)count;
+                    double pulse = 0.58 + 0.42 * (0.5 + 0.5 * Math.sin(phase * 2.0 - index * 0.42));
+                    double width = (0.025 + trailLength / 100.0 * 0.045) * fade;
+                    if (style == 1) width *= pulse;
+                    if (style == 2) width *= 0.62;
                     double sx = -delta.z / len * width;
                     double sz = delta.x / len * width;
-                    int alpha = (int)(190 * (1.0 - index / (double)count) * intensity);
+                    int alpha = (int)(190 * fade * intensity * (style == 1 ? pulse : 1.0));
+                    int red = style == 2 ? 145 : style == 1 ? 207 : 180;
+                    int green = style == 2 ? 92 : style == 1 ? 157 : 115;
+                    int blue = 255;
                     quad(out,m,(float)(previous.x+sx),(float)previous.y,(float)(previous.z+sz),
                             (float)(previous.x-sx),(float)previous.y,(float)(previous.z-sz),
                             (float)(point.x-sx),(float)point.y,(float)(point.z-sz),
-                            (float)(point.x+sx),(float)point.y,(float)(point.z+sz),180,115,255,alpha);
+                            (float)(point.x+sx),(float)point.y,(float)(point.z+sz),red,green,blue,alpha);
                 }
             }
             previous = point;
@@ -254,6 +265,12 @@ public final class VisualEffectsRenderer {
     private static void vertex(VertexConsumer out, Matrix4f m,float x,float y,float z,int r,int g,int b,int a) {
         out.vertex(m,x,y,z).color(r,g,b,a).normal(0,1,0);
     }
+
+    public static String getTrailStyleName() {
+        return switch (trailStyle) { case 1 -> "PULSE"; case 2 -> "DASH"; default -> "RIBBON"; };
+    }
+
+    public static void nextTrailStyle() { trailStyle = (trailStyle + 1) % 3; }
 
     private static final class Track {
         final Deque<Vec3d> positions = new ArrayDeque<>();
