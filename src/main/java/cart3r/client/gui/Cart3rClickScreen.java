@@ -450,7 +450,7 @@ public final class Cart3rClickScreen extends Screen {
                 else ChinaHatRenderer.nextWingStyle();
                 saveSettings(); return true;
             }
-            if (ry >= 476 && ry <= 501 && rx >= 18 && rx <= 170) {
+            if (ry >= 450 && ry <= 466 && rx >= 18 && rx <= 205) {
                 VisualEffectsRenderer.nextParticleStyle(); saveSettings(); return true;
             }
             return super.mouseClicked(mouseX, mouseY, button);
@@ -539,6 +539,9 @@ public final class Cart3rClickScreen extends Screen {
         if (scaledMouseY >= top + 376 && scaledMouseY <= top + 398) { VisualEffectsRenderer.circleEnabled = !VisualEffectsRenderer.circleEnabled; saveSettings(); return true; }
         if (scaledMouseY >= top + 402 && scaledMouseY <= top + 424) { VisualEffectsRenderer.jumpEnabled = !VisualEffectsRenderer.jumpEnabled; saveSettings(); return true; }
         if (scaledMouseY >= top + 428 && scaledMouseY <= top + 450) { VisualEffectsRenderer.landingEnabled = !VisualEffectsRenderer.landingEnabled; saveSettings(); return true; }
+        if (scaledMouseY >= top + 450 && scaledMouseY <= top + 466 && scaledMouseX >= left + 18 && scaledMouseX <= left + 205) {
+            VisualEffectsRenderer.airParticlesEnabled = !VisualEffectsRenderer.airParticlesEnabled; saveSettings(); return true;
+        }
         int slider = visualSliderAt(scaledMouseX, scaledMouseY, left, top);
         if (slider >= 0) { draggingVisualSlider = slider; updateVisualSlider(scaledMouseX, slider, left); saveSettings(); return true; }
         if (scaledMouseY >= top + 640 && scaledMouseY <= top + 666) { CombatVisuals.targetRenderEnabled = !CombatVisuals.targetRenderEnabled; saveSettings(); return true; }
