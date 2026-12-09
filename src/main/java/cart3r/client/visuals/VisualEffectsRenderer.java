@@ -165,8 +165,8 @@ public final class VisualEffectsRenderer {
             double phase = renderSeconds * (animationSpeed / 55.0) + player.getId() * 0.53;
             double intensity = effectIntensity / 100.0;
 
-            if (trailsEnabled) drawTrail(out, matrix, track.positions, renderPos, intensity, trailStyle, phase);
-            if (circleEnabled) {
+            if (!firstPersonLocal && trailsEnabled) drawTrail(out, matrix, track.positions, renderPos, intensity, trailStyle, phase);
+            if (!firstPersonLocal && circleEnabled) {
                 double radius = 0.88 + circleSize / 100.0 * 1.05;
                 // Layered halos give the ground marker depth without filling it as a disc.
                 drawRing(out, matrix, radius * 1.16, 0.035 + Math.sin(phase * 1.4) * 0.025, -phase * 0.72,
@@ -257,11 +257,20 @@ public final class VisualEffectsRenderer {
                 matrices.pop();
             }
             if (landingEnabled && track.landTicks > 0) {
-                double progress = 1.0 - track.landTicks / 12.0;
-                drawRing(out, matrix, 0.35 + progress * 0.95, 0.025, 0,
-                        164, 103, 235, (int)(210 * (1.0 - progress) * intensity), 1.0);
+                double progress = 1.0 - track.landTicks / 18.0;
+                Vec3d landing = track.landOrigin == null ? renderPos : track.landOrigin;
+                matrices.push();
+                matrices.translate(landing.x - renderPos.x, landing.y - renderPos.y + 0.035,
+                        landing.z - renderPos.z);
+                Matrix4f landingMatrix = matrices.peek().getPositionMatrix();
+                double expanding = 0.62 + progress * 1.45;
+                drawRing(out, landingMatrix, expanding, 0.012, phase * 0.48,
+                        115, 205, 255, (int)(230 * (1.0 - progress) * intensity), 5.0);
+                drawRing(out, landingMatrix, expanding * 0.78, 0.018, -phase * 0.82,
+                        194, 235, 255, (int)(210 * (1.0 - progress) * intensity), 1.8);
+                matrices.pop();
             }
-            if (damageEnabled && track.damageTicks > 0) {
+            if (!firstPersonLocal && damageEnabled && track.damageTicks > 0) {
                 drawRing(out, matrix, 0.43, player.getHeight() * 0.58, phase,
                         255, 105, 190, (int)(120 * track.damageTicks / 9.0 * intensity), 0.55);
             }
@@ -413,7 +422,7 @@ public final class VisualEffectsRenderer {
         float health;
         boolean wasGrounded;
         int jumpTicks, landTicks, damageTicks;
-        Vec3d jumpOrigin;
+        Vec3d jumpOrigin, landOrigin;
         Track(PlayerEntity player) { health=player.getHealth(); wasGrounded=player.isOnGround(); }
     }
     private static final class Particle {
