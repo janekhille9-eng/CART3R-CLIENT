@@ -118,6 +118,9 @@ public final class Cart3rCheatScreen extends Screen {
 
     @Override
     public void render(DrawContext context, int mouseX, int mouseY, float delta) {
+        // Screen.render draws the vanilla background; it must run before our UI,
+        // otherwise its final background pass paints over the entire CHEAT panel.
+        super.render(context, mouseX, mouseY, delta);
         context.fill(0, 0, width, height, 0xB9000000);
         int left = panelLeft();
         int top = panelTop();
@@ -173,7 +176,6 @@ public final class Cart3rCheatScreen extends Screen {
         context.drawTextWithShadow(textRenderer,
                 Text.literal("Use only where combat automation is permitted."),
                 left + 126, buttonY + 1, MUTED);
-        super.render(context, mouseX, mouseY, delta);
     }
 
     private void drawSlider(DrawContext context, int x0, int x1, int y, float amount) {
