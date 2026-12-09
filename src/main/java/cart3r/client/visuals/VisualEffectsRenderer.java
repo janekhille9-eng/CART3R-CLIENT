@@ -254,7 +254,14 @@ public final class VisualEffectsRenderer {
                 quad(out, particleMatrix, x-size*1.7f,y,z, x,y+size*1.7f,z,
                         x+size*1.7f,y,z, x,y-size*1.7f,z, tint[0],tint[1],tint[2],alpha);
             } else if (p.style == 2) {
-                drawRing(out, particleMatrix, size * 2.0, y, 0, tint[0],tint[1],tint[2],alpha,0.8);
+                quad(out, particleMatrix, x-size,y-size,z, x+size,y-size,z,
+                        x+size,y-size*0.72f,z, x-size,y-size*0.72f,z, tint[0],tint[1],tint[2],alpha);
+                quad(out, particleMatrix, x-size,y+size*0.72f,z, x+size,y+size*0.72f,z,
+                        x+size,y+size,z, x-size,y+size,z, tint[0],tint[1],tint[2],alpha);
+                quad(out, particleMatrix, x-size,y-size*0.72f,z, x-size*0.72f,y-size*0.72f,z,
+                        x-size*0.72f,y+size*0.72f,z, x-size,y+size*0.72f,z, tint[0],tint[1],tint[2],alpha);
+                quad(out, particleMatrix, x+size*0.72f,y-size*0.72f,z, x+size,y-size*0.72f,z,
+                        x+size,y+size*0.72f,z, x+size*0.72f,y+size*0.72f,z, tint[0],tint[1],tint[2],alpha);
             } else if (p.style == 3) {
                 quad(out, particleMatrix, x-size,y-size,z, x+size,y-size,z,
                         x+size*0.55f,y+size,z, x-size*0.55f,y+size,z,
