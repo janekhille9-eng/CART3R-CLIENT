@@ -216,7 +216,7 @@ public final class CombatVisuals {
         long now = System.currentTimeMillis();
         if (down && !jumpWasDown && lowGlideDashEnabled) {
             if (now - lastJumpTap <= 320L && client.player.isOnGround()
-                    && !client.player.isSpectator() && !client.player.isFallFlying()
+                    && !client.player.isSpectator() && !client.player.isGliding()
                     && !client.player.isTouchingWater() && !client.player.isClimbing()) {
                 dashTicks = 5;
                 lastJumpTap = 0L;
@@ -227,7 +227,7 @@ public final class CombatVisuals {
         jumpWasDown = down;
         if (dashTicks <= 0) return;
         if (client.player.horizontalCollision || client.player.isTouchingWater()
-                || client.player.isFallFlying() || client.player.isClimbing()) {
+                || client.player.isGliding() || client.player.isClimbing()) {
             dashTicks = 0;
             return;
         }
