@@ -7,7 +7,7 @@ A client-side Fabric mod for **Minecraft Java 1.21.4**.
 - Dark CART3R HUD with FPS, coordinates, server ping and WASD keystrokes.
 - Left/right CPS counters with a rolling one-second window.
 - Armor HUD with item icons, durability bars, percentages and low-durability warnings.
-- Client-side China Hat cosmetic with a movement trail (64-block render range).
+- Client-side China Hat cosmetic with smoothly animated movement ribbons (64-block render range).
 - Click GUI with toggles for HUD modules and visuals.
 - Draggable aspect-ratio slider from 21:9 through 16:9 to 4:3; resizes the game window in windowed mode. HUD toggles, visual toggles and the selected ratio are saved in `config/cart3r-client.properties` and loaded on startup.
 - English and Polish keybinding labels are included; the in-menu language switch controls the HUD and Click GUI text.
@@ -54,22 +54,22 @@ The GitHub Actions workflow builds the mod with Java 21 and Gradle 8.11.1 on pus
 Client-side hit feedback with selectable POP, PLING, CHIME, SLIME, and CLICK sounds. Configure the effect and sound style in the CART3R Click GUI. This is cosmetic only and does not change combat mechanics.
 
 
-## CART3R Visual & Combat Suite 2.0.0
+## CART3R Visual & Combat Suite 2.0.1
 
-- Player Trails: fading purple movement ribbons.
+- Player Trails: fading purple movement ribbons that smoothly disappear after movement stops.
 - Speed Effect: animated speed ring and motion streaks.
 - Damage Effect: hit flash and floating particles when player health decreases.
 - Circle Effect: rotating ring beneath players.
 - Jump and Landing Effects: expanding rings and particle bursts.
 - Visual controls: particle amount, trail length, circle size, animation speed and effect intensity.
 
-All effects are rendered client-side and do not alter movement, combat, hitboxes, packets or server state. Settings are saved in `config/cart3r-client.properties`.
+All effects are rendered client-side and do not alter movement, combat, hitboxes, packets or server state. Render animations use frame-time timing for smoother motion; inactive player trails and departed-player render state are cleaned up automatically, and particle amount zero fully suppresses particle bursts. Settings are saved in `config/cart3r-client.properties`.
 
 
 ### Combat, HUD and customization modules
 
 - Target Render: a compact purple target card with the entity name, health bar, current health and distance while aiming at a living entity.
-- Ender Pearl Trail: a fading purple ribbon that follows nearby ender pearls.
+- Ender Pearl Trail: a fading purple ribbon that follows nearby ender pearls and fades briefly after impact or despawn.
 - Block Highlight: a purple outline around the block currently targeted by the crosshair.
 - Target Highlight: a purple 3D bounding-box outline around the living entity under the crosshair.
 - Hand Shader: tint the first-person arm model with a lavender/purple color treatment without changing held item textures.
