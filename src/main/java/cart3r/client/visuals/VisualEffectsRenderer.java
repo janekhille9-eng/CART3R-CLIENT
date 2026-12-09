@@ -199,6 +199,12 @@ public final class VisualEffectsRenderer {
                         198, 151, 255, (int)(255 * intensity), 2.7);
                 drawRing(out, matrix, radius * 0.72, 0.052 + Math.cos(phase * 1.2) * 0.02, -phase * 0.92,
                         235, 211, 255, (int)(190 * intensity), 1.8);
+                if (firstPersonLocal) {
+                    drawRing(out, matrix, radius * 1.12, 0.085, phase * 1.25,
+                            191, 255, 222, (int)(255 * intensity), 3.2);
+                    drawRing(out, matrix, radius * 0.86, 0.095, -phase * 1.65,
+                            225, 255, 239, (int)(220 * intensity), 1.6);
+                }
             }
             double speed = player.getVelocity().horizontalLength();
             if (speedEnabled && !firstPersonLocal && speed > 0.035) {
