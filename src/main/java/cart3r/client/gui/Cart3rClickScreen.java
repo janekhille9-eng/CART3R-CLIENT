@@ -3,6 +3,7 @@ package cart3r.client.gui;
 import cart3r.client.hud.Cart3rHUD;
 import cart3r.client.visuals.ChinaHatRenderer;
 import cart3r.client.visuals.HitSoundEffects;
+import cart3r.client.visuals.VisualEffectsRenderer;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.gui.DrawContext;
 import net.minecraft.client.gui.screen.Screen;
@@ -37,6 +38,7 @@ public final class Cart3rClickScreen extends Screen {
     }
 
     private boolean draggingAspectSlider;
+    private int draggingVisualSlider = -1;
 
     public Cart3rClickScreen() {
         super(Text.literal("CART3R CLIENT"));
@@ -72,6 +74,17 @@ public final class Cart3rClickScreen extends Screen {
         HitSoundEffects.enabled = readBoolean(properties, "sound.hit.enabled", HitSoundEffects.enabled);
         HitSoundEffects.soundStyle = Math.max(0, Math.min(HitSoundEffects.STYLES.length - 1,
                 readInt(properties, "sound.hit.style", HitSoundEffects.soundStyle)));
+        VisualEffectsRenderer.trailsEnabled = readBoolean(properties, "visual.trails", VisualEffectsRenderer.trailsEnabled);
+        VisualEffectsRenderer.speedEnabled = readBoolean(properties, "visual.speed", VisualEffectsRenderer.speedEnabled);
+        VisualEffectsRenderer.damageEnabled = readBoolean(properties, "visual.damage", VisualEffectsRenderer.damageEnabled);
+        VisualEffectsRenderer.circleEnabled = readBoolean(properties, "visual.circle", VisualEffectsRenderer.circleEnabled);
+        VisualEffectsRenderer.jumpEnabled = readBoolean(properties, "visual.jump", VisualEffectsRenderer.jumpEnabled);
+        VisualEffectsRenderer.landingEnabled = readBoolean(properties, "visual.landing", VisualEffectsRenderer.landingEnabled);
+        VisualEffectsRenderer.particleAmount = Math.max(0, Math.min(100, readInt(properties, "visual.particles", VisualEffectsRenderer.particleAmount)));
+        VisualEffectsRenderer.trailLength = Math.max(0, Math.min(100, readInt(properties, "visual.trailLength", VisualEffectsRenderer.trailLength)));
+        VisualEffectsRenderer.circleSize = Math.max(0, Math.min(100, readInt(properties, "visual.circleSize", VisualEffectsRenderer.circleSize)));
+        VisualEffectsRenderer.animationSpeed = Math.max(0, Math.min(100, readInt(properties, "visual.animationSpeed", VisualEffectsRenderer.animationSpeed)));
+        VisualEffectsRenderer.effectIntensity = Math.max(0, Math.min(100, readInt(properties, "visual.intensity", VisualEffectsRenderer.effectIntensity)));
     }
 
     private static float readAspectRatio(String value, float fallback) {
@@ -112,6 +125,17 @@ public final class Cart3rClickScreen extends Screen {
         properties.setProperty("visual.chinaHat", Boolean.toString(ChinaHatRenderer.enabled));
         properties.setProperty("sound.hit.enabled", Boolean.toString(HitSoundEffects.enabled));
         properties.setProperty("sound.hit.style", Integer.toString(HitSoundEffects.soundStyle));
+        properties.setProperty("visual.trails", Boolean.toString(VisualEffectsRenderer.trailsEnabled));
+        properties.setProperty("visual.speed", Boolean.toString(VisualEffectsRenderer.speedEnabled));
+        properties.setProperty("visual.damage", Boolean.toString(VisualEffectsRenderer.damageEnabled));
+        properties.setProperty("visual.circle", Boolean.toString(VisualEffectsRenderer.circleEnabled));
+        properties.setProperty("visual.jump", Boolean.toString(VisualEffectsRenderer.jumpEnabled));
+        properties.setProperty("visual.landing", Boolean.toString(VisualEffectsRenderer.landingEnabled));
+        properties.setProperty("visual.particles", Integer.toString(VisualEffectsRenderer.particleAmount));
+        properties.setProperty("visual.trailLength", Integer.toString(VisualEffectsRenderer.trailLength));
+        properties.setProperty("visual.circleSize", Integer.toString(VisualEffectsRenderer.circleSize));
+        properties.setProperty("visual.animationSpeed", Integer.toString(VisualEffectsRenderer.animationSpeed));
+        properties.setProperty("visual.intensity", Integer.toString(VisualEffectsRenderer.effectIntensity));
         Path path = configPath();
         Path temporaryPath = path.resolveSibling(path.getFileName() + ".tmp");
         try {
@@ -152,7 +176,7 @@ public final class Cart3rClickScreen extends Screen {
             context.fill(sx, sy, sx + size, sy + size, (alpha << 24) | rgb);
         }
 
-        float uiScale = Math.min(1.0f, Math.min(width / 410.0f, height / 464.0f));
+        float uiScale = Math.min(1.0f, Math.min(width / 410.0f, height / 800.0f));
         float offsetX = width * 0.5f * (1.0f - uiScale);
         float offsetY = height * 0.5f * (1.0f - uiScale);
         context.getMatrices().push();
@@ -160,7 +184,7 @@ public final class Cart3rClickScreen extends Screen {
         context.getMatrices().scale(uiScale, uiScale, 1.0f);
 
         int panelW = 390;
-        int panelH = 444;
+        int panelH = 780;
         int left = (width - panelW) / 2;
         int top = (height - panelH) / 2;
 
@@ -188,31 +212,66 @@ public final class Cart3rClickScreen extends Screen {
 
         context.drawTextWithShadow(textRenderer, Text.literal(tr("VISUALS", "WIZUALNE")), left + 18, top + 256, PURPLE);
         drawOption(context, left + 18, top + 276, tr("China Hat", "Chiński kapelusz"), ChinaHatRenderer.enabled);
-
-        drawOption(context, left + 18, top + 304, tr("Hit Sound", "Dźwięk trafienia"), HitSoundEffects.enabled);
-        context.drawTextWithShadow(textRenderer, Text.literal(tr("SOUND STYLE", "RODZAJ DŹWIĘKU")), left + 18, top + 332, PURPLE);
-        context.drawTextWithShadow(textRenderer, Text.literal(HitSoundEffects.getStyleName()), left + 285, top + 332, TEXT);
-
-        context.drawTextWithShadow(textRenderer, Text.literal(tr("ASPECT RATIO", "PROPORCJE EKRANU")), left + 18, top + 360, PURPLE);
+        drawOption(context, left + 18, top + 302, tr("Player Trails", "Smugi gracza"), VisualEffectsRenderer.trailsEnabled);
+        drawOption(context, left + 18, top + 328, tr("Speed Effect", "Efekt prędkości"), VisualEffectsRenderer.speedEnabled);
+        drawOption(context, left + 18, top + 354, tr("Damage Effect", "Efekt obrażeń"), VisualEffectsRenderer.damageEnabled);
+        drawOption(context, left + 18, top + 380, tr("Circle Effect", "Okrąg pod graczem"), VisualEffectsRenderer.circleEnabled);
+        drawOption(context, left + 18, top + 406, tr("Jump Effect", "Efekt skoku"), VisualEffectsRenderer.jumpEnabled);
+        drawOption(context, left + 18, top + 432, tr("Landing Effect", "Efekt lądowania"), VisualEffectsRenderer.landingEnabled);
+        drawVisualSlider(context, left, top + 466, tr("PARTICLE AMOUNT", "ILOŚĆ CZĄSTECZEK"), VisualEffectsRenderer.particleAmount);
+        drawVisualSlider(context, left, top + 502, tr("TRAIL LENGTH", "DŁUGOŚĆ SMUGI"), VisualEffectsRenderer.trailLength);
+        drawVisualSlider(context, left, top + 538, tr("CIRCLE SIZE", "ROZMIAR OKRĘGU"), VisualEffectsRenderer.circleSize);
+        drawVisualSlider(context, left, top + 574, tr("ANIMATION SPEED", "SZYBKOŚĆ ANIMACJI"), VisualEffectsRenderer.animationSpeed);
+        drawVisualSlider(context, left, top + 610, tr("EFFECT INTENSITY", "INTENSYWNOŚĆ EFEKTÓW"), VisualEffectsRenderer.effectIntensity);
+        drawOption(context, left + 18, top + 644, tr("Hit Sound", "Dźwięk trafienia"), HitSoundEffects.enabled);
+        context.drawTextWithShadow(textRenderer, Text.literal(tr("SOUND STYLE", "RODZAJ DŹWIĘKU")), left + 18, top + 672, PURPLE);
+        context.drawTextWithShadow(textRenderer, Text.literal(HitSoundEffects.getStyleName()), left + 285, top + 672, TEXT);
+        context.drawTextWithShadow(textRenderer, Text.literal(tr("ASPECT RATIO", "PROPORCJE EKRANU")), left + 18, top + 698, PURPLE);
         context.drawTextWithShadow(textRenderer, Text.literal(String.format(java.util.Locale.ROOT, "%.2f:1", aspectRatio)),
-                left + panelW - 72, top + 360, TEXT);
+                left + panelW - 72, top + 698, TEXT);
         int trackLeft = left + 22;
         int trackRight = left + panelW - 22;
-        int trackY = top + 382;
+        int trackY = top + 720;
         boolean fullscreen = MinecraftClient.getInstance().getWindow().isFullscreen();
         int knobX = trackLeft + Math.round((MAX_ASPECT - aspectRatio) / (MAX_ASPECT - MIN_ASPECT) * (trackRight - trackLeft));
         int sliderColor = fullscreen ? 0xFF51475A : PURPLE;
         context.fill(trackLeft, trackY, trackRight, trackY + 4, 0xFF302638);
         context.fill(trackLeft, trackY, knobX, trackY + 4, sliderColor);
         context.fill(knobX - 4, trackY - 4, knobX + 5, trackY + 8, fullscreen ? 0xFF81758B : 0xFFD8B8FF);
-        context.drawTextWithShadow(textRenderer, Text.literal("21:9"), trackLeft, top + 392, MUTED);
+        context.drawTextWithShadow(textRenderer, Text.literal("21:9"), trackLeft, top + 730, MUTED);
         context.drawTextWithShadow(textRenderer, Text.literal("4:3"), trackRight - 20, top + 392, MUTED);
 
         String aspectHint = fullscreen ? tr("EXIT FULLSCREEN TO CHANGE RATIO", "WYŁĄCZ PEŁNY EKRAN, ABY ZMIENIĆ") : tr("WINDOWED MODE  •  DRAG TO ADJUST", "TRYB OKIENKOWY  •  PRZECIĄGNIJ");
-        context.drawTextWithShadow(textRenderer, Text.literal(aspectHint), left + 18, top + 416, MUTED);
-        context.drawTextWithShadow(textRenderer, Text.literal(tr("BUILD 1.2.1", "WERSJA 1.2.1")), left + panelW - 100, top + 416, 0xFF806B94);
+        context.drawTextWithShadow(textRenderer, Text.literal(aspectHint), left + 18, top + 752, MUTED);
+        context.drawTextWithShadow(textRenderer, Text.literal(tr("BUILD 1.3.0", "WERSJA 1.3.0")), left + panelW - 100, top + 416, 0xFF806B94);
         context.getMatrices().pop();
         super.render(context, mouseX, mouseY, delta);
+    }
+
+    private void drawVisualSlider(DrawContext context, int left, int y, String label, int value) {
+        context.drawTextWithShadow(textRenderer, Text.literal(label), left + 18, y, PURPLE);
+        context.drawTextWithShadow(textRenderer, Text.literal(value + "%"), left + 340, y, TEXT);
+        int x0 = left + 170, x1 = left + 330, yy = y + 15;
+        int knob = x0 + Math.round((x1 - x0) * value / 100.0f);
+        context.fill(x0, yy, x1, yy + 3, 0xFF302638);
+        context.fill(x0, yy, knob, yy + 3, PURPLE);
+        context.fill(knob - 3, yy - 3, knob + 4, yy + 6, 0xFFD8B8FF);
+    }
+    private int visualSliderAt(double x, double y, int left, int top) {
+        int[] rows = {466, 502, 538, 574, 610};
+        if (x < left + 160 || x > left + 340) return -1;
+        for (int i = 0; i < rows.length; i++) if (y >= top + rows[i] - 3 && y <= top + rows[i] + 25) return i;
+        return -1;
+    }
+    private void updateVisualSlider(double x, int slider, int left) {
+        int value = Math.max(0, Math.min(100, Math.round((float)((x - (left + 170)) / 160.0) * 100)));
+        switch (slider) {
+            case 0 -> VisualEffectsRenderer.particleAmount = value;
+            case 1 -> VisualEffectsRenderer.trailLength = value;
+            case 2 -> VisualEffectsRenderer.circleSize = value;
+            case 3 -> VisualEffectsRenderer.animationSpeed = value;
+            case 4 -> VisualEffectsRenderer.effectIntensity = value;
+        }
     }
 
     private void drawOption(DrawContext context, int x, int y, String label, boolean enabled) {
@@ -284,7 +343,7 @@ public final class Cart3rClickScreen extends Screen {
         double scaledMouseX = menuMouse[0];
         double scaledMouseY = menuMouse[1];
         int left = (width - 390) / 2;
-        int top = (height - 444) / 2;
+        int top = (height - 780) / 2;
 
         if (!MinecraftClient.getInstance().getWindow().isFullscreen()
                 && scaledMouseY >= top + 372 && scaledMouseY <= top + 400
@@ -339,12 +398,16 @@ public final class Cart3rClickScreen extends Screen {
             saveSettings();
             return true;
         }
-        if (scaledMouseY >= top + 300 && scaledMouseY <= top + 322) {
-            HitSoundEffects.enabled = !HitSoundEffects.enabled;
-            saveSettings();
-            return true;
-        }
-        if (scaledMouseY >= top + 328 && scaledMouseY <= top + 352) {
+        if (scaledMouseY >= top + 298 && scaledMouseY <= top + 320) { VisualEffectsRenderer.trailsEnabled = !VisualEffectsRenderer.trailsEnabled; saveSettings(); return true; }
+        if (scaledMouseY >= top + 324 && scaledMouseY <= top + 346) { VisualEffectsRenderer.speedEnabled = !VisualEffectsRenderer.speedEnabled; saveSettings(); return true; }
+        if (scaledMouseY >= top + 350 && scaledMouseY <= top + 372) { VisualEffectsRenderer.damageEnabled = !VisualEffectsRenderer.damageEnabled; saveSettings(); return true; }
+        if (scaledMouseY >= top + 376 && scaledMouseY <= top + 398) { VisualEffectsRenderer.circleEnabled = !VisualEffectsRenderer.circleEnabled; saveSettings(); return true; }
+        if (scaledMouseY >= top + 402 && scaledMouseY <= top + 424) { VisualEffectsRenderer.jumpEnabled = !VisualEffectsRenderer.jumpEnabled; saveSettings(); return true; }
+        if (scaledMouseY >= top + 428 && scaledMouseY <= top + 450) { VisualEffectsRenderer.landingEnabled = !VisualEffectsRenderer.landingEnabled; saveSettings(); return true; }
+        int slider = visualSliderAt(scaledMouseX, scaledMouseY, left, top);
+        if (slider >= 0) { draggingVisualSlider = slider; updateVisualSlider(scaledMouseX, slider, left); saveSettings(); return true; }
+        if (scaledMouseY >= top + 640 && scaledMouseY <= top + 666) { HitSoundEffects.enabled = !HitSoundEffects.enabled; saveSettings(); return true; }
+        if (scaledMouseY >= top + 668 && scaledMouseY <= top + 692) {
             HitSoundEffects.nextStyle();
             saveSettings();
             return true;
@@ -354,6 +417,10 @@ public final class Cart3rClickScreen extends Screen {
 
     @Override
     public boolean mouseDragged(double mouseX, double mouseY, int button, double deltaX, double deltaY) {
+        if (draggingVisualSlider >= 0 && button == 0) {
+            updateVisualSlider(toMenuCoordinates(mouseX, mouseY)[0], draggingVisualSlider, (width - 390) / 2);
+            return true;
+        }
         if (draggingAspectSlider && button == 0) {
             updateAspectFromMouse(toMenuCoordinates(mouseX, mouseY)[0]);
             return true;
@@ -363,6 +430,7 @@ public final class Cart3rClickScreen extends Screen {
 
     @Override
     public boolean mouseReleased(double mouseX, double mouseY, int button) {
+        if (button == 0 && draggingVisualSlider >= 0) { draggingVisualSlider = -1; saveSettings(); return true; }
         if (button == 0 && draggingAspectSlider) {
             draggingAspectSlider = false;
             saveSettings();
