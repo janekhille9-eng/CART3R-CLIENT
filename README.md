@@ -72,6 +72,7 @@ All effects are rendered client-side and do not alter movement, combat, hitboxes
 - Ender Pearl Trail: a fading purple ribbon that follows nearby ender pearls.
 - Block Highlight: a purple outline around the block currently targeted by the crosshair.
 - Target Highlight: a purple 3D bounding-box outline around the living entity under the crosshair.
+- Hand Shader: tint the first-person arm model with a lavender/purple color treatment without changing held item textures.
 - Custom Crosshair: replace the vanilla reticle with purple PLUS, DOT or CORNERS styles.
 - Player List: replace the vanilla Tab list with a compact CART3R panel showing online players and ping.
 - Profiles: switch between independent DEFAULT, COMBAT and VISUAL settings profiles from the Click GUI header. Each profile saves its own toggles and sliders.
