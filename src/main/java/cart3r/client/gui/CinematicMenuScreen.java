@@ -30,6 +30,7 @@ public final class CinematicMenuScreen extends Screen {
     private boolean draggingPanel = false;
     private double dragStartX, dragStartY;
     private int dragOriginX, dragOriginY;
+    private long tabChangedAt = System.currentTimeMillis();
 
     public CinematicMenuScreen() {
         super(Text.literal("CART3R // COSMIC GLASS"));
@@ -112,7 +113,7 @@ public final class CinematicMenuScreen extends Screen {
         int gap = 12;
         int cardW = (contentW - gap * (columns - 1)) / columns;
         int cardH = 72;
-        int visibleRows = Math.max(1, (panelH - 214) / 82);
+        int visibleRows = Math.max(1, (panelH - 238) / 82);
         int totalRows = (modules.size() + columns - 1) / columns;
         scrollOffset = Math.max(0, Math.min(scrollOffset, Math.max(0, totalRows - visibleRows)));
         for (int i = 0; i < modules.size(); i++) {
@@ -120,7 +121,7 @@ public final class CinematicMenuScreen extends Screen {
             int row = i / columns;
             if (row < scrollOffset || row >= scrollOffset + visibleRows) continue;
             int cx = contentX + col * (cardW + gap);
-            int cy = y + 88 + (row - scrollOffset) * (cardH + 10);
+            int cy = y + 112 + (row - scrollOffset) * (cardH + 10);
             drawModule(ctx, cx, cy, cardW, cardH, modules.get(i), mouseX, mouseY);
         }
         if (totalRows > visibleRows) {
@@ -511,11 +512,11 @@ public final class CinematicMenuScreen extends Screen {
         int columns = contentW >= 360 ? 2 : 1;
         int gap = 12;
         int cardW = (contentW - gap * (columns - 1)) / columns;
-        int visibleRows = Math.max(1, (panelH - 214) / 82);
+        int visibleRows = Math.max(1, (panelH - 238) / 82);
         for (int i = 0; i < modules.size(); i++) {
             int col = i % columns, row = i / columns;
             if (row < scrollOffset || row >= scrollOffset + visibleRows) continue;
-            int cx = contentX + col * (cardW + gap), cy = y + 88 + (row - scrollOffset) * 82;
+            int cx = contentX + col * (cardW + gap), cy = y + 112 + (row - scrollOffset) * 82;
             if (inside((int)mx, (int)my, cx, cy, cardW, 72)) {
                 toggle(modules.get(i), button);
                 playGlassClick();
