@@ -96,7 +96,7 @@ public final class VisualEffectsRenderer {
 
             boolean grounded = player.isOnGround();
             if (nearby && jumpEnabled && track.wasGrounded && !grounded && player.getVelocity().y > 0.08) {
-                track.jumpTicks = 22;
+                track.jumpTicks = 30;
                 track.jumpOrigin = player.getPos();
                 spawnBurst(pos, 3 + particleAmount / 12, 0.035);
             }
@@ -154,7 +154,7 @@ public final class VisualEffectsRenderer {
         for (PlayerEntity player : client.world.getPlayers()) {
             // Suppress trails, rings, speed/jump/landing and damage effects on our
             // own model in first person; they remain visible on everyone else and in F5.
-            if (player == client.player && client.options.getPerspective().isFirstPerson()) continue;
+            boolean firstPersonLocal = player == client.player && client.options.getPerspective().isFirstPerson();
             if (player.isInvisible() || player.isSpectator() || player.squaredDistanceTo(camera) > 48 * 48) continue;
             Track track = TRACKS.get(player.getUuid());
             if (track == null) continue;
@@ -177,7 +177,7 @@ public final class VisualEffectsRenderer {
                         235, 211, 255, (int)(205 * intensity), 2.6);
             }
             double speed = player.getVelocity().horizontalLength();
-            if (speedEnabled && speed > 0.035) {
+            if (!firstPersonLocal && speedEnabled && speed > 0.035) {
                 double pulse = 0.85 + Math.sin(phase * 2.2) * 0.12;
                 int speedAlpha = (int)(155 * Math.min(1.0, speed * 5.0) * intensity);
                 drawRing(out, matrix, 0.48 * pulse, 0.20, -phase, 190, 125, 255,
@@ -187,7 +187,7 @@ public final class VisualEffectsRenderer {
                 drawSpeedStreaks(out, matrix, phase, speed, intensity);
             }
             if (jumpEnabled && track.jumpTicks > 0) {
-                double progress = 1.0 - track.jumpTicks / 22.0;
+                double progress = 1.0 - track.jumpTicks / 30.0;
                 // Keep the circle planted at the take-off point while the player rises.
                 Vec3d origin = track.jumpOrigin == null ? renderPos : track.jumpOrigin;
                 matrices.push();
@@ -224,9 +224,9 @@ public final class VisualEffectsRenderer {
                             125, 255, 177, (int)(alpha * 0.25), 5.2);
                     drawRing(out, jumpMatrix, radius * pulse, 0.010, phase * 0.10,
                             155, 255, 194, (int)(alpha * 0.72), 2.2);
-                    drawRing(out, jumpMatrix, radius * 0.91, 0.012, -phase * 0.22,
+                    drawRing(out, jumpMatrix, radius * 0.91, 0.012, -phase * 0.72,
                             211, 255, 222, (int)(alpha * 0.55), 1.0);
-                    drawRing(out, jumpMatrix, radius * 0.78, 0.014, phase * 0.34,
+                    drawRing(out, jumpMatrix, radius * 0.78, 0.014, phase * 0.95,
                             112, 244, 157, (int)(alpha * 0.26), 1.1);
                 } else if (jumpStyle == 0) {
                     // PORTAL: clean cyan-white luminous ring with a broad atmospheric halo.
@@ -236,13 +236,13 @@ public final class VisualEffectsRenderer {
                             160, 255, 225, (int)(alpha * 0.42), 4.0);
                     drawRing(out, jumpMatrix, radius, 0.012, 0,
                             222, 255, 246, alpha, 1.8);
-                    drawRing(out, jumpMatrix, radius * 0.91, 0.014, phase * 0.16,
+                    drawRing(out, jumpMatrix, radius * 0.91, 0.014, phase * 0.62,
                             139, 255, 218, (int)(alpha * 0.55), 1.0);
                 } else if (jumpStyle == 2) {
-                    drawRing(out, jumpMatrix, radius, 0.01, phase * 0.45, 205, 158, 255, alpha, 3.2);
-                    drawRing(out, jumpMatrix, radius * 0.72, 0.02, -phase * 0.6, 130, 88, 225, alpha * 2 / 3, 1.4);
+                    drawRing(out, jumpMatrix, radius, 0.01, phase * 0.9, 205, 158, 255, alpha, 3.2);
+                    drawRing(out, jumpMatrix, radius * 0.72, 0.02, -phase * 1.15, 130, 88, 225, alpha * 2 / 3, 1.4);
                 } else if (jumpStyle == 3) {
-                    drawRing(out, jumpMatrix, radius, 0.01, phase * 0.2, 225, 190, 255, alpha, 1.8);
+                    drawRing(out, jumpMatrix, radius, 0.01, phase * 0.75, 225, 190, 255, alpha, 1.8);
                     for (int ray = 0; ray < 12; ray++) {
                         double angle = phase * 0.45 + ray * Math.PI / 6.0;
                         double r0 = radius * 1.02, r1 = radius * 1.24;
