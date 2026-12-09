@@ -246,7 +246,7 @@ public final class CinematicMenuScreen extends Screen {
 
     private List<String> modulesForTab() {
         return switch (selectedTab) {
-            case 0 -> List.of("trails", "speed", "jump", "landing", "circle", "wings", "trailStyle", "wingStyle");
+            case 0 -> List.of("trails", "speed", "jump", "landing", "circle", "jumpStyle", "wings", "trailStyle", "wingStyle");
             case 1 -> List.of("targetAura", "targetHighlight", "pearl", "block", "hitSound", "soundStyle", "sword", "swordStyle");
             case 2 -> List.of("hat", "hatStyle", "hatColor", "crosshair", "playerList", "handShader", "wingStyle", "sky");
             default -> List.of("hud", "coordinates", "keystrokes", "ping", "cps", "armor", "hudEditor");
@@ -257,7 +257,7 @@ public final class CinematicMenuScreen extends Screen {
         return switch (id) {
             case "trails" -> "Player Trails"; case "speed" -> "Velocity Aura"; case "jump" -> "Jump Rings";
             case "landing" -> "Landing Burst"; case "circle" -> "Ground Circles"; case "wings" -> "Animated Wings";
-            case "trailStyle" -> "Trail Style"; case "wingStyle" -> "Wing Style";
+            case "trailStyle" -> "Trail Style"; case "jumpStyle" -> "Jump Ring Style"; case "wingStyle" -> "Wing Style";
             case "targetAura" -> "Target Aura"; case "targetHighlight" -> "Target Outline";
             case "pearl" -> "Pearl Trail"; case "block" -> "Block ESP"; case "hitSound" -> "Hit Sounds";
             case "soundStyle" -> "Sound Profile"; case "sword" -> "Sword Animations"; case "swordStyle" -> "Sword Style";
@@ -277,6 +277,7 @@ public final class CinematicMenuScreen extends Screen {
             case "sky" -> "Animated menu-only celestial backdrop";
             case "hudEditor" -> "Drag widgets to reposition them";
             case "trailStyle" -> "Ribbon, pulse, dash or aurora";
+            case "jumpStyle" -> "Triple halo, orbit, shockwave or starburst";
             case "wingStyle" -> "Angel, ethereal or cyber wings";
             case "hatStyle" -> "Cycle six silhouette presets";
             case "hatColor" -> "Violet, ice, rose, gold and more";
@@ -289,6 +290,7 @@ public final class CinematicMenuScreen extends Screen {
     private String moduleStyle(String id) {
         return switch (id) {
             case "trailStyle" -> VisualEffectsRenderer.getTrailStyleName();
+            case "jumpStyle" -> VisualEffectsRenderer.getJumpStyleName();
             case "wingStyle" -> ChinaHatRenderer.getWingStyleName();
             case "hatStyle" -> ChinaHatRenderer.getStyleName();
             case "hatColor" -> ChinaHatRenderer.getColorStyleName();
@@ -332,6 +334,7 @@ public final class CinematicMenuScreen extends Screen {
         if (button == 1) {
             switch (id) {
                 case "trailStyle" -> VisualEffectsRenderer.nextTrailStyle();
+                case "jumpStyle" -> VisualEffectsRenderer.nextJumpStyle();
                 case "wingStyle" -> ChinaHatRenderer.nextWingStyle();
                 case "hatStyle" -> ChinaHatRenderer.nextStyle();
                 case "hatColor" -> ChinaHatRenderer.nextColorStyle();
