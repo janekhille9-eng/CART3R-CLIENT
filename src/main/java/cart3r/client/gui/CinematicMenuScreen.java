@@ -260,7 +260,7 @@ public final class CinematicMenuScreen extends Screen {
 
     private List<String> modulesForTab() {
         return switch (selectedTab) {
-            case 0 -> List.of("trails", "speed", "jump", "landing", "circle", "jumpStyle", "wings", "trailStyle", "wingStyle");
+            case 0 -> List.of("trails", "speed", "jump", "landing", "circle", "ambient", "jumpStyle", "wings", "trailStyle", "wingStyle");
             case 1 -> List.of("targetAura", "targetHighlight", "friendTarget", "killEffect", "pearl", "block", "hitSound", "soundStyle", "sword", "swordStyle");
             case 2 -> List.of("hat", "hatStyle", "hatColor", "crosshair", "playerList", "handShader", "wingStyle", "sky");
             default -> List.of("hud", "coordinates", "keystrokes", "ping", "cps", "armor", "hudEditor");
@@ -270,7 +270,7 @@ public final class CinematicMenuScreen extends Screen {
     private String moduleName(String id) {
         return switch (id) {
             case "trails" -> "Player Trails"; case "speed" -> "Velocity Aura"; case "jump" -> "Jump Rings";
-            case "landing" -> "Landing Burst"; case "circle" -> "Ground Circles"; case "wings" -> "Animated Wings";
+            case "landing" -> "Landing Burst"; case "circle" -> "Ground Circles"; case "ambient" -> "Ambient Particles"; case "wings" -> "Animated Wings";
             case "trailStyle" -> "Trail Style"; case "jumpStyle" -> "Jump Ring Style"; case "wingStyle" -> "Wing Style";
             case "targetAura" -> "Target Aura"; case "targetHighlight" -> "Target Outline"; case "friendTarget" -> "Friend Target"; case "killEffect" -> "Kill Effect";
             case "pearl" -> "Pearl Trail"; case "block" -> "Block ESP"; case "hitSound" -> "Hit Sounds";
@@ -294,6 +294,7 @@ public final class CinematicMenuScreen extends Screen {
             case "hudEditor" -> "Drag widgets to reposition them";
             case "trailStyle" -> "Ribbon, pulse, dash or aurora";
             case "jumpStyle" -> "Triple halo, orbit, shockwave or starburst";
+            case "ambient" -> "Slow floating motes around the local player";
             case "wingStyle" -> "Angel, ethereal or cyber wings";
             case "hatStyle" -> "Cycle six silhouette presets";
             case "hatColor" -> "Violet, ice, rose, gold and more";
@@ -326,6 +327,7 @@ public final class CinematicMenuScreen extends Screen {
             case "speed" -> VisualEffectsRenderer.speedEnabled;
             case "jump" -> VisualEffectsRenderer.jumpEnabled;
             case "landing" -> VisualEffectsRenderer.landingEnabled;
+            case "ambient" -> VisualEffectsRenderer.ambientEnabled;
             case "circle" -> VisualEffectsRenderer.circleEnabled;
             case "wings" -> ChinaHatRenderer.wingsEnabled;
             case "targetAura" -> CombatVisuals.targetRenderEnabled;
@@ -372,6 +374,7 @@ public final class CinematicMenuScreen extends Screen {
                 case "speed" -> VisualEffectsRenderer.speedEnabled = !VisualEffectsRenderer.speedEnabled;
                 case "jump" -> VisualEffectsRenderer.jumpEnabled = !VisualEffectsRenderer.jumpEnabled;
                 case "landing" -> VisualEffectsRenderer.landingEnabled = !VisualEffectsRenderer.landingEnabled;
+                case "ambient" -> VisualEffectsRenderer.ambientEnabled = !VisualEffectsRenderer.ambientEnabled;
                 case "circle" -> VisualEffectsRenderer.circleEnabled = !VisualEffectsRenderer.circleEnabled;
                 case "wings" -> ChinaHatRenderer.wingsEnabled = !ChinaHatRenderer.wingsEnabled;
                 case "targetAura" -> CombatVisuals.targetRenderEnabled = !CombatVisuals.targetRenderEnabled;
