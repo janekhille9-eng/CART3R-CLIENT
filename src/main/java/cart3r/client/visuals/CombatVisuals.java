@@ -41,6 +41,7 @@ public final class CombatVisuals {
     private static final int PANEL = 0xE90A0712;
     private static final Map<Integer, Deque<Vec3d>> PEARL_PATHS = new HashMap<>();
     private static final Map<Integer, Integer> PEARL_FADE_TICKS = new HashMap<>();
+    private static final int MAX_TRACKED_PEARLS = 64;
     private static Object pearlWorld;
 
     private CombatVisuals() {}
@@ -99,8 +100,14 @@ public final class CombatVisuals {
         Set<Integer> active = new HashSet<>();
         for (EnderPearlEntity pearl : client.world.getEntitiesByClass(EnderPearlEntity.class,
                 client.player.getBoundingBox().expand(96.0), Entity::isAlive)) {
-            active.add(pearl.getId());
-            Deque<Vec3d> path = PEARL_PATHS.computeIfAbsent(pearl.getId(), ignored -> new ArrayDeque<>());
+            int pearlId = pearl.getId();
+            Deque<Vec3d> path = PEARL_PATHS.get(pearlId);
+            if (path == null) {
+                if (PEARL_PATHS.size() >= MAX_TRACKED_PEARLS) continue;
+                path = new ArrayDeque<>();
+                PEARL_PATHS.put(pearlId, path);
+            }
+            active.add(pearlId);
             path.addFirst(pearl.getPos().add(0.0, 0.02, 0.0));
             while (path.size() > 18) path.removeLast();
             PEARL_FADE_TICKS.remove(pearl.getId());
@@ -153,8 +160,8 @@ public final class CombatVisuals {
 
     private static void renderPearls(WorldRenderContext context) {
         MinecraftClient client = MinecraftClient.getInstance();
-        if (!pearlTrailEnabled || client.world == null || client.player == null || context.matrixStack() == null
-                || context.consumers() == null || context.camera() == null) return;
+        if (!pearlTrailEnabled || PEARL_PATHS.isEmpty() || client.world == null || client.player == null
+                || context.matrixStack() == null || context.consumers() == null || context.camera() == null) return;
         Vec3d camera = context.camera().getPos();
         VertexConsumer out = context.consumers().getBuffer(RenderLayer.getDebugQuads());
         Matrix4f matrix = context.matrixStack().peek().getPositionMatrix();
