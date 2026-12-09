@@ -144,9 +144,9 @@ public final class Cart3rHUD {
 
         context.fill(panelX + 3, panelY, panelX + panelWidth - 3, panelY + panelHeight, 0x58130E20);
         context.fill(panelX + 6, panelY + 2, panelX + panelWidth - 6, panelY + 5, 0x2EFFFFFF);
-        context.fill(panelX + 6, panelY + 5, panelX + panelWidth - 6, panelY + 6, 0x247F6AB0);
-        context.fill(panelX, panelY + 3, panelX + 3, panelY + panelHeight - 3, 0xE9090810);
-        context.fill(panelX + panelWidth - 3, panelY + 3, panelX + panelWidth, panelY + panelHeight - 3, 0xE9090810);
+        context.fill(panelX + 6, panelY + 5, panelX + panelWidth - 6, panelY + 6, ClientTheme.current().edge);
+        context.fill(panelX, panelY + 3, panelX + 3, panelY + panelHeight - 3, ClientTheme.current().panel);
+        context.fill(panelX + panelWidth - 3, panelY + 3, panelX + panelWidth, panelY + panelHeight - 3, ClientTheme.current().panel);
         context.fill(panelX + 3, panelY, panelX + panelWidth - 3, panelY + 1, ClientTheme.current().accent);
         context.fill(panelX + 3, panelY + panelHeight - 1, panelX + panelWidth - 3, panelY + panelHeight, EDGE);
 
@@ -158,7 +158,7 @@ public final class Cart3rHUD {
             int slotY = panelY + 4;
 
             context.fill(slotX, slotY, slotX + slotWidth, slotY + slotHeight, 0x551C1426);
-            context.fill(slotX, slotY, slotX + slotWidth, slotY + 1, (glowAlpha << 24) | 0x00A978D8);
+            context.fill(slotX, slotY, slotX + slotWidth, slotY + 1, (glowAlpha << 24) | (ClientTheme.current().accent & 0x00FFFFFF));
 
             if (!stack.isEmpty()) {
                 context.drawItem(stack, slotX + 5, slotY + 2);
@@ -188,7 +188,7 @@ public final class Cart3rHUD {
                 }
             } else {
                 context.drawCenteredTextWithShadow(client.textRenderer, Text.literal("—"),
-                        slotX + slotWidth / 2, slotY + 12, 0xFF756782);
+                        slotX + slotWidth / 2, slotY + 12, ClientTheme.current().muted);
                 context.drawCenteredTextWithShadow(client.textRenderer, Text.literal(Cart3rClickScreen.tr("EMPTY", "PUSTE")),
                         slotX + slotWidth / 2, slotY + 28, 0xFF756782);
             }
