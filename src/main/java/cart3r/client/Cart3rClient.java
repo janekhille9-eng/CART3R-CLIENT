@@ -10,6 +10,7 @@ import cart3r.client.visuals.CombatVisuals;
 import cart3r.client.visuals.CrosshairVisuals;
 import cart3r.client.visuals.HitSoundEffects;
 import cart3r.client.visuals.VisualEffectsRenderer;
+import cart3r.client.visuals.Cart3rSkyRenderer;
 import cart3r.client.spotify.SpotifyManager;
 import cart3r.client.spotify.SpotifyScreen;
 import net.fabricmc.api.ClientModInitializer;
@@ -42,6 +43,7 @@ public class Cart3rClient implements ClientModInitializer {
         VisualEffectsRenderer.register();
         CombatVisuals.register();
         CrosshairVisuals.register();
+        Cart3rSkyRenderer.register();
 
         openMenuKey = KeyBindingHelper.registerKeyBinding(new KeyBinding(
                 "key.cart3r.open_menu",
