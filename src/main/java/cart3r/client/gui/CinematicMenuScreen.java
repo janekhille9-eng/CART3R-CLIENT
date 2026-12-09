@@ -21,7 +21,7 @@ public final class CinematicMenuScreen extends Screen {
     private static int WHITE = 0xFFF7F1FF;
     private static int MUTED = 0xFFB7A9C9;
     private static int PURPLE = 0xFFD4B0FF;
-    private static final String[] TABS = {"MOVEMENT", "COMBAT", "VISUALS", "HUD"};
+    private static final String[] TABS = {"MOVEMENT", "COMBAT", "VISUALS", "HUD", "SKY"};
     private int selectedTab = 0;
     private int skyStyle = 0;
     private int scrollOffset = 0;
@@ -47,7 +47,8 @@ public final class CinematicMenuScreen extends Screen {
         long now = System.currentTimeMillis();
         ClientTheme.Palette palette = ClientTheme.current();
         WHITE = palette.text; MUTED = palette.muted; PURPLE = palette.accent;
-        // Keep the live first-person world completely unobscured behind the glass UI.
+        // The animated celestial layer stays subtle so the live world remains readable.
+        drawCosmicBackdrop(ctx, now);
 
         int panelW = Math.min(1040, width - 36);
         int panelH = Math.min(650, height - 32);
@@ -137,7 +138,7 @@ public final class CinematicMenuScreen extends Screen {
                     contentX, y + panelH - 44, MUTED);
         }
 
-        if (selectedTab == 2) {
+        if (selectedTab == 4) {\n            ctx.drawTextWithShadow(textRenderer, Text.literal("SELECT A CELESTIAL WORLD • CLICK A PRESET"), contentX, y + panelH - 72, MUTED);\n        } else if (selectedTab == 2) {
             int hintY = y + panelH - 72;
             ctx.drawTextWithShadow(textRenderer, Text.literal("LEFT CLICK  toggle   •   RIGHT CLICK  cycle style"), contentX, hintY, MUTED);
         } else if (selectedTab == 0) {
@@ -173,9 +174,17 @@ public final class CinematicMenuScreen extends Screen {
             int bandY = Math.floorMod((int)(now / (70 + i * 19) + i * 163), Math.max(1, height));
             ctx.fill(0, bandY, width, bandY + 1, 0x08000000);
         }
-        if (skyStyle == 1) drawSaturn(ctx, width - 105, 78, now);
-        else if (skyStyle == 2) drawEclipse(ctx, width - 105, 78, now);
-        else drawNebula(ctx, width - 110, 82, now);
+        int cx = width - 112, cy = 88;
+        switch (skyStyle) {
+            case 1 -> drawEclipse(ctx, cx, cy, now);
+            case 2 -> drawAurora(ctx, now, 0xFF35D6A0);
+            case 3 -> drawStorm(ctx, now);
+            case 4 -> drawSaturn(ctx, cx, cy, now);
+            case 5 -> drawPlanet(ctx, cx, cy, now, 0xFFB97843, 0xFF6D382B);
+            case 6 -> drawMoon(ctx, cx, cy, now);
+            case 7 -> drawAurora(ctx, now, 0xFF7C8CFF);
+            default -> drawNebula(ctx, cx, cy, now);
+        }
     }
 
     private void drawNebula(DrawContext ctx, int cx, int cy, long now) {
@@ -201,6 +210,45 @@ public final class CinematicMenuScreen extends Screen {
         ctx.fill(cx - 25, cy - 25, cx + 25, cy + 25, (pulse << 24) | 0x000000);
         ctx.fill(cx - 18, cy - 18, cx + 18, cy + 18, 0xFF080808);
         ctx.fill(cx + 7, cy - 16, cx + 25, cy + 16, 0xFF171021);
+    }
+
+    private void drawAurora(DrawContext ctx, long now, int color) {
+        int rgb = color & 0xFFFFFF;
+        for (int band = 0; band < 7; band++) {
+            double phase = now / (1150.0 + band * 170.0) + band * 1.7;
+            int y = height / 3 + band * 23 + (int)(Math.sin(phase) * 24);
+            int x = (int)(width * (0.12 + 0.1 * Math.sin(phase * 0.7)));
+            int alpha = 10 + (int)(12 * (0.5 + 0.5 * Math.sin(phase)));
+            ctx.fill(x, y, Math.min(width, x + width / 2), y + 2, (alpha << 24) | rgb);
+        }
+    }
+
+    private void drawStorm(DrawContext ctx, long now) {
+        for (int i = 0; i < 16; i++) {
+            int x = Math.floorMod((int)(i * 97 + now / (9 + i % 4)), Math.max(1, width));
+            int y = Math.floorMod((int)(i * 61 + now / 31), Math.max(1, height));
+            int len = 5 + i % 11;
+            ctx.fill(x, y, Math.min(width, x + len), y + 1, 0x668A9CC8);
+        }
+        drawPlanet(ctx, width - 112, 88, now, 0xFF56677F, 0xFF202A3A);
+    }
+
+    private void drawPlanet(DrawContext ctx, int cx, int cy, long now, int light, int dark) {
+        int bob = (int)(Math.sin(now / 1700.0) * 3);
+        ctx.fill(cx - 23, cy - 23 + bob, cx + 24, cy + 24 + bob, 0x223A5D88);
+        ctx.fill(cx - 17, cy - 17 + bob, cx + 18, cy + 18 + bob, dark);
+        ctx.fill(cx - 13, cy - 16 + bob, cx + 10, cy + 15 + bob, light);
+        ctx.fill(cx - 8, cy - 11 + bob, cx + 5, cy - 7 + bob, 0x66888888);
+        ctx.fill(cx - 12, cy + 2 + bob, cx + 12, cy + 5 + bob, 0x55888888);
+    }
+
+    private void drawMoon(DrawContext ctx, int cx, int cy, long now) {
+        int bob = (int)(Math.sin(now / 1900.0) * 2);
+        ctx.fill(cx - 23, cy - 23 + bob, cx + 24, cy + 24 + bob, 0x223F4C70);
+        ctx.fill(cx - 17, cy - 17 + bob, cx + 18, cy + 18 + bob, 0xFFE0E4EF);
+        ctx.fill(cx - 8, cy - 9 + bob, cx - 2, cy - 3 + bob, 0xFFB9C0D0);
+        ctx.fill(cx + 5, cy + 4 + bob, cx + 12, cy + 11 + bob, 0xFFB9C0D0);
+        ctx.fill(cx - 11, cy + 8 + bob, cx - 6, cy + 13 + bob, 0xFFB9C0D0);
     }
 
     private void drawSpotifyRail(DrawContext ctx, int x, int y, int w, int h, int mouseX, int mouseY, long now) {
@@ -297,13 +345,17 @@ public final class CinematicMenuScreen extends Screen {
         ctx.fill(x + 6, y + h - 2, x + w - 6, y + h - 1, 0x22FFFFFF);
     }
 
-    private String skyName() { return switch (skyStyle) { case 1 -> "SATURN RISE"; case 2 -> "ECLIPSE"; default -> "VIOLET NEBULA"; }; }
+    private String skyName() { return switch (skyStyle) {
+        case 1 -> "VOID BLACK"; case 2 -> "EMERALD AURORA"; case 3 -> "STORM FRONT";
+        case 4 -> "SATURN"; case 5 -> "JUPITER"; case 6 -> "MOONLIGHT";
+        case 7 -> "DEEP SPACE"; default -> "VIOLET NEBULA";
+    }; }
     private String tabSubtitle() {
         return switch (selectedTab) {
             case 0 -> "Movement cosmetics, trails and landing choreography";
             case 1 -> "Target visuals, combat feedback and weapon feel";
             case 2 -> "Player cosmetics, world accents and visual styles";
-            default -> "HUD widgets and on-screen layout";
+            case 3 -> "HUD widgets and on-screen layout";\n            default -> "Celestial presets • violet, emerald, storm, Saturn, Jupiter and Moon";
         };
     }
 
@@ -311,8 +363,9 @@ public final class CinematicMenuScreen extends Screen {
         return switch (selectedTab) {
             case 0 -> List.of("trails", "speed", "jump", "landing", "circle", "jumpStyle", "wings", "trailStyle", "wingStyle");
             case 1 -> List.of("targetAura", "targetHighlight", "pearl", "block", "hitSound", "soundStyle", "sword", "swordStyle");
-            case 2 -> List.of("hat", "hatStyle", "hatColor", "aura", "crosshair", "playerList", "handShader", "wingStyle", "sky");
-            default -> List.of("hud", "coordinates", "keystrokes", "ping", "cps", "armor", "hudEditor");
+            case 2 -> List.of("hat", "hatStyle", "hatColor", "aura", "crosshair", "playerList", "handShader", "wingStyle");
+            case 3 -> List.of("hud", "coordinates", "keystrokes", "ping", "cps", "armor", "hudEditor");
+            default -> List.of("sky0", "sky1", "sky2", "sky3", "sky4", "sky5", "sky6", "sky7");
         };
     }
 
@@ -326,6 +379,10 @@ public final class CinematicMenuScreen extends Screen {
             case "soundStyle" -> "Sound Profile"; case "sword" -> "Sword Animations"; case "swordStyle" -> "Sword Style";
             case "hat" -> "China Hat"; case "hatStyle" -> "Hat Shape"; case "hatColor" -> "Cosmetic Palette";
             case "crosshair" -> "Custom Crosshair"; case "playerList" -> "Player List"; case "handShader" -> "Hand Shader";
+            case "sky0" -> "Violet Nebula"; case "sky1" -> "Void Black";
+            case "sky2" -> "Emerald Aurora"; case "sky3" -> "Thunderstorm";
+            case "sky4" -> "Saturn"; case "sky5" -> "Jupiter";
+            case "sky6" -> "Moonlight"; case "sky7" -> "Deep Space";
             case "sky" -> "Menu Sky"; case "hud" -> "Main HUD"; case "coordinates" -> "Coordinates";
             case "keystrokes" -> "Keystrokes"; case "ping" -> "Ping"; case "cps" -> "CPS Counter";
             case "armor" -> "Armor HUD"; default -> "HUD Editor";
@@ -389,7 +446,7 @@ public final class CinematicMenuScreen extends Screen {
             case "ping" -> Cart3rHUD.showPing;
             case "cps" -> Cart3rHUD.showCPS;
             case "armor" -> Cart3rHUD.showArmor;
-            case "sky" -> skyStyle != 0;
+            case "sky0" -> skyStyle == 0; case "sky1" -> skyStyle == 1;\n            case "sky2" -> skyStyle == 2; case "sky3" -> skyStyle == 3;\n            case "sky4" -> skyStyle == 4; case "sky5" -> skyStyle == 5;\n            case "sky6" -> skyStyle == 6; case "sky7" -> skyStyle == 7;\n            case "sky" -> skyStyle != 0;
             default -> false;
         };
     }
@@ -404,7 +461,7 @@ public final class CinematicMenuScreen extends Screen {
                 case "hatColor" -> ChinaHatRenderer.nextColorStyle();
                 case "swordStyle" -> SwordAnimations.nextStyle();
                 case "soundStyle" -> HitSoundEffects.nextStyle();
-                case "sky" -> skyStyle = (skyStyle + 1) % 3;
+                case "sky" -> skyStyle = (skyStyle + 1) % 8;
                 default -> { return; }
             }
         } else {
@@ -432,6 +489,10 @@ public final class CinematicMenuScreen extends Screen {
                 case "ping" -> Cart3rHUD.showPing = !Cart3rHUD.showPing;
                 case "cps" -> Cart3rHUD.showCPS = !Cart3rHUD.showCPS;
                 case "armor" -> Cart3rHUD.showArmor = !Cart3rHUD.showArmor;
+                case "sky0" -> skyStyle = 0; case "sky1" -> skyStyle = 1;
+                case "sky2" -> skyStyle = 2; case "sky3" -> skyStyle = 3;
+                case "sky4" -> skyStyle = 4; case "sky5" -> skyStyle = 5;
+                case "sky6" -> skyStyle = 6; case "sky7" -> skyStyle = 7;
                 case "hudEditor" -> MinecraftClient.getInstance().setScreen(new HudEditorScreen());
                 default -> { return; }
             }
@@ -476,7 +537,7 @@ public final class CinematicMenuScreen extends Screen {
         }
         int skyY = y + panelH - 86;
         if (inside((int)mx, (int)my, x + 14, skyY, railW - 28, 48)) {
-            skyStyle = (skyStyle + 1) % 3;
+            skyStyle = (skyStyle + 1) % 8;
             playGlassClick();
             return true;
         }
