@@ -13,6 +13,8 @@ import net.minecraft.client.render.VertexConsumer;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.projectile.thrown.EnderPearlEntity;
 import net.minecraft.entity.LivingEntity;
+import net.minecraft.entity.mob.HostileEntity;
+import net.minecraft.util.Hand;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.particle.ParticleTypes;
 import net.minecraft.text.Text;
@@ -39,6 +41,9 @@ public final class CombatVisuals {
     public static boolean targetHighlightEnabled = true;
     public static boolean killEffectEnabled = true;
     public static boolean betterGlowEnabled = true;
+    /** Automatically attacks nearby hostile mobs when enabled. */
+    public static boolean hostileMobAuraEnabled = false;
+    private static int hostileMobAttackCooldown = 0;
     private static LivingEntity watchedTarget;
     private static int watchedTargetTicks;
     private static boolean watchedTargetEffectPlayed;
@@ -62,6 +67,7 @@ public final class CombatVisuals {
         WorldRenderEvents.AFTER_ENTITIES.register(CombatVisuals::renderPearls);
         ClientTickEvents.END_CLIENT_TICK.register(CombatVisuals::tickPearls);
         ClientTickEvents.END_CLIENT_TICK.register(CombatVisuals::tickKillEffect);
+        ClientTickEvents.END_CLIENT_TICK.register(CombatVisuals::tickHostileMobAura);
         WorldRenderEvents.BEFORE_DEBUG_RENDER.register(CombatVisuals::renderBlockHighlight);
         WorldRenderEvents.BEFORE_DEBUG_RENDER.register(CombatVisuals::renderTargetHighlight);
         WorldRenderEvents.BEFORE_DEBUG_RENDER.register(CombatVisuals::renderBetterGlow);
@@ -97,6 +103,30 @@ public final class CombatVisuals {
         context.drawTextWithShadow(client.textRenderer,
                 Text.literal(String.format(java.util.Locale.ROOT, "%.1fm", Math.sqrt(entity.squaredDistanceTo(client.player)))),
                 x + width - 45, y + 34, 0xFFB9AFC5);
+    }
+
+    /** Attacks only hostile mob classes; it never targets players, pets or passive entities. */
+    private static void tickHostileMobAura(MinecraftClient client) {
+        if (hostileMobAttackCooldown > 0) hostileMobAttackCooldown--;
+        if (!hostileMobAuraEnabled || client.player == null || client.world == null
+                || client.interactionManager == null || client.currentScreen != null
+                || client.player.isSpectator() || client.player.isUsingItem()) return;
+        if (hostileMobAttackCooldown > 0 || client.player.getAttackCooldownProgress(0.5F) < 0.92F) return;
+
+        double range = 4.25;
+        HostileEntity target = client.world.getEntitiesByClass(HostileEntity.class,
+                        client.player.getBoundingBox().expand(range),
+                        mob -> mob.isAlive() && !mob.isInvisible() && !mob.isTeammate(client.player)
+                                && client.player.canSee(mob))
+                .stream()
+                .filter(mob -> mob.squaredDistanceTo(client.player) <= range * range)
+                .min(java.util.Comparator.comparingDouble(mob -> mob.squaredDistanceTo(client.player)))
+                .orElse(null);
+        if (target == null) return;
+
+        client.interactionManager.attackEntity(client.player, target);
+        client.player.swingHand(Hand.MAIN_HAND);
+        hostileMobAttackCooldown = 2;
     }
 
     private static void tickKillEffect(MinecraftClient client) {
