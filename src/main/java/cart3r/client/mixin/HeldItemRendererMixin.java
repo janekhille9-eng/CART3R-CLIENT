@@ -22,17 +22,17 @@ public abstract class HeldItemRendererMixin {
     /** Hide only the first-person skin arm; held items are rendered separately. */
     public static boolean hideFirstPersonArm = true;
 
-    @Inject(method = "renderArm", at = @At("HEAD"), cancellable = true)
+    @Inject(method = "renderArm", at = @At("HEAD"), cancellable = true, require = 0)
     private void cart3r$hideFirstPersonArm(CallbackInfo ci) {
         if (hideFirstPersonArm) ci.cancel();
     }
 
-    @ModifyVariable(method = "renderArm", at = @At("HEAD"), argsOnly = true, ordinal = 0)
+    @ModifyVariable(method = "renderArm", at = @At("HEAD"), argsOnly = true, ordinal = 0, require = 0)
     private VertexConsumerProvider cart3r$tintFirstPersonArm(VertexConsumerProvider original) {
         return HandShader.enabled ? HandShader.tintProvider(original) : original;
     }
 
-    @Inject(method = "renderFirstPersonItem", at = @At("HEAD"))
+    @Inject(method = "renderFirstPersonItem", at = @At("HEAD"), require = 0)
     private void cart3r$rollSword(AbstractClientPlayerEntity player, float tickProgress, float pitch,
             Hand hand, float swingProgress, ItemStack stack, float equipProgress,
             MatrixStack matrices, VertexConsumerProvider consumers, int light, CallbackInfo ci) {
@@ -53,7 +53,7 @@ public abstract class HeldItemRendererMixin {
         matrices.translate(-0.48f, 0.34f, 0.0f);
     }
 
-    @Inject(method = "renderFirstPersonItem", at = @At("RETURN"))
+    @Inject(method = "renderFirstPersonItem", at = @At("RETURN"), require = 0)
     private void cart3r$restoreSwordMatrix(AbstractClientPlayerEntity player, float tickProgress, float pitch,
             Hand hand, float swingProgress, ItemStack stack, float equipProgress,
             MatrixStack matrices, VertexConsumerProvider consumers, int light, CallbackInfo ci) {
@@ -63,7 +63,7 @@ public abstract class HeldItemRendererMixin {
         }
     }
 
-    @ModifyVariable(method = "renderFirstPersonItem", at = @At("HEAD"), argsOnly = true, ordinal = 2)
+    @ModifyVariable(method = "renderFirstPersonItem", at = @At("HEAD"), argsOnly = true, ordinal = 2, require = 0)
     private float cart3r$animateSwordSwing(float original, AbstractClientPlayerEntity player,
             float tickProgress, float pitch, Hand hand, float swingProgress, ItemStack stack,
             float equipProgress, MatrixStack matrices, VertexConsumerProvider consumers, int light) {
