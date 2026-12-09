@@ -20,7 +20,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 @Mixin(HeldItemRenderer.class)
 public abstract class HeldItemRendererMixin {
     /** Hide only the first-person skin arm; held items are rendered separately. */
-    public static boolean hideFirstPersonArm = true;
+    private static boolean hideFirstPersonArm = true;
 
     @Inject(method = "renderArm", at = @At("HEAD"), cancellable = true, require = 0)
     private void cart3r$hideFirstPersonArm(CallbackInfo ci) {
