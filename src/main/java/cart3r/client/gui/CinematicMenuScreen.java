@@ -279,7 +279,7 @@ public final class CinematicMenuScreen extends Screen {
             case "crosshair" -> "Custom Crosshair"; case "playerList" -> "Player List"; case "handShader" -> "Hand Shader";
             case "sky" -> "World Sky"; case "hud" -> "Main HUD"; case "coordinates" -> "Coordinates";
             case "keystrokes" -> "Keystrokes"; case "ping" -> "Ping"; case "cps" -> "CPS Counter";
-            case "armor" -> "Armor HUD"; default -> "HUD Editor";
+            case "armor" -> "Armor HUD"; case "mainScale" -> "Main HUD Scale"; case "keysScale" -> "Keystrokes Scale"; case "armorScale" -> "Armor HUD Scale"; default -> "HUD Editor";
         };
     }
 
@@ -293,6 +293,7 @@ public final class CinematicMenuScreen extends Screen {
             case "hat" -> "Hide local hat in first-person view";
             case "sky" -> "Replace the Overworld sky with CART3R 3D celestial scene";
             case "hudEditor" -> "Drag widgets to reposition them";
+            case "mainScale", "keysScale", "armorScale" -> "Right-click to resize in 5% steps; left-click resets to 100%";
             case "trailStyle" -> "Ribbon, pulse, dash or aurora";
             case "jumpStyle" -> "Triple halo, orbit, shockwave or starburst";
             case "jumpBright" -> "Adjust the brightness of jump circles independently";
@@ -320,6 +321,9 @@ public final class CinematicMenuScreen extends Screen {
             case "soundStyle" -> HitSoundEffects.getStyleName();
             case "sky" -> skyName();
             case "handShader" -> HandShader.getStyleName();
+            case "mainScale" -> Cart3rHUD.mainScale + "%";
+            case "keysScale" -> Cart3rHUD.keysScale + "%";
+            case "armorScale" -> Cart3rHUD.armorScale + "%";
             default -> "";
         };
     }
@@ -353,6 +357,9 @@ public final class CinematicMenuScreen extends Screen {
             case "ping" -> Cart3rHUD.showPing;
             case "cps" -> Cart3rHUD.showCPS;
             case "armor" -> Cart3rHUD.showArmor;
+            case "mainScale" -> Cart3rHUD.mainScale != 100;
+            case "keysScale" -> Cart3rHUD.keysScale != 100;
+            case "armorScale" -> Cart3rHUD.armorScale != 100;
             case "sky" -> Cart3rSkyRenderer.enabled;
             default -> false;
         };
@@ -371,6 +378,9 @@ public final class CinematicMenuScreen extends Screen {
                 case "swordStyle" -> SwordAnimations.nextStyle();
                 case "soundStyle" -> HitSoundEffects.nextStyle();
                 case "handShader" -> HandShader.nextStyle();
+                case "mainScale" -> Cart3rHUD.nextMainScale();
+                case "keysScale" -> Cart3rHUD.nextKeysScale();
+                case "armorScale" -> Cart3rHUD.nextArmorScale();
                 case "sky" -> Cart3rSkyRenderer.nextStyle();
                 default -> { return; }
             }
@@ -404,6 +414,9 @@ public final class CinematicMenuScreen extends Screen {
                 case "ping" -> Cart3rHUD.showPing = !Cart3rHUD.showPing;
                 case "cps" -> Cart3rHUD.showCPS = !Cart3rHUD.showCPS;
                 case "armor" -> Cart3rHUD.showArmor = !Cart3rHUD.showArmor;
+                case "mainScale" -> Cart3rHUD.mainScale = 100;
+                case "keysScale" -> Cart3rHUD.keysScale = 100;
+                case "armorScale" -> Cart3rHUD.armorScale = 100;
                 case "hudEditor" -> MinecraftClient.getInstance().setScreen(new HudEditorScreen());
                 default -> { return; }
             }
