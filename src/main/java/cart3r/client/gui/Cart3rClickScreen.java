@@ -8,6 +8,7 @@ import cart3r.client.visuals.PlayerListVisuals;
 import cart3r.client.visuals.HitSoundEffects;
 import cart3r.client.visuals.HandShader;
 import cart3r.client.visuals.VisualEffectsRenderer;
+import cart3r.client.visuals.Cart3rSkyRenderer;
 import cart3r.client.visuals.SwordAnimations;
 import cart3r.client.spotify.SpotifyScreen;
 import net.minecraft.client.MinecraftClient;
@@ -99,6 +100,8 @@ public final class Cart3rClickScreen extends Screen {
         CombatVisuals.blockHighlightEnabled = readBoolean(properties, "visual.blockHighlight", CombatVisuals.blockHighlightEnabled);
         CombatVisuals.targetHighlightEnabled = readBoolean(properties, "visual.targetHighlight", CombatVisuals.targetHighlightEnabled);
         HandShader.enabled = readBoolean(properties, "visual.handShader", HandShader.enabled);
+        Cart3rSkyRenderer.enabled = readBoolean(properties, "visual.worldSky", Cart3rSkyRenderer.enabled);
+        Cart3rSkyRenderer.style = Math.max(0, Math.min(8, readInt(properties, "visual.worldSkyStyle", Cart3rSkyRenderer.style)));
         CrosshairVisuals.enabled = readBoolean(properties, "visual.customCrosshair", CrosshairVisuals.enabled);
         CrosshairVisuals.style = Math.max(0, Math.min(2, readInt(properties, "visual.crosshairStyle", CrosshairVisuals.style)));
         PlayerListVisuals.enabled = readBoolean(properties, "visual.playerList", PlayerListVisuals.enabled);
@@ -174,6 +177,8 @@ public final class Cart3rClickScreen extends Screen {
         properties.setProperty("visual.blockHighlight", Boolean.toString(CombatVisuals.blockHighlightEnabled));
         properties.setProperty("visual.targetHighlight", Boolean.toString(CombatVisuals.targetHighlightEnabled));
         properties.setProperty("visual.handShader", Boolean.toString(HandShader.enabled));
+        properties.setProperty("visual.worldSky", Boolean.toString(Cart3rSkyRenderer.enabled));
+        properties.setProperty("visual.worldSkyStyle", Integer.toString(Cart3rSkyRenderer.style));
         properties.setProperty("visual.customCrosshair", Boolean.toString(CrosshairVisuals.enabled));
         properties.setProperty("visual.crosshairStyle", Integer.toString(CrosshairVisuals.style));
         properties.setProperty("visual.playerList", Boolean.toString(PlayerListVisuals.enabled));
