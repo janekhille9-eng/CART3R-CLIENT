@@ -2,8 +2,6 @@ package cart3r.client.gui;
 
 import cart3r.client.Cart3rClient;
 import cart3r.client.hud.Cart3rHUD;
-import cart3r.client.spotify.SpotifyManager;
-import cart3r.client.spotify.SpotifyScreen;
 import cart3r.client.visuals.*;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.gui.DrawContext;
@@ -13,12 +11,12 @@ import net.minecraft.text.Text;
 import java.util.ArrayList;
 import java.util.List;
 
-/** Full-screen, translucent CART3R control room with persistent category and Spotify rails. */
+/** Full-screen CART3R sakura control room with animated vertical navigation. */
 public final class CinematicMenuScreen extends Screen {
     private static final int WHITE = 0xFFF7FAFF;
     private static final int MUTED = 0xFFB9C4D2;
     private static final int PURPLE = 0xFFD7C5FF;
-    private static final String[] TABS = {"MOVEMENT", "COMBAT", "VISUALS", "HUD"};
+    private static final String[] TABS = {"MOVEMENT", "COMBAT", "VISUALS", "HUD", "CHEATS"};
     private int selectedTab = 0;
     private int scrollOffset = 0;
     private long openedAt;
@@ -41,6 +39,7 @@ public final class CinematicMenuScreen extends Screen {
         super.render(ctx, mouseX, mouseY, delta);
         long now = System.currentTimeMillis();
         drawCosmicBackdrop(ctx, now);
+        drawSakuraTree(ctx, now);
         drawSakuraPetals(ctx, now);
 
         int panelW = Math.min(1120, width - 36);
@@ -48,30 +47,28 @@ public final class CinematicMenuScreen extends Screen {
         int x = (width - panelW) / 2;
         int y = (height - panelH) / 2;
         int railW = 164;
-        int spotifyW = 204;
-        int contentX = x + railW + 22;
-        int contentW = panelW - railW - spotifyW - 56;
-        int spotifyX = x + panelW - spotifyW - 14;
+        int contentX = x + railW + 24;
+        int contentW = panelW - railW - 48;
 
         // Main frosted-glass shell. The low-alpha fill intentionally leaves the world visible.
         glass(ctx, x, y, panelW, panelH, 0x66FFF7FA, 0xCCFFB7D2);
         ctx.fill(x + railW, y + 18, x + railW + 1, y + panelH - 18, 0x33FFFFFF);
-        ctx.fill(spotifyX - 10, y + 18, spotifyX - 9, y + panelH - 18, 0x33FFFFFF);
 
         ctx.drawTextWithShadow(textRenderer, menuText("C A R T 3 R"), x + 24, y + 24, PURPLE);
         ctx.drawTextWithShadow(textRenderer, menuText("COSMIC CONTROL  /  " + Cart3rClient.VERSION), x + 24, y + 43, MUTED);
         ctx.drawTextWithShadow(textRenderer, menuText("● LIVE CLIENT"), x + 24, y + panelH - 31, 0xFFD4B0FF);
+        ctx.drawTextWithShadow(textRenderer, menuText("SAKURA EDITION"), x + 24, y + 62, 0xFFE9AFC8);
 
         // Category rail.
-        ctx.drawTextWithShadow(textRenderer, menuText("WORKSPACES"), x + 22, y + 82, 0xFF9B80BA);
+        ctx.drawTextWithShadow(textRenderer, menuText("CATEGORIES"), x + 22, y + 82, 0xFF9B80BA);
         for (int i = 0; i < TABS.length; i++) {
-            int ty = y + 108 + i * 58;
+            int ty = y + 104 + i * 54;
             boolean active = selectedTab == i;
-            boolean hover = inside(mouseX, mouseY, x + 12, ty - 8, railW - 24, 46);
-            if (active || hover) glass(ctx, x + 12, ty - 8, railW - 24, 46,
+            boolean hover = inside(mouseX, mouseY, x + 10, ty - 7, railW - 20, 43);
+            if (active || hover) glass(ctx, x + 10, ty - 7, railW - 20, 43,
                     active ? 0x3ADCE8F5 : 0x25D0DCEB, active ? 0xCCFFFFFF : 0x66FFFFFF);
             ctx.drawTextWithShadow(textRenderer, menuText((active ? "◆  " : "◇  ") + TABS[i]),
-                    x + 26, ty + 7, active ? WHITE : MUTED);
+                    x + 23, ty + 6, active ? WHITE : MUTED);
         }
 
         // Sky preset control is visual-only and changes the menu's animated ambience.
@@ -86,7 +83,7 @@ public final class CinematicMenuScreen extends Screen {
         ctx.fill(contentX, y + 68, contentX + contentW, y + 69, 0x33FFFFFF);
 
         List<String> modules = modulesForTab();
-        int columns = contentW >= 360 ? 2 : 1;
+        int columns = contentW >= 560 ? 2 : 1;
         int gap = 12;
         int cardW = (contentW - gap * (columns - 1)) / columns;
         int cardH = 72;
@@ -114,8 +111,36 @@ public final class CinematicMenuScreen extends Screen {
             ctx.drawTextWithShadow(textRenderer, menuText("Smooth movement cosmetics • client-side visuals only"), contentX, hintY, MUTED);
         }
 
-        drawSpotifyRail(ctx, spotifyX, y + 18, spotifyW, panelH - 36, mouseX, mouseY, now);
         ctx.drawTextWithShadow(textRenderer, menuText("ESC  CLOSE"), x + panelW - 88, y + panelH - 20, 0xFF8F7EA5);
+    }
+
+    /** Layered sakura silhouette behind the frosted menu; branches sway subtly. */
+    private void drawSakuraTree(DrawContext ctx, long now) {
+        int baseX = width - 34;
+        int baseY = height + 12;
+        double sway = Math.sin(now / 1700.0) * 5.0;
+        // Trunk and major limbs.
+        ctx.fill(baseX - 8, baseY - 250, baseX + 8, baseY, 0x886E5260);
+        ctx.fill(baseX - 5, baseY - 245, baseX + 3, baseY - 80, 0x997D5A68);
+        for (int branch = 0; branch < 6; branch++) {
+            int by = baseY - 54 - branch * 34;
+            int direction = branch % 2 == 0 ? -1 : 1;
+            int bx = baseX + direction * (28 + branch * 5) + (int)sway;
+            ctx.fill(Math.min(baseX, bx), by - 2, Math.max(baseX, bx) + 3, by + 3, 0x887D5A68);
+            for (int leaf = 0; leaf < 5; leaf++) {
+                int lx = bx + direction * (leaf * 7 - 12);
+                int ly = by - 9 - (leaf % 2) * 7;
+                ctx.fill(lx - 5, ly - 3, lx + 7, ly + 4, 0x77E9A9C3);
+                ctx.fill(lx - 2, ly - 6, lx + 4, ly + 6, 0x66FFD6E5);
+            }
+        }
+        // Soft canopy clusters create depth without obscuring menu text.
+        for (int i = 0; i < 24; i++) {
+            int cx = baseX - 92 + Math.floorMod(i * 31, 174) + (int)(Math.sin(now / 1200.0 + i) * 3);
+            int cy = baseY - 286 + Math.floorMod(i * 19, 118);
+            ctx.fill(cx - 8, cy - 5, cx + 9, cy + 6, 0x447F496C);
+            ctx.fill(cx - 5, cy - 8, cx + 6, cy + 8, 0x55F0B4CA);
+        }
     }
 
     /** Animated sakura branches and drifting cherry-blossom petals around the white glass UI. */
@@ -199,33 +224,6 @@ public final class CinematicMenuScreen extends Screen {
         ctx.fill(cx + 7, cy - 16, cx + 25, cy + 16, 0xFF171021);
     }
 
-    private void drawSpotifyRail(DrawContext ctx, int x, int y, int w, int h, int mouseX, int mouseY, long now) {
-        glass(ctx, x, y, w, h, 0x2CCBD8E8, 0x77FFFFFF);
-        ctx.drawTextWithShadow(textRenderer, menuText("♫  SPOTIFY"), x + 15, y + 16, 0xFFD9C1FF);
-        ctx.drawTextWithShadow(textRenderer, menuText(SpotifyManager.isConnected() ? "CONNECTED" : "NOT CONNECTED"),
-                x + 15, y + 34, SpotifyManager.isConnected() ? 0xFFD4B0FF : MUTED);
-        int artX = x + 15, artY = y + 64, art = Math.min(w - 30, Math.max(76, h / 4));
-        glass(ctx, artX, artY, art, art, 0x20000000, 0x44FFFFFF);
-        // Animated abstract album-art orb; real album art is not exposed by the current API integration.
-        int pulse = (int)(18 + 14 * (0.5 + 0.5 * Math.sin(now / 340.0)));
-        ctx.fill(artX + art / 2 - 22, artY + art / 2 - 22, artX + art / 2 + 22, artY + art / 2 + 22,
-                (pulse << 24) | 0xD2A8FF);
-        ctx.fill(artX + art / 2 - 14, artY + art / 2 - 14, artX + art / 2 + 14, artY + art / 2 + 14, 0xCC271C3C);
-        int textY = artY + art + 14;
-        drawWrapped(ctx, SpotifyManager.getTrack(), x + 15, textY, w - 30, 2, WHITE);
-        drawWrapped(ctx, SpotifyManager.getArtist().isBlank() ? "Connect your account to show playback" : SpotifyManager.getArtist(),
-                x + 15, textY + 32, w - 30, 2, MUTED);
-        drawWrapped(ctx, SpotifyManager.getStatus(), x + 15, textY + 61, w - 30, 3, 0xFFBBA6D8);
-
-        int controlsY = y + h - 116;
-        spotifyButton(ctx, x + 14, controlsY, w - 28, 25, "CONNECT / SETTINGS", mouseX, mouseY);
-        int smallW = (w - 36) / 3;
-        spotifyButton(ctx, x + 14, controlsY + 34, smallW, 25, "PREV", mouseX, mouseY);
-        spotifyButton(ctx, x + 18 + smallW, controlsY + 34, smallW, 25, SpotifyManager.isPlaying() ? "PAUSE" : "PLAY", mouseX, mouseY);
-        spotifyButton(ctx, x + 22 + smallW * 2, controlsY + 34, smallW, 25, "NEXT", mouseX, mouseY);
-        spotifyButton(ctx, x + 14, controlsY + 68, w - 28, 25, "REFRESH PLAYBACK", mouseX, mouseY);
-    }
-
     private void drawWrapped(DrawContext ctx, String value, int x, int y, int maxWidth, int maxLines, int color) {
         String text = value == null ? "" : value;
         if (text.isBlank()) return;
@@ -263,12 +261,6 @@ public final class CinematicMenuScreen extends Screen {
         if (!style.isBlank()) ctx.drawTextWithShadow(textRenderer, menuText(textRenderer.trimToWidth(style, Math.max(30, w - 82))), x + 13, y + 51, 0xFFD6B7FF);
     }
 
-    private void spotifyButton(DrawContext ctx, int x, int y, int w, int h, String label, int mx, int my) {
-        boolean hover = inside(mx, my, x, y, w, h);
-        glass(ctx, x, y, w, h, hover ? 0x55FFEAF2 : 0x30FFF7FA, 0xAAFFB7D2);
-        ctx.drawCenteredTextWithShadow(textRenderer, menuText(label), x + w / 2, y + 8, WHITE);
-    }
-
     private void glass(DrawContext ctx, int x, int y, int w, int h, int fill, int edge) {
         ctx.fill(x + 3, y, x + w - 3, y + h, fill);
         ctx.fill(x, y + 3, x + 3, y + h - 3, fill);
@@ -295,7 +287,8 @@ public final class CinematicMenuScreen extends Screen {
             case 0 -> List.of("trails", "speed", "jump", "landing", "circle", "ambient", "jumpStyle", "jumpBright", "wings", "trailStyle", "wingStyle");
             case 1 -> List.of("targetAura", "targetHighlight", "friendTarget", "betterGlow", "killEffect", "pearl", "block", "hitSound", "soundStyle", "sword", "swordStyle");
             case 2 -> List.of("hat", "hatStyle", "hatColor", "crosshair", "playerList", "handShader", "wingStyle", "sky");
-            default -> List.of("hud", "coordinates", "keystrokes", "ping", "cps", "armor", "mainScale", "keysScale", "armorScale", "hudEditor");
+            case 3 -> List.of("hud", "coordinates", "keystrokes", "ping", "cps", "armor", "mainScale", "keysScale", "armorScale", "hudEditor");
+            default -> List.of("targetAura", "targetHighlight", "betterGlow", "pearl", "block", "friendTarget", "killEffect", "sword", "wings", "trails", "speed");
         };
     }
 
@@ -336,7 +329,7 @@ public final class CinematicMenuScreen extends Screen {
             case "swordStyle" -> "Smooth, snap, heavy, arc or vanilla";
             case "soundStyle" -> "Cycle hit sound profiles";
             case "handShader" -> "Lavender, glass or inverted first-person arm tint";
-            default -> "Client-side visual setting";
+            default -> "Client-side setting • visual only";
         };
     }
 
@@ -461,13 +454,12 @@ public final class CinematicMenuScreen extends Screen {
         int panelW = Math.min(1120, width - 36);
         int panelH = Math.min(690, height - 32);
         int x = (width - panelW) / 2, y = (height - panelH) / 2;
-        int railW = 164, spotifyW = 204;
-        int contentX = x + railW + 22;
-        int contentW = panelW - railW - spotifyW - 56;
-        int spotifyX = x + panelW - spotifyW - 14;
+        int railW = 164;
+        int contentX = x + railW + 24;
+        int contentW = panelW - railW - 48;
 
         for (int i = 0; i < TABS.length; i++) {
-            int ty = y + 108 + i * 58;
+            int ty = y + 104 + i * 54;
             if (inside((int)mx, (int)my, x + 12, ty - 8, railW - 24, 46)) {
                 selectedTab = i;
                 scrollOffset = 0;
@@ -480,27 +472,9 @@ public final class CinematicMenuScreen extends Screen {
             return true;
         }
 
-        int controlsY = y + 18 + (panelH - 36) - 116;
-        int smallW = (spotifyW - 36) / 3;
-        if (inside((int)mx, (int)my, spotifyX + 14, controlsY, spotifyW - 28, 25)) {
-            MinecraftClient.getInstance().setScreen(new SpotifyScreen(this));
-            return true;
-        }
-        if (inside((int)mx, (int)my, spotifyX + 14, controlsY + 34, smallW, 25)) {
-            SpotifyManager.previous(); return true;
-        }
-        if (inside((int)mx, (int)my, spotifyX + 18 + smallW, controlsY + 34, smallW, 25)) {
-            SpotifyManager.togglePlayback(); return true;
-        }
-        if (inside((int)mx, (int)my, spotifyX + 22 + smallW * 2, controlsY + 34, smallW, 25)) {
-            SpotifyManager.next(); return true;
-        }
-        if (inside((int)mx, (int)my, spotifyX + 14, controlsY + 68, spotifyW - 28, 25)) {
-            SpotifyManager.refreshPlayback(); return true;
-        }
 
         List<String> modules = modulesForTab();
-        int columns = contentW >= 360 ? 2 : 1;
+        int columns = contentW >= 560 ? 2 : 1;
         int gap = 12;
         int cardW = (contentW - gap * (columns - 1)) / columns;
         int visibleRows = Math.max(1, (panelH - 214) / 82);
@@ -519,7 +493,7 @@ public final class CinematicMenuScreen extends Screen {
     @Override
     public boolean mouseScrolled(double mouseX, double mouseY, double horizontalAmount, double verticalAmount) {
         int panelH = Math.min(690, height - 32);
-        int contentW = Math.min(1120, width - 36) - 164 - 204 - 56;
+        int contentW = Math.min(1120, width - 36) - 164 - 48;
         int columns = contentW >= 360 ? 2 : 1;
         int totalRows = (modulesForTab().size() + columns - 1) / columns;
         int visibleRows = Math.max(1, (panelH - 214) / 82);
