@@ -119,6 +119,7 @@ public final class Cart3rClickScreen extends Screen {
         VisualEffectsRenderer.circleEnabled = readBoolean(properties, "visual.circle", VisualEffectsRenderer.circleEnabled);
         VisualEffectsRenderer.jumpEnabled = readBoolean(properties, "visual.jump", VisualEffectsRenderer.jumpEnabled);
         VisualEffectsRenderer.landingEnabled = readBoolean(properties, "visual.landing", VisualEffectsRenderer.landingEnabled);
+        VisualEffectsRenderer.ambientEnabled = readBoolean(properties, "visual.ambient", VisualEffectsRenderer.ambientEnabled);
         VisualEffectsRenderer.particleAmount = Math.max(0, Math.min(100, readInt(properties, "visual.particles", VisualEffectsRenderer.particleAmount)));
         VisualEffectsRenderer.trailLength = Math.max(0, Math.min(100, readInt(properties, "visual.trailLength", VisualEffectsRenderer.trailLength)));
         VisualEffectsRenderer.circleSize = Math.max(0, Math.min(100, readInt(properties, "visual.circleSize", VisualEffectsRenderer.circleSize)));
@@ -199,6 +200,7 @@ public final class Cart3rClickScreen extends Screen {
         properties.setProperty("visual.circle", Boolean.toString(VisualEffectsRenderer.circleEnabled));
         properties.setProperty("visual.jump", Boolean.toString(VisualEffectsRenderer.jumpEnabled));
         properties.setProperty("visual.landing", Boolean.toString(VisualEffectsRenderer.landingEnabled));
+        properties.setProperty("visual.ambient", Boolean.toString(VisualEffectsRenderer.ambientEnabled));
         properties.setProperty("visual.particles", Integer.toString(VisualEffectsRenderer.particleAmount));
         properties.setProperty("visual.trailLength", Integer.toString(VisualEffectsRenderer.trailLength));
         properties.setProperty("visual.circleSize", Integer.toString(VisualEffectsRenderer.circleSize));
