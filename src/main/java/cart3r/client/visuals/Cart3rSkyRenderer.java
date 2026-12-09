@@ -101,8 +101,8 @@ public final class Cart3rSkyRenderer {
         for (int r = 0; r < rings; r++) {
             double p0 = (Math.PI * 0.5) * r / rings;
             double p1 = (Math.PI * 0.5) * (r + 1) / rings;
-            int c0 = blend(zenith, horizon, (float)r / rings);
-            int c1 = blend(zenith, horizon, (float)(r + 1) / rings);
+            int c0 = blend(horizon, zenith, (float)r / rings);
+            int c1 = blend(horizon, zenith, (float)(r + 1) / rings);
             for (int s = 0; s < slices; s++) {
                 double a0 = Math.PI * 2.0 * s / slices;
                 double a1 = Math.PI * 2.0 * (s + 1) / slices;
