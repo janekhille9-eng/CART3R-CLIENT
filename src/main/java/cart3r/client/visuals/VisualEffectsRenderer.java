@@ -168,6 +168,12 @@ public final class VisualEffectsRenderer {
                         178, 126, 255, (int)(225 * intensity), 1.25);
                 drawRing(out, matrix, radius * 0.72, 0.048, -phase * 0.72,
                         218, 183, 255, (int)(95 * intensity), 0.85);
+                // Two counter-rotating helixes add the requested spiral effect
+                // without allocating particles or changing any gameplay state.
+                drawSpiral(out, matrix, radius * 0.78, player.getHeight(), phase,
+                        196, 137, 255, (int)(175 * intensity), 0.020);
+                drawSpiral(out, matrix, radius * 0.58, player.getHeight() * 0.82, -phase * 1.18,
+                        255, 170, 218, (int)(125 * intensity), 0.014);
             }
             double speed = player.getVelocity().horizontalLength();
             if (speedEnabled && speed > 0.035) {
@@ -240,7 +246,7 @@ public final class VisualEffectsRenderer {
                 if (len > 0.0001) {
                     double fade = 1.0 - index / (double)count;
                     double pulse = 0.58 + 0.42 * (0.5 + 0.5 * Math.sin(phase * 2.0 - index * 0.42));
-                    double width = (0.052 + trailLength / 100.0 * 0.060) * fade;
+                    double width = (0.078 + trailLength / 100.0 * 0.085) * fade;
                     if (style == 1 || style == 3) width *= pulse;
                     if (style == 2) width *= 0.62;
                     if (style == 3) width *= 1.45;
@@ -252,7 +258,7 @@ public final class VisualEffectsRenderer {
                     int blue = 255;
                     // Broad low-alpha underglow plus a sharper colored core:
                     // this gives the ribbon a glass/neon edge without changing its path.
-                    double glow = width * 3.4;
+                    double glow = width * 3.8;
                     quad(out,m,(float)(previous.x+(-delta.z/len)*glow),(float)previous.y,
                             (float)(previous.z+(delta.x/len)*glow),
                             (float)(previous.x-(-delta.z/len)*glow),(float)previous.y,
@@ -270,6 +276,31 @@ public final class VisualEffectsRenderer {
             }
             previous = point;
             index++;
+        }
+    }
+
+    private static void drawSpiral(VertexConsumer out, Matrix4f m, double radius, double height,
+                                   double phase, int r, int g, int b, int alpha, double width) {
+        if (alpha <= 0 || height <= 0.0) return;
+        final int turns = 2;
+        final int steps = 72;
+        for (int i = 0; i < steps; i++) {
+            double t0 = i / (double) steps;
+            double t1 = (i + 1) / (double) steps;
+            double a0 = phase + t0 * Math.PI * 2.0 * turns;
+            double a1 = phase + t1 * Math.PI * 2.0 * turns;
+            double x0 = Math.cos(a0) * radius, z0 = Math.sin(a0) * radius;
+            double x1 = Math.cos(a1) * radius, z1 = Math.sin(a1) * radius;
+            double y0 = 0.08 + t0 * height, y1 = 0.08 + t1 * height;
+            double sideX0 = -Math.sin(a0) * width, sideZ0 = Math.cos(a0) * width;
+            double sideX1 = -Math.sin(a1) * width, sideZ1 = Math.cos(a1) * width;
+            int fade = (int) (alpha * (0.55 + 0.45 * Math.sin(Math.PI * t0)));
+            quad(out, m,
+                    (float)(x0 - sideX0), (float)y0, (float)(z0 - sideZ0),
+                    (float)(x0 + sideX0), (float)y0, (float)(z0 + sideZ0),
+                    (float)(x1 + sideX1), (float)y1, (float)(z1 + sideZ1),
+                    (float)(x1 - sideX1), (float)y1, (float)(z1 - sideZ1),
+                    r, g, b, fade);
         }
     }
 

@@ -134,22 +134,26 @@ public final class ChinaHatRenderer {
         Matrix4f matrix = matrices.peek().getPositionMatrix();
         double flap = Math.sin(phase * 1.35) * 0.10;
         for (int side : new int[]{-1, 1}) {
-            for (int feather = 0; feather < 7; feather++) {
-                double t = feather / 6.0;
-                double rootX = side * (0.14 + t * 0.07);
-                double tipX = side * (0.42 + t * 0.58);
-                double rootY = 0.19 - t * 0.035;
-                double tipY = 0.58 + Math.sin(t * Math.PI) * 0.22 + flap * (1.0 - t);
-                double rootZ = -0.015 - t * 0.018;
-                double tipZ = -0.24 - t * 0.055;
+            // Each feather is a broad, closed ribbon. The previous four vertices
+            // clustered at the root, making the wing look like a thin flickering line.
+            for (int feather = 0; feather < 9; feather++) {
+                double t = feather / 8.0;
+                double rootInnerX = side * (0.10 + t * 0.055);
+                double rootOuterX = side * (0.23 + t * 0.085);
+                double tipInnerX = side * (0.36 + t * 0.57);
+                double tipOuterX = side * (0.48 + t * 0.63);
+                double rootY = 0.17 - t * 0.025;
+                double tipY = 0.53 + Math.sin(t * Math.PI) * 0.25 + flap * (1.0 - t);
+                double rootZ = -0.01 - t * 0.012;
+                double tipZ = -0.22 - t * 0.055;
                 int r = wingStyle == 2 ? 100 : wingStyle == 1 ? 165 : 221;
                 int g = wingStyle == 2 ? 195 : wingStyle == 1 ? 130 : 211;
-                int b = wingStyle == 2 ? 255 : wingStyle == 1 ? 255 : 255;
-                int alpha = 205 - feather * 13;
-                vertex(out, matrix, rootX, rootY, rootZ, r, g, b, alpha);
-                vertex(out, matrix, tipX, tipY, tipZ, r, g, b, alpha);
-                vertex(out, matrix, side * (0.20 + t * 0.12), rootY - 0.13, rootZ + 0.025, r / 2 + 90, g / 2 + 80, b, alpha);
-                vertex(out, matrix, side * (0.18 + t * 0.12), rootY - 0.13, rootZ + 0.025, r, g, b, alpha / 2);
+                int b = 255;
+                int alpha = 190 - feather * 8;
+                vertex(out, matrix, rootInnerX, rootY, rootZ, r, g, b, alpha);
+                vertex(out, matrix, rootOuterX, rootY - 0.075, rootZ + 0.035, r / 2 + 90, g / 2 + 80, b, alpha);
+                vertex(out, matrix, tipOuterX, tipY - 0.025, tipZ, r, g, b, alpha);
+                vertex(out, matrix, tipInnerX, tipY + 0.025, tipZ - 0.012, 245, 225, 255, alpha);
             }
         }
     }
