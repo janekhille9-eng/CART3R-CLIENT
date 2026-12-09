@@ -101,7 +101,8 @@ public final class VisualEffectsRenderer {
                 spawnBurst(pos, 3 + particleAmount / 12, 0.035);
             }
             if (nearby && landingEnabled && !track.wasGrounded && grounded) {
-                track.landTicks = 12;
+                track.landTicks = 18;
+                track.landOrigin = player.getPos();
                 spawnBurst(pos, 5 + particleAmount / 6, 0.055);
             }
             track.wasGrounded = grounded;
