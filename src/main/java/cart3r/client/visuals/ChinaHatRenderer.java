@@ -254,6 +254,16 @@ public final class ChinaHatRenderer {
         }
     }
 
+    private static void quad(VertexConsumer out, Matrix4f matrix,
+                             float x0,float y0,float z0,float x1,float y1,float z1,
+                             float x2,float y2,float z2,float x3,float y3,float z3,
+                             int red,int green,int blue,int alpha) {
+        vertex(out,matrix,x0,y0,z0,red,green,blue,alpha);
+        vertex(out,matrix,x1,y1,z1,red,green,blue,alpha);
+        vertex(out,matrix,x2,y2,z2,red,green,blue,alpha);
+        vertex(out,matrix,x3,y3,z3,red,green,blue,alpha);
+    }
+
     private static void vertex(VertexConsumer out, Matrix4f matrix,
                                double x, double y, double z,
                                int red, int green, int blue, int alpha) {
