@@ -31,7 +31,7 @@ public final class Cart3rCheatScreen extends Screen {
             "Attacks visible players and hostile mobs in the selected range.",
             "Gently adjusts your view toward a nearby visible target.",
             "Attacks a living target already under your crosshair.",
-            "Builds a full obsidian enclosure around a nearby player.",
+            "Builds an enclosure using the selected solid block material.",
             "Places cobwebs around a nearby player.",
             "Moves a hotbar totem into your offhand when available."
     };
@@ -61,6 +61,7 @@ public final class Cart3rCheatScreen extends Screen {
                 enabled[3] = Boolean.parseBoolean(properties.getProperty("module.auto_trap", "false"));
                 enabled[4] = Boolean.parseBoolean(properties.getProperty("module.auto_web", "false"));
                 enabled[5] = Boolean.parseBoolean(properties.getProperty("module.auto_totem", "false"));
+                AutoTrapModule.blockMode = Math.max(0, Math.min(3, Integer.parseInt(properties.getProperty("autotrap.block_mode", "0"))));
                 KillAuraModule.setReach(parseFloat(properties.getProperty("killaura.reach"), 3.0F, 3.0F, 6.0F));
                 KillAuraModule.hostileMobs = Boolean.parseBoolean(properties.getProperty("killaura.hostile_mobs", "true"));
                 CombatAssistModule.setAimStrength(parseFloat(properties.getProperty("aimassist.strength"), 0.22F, 0.05F, 0.5F));
@@ -89,6 +90,7 @@ public final class Cart3rCheatScreen extends Screen {
         properties.setProperty("module.auto_trap", Boolean.toString(enabled[3]));
         properties.setProperty("module.auto_web", Boolean.toString(enabled[4]));
         properties.setProperty("module.auto_totem", Boolean.toString(enabled[5]));
+        properties.setProperty("autotrap.block_mode", Integer.toString(AutoTrapModule.blockMode));
         properties.setProperty("killaura.reach", Float.toString(KillAuraModule.reach));
         properties.setProperty("killaura.hostile_mobs", Boolean.toString(KillAuraModule.hostileMobs));
         properties.setProperty("killaura.through_walls", Boolean.toString(KillAuraModule.throughWalls));
@@ -195,6 +197,9 @@ public final class Cart3rCheatScreen extends Screen {
         context.drawTextWithShadow(textRenderer, Text.literal("ATTACK THROUGH WALLS (SERVER MAY BLOCK IT)"),
                 left + 40, wallToggleY + 2, KillAuraModule.throughWalls ? TEXT : MUTED);
 
+        context.drawTextWithShadow(textRenderer, Text.literal("AUTO TRAP BLOCK: " + AutoTrapModule.getBlockModeName() + "  >"),
+                left + 18, top + 432, PURPLE);
+
         int strengthY = top + 454;
         context.drawTextWithShadow(textRenderer, Text.literal("AIM ASSIST STRENGTH"),
                 left + 18, strengthY, PURPLE);
@@ -234,14 +239,14 @@ public final class Cart3rCheatScreen extends Screen {
             return true;
         }
 
-        int mobToggleY = top + 320;
+        int mobToggleY = top + 344;
         if (mouseX >= left + 16 && mouseX <= left + panelWidth() - 16
                 && mouseY >= mobToggleY - 2 && mouseY <= mobToggleY + 18) {
             KillAuraModule.hostileMobs = !KillAuraModule.hostileMobs;
             save();
             return true;
         }
-        int wallToggleY = top + 344;
+        int wallToggleY = top + 368;
         if (mouseX >= left + 16 && mouseX <= left + panelWidth() - 16
                 && mouseY >= wallToggleY - 2 && mouseY <= wallToggleY + 18) {
             KillAuraModule.throughWalls = !KillAuraModule.throughWalls;
@@ -249,8 +254,16 @@ public final class Cart3rCheatScreen extends Screen {
             return true;
         }
 
-        int reachY = top + 414;
-        int strengthY = top + 476;
+        int reachY = top + 392;
+        int strengthY = top + 454;
+        int blockModeY = top + 432;
+        if (mouseX >= left + 16 && mouseX <= left + panelWidth() - 16
+                && mouseY >= blockModeY - 4 && mouseY <= blockModeY + 18) {
+            AutoTrapModule.cycleBlockMode();
+            save();
+            return true;
+        }
+
         int x0 = left + 170;
         int x1 = left + panelW - 32;
         if (mouseY >= reachY - 7 && mouseY <= reachY + 12 && mouseX >= x0 - 8 && mouseX <= x1 + 8) {
