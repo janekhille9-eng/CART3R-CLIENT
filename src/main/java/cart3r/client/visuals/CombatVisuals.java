@@ -36,6 +36,10 @@ public final class CombatVisuals {
     public static boolean pearlTrailEnabled = true;
     public static boolean blockHighlightEnabled = true;
     public static boolean targetHighlightEnabled = true;
+    /** 0 orbit aura, 1 Crystalis crystal cage. */
+    public static int targetStyle = 0;
+    public static void nextTargetStyle() { targetStyle = (targetStyle + 1) % 2; }
+    public static String getTargetStyleName() { return targetStyle == 1 ? "CRYSTALIS" : "ORBIT"; }
     private static final Identifier HUD_LAYER = Identifier.of("cart3r", "combat_visuals");
     private static final int PURPLE = 0xFFB98AE8;
     private static final int PANEL = 0xE90A0712;
@@ -167,6 +171,7 @@ public final class CombatVisuals {
         double scanY = minY + height * scan;
         drawTargetSquare(glow, matrix, cx, scanY, cz, radius * 1.20, -phase * 0.35,
                 226, 198, 255, 190);
+        if (targetStyle == 1) drawCrystalis(glow, matrix, cx, minY, maxY, cz, radius, phase);
         // Three thick, full-height helices create a denser hitbox wrap.
         for (int strand = 0; strand < 3; strand++) {
             double previousX = 0, previousY = 0, previousZ = 0;
@@ -192,6 +197,27 @@ public final class CombatVisuals {
                 }
                 previousX = x; previousY = y; previousZ = z;
             }
+        }
+    }
+
+    private static void drawCrystalis(VertexConsumer out, Matrix4f matrix, double cx, double minY,
+                                       double maxY, double cz, double radius, double phase) {
+        // Four translucent crystal prisms orbit the target, with bright inner edges.
+        double height = Math.max(0.8, maxY - minY);
+        for (int i = 0; i < 4; i++) {
+            double a = phase * 0.32 + i * Math.PI * 0.5;
+            double px = cx + Math.cos(a) * radius * 1.18;
+            double pz = cz + Math.sin(a) * radius * 1.18;
+            double half = 0.12;
+            double tipY = minY + height * (0.28 + 0.12 * (i % 2));
+            double topY = Math.min(maxY + 0.18, tipY + height * 0.34);
+            double bottomY = Math.max(minY - 0.08, tipY - height * 0.34);
+            int tint = i % 2 == 0 ? 190 : 125;
+            quad(out, matrix, px, topY, pz, px + half, tipY, pz,
+                    px, bottomY, pz, px - half, tipY, pz, 177, 220, 255, tint);
+            quad(out, matrix, px, topY, pz, px, tipY, pz + half,
+                    px, bottomY, pz, px, tipY, pz - half, 215, 187, 255, tint);
+            drawTargetSquare(out, matrix, px, tipY, pz, half * 1.25, a, 218, 237, 255, 225);
         }
     }
 
