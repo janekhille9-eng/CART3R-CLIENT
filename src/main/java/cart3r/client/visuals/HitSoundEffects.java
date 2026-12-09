@@ -3,6 +3,7 @@ package cart3r.client.visuals;
 import net.fabricmc.fabric.api.event.player.AttackEntityCallback;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.sound.SoundCategory;
+import net.minecraft.sound.SoundEvent;
 import net.minecraft.registry.entry.RegistryEntry;
 import java.util.List;
 import net.minecraft.sound.SoundEvents;
