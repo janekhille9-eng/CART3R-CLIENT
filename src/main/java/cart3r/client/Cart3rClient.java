@@ -4,6 +4,7 @@ import cart3r.client.gui.Cart3rClickScreen;
 import cart3r.client.hud.Cart3rHUD;
 import cart3r.client.hud.CPSCounter;
 import cart3r.client.visuals.ChinaHatRenderer;
+import cart3r.client.visuals.CombatVisuals;
 import cart3r.client.visuals.HitSoundEffects;
 import cart3r.client.visuals.VisualEffectsRenderer;
 import net.fabricmc.api.ClientModInitializer;
@@ -15,7 +16,7 @@ import org.lwjgl.glfw.GLFW;
 
 public class Cart3rClient implements ClientModInitializer {
     public static final String NAME = "CART3R CLIENT";
-    public static final String VERSION = "1.3.0";
+    public static final String VERSION = "1.5.0";
 
     private static KeyBinding openMenuKey;
     private static KeyBinding toggleHudKey;
@@ -30,6 +31,7 @@ public class Cart3rClient implements ClientModInitializer {
         ChinaHatRenderer.register();
         HitSoundEffects.register();
         VisualEffectsRenderer.register();
+        CombatVisuals.register();
 
         openMenuKey = KeyBindingHelper.registerKeyBinding(new KeyBinding(
                 "key.cart3r.open_menu",
