@@ -38,6 +38,8 @@ public final class VisualEffectsRenderer {
     public static int effectIntensity = 70;
     /** 0 = smooth ribbon, 1 = animated pulse, 2 = segmented dash. */
     public static int trailStyle = 0;
+    /** 0 triple halo, 1 orbit, 2 shockwave, 3 starburst. */
+    public static int jumpStyle = 0;
 
     private static final Map<UUID, Track> TRACKS = new HashMap<>();
     private static Object trackedWorld;
@@ -182,21 +184,30 @@ public final class VisualEffectsRenderer {
             }
             if (jumpEnabled && track.jumpTicks > 0) {
                 double progress = 1.0 - track.jumpTicks / 12.0;
-                double expansion = 0.28 + progress * 1.15;
+                double expansion = 0.30 + progress * 1.12;
                 int alpha = (int)(235 * (1.0 - progress) * intensity);
-                drawRing(out, matrix, expansion, 0.025, phase * 0.7,
-                        205, 158, 255, alpha, 1.7);
-                drawRing(out, matrix, expansion * 0.72, 0.045, -phase * 0.9,
-                        130, 88, 225, alpha * 3 / 4, 1.0);
-                drawRing(out, matrix, expansion * 0.48, 0.065, phase * 1.25,
-                        238, 210, 255, alpha / 2, 0.7);
-                for (int ray = 0; ray < 8; ray++) {
-                    double angle = phase + ray * Math.PI / 4.0;
+                if (jumpStyle == 0) {
+                    drawRing(out, matrix, expansion, 0.025, phase * 0.7, 205, 158, 255, alpha, 1.9);
+                    drawRing(out, matrix, expansion * 0.72, 0.045, -phase * 0.9, 130, 88, 225, alpha * 3 / 4, 1.2);
+                    drawRing(out, matrix, expansion * 0.48, 0.065, phase * 1.25, 238, 210, 255, alpha / 2, 0.8);
+                } else if (jumpStyle == 1) {
+                    drawRing(out, matrix, expansion, 0.035, phase * 1.25, 198, 151, 255, alpha, 1.8);
+                    drawRing(out, matrix, expansion * 0.78, 0.12, -phase * 1.05, 127, 91, 231, alpha * 3 / 4, 0.9);
+                } else if (jumpStyle == 2) {
+                    drawRing(out, matrix, expansion, 0.025, 0, 225, 185, 255, alpha, 3.0);
+                    drawRing(out, matrix, expansion * 0.62, 0.04, 0, 143, 101, 238, alpha / 2, 1.4);
+                } else {
+                    drawRing(out, matrix, expansion, 0.025, phase * 0.25, 225, 190, 255, alpha, 1.5);
+                }
+                int rays = jumpStyle == 3 ? 12 : jumpStyle == 1 ? 4 : 8;
+                for (int ray = 0; ray < rays; ray++) {
+                    double angle = phase * (jumpStyle == 1 ? -0.8 : 1.0) + ray * Math.PI * 2.0 / rays;
                     double radius = 0.35 + progress * 0.65;
+                    double length = jumpStyle == 3 ? 0.34 : jumpStyle == 1 ? 0.16 : 0.22;
                     float x0 = (float)(Math.cos(angle) * radius);
                     float z0 = (float)(Math.sin(angle) * radius);
-                    float x1 = (float)(Math.cos(angle) * (radius + 0.22));
-                    float z1 = (float)(Math.sin(angle) * (radius + 0.22));
+                    float x1 = (float)(Math.cos(angle) * (radius + length));
+                    float z1 = (float)(Math.sin(angle) * (radius + length));
                     quad(out, matrix, x0, 0.04f, z0, x0, 0.075f, z0, x1, 0.075f, z1, x1, 0.04f, z1,
                             225, 190, 255, alpha * 2 / 3);
                 }
@@ -326,6 +337,8 @@ public final class VisualEffectsRenderer {
     }
 
     public static void nextTrailStyle() { trailStyle = (trailStyle + 1) % 4; }
+    public static void nextJumpStyle() { jumpStyle = (jumpStyle + 1) % 4; }
+    public static String getJumpStyleName() { return switch (jumpStyle) { case 1 -> "ORBIT"; case 2 -> "SHOCKWAVE"; case 3 -> "STARBURST"; default -> "TRIPLE HALO"; }; }
 
     private static final class Track {
         final Deque<Vec3d> positions = new ArrayDeque<>();
