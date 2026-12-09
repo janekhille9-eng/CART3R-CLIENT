@@ -209,16 +209,16 @@ public final class Cart3rClickScreen extends Screen {
         }
 
         float uiScale = Math.min(1.0f, Math.min(width / 410.0f, height / 992.0f));
-        float offsetX = width * 0.5f * (1.0f - uiScale);
-        float offsetY = height * 0.5f * (1.0f - uiScale);
+        float offsetX = (width - 410.0f * uiScale) * 0.5f;
+        float offsetY = (height - 992.0f * uiScale) * 0.5f;
         context.getMatrices().push();
         context.getMatrices().translate(offsetX, offsetY, 0.0f);
         context.getMatrices().scale(uiScale, uiScale, 1.0f);
 
         int panelW = 390;
         int panelH = 972;
-        int left = (width - panelW) / 2;
-        int top = (height - panelH) / 2;
+        int left = 10;
+        int top = 10;
 
         context.fill(left + 4, top, left + panelW - 4, top + panelH, PANEL);
         context.fill(left, top + 5, left + 4, top + panelH - 5, PANEL);
@@ -292,7 +292,7 @@ public final class Cart3rClickScreen extends Screen {
 
         String aspectHint = fullscreen ? tr("EXIT FULLSCREEN TO CHANGE RATIO", "WYŁĄCZ PEŁNY EKRAN, ABY ZMIENIĆ") : tr("WINDOWED MODE  •  DRAG TO ADJUST", "TRYB OKIENKOWY  •  PRZECIĄGNIJ");
         context.drawTextWithShadow(textRenderer, Text.literal(aspectHint), left + 18, top + 948, MUTED);
-        context.drawTextWithShadow(textRenderer, Text.literal(tr("BUILD 2.2.0", "WERSJA 2.2.0")), left + panelW - 100, top + 948, 0xFF806B94);
+        context.drawTextWithShadow(textRenderer, Text.literal(tr("BUILD " + cart3r.client.Cart3rClient.VERSION, "WERSJA " + cart3r.client.Cart3rClient.VERSION)), left + panelW - 100, top + 948, 0xFF806B94);
         context.getMatrices().pop();
         super.render(context, mouseX, mouseY, delta);
     }
@@ -354,13 +354,13 @@ public final class Cart3rClickScreen extends Screen {
 
     private double[] toMenuCoordinates(double mouseX, double mouseY) {
         float scale = uiScale();
-        float offsetX = width * 0.5f * (1.0f - scale);
-        float offsetY = height * 0.5f * (1.0f - scale);
+        float offsetX = (width - 410.0f * scale) * 0.5f;
+        float offsetY = (height - 992.0f * scale) * 0.5f;
         return new double[]{(mouseX - offsetX) / scale, (mouseY - offsetY) / scale};
     }
 
     private void updateAspectFromMouse(double menuX) {
-        int left = (width - 390) / 2;
+        int left = 10;
         float trackLeft = left + 22;
         float trackRight = left + 390 - 22;
         float amount = (float) ((menuX - trackLeft) / (trackRight - trackLeft));
@@ -408,7 +408,7 @@ public final class Cart3rClickScreen extends Screen {
         double[] menuMouse = toMenuCoordinates(mouseX, mouseY);
         double scaledMouseX = menuMouse[0];
         double scaledMouseY = menuMouse[1];
-        int left = (width - 390) / 2;
+        int left = 10;
         int top = (height - 972) / 2;
 
         if (!MinecraftClient.getInstance().getWindow().isFullscreen()
@@ -520,7 +520,7 @@ public final class Cart3rClickScreen extends Screen {
     @Override
     public boolean mouseDragged(double mouseX, double mouseY, int button, double deltaX, double deltaY) {
         if (draggingVisualSlider >= 0 && button == 0) {
-            updateVisualSlider(toMenuCoordinates(mouseX, mouseY)[0], draggingVisualSlider, (width - 390) / 2);
+            updateVisualSlider(toMenuCoordinates(mouseX, mouseY)[0], draggingVisualSlider, 10);
             return true;
         }
         if (draggingAspectSlider && button == 0) {
