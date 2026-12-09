@@ -307,6 +307,17 @@ public final class CinematicMenuScreen extends Screen {
                 enabled ? 0xFFE9D9FF : 0xFFB7A9C9);
         String style = moduleStyle(id);
         if (!style.isBlank()) ctx.drawTextWithShadow(textRenderer, menuText(textRenderer.trimToWidth(style, Math.max(30, w - 82))), x + 13, y + 51, 0xFFD6B7FF);
+        int sliderValue = switch (id) {
+            case "aimAssist" -> CombatVisuals.aimAssistStrength;
+            case "triggerBot" -> CombatVisuals.triggerReach * 100 / 6;
+            case "autoCrystal" -> (21 - CombatVisuals.crystalDelay) * 5;
+            default -> -1;
+        };
+        if (sliderValue >= 0) {
+            int sx = x + 13, sy = y + 67, sw = w - 26;
+            ctx.fill(sx, sy, sx + sw, sy + 2, 0x55FFFFFF);
+            ctx.fill(sx, sy, sx + sw * Math.max(0, Math.min(100, sliderValue)) / 100, sy + 2, 0xFFFF72B6);
+        }
     }
 
     private void glass(DrawContext ctx, int x, int y, int w, int h, int fill, int edge) {
