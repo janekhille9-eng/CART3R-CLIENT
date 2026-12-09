@@ -16,10 +16,12 @@ import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.Deque;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
+import java.util.Set;
 
 /** Client-only cosmetic trails, movement, damage, circle and jump effects. */
 public final class VisualEffectsRenderer {
@@ -52,30 +54,40 @@ public final class VisualEffectsRenderer {
             PARTICLES.clear();
             return;
         }
+        Set<UUID> activePlayers = new HashSet<>();
         for (PlayerEntity player : client.world.getPlayers()) {
-            Track track = TRACKS.computeIfAbsent(player.getUuid(), id -> new Track(player));
+            UUID playerId = player.getUuid();
+            activePlayers.add(playerId);
+            Track track = TRACKS.computeIfAbsent(playerId, id -> new Track(player));
             Vec3d pos = player.getPos().add(0, 0.04, 0);
-            if (trailsEnabled && player.getVelocity().horizontalLengthSquared() > 0.00015) {
-                track.positions.addFirst(pos);
-                int max = 8 + trailLength * 2;
-                while (track.positions.size() > max) track.positions.removeLast();
-            } else if (!trailsEnabled) {
+            if (trailsEnabled) {
+                if (player.getVelocity().horizontalLengthSquared() > 0.00015) {
+                    track.positions.addFirst(pos);
+                    int max = 4 + trailLength * 2;
+                    while (track.positions.size() > max) track.positions.removeLast();
+                } else if (!track.positions.isEmpty()) {
+                    // Retire the oldest segment each tick so a stopped player leaves
+                    // a short, smoothly fading tail instead of a permanent ribbon.
+                    track.positions.removeLast();
+                }
+            } else {
                 track.positions.clear();
             }
 
+            boolean nearby = client.player == null || player.squaredDistanceTo(client.player) <= 48.0 * 48.0;
             float health = player.getHealth();
-            if (damageEnabled && health < track.health - 0.01f) {
+            if (damageEnabled && nearby && health < track.health - 0.01f) {
                 spawnBurst(pos.add(0, player.getHeight() * 0.58, 0), 5 + particleAmount / 5, 0.075);
                 track.damageTicks = 9;
             }
             track.health = health;
 
             boolean grounded = player.isOnGround();
-            if (jumpEnabled && track.wasGrounded && !grounded && player.getVelocity().y > 0.08) {
+            if (nearby && jumpEnabled && track.wasGrounded && !grounded && player.getVelocity().y > 0.08) {
                 track.jumpTicks = 12;
                 spawnBurst(pos, 3 + particleAmount / 12, 0.035);
             }
-            if (landingEnabled && !track.wasGrounded && grounded) {
+            if (nearby && landingEnabled && !track.wasGrounded && grounded) {
                 track.landTicks = 12;
                 spawnBurst(pos, 5 + particleAmount / 6, 0.055);
             }
@@ -84,6 +96,9 @@ public final class VisualEffectsRenderer {
             if (track.landTicks > 0) track.landTicks--;
             if (track.damageTicks > 0) track.damageTicks--;
         }
+        // Drop departed players immediately; otherwise UUID tracks accumulate
+        // across dimension changes and long sessions.
+        TRACKS.keySet().removeIf(id -> !activePlayers.contains(id));
 
         Iterator<Particle> iterator = PARTICLES.iterator();
         while (iterator.hasNext()) {
@@ -97,7 +112,9 @@ public final class VisualEffectsRenderer {
     }
 
     private static void spawnBurst(Vec3d origin, int count, double speed) {
-        int bounded = Math.max(1, Math.min(24, count));
+        if (particleAmount <= 0 || effectIntensity <= 0) return;
+        int bounded = Math.max(0, Math.min(24, count));
+        if (bounded == 0) return;
         for (int i = 0; i < bounded; i++) {
             double a = Math.PI * 2 * i / bounded;
             double y = ((i % 5) - 2) * 0.45;
@@ -108,7 +125,8 @@ public final class VisualEffectsRenderer {
 
     private static void render(WorldRenderContext context) {
         MinecraftClient client = MinecraftClient.getInstance();
-        if (client.world == null || client.player == null || context.matrixStack() == null || context.consumers() == null) return;
+        if (client.world == null || client.player == null || context.matrixStack() == null
+                || context.consumers() == null || context.camera() == null || effectIntensity <= 0) return;
         Vec3d camera = context.camera().getPos();
         MatrixStack matrices = context.matrixStack();
         VertexConsumer out = context.consumers().getBuffer(RenderLayer.getDebugQuads());
