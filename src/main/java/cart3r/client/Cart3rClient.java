@@ -1,6 +1,7 @@
 package cart3r.client;
 
 import cart3r.client.gui.Cart3rClickScreen;
+import cart3r.client.gui.CinematicMenuScreen;
 import cart3r.client.gui.HudEditorScreen;
 import cart3r.client.hud.Cart3rHUD;
 import cart3r.client.hud.CPSCounter;
@@ -77,7 +78,7 @@ public class Cart3rClient implements ClientModInitializer {
             SpotifyManager.tick();
             while (openMenuKey.wasPressed()) {
                 if (client.currentScreen == null) {
-                    client.setScreen(new Cart3rClickScreen());
+                    client.setScreen(new CinematicMenuScreen());
                 } else if (client.currentScreen instanceof Cart3rClickScreen) {
                     client.setScreen(null);
                 }
