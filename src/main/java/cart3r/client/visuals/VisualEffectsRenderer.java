@@ -43,6 +43,7 @@ public final class VisualEffectsRenderer {
     private static Object trackedWorld;
     private static final List<Particle> PARTICLES = new ArrayList<>();
     private static final int SEGMENTS = 40;
+    private static final int MAX_PARTICLES = 900;
 
     private VisualEffectsRenderer() {}
 
@@ -68,7 +69,8 @@ public final class VisualEffectsRenderer {
             activePlayers.add(playerId);
             Track track = TRACKS.computeIfAbsent(playerId, id -> new Track(player));
             Vec3d pos = player.getPos().add(0, 0.04, 0);
-            if (trailsEnabled) {
+            boolean nearby = client.player == null || player.squaredDistanceTo(client.player) <= 48.0 * 48.0;
+            if (trailsEnabled && nearby) {
                 if (player.getVelocity().horizontalLengthSquared() > 0.00015) {
                     track.positions.addFirst(pos);
                     int max = 4 + trailLength * 2;
@@ -79,10 +81,10 @@ public final class VisualEffectsRenderer {
                     track.positions.removeLast();
                 }
             } else {
+                // Do not retain trail points for distant entities or disabled trails.
                 track.positions.clear();
             }
 
-            boolean nearby = client.player == null || player.squaredDistanceTo(client.player) <= 48.0 * 48.0;
             float health = player.getHealth();
             if (damageEnabled && nearby && health < track.health - 0.01f) {
                 spawnBurst(pos.add(0, player.getHeight() * 0.58, 0), 5 + particleAmount / 5, 0.075);
@@ -116,12 +118,13 @@ public final class VisualEffectsRenderer {
             p.age++;
             if (p.age >= p.life) iterator.remove();
         }
-        if (PARTICLES.size() > 900) PARTICLES.subList(0, PARTICLES.size() - 900).clear();
+        if (PARTICLES.size() > MAX_PARTICLES) PARTICLES.subList(0, PARTICLES.size() - MAX_PARTICLES).clear();
     }
 
     private static void spawnBurst(Vec3d origin, int count, double speed) {
         if (particleAmount <= 0 || effectIntensity <= 0) return;
-        int bounded = Math.max(0, Math.min(24, count));
+        int remaining = Math.max(0, MAX_PARTICLES - PARTICLES.size());
+        int bounded = Math.max(0, Math.min(24, Math.min(count, remaining)));
         if (bounded == 0) return;
         for (int i = 0; i < bounded; i++) {
             double a = Math.PI * 2 * i / bounded;
@@ -135,6 +138,8 @@ public final class VisualEffectsRenderer {
         MinecraftClient client = MinecraftClient.getInstance();
         if (client.world == null || client.player == null || context.matrixStack() == null
                 || context.consumers() == null || context.camera() == null || effectIntensity <= 0) return;
+        if (!trailsEnabled && !speedEnabled && !damageEnabled && !circleEnabled
+                && !jumpEnabled && !landingEnabled && PARTICLES.isEmpty()) return;
         Vec3d camera = context.camera().getPos();
         MatrixStack matrices = context.matrixStack();
         VertexConsumer out = context.consumers().getBuffer(RenderLayer.getDebugQuads());

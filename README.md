@@ -54,7 +54,7 @@ The GitHub Actions workflow builds the mod with Java 21 and Gradle 8.11.1 on pus
 Client-side hit feedback with selectable POP, PLING, CHIME, SLIME, and CLICK sounds. Configure the effect and sound style in the CART3R Click GUI. This is cosmetic only and does not change combat mechanics.
 
 
-## CART3R Visual & Combat Suite 2.2.0
+## CART3R Visual & Combat Suite 2.3.0
 
 - Player Trails: fading purple movement ribbons that smoothly disappear after movement stops; choose RIBBON, PULSE or DASH rendering styles in the Click GUI.
 - Speed Effect: animated speed ring and motion streaks.
@@ -63,7 +63,7 @@ Client-side hit feedback with selectable POP, PLING, CHIME, SLIME, and CLICK sou
 - Jump and Landing Effects: expanding rings and particle bursts.
 - Visual controls: particle amount, trail length, circle size, animation speed and effect intensity.
 
-All effects are rendered client-side and do not alter movement, combat, hitboxes, packets or server state. Render animations use frame-time timing for smoother motion; inactive player trails and departed-player render state are cleaned up automatically, and particle amount zero fully suppresses particle bursts. Settings are saved in `config/cart3r-client.properties`.
+All effects are rendered client-side and do not alter movement, combat, hitboxes, packets or server state. Render animations use frame-time timing for smoother motion; inactive player trails and departed-player render state are cleaned up automatically, and particle amount zero fully suppresses particle bursts. Trail points are only retained for nearby players, particle bursts are hard-capped, and pearl trail tracking is bounded to 64 entities. Settings are saved in `config/cart3r-client.properties`.
 
 
 ### Combat, HUD and customization modules
