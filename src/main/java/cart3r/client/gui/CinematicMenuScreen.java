@@ -332,7 +332,7 @@ public final class CinematicMenuScreen extends Screen {
         return switch (selectedTab) {
             case 0 -> List.of("trails", "speed", "jump", "landing", "circle", "jumpStyle", "wings", "trailStyle", "wingStyle");
             case 1 -> List.of("targetAura", "targetHighlight", "pearl", "block", "hitSound", "soundStyle", "sword", "swordStyle");
-            case 2 -> List.of("hat", "hatStyle", "hatColor", "crosshair", "playerList", "handShader", "wingStyle", "sky");
+            case 2 -> List.of("hat", "hatStyle", "hatColor", "aura", "crosshair", "playerList", "handShader", "wingStyle", "sky");
             default -> List.of("hud", "coordinates", "keystrokes", "ping", "cps", "armor", "hudEditor");
         };
     }
@@ -340,7 +340,7 @@ public final class CinematicMenuScreen extends Screen {
     private String moduleName(String id) {
         return switch (id) {
             case "trails" -> "Player Trails"; case "speed" -> "Velocity Aura"; case "jump" -> "Jump Rings";
-            case "landing" -> "Landing Burst"; case "circle" -> "Ground Circles"; case "wings" -> "Animated Wings";
+            case "landing" -> "Landing Burst"; case "circle" -> "Ground Circles"; case "wings" -> "Animated Wings"; case "aura" -> "Mob-style Aura";
             case "trailStyle" -> "Trail Style"; case "jumpStyle" -> "Jump Ring Style"; case "wingStyle" -> "Wing Style";
             case "targetAura" -> "Target Aura"; case "targetHighlight" -> "Target Outline";
             case "pearl" -> "Pearl Trail"; case "block" -> "Block ESP"; case "hitSound" -> "Hit Sounds";
@@ -392,7 +392,7 @@ public final class CinematicMenuScreen extends Screen {
             case "jump" -> VisualEffectsRenderer.jumpEnabled;
             case "landing" -> VisualEffectsRenderer.landingEnabled;
             case "circle" -> VisualEffectsRenderer.circleEnabled;
-            case "wings" -> ChinaHatRenderer.wingsEnabled;
+            case "wings" -> ChinaHatRenderer.wingsEnabled;\n            case "aura" -> ChinaHatRenderer.auraEnabled;
             case "targetAura" -> CombatVisuals.targetRenderEnabled;
             case "targetHighlight" -> CombatVisuals.targetHighlightEnabled;
             case "pearl" -> CombatVisuals.pearlTrailEnabled;
@@ -434,7 +434,7 @@ public final class CinematicMenuScreen extends Screen {
                 case "jump" -> VisualEffectsRenderer.jumpEnabled = !VisualEffectsRenderer.jumpEnabled;
                 case "landing" -> VisualEffectsRenderer.landingEnabled = !VisualEffectsRenderer.landingEnabled;
                 case "circle" -> VisualEffectsRenderer.circleEnabled = !VisualEffectsRenderer.circleEnabled;
-                case "wings" -> ChinaHatRenderer.wingsEnabled = !ChinaHatRenderer.wingsEnabled;
+                case "wings" -> ChinaHatRenderer.wingsEnabled = !ChinaHatRenderer.wingsEnabled;\n                case "aura" -> ChinaHatRenderer.auraEnabled = !ChinaHatRenderer.auraEnabled;
                 case "targetAura" -> CombatVisuals.targetRenderEnabled = !CombatVisuals.targetRenderEnabled;
                 case "targetHighlight" -> CombatVisuals.targetHighlightEnabled = !CombatVisuals.targetHighlightEnabled;
                 case "pearl" -> CombatVisuals.pearlTrailEnabled = !CombatVisuals.pearlTrailEnabled;
