@@ -20,6 +20,7 @@ public final class KillAuraModule {
     /** Disables the client-side visibility filter; the server may still reject attacks through blocks. */
     public static boolean throughWalls = false;
     public static float reach = 3.0F;
+    public static float rotationSmoothing = 0.24F;
 
     private KillAuraModule() {}
 
@@ -66,8 +67,9 @@ public final class KillAuraModule {
         double horizontal = Math.sqrt(dx * dx + dz * dz);
         float yaw = (float) (MathHelper.atan2(dz, dx) * (180.0 / Math.PI)) - 90.0F;
         float pitch = (float) (-(MathHelper.atan2(dy, horizontal) * (180.0 / Math.PI)));
-        self.setYaw(yaw);
-        self.setPitch(pitch);
+        float smooth = Math.max(0.08F, Math.min(0.45F, rotationSmoothing));
+        self.setYaw(MathHelper.lerpAngleDegrees(smooth, self.getYaw(), yaw));
+        self.setPitch(MathHelper.lerp(smooth, self.getPitch(), pitch));
 
         if (self.getAttackCooldownProgress(0.5F) >= 1.0F) {
             client.interactionManager.attackEntity(self, target);
