@@ -18,6 +18,7 @@ public class Cart3rClient implements ClientModInitializer {
     private static KeyBinding openMenuKey;
     private static KeyBinding toggleHudKey;
     private static KeyBinding toggleChinaHatKey;
+    private static KeyBinding toggleKeystrokesKey;
 
     @Override
     public void onInitializeClient() {
@@ -38,11 +39,16 @@ public class Cart3rClient implements ClientModInitializer {
                 GLFW.GLFW_KEY_H,
                 "category.cart3r"
         ));
-
         toggleChinaHatKey = KeyBindingHelper.registerKeyBinding(new KeyBinding(
                 "key.cart3r.toggle_china_hat",
                 InputUtil.Type.KEYSYM,
                 GLFW.GLFW_KEY_V,
+                "category.cart3r"
+        ));
+        toggleKeystrokesKey = KeyBindingHelper.registerKeyBinding(new KeyBinding(
+                "key.cart3r.toggle_keystrokes",
+                InputUtil.Type.KEYSYM,
+                GLFW.GLFW_KEY_K,
                 "category.cart3r"
         ));
 
@@ -62,15 +68,20 @@ public class Cart3rClient implements ClientModInitializer {
                 ChinaHatRenderer.enabled = !ChinaHatRenderer.enabled;
                 Cart3rClickScreen.saveSettings();
             }
+            while (toggleKeystrokesKey.wasPressed()) {
+                Cart3rHUD.showKeystrokes = !Cart3rHUD.showKeystrokes;
+                Cart3rClickScreen.saveSettings();
+            }
         });
 
         System.out.println("================================");
         System.out.println("       CART3R CLIENT");
-        System.out.println("       COSMIC GLASS 1.2.1");
+        System.out.println("       COSMIC GLASS " + VERSION);
         System.out.println("       Minecraft 1.21.4");
         System.out.println("       P: MENU");
         System.out.println("       H: HUD ON/OFF");
         System.out.println("       V: CHINA HAT ON/OFF");
+        System.out.println("       K: KEYSTROKES ON/OFF");
         System.out.println("================================");
     }
 }

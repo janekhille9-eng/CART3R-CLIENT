@@ -2,5 +2,6 @@
   "key.cart3r.open_menu": "Otwórz menu CART3R",
   "category.cart3r": "CART3R CLIENT",
   "key.cart3r.toggle_hud": "Przełącz HUD CART3R",
-  "key.cart3r.toggle_china_hat": "Przełącz chiński kapelusz"
+  "key.cart3r.toggle_china_hat": "Przełącz chiński kapelusz",
+  "key.cart3r.toggle_keystrokes": "Przełącz HUD klawiszy"
 }

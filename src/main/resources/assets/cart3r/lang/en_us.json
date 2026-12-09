@@ -2,5 +2,6 @@
   "key.cart3r.open_menu": "Open CART3R menu",
   "category.cart3r": "CART3R CLIENT",
   "key.cart3r.toggle_hud": "Toggle CART3R HUD",
-  "key.cart3r.toggle_china_hat": "Toggle China Hat"
+  "key.cart3r.toggle_china_hat": "Toggle China Hat",
+  "key.cart3r.toggle_keystrokes": "Toggle Keystrokes HUD"
 }
