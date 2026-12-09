@@ -21,7 +21,7 @@ import org.lwjgl.glfw.GLFW;
 
 public class Cart3rClient implements ClientModInitializer {
     public static final String NAME = "CART3R CLIENT";
-    public static final String VERSION = "2.8.1";
+    public static final String VERSION = "2.8.0";
 
     private static KeyBinding openMenuKey;
     private static KeyBinding toggleHudKey;
