@@ -38,6 +38,7 @@ public final class CombatVisuals {
     public static boolean blockHighlightEnabled = true;
     public static boolean targetHighlightEnabled = true;
     public static boolean killEffectEnabled = true;
+    public static boolean betterGlowEnabled = true;
     private static LivingEntity watchedTarget;
     private static int watchedTargetTicks;
     private static boolean watchedTargetEffectPlayed;
@@ -63,6 +64,7 @@ public final class CombatVisuals {
         ClientTickEvents.END_CLIENT_TICK.register(CombatVisuals::tickKillEffect);
         WorldRenderEvents.BEFORE_DEBUG_RENDER.register(CombatVisuals::renderBlockHighlight);
         WorldRenderEvents.BEFORE_DEBUG_RENDER.register(CombatVisuals::renderTargetHighlight);
+        WorldRenderEvents.BEFORE_DEBUG_RENDER.register(CombatVisuals::renderBetterGlow);
     }
 
     private static void renderHud(DrawContext context, net.minecraft.client.render.RenderTickCounter tickCounter) {
@@ -171,6 +173,26 @@ public final class CombatVisuals {
                     PEARL_FADE_TICKS.put(id, age);
                 }
             }
+        }
+    }
+
+    private static void renderBetterGlow(WorldRenderContext context) {
+        MinecraftClient client = MinecraftClient.getInstance();
+        if (!betterGlowEnabled || client.world == null || client.player == null
+                || context.matrixStack() == null || context.consumers() == null || context.camera() == null) return;
+        Vec3d camera = context.camera().getPos();
+        VertexConsumer lines = context.consumers().getBuffer(RenderLayer.getLines());
+        for (Entity entity : client.world.getEntities()) {
+            if (!entity.isGlowing() || !entity.isAlive() || entity.isInvisible()
+                    || entity.squaredDistanceTo(camera) > 64.0 * 64.0) continue;
+            boolean friend = entity instanceof PlayerEntity playerTarget && FriendsManager.isFriend(playerTarget);
+            float red = friend ? 0.32f : 0.70f;
+            float green = friend ? 1.0f : 0.58f;
+            float blue = friend ? 0.62f : 1.0f;
+            Box box = entity.getBoundingBox().expand(0.035).offset(-camera.x, -camera.y, -camera.z);
+            VertexRendering.drawBox(context.matrixStack(), lines, box, red, green, blue, 0.95f);
+            Box outer = entity.getBoundingBox().expand(0.085).offset(-camera.x, -camera.y, -camera.z);
+            VertexRendering.drawBox(context.matrixStack(), lines, outer, red, green, blue, 0.28f);
         }
     }
 
