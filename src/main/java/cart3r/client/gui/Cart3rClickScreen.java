@@ -111,6 +111,7 @@ public final class Cart3rClickScreen extends Screen {
         CombatVisuals.autoArmorEnabled = readBoolean(properties, "combat.autoArmor", CombatVisuals.autoArmorEnabled);
         CombatVisuals.aimAssistStrength = Math.max(10, Math.min(100, readInt(properties, "combat.aimAssistStrength", CombatVisuals.aimAssistStrength)));
         CombatVisuals.triggerReach = Math.max(2, Math.min(6, readInt(properties, "combat.triggerReach", CombatVisuals.triggerReach)));
+        CombatVisuals.crystalDelay = Math.max(1, Math.min(20, readInt(properties, "combat.crystalDelay", CombatVisuals.crystalDelay)));
         CombatVisuals.targetStyle = Math.max(0, Math.min(1, readInt(properties, "visual.targetStyle", CombatVisuals.targetStyle)));
         CombatVisuals.killEffectEnabled = readBoolean(properties, "visual.killEffect", CombatVisuals.killEffectEnabled);
         CombatVisuals.betterGlowEnabled = readBoolean(properties, "visual.betterGlow", CombatVisuals.betterGlowEnabled);
@@ -209,6 +210,7 @@ public final class Cart3rClickScreen extends Screen {
         properties.setProperty("combat.autoArmor", Boolean.toString(CombatVisuals.autoArmorEnabled));
         properties.setProperty("combat.aimAssistStrength", Integer.toString(CombatVisuals.aimAssistStrength));
         properties.setProperty("combat.triggerReach", Integer.toString(CombatVisuals.triggerReach));
+        properties.setProperty("combat.crystalDelay", Integer.toString(CombatVisuals.crystalDelay));
         properties.setProperty("visual.targetStyle", Integer.toString(CombatVisuals.targetStyle));
         properties.setProperty("visual.killEffect", Boolean.toString(CombatVisuals.killEffectEnabled));
         properties.setProperty("visual.betterGlow", Boolean.toString(CombatVisuals.betterGlowEnabled));
