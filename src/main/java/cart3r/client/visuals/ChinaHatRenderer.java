@@ -60,7 +60,10 @@ public final class ChinaHatRenderer {
                     renderPos.y + player.getHeight() + 0.025 - camera.y,
                     renderPos.z - camera.z
             );
-            if (enabled) drawHat(vertices, matrices);
+            // Do not render the local cosmetic hat in first person: the camera can clip
+            // through the cone when looking upward and obscure the entire view.
+            boolean firstPersonLocal = player == client.player && client.options.getPerspective().isFirstPerson();
+            if (enabled && !firstPersonLocal) drawHat(vertices, matrices);
             if (wingsEnabled) {
                 matrices.push();
                 matrices.translate(0.0, -player.getHeight() + 0.62, -0.18);
