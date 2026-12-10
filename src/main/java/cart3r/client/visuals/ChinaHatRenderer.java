@@ -49,6 +49,9 @@ public final class ChinaHatRenderer {
 
         for (PlayerEntity player : client.world.getPlayers()) {
             if (player.isInvisible() || player.isSpectator()) continue;
+            // First-person cosmetics on the local player intersect the camera and
+            // make the hat/wings appear as large fragments around the screen.
+            if (player == client.player && client.options.getPerspective().isFirstPerson()) continue;
             if (player.squaredDistanceTo(camera) > 64.0 * 64.0) continue;
 
             matrices.push();
@@ -65,7 +68,7 @@ public final class ChinaHatRenderer {
             }
             if (wingsEnabled) {
                 matrices.push();
-                matrices.translate(0.0, -player.getHeight() + 0.78, -0.48);
+                matrices.translate(0.0, -player.getHeight() + 0.55, -0.30);
                 matrices.multiply(RotationAxis.POSITIVE_Y.rotationDegrees(-player.getBodyYaw()));
                 drawWings(vertices, matrices, animationPhase + player.getId() * 0.41);
                 matrices.pop();
@@ -192,8 +195,8 @@ public final class ChinaHatRenderer {
         for (int side : new int[]{-1, 1}) {
             for (int feather = 0; feather < 7; feather++) {
                 double t = feather / 6.0;
-                double rootX = side * (0.14 + t * 0.07);
-                double tipX = side * (0.42 + t * 0.58);
+                double rootX = side * (0.12 + t * 0.045);
+                double tipX = side * (0.34 + t * 0.40);
                 double rootY = 0.19 - t * 0.035;
                 double tipY = 0.58 + Math.sin(t * Math.PI) * 0.22 + flap * (1.0 - t);
                 double rootZ = -0.015 - t * 0.018;
