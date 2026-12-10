@@ -27,6 +27,8 @@ public final class KillAuraModule {
     public static Mode mode = Mode.SINGLE;
     public static boolean ultraSpinFocus = false;
     public static float spinSpeed = 1.0F;
+    /** Maximum horizontal aim cone in degrees; 180 means targets behind are ignored. */
+    public static float maxFov = 180.0F;
     private static LivingEntity cachedTarget;
     private static int targetScanCooldown;
     private static int switchCooldown;
@@ -47,8 +49,11 @@ public final class KillAuraModule {
         Box search = self.getBoundingBox().expand(range);
         List<LivingEntity> targets = new ArrayList<>(client.world.getEntitiesByClass(
                 LivingEntity.class, search, entity -> entity != self && isEligibleTarget(self, entity)));
-        targets.removeIf(target -> self.squaredDistanceTo(target) > range * range);
-        targets.sort(Comparator.comparingDouble(self::squaredDistanceTo));
+        targets.removeIf(target -> self.squaredDistanceTo(target) > range * range
+                || angleTo(self, target) > Math.max(15.0F, Math.min(360.0F, maxFov)) * 0.5F);
+        // Prefer the target closest to the player's current view, then break ties by distance.
+        targets.sort(Comparator.comparingDouble((LivingEntity target) -> angleTo(self, target))
+                .thenComparingDouble(self::squaredDistanceTo));
 
         if (targets.isEmpty()) {
             cachedTarget = null;
@@ -86,6 +91,12 @@ public final class KillAuraModule {
         } else if (self.getAttackCooldownProgress(0.5F) >= 1.0F) {
             attack(client, self, focus);
         }
+    }
+
+    private static float angleTo(PlayerEntity self, LivingEntity target) {
+        Vec3d delta = target.getBoundingBox().getCenter().subtract(self.getEyePos());
+        float targetYaw = (float) (MathHelper.atan2(delta.z, delta.x) * (180.0 / Math.PI)) - 90.0F;
+        return Math.abs(MathHelper.wrapDegrees(targetYaw - self.getYaw()));
     }
 
     private static void rotateTo(PlayerEntity self, LivingEntity target) {
