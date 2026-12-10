@@ -254,7 +254,7 @@ public final class Cart3rCheatScreen extends Screen {
     }
     @Override
     public boolean mouseReleased(double mx,double my,int button){
-        if(button==0&&(draggingReach||draggingStrength||draggingSwitchDelay)){draggingReach=false;draggingStrength=false;draggingSwitchDelay=false;draggingSpinSpeed=false;save();return true;}
+        if(button==0&&(draggingReach||draggingStrength||draggingSwitchDelay||draggingSpinSpeed)){draggingReach=false;draggingStrength=false;draggingSwitchDelay=false;draggingSpinSpeed=false;save();return true;}
         return super.mouseReleased(mx,my,button);
     }
     @Override public boolean shouldPause(){return false;}
