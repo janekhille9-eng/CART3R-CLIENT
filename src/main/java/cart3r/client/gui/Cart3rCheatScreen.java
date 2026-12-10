@@ -268,13 +268,6 @@ public final class Cart3rCheatScreen extends Screen {
                     left + panelW - 48, y + 2, enabled[i] ? 0xFFB98AE8 : MUTED);
         }
 
-        int spinModuleSpeedY = top + 730;
-        int sliderX0 = left + 170, sliderX1 = left + panelW - 32;
-        if (mouseY >= spinModuleSpeedY - 5 && mouseY <= spinModuleSpeedY + 25
-                && mouseX >= sliderX0 - 8 && mouseX <= sliderX1 + 8) {
-            draggingSpinModuleSpeed = true; updateSpinModuleSpeed(mouseX, sliderX0, sliderX1); save(); return true;
-        }
-
         int reachY = top + 399;
         context.drawTextWithShadow(textRenderer, Text.literal("KILL AURA REACH"),
                 left + 18, reachY, PURPLE);
@@ -389,6 +382,16 @@ public final class Cart3rCheatScreen extends Screen {
         if (mouseX >= left + 18 && mouseX <= left + 112
                 && mouseY >= buttonY - 5 && mouseY <= buttonY + 17) {
             client.setScreen(new Cart3rClickScreen());
+            return true;
+        }
+
+        int spinModuleSpeedY = top + 730;
+        int spinSliderX0 = left + 170, spinSliderX1 = left + panelW - 32;
+        if (mouseY >= spinModuleSpeedY - 5 && mouseY <= spinModuleSpeedY + 25
+                && mouseX >= spinSliderX0 - 8 && mouseX <= spinSliderX1 + 8) {
+            draggingSpinModuleSpeed = true;
+            updateSpinModuleSpeed(mouseX, spinSliderX0, spinSliderX1);
+            save();
             return true;
         }
 
