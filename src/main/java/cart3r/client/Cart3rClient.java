@@ -141,21 +141,24 @@ public class Cart3rClient implements ClientModInitializer {
             while (openSpotifyKey.wasPressed()) {
                 if (client.currentScreen == null) client.setScreen(new SpotifyScreen());
             }
-            while (toggleHudKey.wasPressed()) {
-                Cart3rHUD.enabled = !Cart3rHUD.enabled;
-                Cart3rClickScreen.saveSettings();
-            }
-            while (toggleChinaHatKey.wasPressed()) {
-                ChinaHatRenderer.enabled = !ChinaHatRenderer.enabled;
-                Cart3rClickScreen.saveSettings();
-            }
-            while (toggleWingsKey.wasPressed()) {
-                ChinaHatRenderer.wingsEnabled = !ChinaHatRenderer.wingsEnabled;
-                Cart3rClickScreen.saveSettings();
-            }
-            while (toggleKeystrokesKey.wasPressed()) {
-                Cart3rHUD.showKeystrokes = !Cart3rHUD.showKeystrokes;
-                Cart3rClickScreen.saveSettings();
+            // GUI key capture has priority over all feature toggles.
+            if (client.currentScreen == null) {
+                while (toggleHudKey.wasPressed()) {
+                    Cart3rHUD.enabled = !Cart3rHUD.enabled;
+                    Cart3rClickScreen.saveSettings();
+                }
+                while (toggleChinaHatKey.wasPressed()) {
+                    ChinaHatRenderer.enabled = !ChinaHatRenderer.enabled;
+                    Cart3rClickScreen.saveSettings();
+                }
+                while (toggleWingsKey.wasPressed()) {
+                    ChinaHatRenderer.wingsEnabled = !ChinaHatRenderer.wingsEnabled;
+                    Cart3rClickScreen.saveSettings();
+                }
+                while (toggleKeystrokesKey.wasPressed()) {
+                    Cart3rHUD.showKeystrokes = !Cart3rHUD.showKeystrokes;
+                    Cart3rClickScreen.saveSettings();
+                }
             }
             // Do not process combat hotkeys while a screen is open. In particular,
             // this prevents the key being captured by CHEATS from also toggling a module.
