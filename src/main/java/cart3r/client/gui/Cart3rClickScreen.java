@@ -284,7 +284,14 @@ public final class Cart3rClickScreen extends Screen {
 
         context.drawTextWithShadow(textRenderer, menuText(tr("VISUALS", "WIZUALNE")), left + 18, top + 256, PURPLE);
         drawOption(context, left + 18, top + 276, tr("China Hat", "Chiński kapelusz"), ChinaHatRenderer.enabled);
-        context.drawTextWithShadow(textRenderer, menuText(ChinaHatRenderer.getStyleName() + "  •  " + (ChinaHatRenderer.headAccessoryEnabled ? ChinaHatRenderer.getHeadAccessoryName() : "NO ACCESSORY")), left + 222, top + 278, 0xFFE45A9D);
+        // Dedicated selector so players can quickly discover the extra head cosmetics.
+        drawGlassCard(context, left + 204, top + 268, 168, 34, 0x00FFFFFF);
+        context.drawTextWithShadow(textRenderer, menuText(tr("HEAD ACCESSORY", "AKCESORIUM GŁOWY")), left + 210, top + 271, 0xFFFF72B6);
+        String accessoryName = ChinaHatRenderer.headAccessoryEnabled
+                ? ChinaHatRenderer.getHeadAccessoryName()
+                : tr("OFF", "WYŁ.");
+        context.drawTextWithShadow(textRenderer, menuText("‹ " + accessoryName + " ›"), left + 210, top + 282, 0xFFE45A9D);
+        context.drawTextWithShadow(textRenderer, menuText(tr("RIGHT-CLICK: NEXT", "PPM: NASTĘPNE")), left + 210, top + 293, 0xFFB36B91);
         drawOption(context, left + 18, top + 302, tr("Player Trails", "Smugi gracza"), VisualEffectsRenderer.trailsEnabled);
         context.drawTextWithShadow(textRenderer, menuText(VisualEffectsRenderer.getTrailStyleName()), left + 222, top + 304, 0xFFFFA9D0);
         drawOption(context, left + 18, top + 328, tr("Speed Effect", "Efekt prędkości"), VisualEffectsRenderer.speedEnabled);
