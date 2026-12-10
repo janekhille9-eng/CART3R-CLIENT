@@ -143,7 +143,8 @@ public final class VisualEffectsRenderer {
 
     private static void render(WorldRenderContext context) {
         MinecraftClient client = MinecraftClient.getInstance();
-        if (client.world == null || client.player == null || context.matrixStack() == null
+        if (client.world == null || client.player == null || client.options.getPerspective().isFirstPerson()
+                || context.matrixStack() == null
                 || context.consumers() == null || context.camera() == null || effectIntensity <= 0) return;
         if (!trailsEnabled && !speedEnabled && !damageEnabled && !circleEnabled
                 && !jumpEnabled && !landingEnabled && PARTICLES.isEmpty()) return;
@@ -238,7 +239,7 @@ public final class VisualEffectsRenderer {
     private static void drawVerticalBodyTrail(VertexConsumer out, Matrix4f m, double height,
                                               double phase, double intensity, double remaining) {
         int segments = 52;
-        double radius = 0.40;
+        double radius = 0.58;
         for (int strand = 0; strand < 2; strand++) {
             for (int i = 0; i < segments; i++) {
                 double t0 = i / (double) segments, t1 = (i + 1) / (double) segments;
@@ -250,8 +251,8 @@ public final class VisualEffectsRenderer {
                 float x1 = (float)(Math.cos(a1) * r1), z1 = (float)(Math.sin(a1) * r1);
                 float y0 = (float)(0.05 + t0 * height), y1 = (float)(0.05 + t1 * height);
                 int alpha = (int)(190 * intensity * remaining * (0.35 + 0.65 * (1.0 - t0)));
-                quad(out, m, x0 - 0.018f, y0, z0, x0 + 0.018f, y0, z0,
-                        x1 + 0.018f, y1, z1, x1 - 0.018f, y1, z1,
+                quad(out, m, x0 - 0.075f, y0, z0, x0 + 0.075f, y0, z0,
+                        x1 + 0.075f, y1, z1, x1 - 0.075f, y1, z1,
                         strand == 0 ? 255 : 245, strand == 0 ? 74 : 135, strand == 0 ? 175 : 220, alpha);
             }
         }
@@ -273,7 +274,7 @@ public final class VisualEffectsRenderer {
                 if (len > 0.0001) {
                     double fade = 1.0 - index / (double)count;
                     double pulse = 0.58 + 0.42 * (0.5 + 0.5 * Math.sin(phase * 2.0 - index * 0.42));
-                    double width = (0.052 + trailLength / 100.0 * 0.060) * fade;
+                    double width = (0.16 + trailLength / 100.0 * 0.11) * fade;
                     if (style == 1 || style == 3) width *= pulse;
                     if (style == 2) width *= 0.62;
                     if (style == 3) width *= 1.45;

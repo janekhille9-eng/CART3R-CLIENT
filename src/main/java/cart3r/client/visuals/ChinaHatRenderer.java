@@ -39,7 +39,8 @@ public final class ChinaHatRenderer {
 
     private static void render(WorldRenderContext context) {
         MinecraftClient client = MinecraftClient.getInstance();
-        if ((!enabled && !wingsEnabled && !headAccessoryEnabled) || client.world == null || client.player == null) return;
+        if ((!enabled && !wingsEnabled && !headAccessoryEnabled) || client.world == null || client.player == null
+                || client.options.getPerspective().isFirstPerson()) return;
 
         MatrixStack matrices = context.matrixStack();
         VertexConsumerProvider consumers = context.consumers();

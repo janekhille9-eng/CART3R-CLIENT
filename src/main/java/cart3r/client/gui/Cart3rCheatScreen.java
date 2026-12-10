@@ -50,6 +50,7 @@ public final class Cart3rCheatScreen extends Screen {
     private boolean draggingSpinSpeed;
     private boolean draggingFov, draggingStrafeRadius, draggingStrafeSpeed;
     private boolean draggingSpinModuleSpeed;
+    private boolean killAuraModesExpanded;
 
     public Cart3rCheatScreen() {
         super(Text.literal("CART3R CLIENT - CHEAT"));
@@ -234,12 +235,14 @@ public final class Cart3rCheatScreen extends Screen {
         // Screen.render draws the vanilla background; it must run before our UI,
         // otherwise its final background pass paints over the entire CHEAT panel.
         super.render(context, mouseX, mouseY, delta);
-        context.fill(0, 0, width, height, 0x00000000);
+        context.fill(0, 0, width, height, 0x18000000);
         int left = panelLeft();
         int top = panelTop();
         int panelW = panelWidth();
         int panelH = panelHeight();
 
+        context.fill(left, top, left + panelW, top + panelH, 0xA51A101E);
+        context.fill(left + 3, top + 3, left + panelW - 3, top + panelH - 3, 0x701F1425);
         context.fill(left + 4, top, left + panelW - 4, top + 1, 0x44FFFFFF);
         context.fill(left + 4, top + panelH - 1, left + panelW - 4, top + panelH, 0x33FFD0E6);
         context.fill(left, top + 4, left + 1, top + panelH - 4, 0x22FFD0E6);
@@ -252,10 +255,10 @@ public final class Cart3rCheatScreen extends Screen {
 
         for (int i = 0; i < MODULES.length; i++) {
             int x = left + 18;
-            int y = top + 68 + i * 28;
+            int y = top + 68 + i * 22;
             boolean hovered = mouseX >= x && mouseX <= left + panelW - 18
-                    && mouseY >= y - 4 && mouseY <= y + 29;
-            if (hovered) { context.fill(x - 5, y - 4, left + panelW - 13, y + 29, 0x00000000); context.fill(x - 5, y - 4, x - 3, y + 29, 0xFFFF72B6); }
+                    && mouseY >= y - 4 && mouseY <= y + 21;
+            if (hovered) { context.fill(x - 5, y - 4, left + panelW - 13, y + 21, 0x00000000); context.fill(x - 5, y - 4, x - 3, y + 29, 0xFFFF72B6); }
             context.fill(x, y, x + 14, y + 1, 0x55FFD0E6);
             context.fill(x, y + 13, x + 14, y + 14, 0x33FFD0E6);
             context.drawTextWithShadow(textRenderer, Text.literal(enabled[i] ? "✓" : "×"),
@@ -263,10 +266,13 @@ public final class Cart3rCheatScreen extends Screen {
             context.drawTextWithShadow(textRenderer, Text.literal(MODULES[i]),
                     x + 24, y, enabled[i] ? TEXT : MUTED);
             context.drawTextWithShadow(textRenderer, Text.literal(DESCRIPTIONS[i]),
-                    x + 24, y + 16, MUTED);
+                    x + 24, y + 11, MUTED);
             context.drawTextWithShadow(textRenderer, Text.literal(enabled[i] ? "ON" : "OFF"),
                     left + panelW - 48, y + 2, enabled[i] ? 0xFFB98AE8 : MUTED);
         }
+
+        context.drawTextWithShadow(textRenderer, Text.literal("KEYBINDS  •  J Aura  •  U Aim  •  M Trigger  •  L Trap  •  N Web"), left + 18, top + 300, MUTED);
+        context.drawTextWithShadow(textRenderer, Text.literal("F9 Totem  •  F10 Armor  •  G Strafe  •  T Backtrack  •  R Spin"), left + 18, top + 315, MUTED);
 
         int reachY = top + 399;
         context.drawTextWithShadow(textRenderer, Text.literal("KILL AURA REACH"),
@@ -306,20 +312,19 @@ public final class Cart3rCheatScreen extends Screen {
                 (CombatAssistModule.aimStrength - 0.05F) / 0.45F);
 
         int modeY = top + 500;
-        context.drawTextWithShadow(textRenderer, Text.literal("KILL AURA MODE"), left + 18, modeY, PURPLE);
-        String[] modeLabels = {"SINGLE", "SWITCH", "MULTI", "SILENT / LEGIT", "TICK / SNAP"};
-        int modeGap = 3;
-        int modeWidth = (panelW - 36 - modeGap * 4) / 5;
-        for (int i = 0; i < KillAuraModule.Mode.values().length; i++) {
-            int modeX = left + 18 + i * (modeWidth + modeGap);
-            int modeButtonY = modeY + 16;
-            boolean selected = KillAuraModule.mode == KillAuraModule.Mode.values()[i];
-            context.fill(modeX, modeButtonY, modeX + modeWidth, modeButtonY + 20,
-                    selected ? 0x55FF72B6 : 0x18000000);
-            context.fill(modeX, modeButtonY, modeX + modeWidth, modeButtonY + 1,
-                    selected ? 0xFFFF72B6 : 0x44FFD0E6);
-            context.drawCenteredTextWithShadow(textRenderer, Text.literal(modeLabels[i]),
-                    modeX + modeWidth / 2, modeButtonY + 6, selected ? TEXT : MUTED);
+        context.drawTextWithShadow(textRenderer, Text.literal("KILL AURA MODE  >  " + KillAuraModule.getModeName()
+                + "   (RIGHT-CLICK TO OPEN)"), left + 18, modeY, PURPLE);
+        if (killAuraModesExpanded) {
+            String[] modeLabels = {"SINGLE", "SWITCH", "MULTI", "SILENT / LEGIT", "TICK / SNAP"};
+            for (int i = 0; i < KillAuraModule.Mode.values().length; i++) {
+                int rowY = modeY + 17 + i * 21;
+                boolean selected = KillAuraModule.mode == KillAuraModule.Mode.values()[i];
+                context.fill(left + 18, rowY, left + panelW - 18, rowY + 19,
+                        selected ? 0xD85A294B : 0xD82A2030);
+                context.fill(left + 18, rowY, left + 20, rowY + 19, selected ? 0xFFFF72B6 : 0x886E5268);
+                context.drawTextWithShadow(textRenderer, Text.literal(modeLabels[i]),
+                        left + 28, rowY + 5, selected ? TEXT : MUTED);
+            }
         }
 
         int spinY = top + 542;
@@ -359,8 +364,7 @@ public final class Cart3rCheatScreen extends Screen {
         context.drawTextWithShadow(textRenderer, Text.literal(TargetStrafeModule.reverseDirection ? "✓" : "×"), left + 20, reverseY + 2, TEXT);
         context.drawTextWithShadow(textRenderer, Text.literal("REVERSE STRAFE DIRECTION"), left + 40, reverseY + 2, TargetStrafeModule.reverseDirection ? TEXT : MUTED);
 
-        context.drawTextWithShadow(textRenderer, Text.literal("KEYBINDS  •  Kill Aura: J  •  Target Strafe: G  •  Spin: R"),
-                left + 18, top + 720, MUTED);
+        // Keybinds are shown near the module list so they stay visible.
         int spinModuleSpeedY = top + 730;
         context.drawTextWithShadow(textRenderer, Text.literal("CONTINUOUS SPIN SPEED"), left + 18, spinModuleSpeedY, PURPLE);
         context.drawTextWithShadow(textRenderer, Text.literal(String.format(java.util.Locale.ROOT, "%.1f° / tick", SpinModule.speed)), left + panelW - 112, spinModuleSpeedY, TEXT);
@@ -386,8 +390,14 @@ public final class Cart3rCheatScreen extends Screen {
 
     @Override
     public boolean mouseClicked(double mouseX, double mouseY, int button) {
-        if (button != 0) return super.mouseClicked(mouseX, mouseY, button);
         int left = panelLeft();
+        int modeHeaderY = topForMode();
+        if (button == 1 && mouseX >= left + 12 && mouseX <= left + panelWidth() - 12
+                && mouseY >= modeHeaderY - 4 && mouseY <= modeHeaderY + 16) {
+            killAuraModesExpanded = !killAuraModesExpanded;
+            return true;
+        }
+        if (button != 0) return super.mouseClicked(mouseX, mouseY, button);
         int top = panelTop();
         int panelW = panelWidth();
         int buttonY = top + panelHeight() - 34;
@@ -426,13 +436,12 @@ public final class Cart3rCheatScreen extends Screen {
         int strengthY = top + 459;
         int blockModeY = top + 437;
         int modeY = top + 500;
-        if (mouseY >= modeY + 12 && mouseY <= modeY + 40
+        if (killAuraModesExpanded && mouseY >= modeY + 17 && mouseY < modeY + 17 + 5 * 21
                 && mouseX >= left + 18 && mouseX <= left + panelW - 18) {
-            int modeGap = 3;
-            int modeWidth = (panelW - 36 - modeGap * 4) / 5;
-            int selectedIndex = (int)((mouseX - (left + 18)) / (double)(modeWidth + modeGap));
+            int selectedIndex = (int)((mouseY - (modeY + 17)) / 21);
             if (selectedIndex >= 0 && selectedIndex < KillAuraModule.Mode.values().length) {
                 KillAuraModule.setMode(KillAuraModule.Mode.values()[selectedIndex]);
+                killAuraModesExpanded = false;
                 save();
                 return true;
             }
@@ -489,7 +498,7 @@ public final class Cart3rCheatScreen extends Screen {
         }
 
         for (int i = 0; i < MODULES.length; i++) {
-            int y = top + 68 + i * 28;
+            int y = top + 68 + i * 22;
             if (mouseX >= left + 13 && mouseX <= left + panelW - 13
                     && mouseY >= y - 4 && mouseY <= y + 29) {
                 enabled[i] = !enabled[i];
@@ -501,6 +510,8 @@ public final class Cart3rCheatScreen extends Screen {
         return super.mouseClicked(mouseX, mouseY, button);
     }
 
+
+    private int topForMode() { return panelTop() + 500; }
 
     private void updateSpinModuleSpeed(double mouseX, int x0, int x1) {
         float amount = (float)((mouseX - x0) / (double)(x1 - x0));

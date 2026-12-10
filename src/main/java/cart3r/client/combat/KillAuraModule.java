@@ -23,7 +23,7 @@ public final class KillAuraModule {
     public static boolean hostileMobs = true;
     public static boolean throughWalls = false;
     public static float reach = 3.0F;
-    public static float rotationSmoothing = 0.18F;
+    public static float rotationSmoothing = 0.58F;
     public static Mode mode = Mode.SINGLE;
     public static boolean ultraSpinFocus = false;
     public static float spinSpeed = 1.0F;
@@ -116,7 +116,7 @@ public final class KillAuraModule {
             self.setYaw(yaw);
             self.setPitch(pitch);
         } else {
-            float smooth = Math.max(0.08F, Math.min(0.45F, rotationSmoothing));
+            float smooth = Math.max(0.35F, Math.min(0.85F, rotationSmoothing));
             self.setYaw(MathHelper.lerpAngleDegrees(smooth, self.getYaw(), yaw));
             self.setPitch(MathHelper.lerp(smooth, self.getPitch(), pitch));
         }
