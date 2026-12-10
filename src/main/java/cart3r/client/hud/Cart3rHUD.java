@@ -33,11 +33,11 @@ public final class Cart3rHUD {
     public static int keysX = 190, keysY = 10;
     public static int armorX = -1, armorY = -1;
 
-    private static final int TEXT = 0xFFF5F5F5;
-    private static final int MUTED = 0xFFCCCCCC;
-    private static final int PURPLE = 0x55FFFFFF;
-    private static final int DEEP = 0x18FFFFFF;
-    private static final int EDGE = 0x44FFFFFF;
+    private static final int TEXT = 0xFFFF8FCB;
+    private static final int MUTED = 0xFFFFB5DA;
+    private static final int PURPLE = 0x00FFFFFF;
+    private static final int DEEP = 0x00FFFFFF;
+    private static final int EDGE = 0x00FFFFFF;
 
     private Cart3rHUD() {}
 
@@ -141,20 +141,20 @@ public final class Cart3rHUD {
         int discX = x + 13;
         int discY = y + 10;
         drawGlassPanel(context, discX, discY, 20, 18, 8);
-        context.fill(discX + 9, discY + 8, discX + 11, discY + 10, 0x88FFFFFF);
+        context.fill(discX + 9, discY + 8, discX + 11, discY + 10, 0x00FFFFFF);
 
         int textX = x + 42;
         int textWidth = Math.max(40, cardWidth - 92);
         String safeTitle = client.textRenderer.trimToWidth(title, textWidth);
         String safeSubtitle = client.textRenderer.trimToWidth(subtitle, textWidth);
-        context.drawTextWithShadow(client.textRenderer, Text.literal(safeTitle), textX, y + 10, 0xFFF5F5F5);
-        context.drawTextWithShadow(client.textRenderer, Text.literal(safeSubtitle), textX, y + 25, 0xFFCCCCCC);
+        context.drawTextWithShadow(client.textRenderer, Text.literal(safeTitle), textX, y + 10, 0xFFFF8FCB);
+        context.drawTextWithShadow(client.textRenderer, Text.literal(safeSubtitle), textX, y + 25, 0xFFFFB5DA);
 
         String playback = connected && SpotifyManager.isPlaying() ? "Ⅱ" : "▶";
         context.drawCenteredTextWithShadow(client.textRenderer, Text.literal(playback),
-                x + cardWidth - 25, y + 17, 0xFFFFFFFF);
+                x + cardWidth - 25, y + 17, 0xFFFF8FCB);
         context.drawTextWithShadow(client.textRenderer, Text.literal("SPOTIFY"),
-                x + cardWidth - 65, y + 5, 0xFFBFBFBF);
+                x + cardWidth - 65, y + 5, 0xFFFFB5DA);
     }
 
     /**
@@ -192,7 +192,7 @@ public final class Cart3rHUD {
         drawGlassPanel(context, x, y, panelWidth, panelHeight, 8);
         String header = "ACTIVE  " + active.size();
         context.drawTextWithShadow(client.textRenderer, Text.literal(header),
-                x + 8, y + 5, 0xFFF5F5F5);
+                x + 8, y + 5, 0xFFFF8FCB);
         context.fill(x + 7, y + 17, x + panelWidth - 7, y + 18, 0x22FFFFFF);
 
         if (active.isEmpty()) {
@@ -204,10 +204,10 @@ public final class Cart3rHUD {
 
         int lineY = y + 22;
         for (String name : active) {
-            context.fill(x + 8, lineY + 3, x + 12, lineY + 7, 0x99FFFFFF);
+            context.fill(x + 8, lineY + 3, x + 12, lineY + 7, 0xFFFF8FCB);
             String visible = client.textRenderer.trimToWidth(name, Math.max(1, panelWidth - 29));
             context.drawTextWithShadow(client.textRenderer, Text.literal(visible),
-                    x + 17, lineY, 0xFFEAEAEA);
+                    x + 17, lineY, 0xFFFFB5DA);
             lineY += lineHeight;
         }
     }
@@ -231,13 +231,13 @@ public final class Cart3rHUD {
             int left = x + inset;
             int right = x + width - inset;
             if (right <= left) continue;
-            context.fill(left, y + row, right, y + row + 1, 0x12FFFFFF);
+            context.fill(left, y + row, right, y + row + 1, 0x00000000);
             if (row == 0 || row == height - 1 || inset > 0) {
-                context.fill(left, y + row, left + 1, y + row + 1, 0x44FFFFFF);
+                context.fill(left, y + row, left + 1, y + row + 1, 0x22FFFFFF);
                 context.fill(right - 1, y + row, right, y + row + 1, 0x44FFFFFF);
             }
         }
-        context.fill(x + r, y, x + width - r, y + 1, 0x55FFFFFF);
+        context.fill(x + r, y, x + width - r, y + 1, 0x22FFFFFF);
         if (height > 2) context.fill(x + r, y + 1, x + width - r, y + 2, 0x18FFFFFF);
     }
 
@@ -281,10 +281,7 @@ public final class Cart3rHUD {
                     int barWidth = (int) Math.round(20 * remaining);
                     int color = remaining > 0.5 ? 0xFF9BDB9B : remaining > 0.2 ? 0xFFE6C16D : 0xFFE87591;
 
-                    context.fill(slotX + 3, slotY + 22, slotX + 23, slotY + 24, 0xFF30283A);
-                    if (barWidth > 0) {
-                        context.fill(slotX + 3, slotY + 22, slotX + 3 + barWidth, slotY + 24, color);
-                    }
+                    // Durability is displayed as pink text only; no colored bar.
                     if (remaining <= 0.2) {
                         int warningAlpha = 130 + (int) (125 * pulse);
                         context.fill(slotX, slotY, slotX + 1, slotY + slotHeight,
