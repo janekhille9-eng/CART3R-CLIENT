@@ -5,6 +5,7 @@ import cart3r.client.combat.KillAuraModule;
 import cart3r.client.combat.AutoTrapModule;
 import cart3r.client.combat.AutoWebModule;
 import cart3r.client.combat.AutoTotemModule;
+import cart3r.client.combat.SpinModule;
 import cart3r.client.Cart3rClient;
 import net.minecraft.client.option.KeyBinding;
 import net.minecraft.client.util.InputUtil;
@@ -25,17 +26,18 @@ public final class Cart3rCheatScreen extends Screen {
     private static final int TEXT = 0xFFFFF5FA;
     private static final int MUTED = 0xFFB99AA9;
     private static final int PANEL = 0xF20D0A18;
-    private static final String[] MODULES = {"Kill Aura", "Aim Assist", "Trigger Bot", "Auto Trap", "Auto Web", "Auto Totem"};
+    private static final String[] MODULES = {"Kill Aura", "Aim Assist", "Trigger Bot", "Auto Trap", "Auto Web", "Auto Totem", "Spin"};
     private static final String[] DESCRIPTIONS = {
         "Attacks players and selected hostile mobs.",
         "Gently adjusts your view toward a nearby target.",
         "Attacks a living target already under your crosshair.",
         "Builds an enclosure around a nearby opponent.",
         "Places cobwebs around a nearby player.",
-        "Moves a hotbar totem into your offhand."
+        "Moves a hotbar totem into your offhand.",
+        "Rotates your local player at a configurable speed."
     };
     private final boolean[] enabled = new boolean[MODULES.length];
-    private boolean draggingReach, draggingStrength, draggingSwitchDelay;
+    private boolean draggingReach, draggingStrength, draggingSwitchDelay, draggingSpinSpeed;
     private int listeningForBind = -1;
 
     public Cart3rCheatScreen() {
@@ -53,7 +55,7 @@ public final class Cart3rCheatScreen extends Screen {
             Properties p = new Properties();
             try (InputStream in = Files.newInputStream(path)) {
                 p.load(in);
-                for (int i = 0; i < enabled.length; i++) enabled[i] = Boolean.parseBoolean(p.getProperty("module." + new String[]{"kill_aura","aim_assist","trigger_bot","auto_trap","auto_web","auto_totem"}[i], "false"));
+                for (int i = 0; i < enabled.length; i++) enabled[i] = Boolean.parseBoolean(p.getProperty("module." + new String[]{"kill_aura","aim_assist","trigger_bot","auto_trap","auto_web","auto_totem","spin"}[i], "false"));
                 AutoTrapModule.blockMode = parseInt(p.getProperty("autotrap.block_mode"), 0, 0, 3);
                 KillAuraModule.setReach(parseFloat(p.getProperty("killaura.reach"), 3, 3, 6));
                 KillAuraModule.hostileMobs = Boolean.parseBoolean(p.getProperty("killaura.hostile_mobs", "true"));
@@ -63,6 +65,7 @@ public final class Cart3rCheatScreen extends Screen {
                 KillAuraModule.timingMode = parseEnum(p.getProperty("killaura.timing_mode"), KillAuraModule.TimingMode.TICK, KillAuraModule.TimingMode.class);
                 KillAuraModule.switchDelayTicks = parseInt(p.getProperty("killaura.switch_delay"), 8, 2, 20);
                 CombatAssistModule.setAimStrength(parseFloat(p.getProperty("aimassist.strength"), 0.22F, 0.05F, 0.5F));
+                SpinModule.setSpeed(parseFloat(p.getProperty("spin.speed"), 720.0F, 30.0F, 1800.0F));
             } catch (IOException e) {
                 System.err.println("[CART3R CLIENT] Could not load combat settings: " + e.getMessage());
             }
@@ -77,11 +80,12 @@ public final class Cart3rCheatScreen extends Screen {
         AutoTrapModule.enabled = enabled[3];
         AutoWebModule.enabled = enabled[4];
         AutoTotemModule.enabled = enabled[5];
+        SpinModule.enabled = enabled[6];
     }
 
     private void save() {
         Properties p = new Properties();
-        String[] keys = {"kill_aura","aim_assist","trigger_bot","auto_trap","auto_web","auto_totem"};
+        String[] keys = {"kill_aura","aim_assist","trigger_bot","auto_trap","auto_web","auto_totem","spin"};
         for (int i = 0; i < enabled.length; i++) p.setProperty("module." + keys[i], Boolean.toString(enabled[i]));
         p.setProperty("autotrap.block_mode", Integer.toString(AutoTrapModule.blockMode));
         p.setProperty("killaura.reach", Float.toString(KillAuraModule.reach));
@@ -92,6 +96,7 @@ public final class Cart3rCheatScreen extends Screen {
         p.setProperty("killaura.timing_mode", KillAuraModule.timingMode.name());
         p.setProperty("killaura.switch_delay", Integer.toString(KillAuraModule.switchDelayTicks));
         p.setProperty("aimassist.strength", Float.toString(CombatAssistModule.aimStrength));
+        p.setProperty("spin.speed", Float.toString(SpinModule.speed));
         try {
             Files.createDirectories(configPath().getParent());
             Path temp = configPath().resolveSibling("cart3r-cheat.properties.tmp");
@@ -120,7 +125,7 @@ public final class Cart3rCheatScreen extends Screen {
     }
 
     private int panelWidth() { return Math.max(300, Math.min(560, width - 24)); }
-    private int panelHeight() { return Math.min(620, height - 24); }
+    private int panelHeight() { return Math.min(660, height - 24); }
     private int panelLeft() { return (width - panelWidth()) / 2; }
     private int panelTop() { return (height - panelHeight()) / 2; }
 
@@ -150,27 +155,31 @@ public final class Cart3rCheatScreen extends Screen {
             ctx.drawTextWithShadow(textRenderer,Text.literal(enabled[i]?"ON":"OFF"),l+w-125,y+2,enabled[i]?ACCENT:MUTED);
         }
 
-        toggleRow(ctx,l,t+270,"TARGET HOSTILE MOBS",KillAuraModule.hostileMobs);
-        toggleRow(ctx,l,t+292,"THROUGH-WALL VISIBILITY FILTER",KillAuraModule.throughWalls);
-        ctx.drawTextWithShadow(textRenderer,Text.literal("TARGET: "+KillAuraModule.targetMode.name()+"  ›"),l+18,t+316,ACCENT);
-        ctx.drawTextWithShadow(textRenderer,Text.literal("ROTATION: "+KillAuraModule.rotationMode.name()+"  ›"),l+205,t+316,ACCENT);
-        ctx.drawTextWithShadow(textRenderer,Text.literal("TIMING: "+KillAuraModule.timingMode.name()+"  ›"),l+18,t+340,ACCENT);
+        toggleRow(ctx,l,t+304,"TARGET HOSTILE MOBS",KillAuraModule.hostileMobs);
+        toggleRow(ctx,l,t+326,"THROUGH-WALL VISIBILITY FILTER",KillAuraModule.throughWalls);
+        ctx.drawTextWithShadow(textRenderer,Text.literal("TARGET: "+KillAuraModule.targetMode.name()+"  ›"),l+18,t+350,ACCENT);
+        ctx.drawTextWithShadow(textRenderer,Text.literal("ROTATION: "+KillAuraModule.rotationMode.name()+"  ›"),l+205,t+350,ACCENT);
+        ctx.drawTextWithShadow(textRenderer,Text.literal("TIMING: "+KillAuraModule.timingMode.name()+"  ›"),l+18,t+374,ACCENT);
 
-        int sy=t+366;
+        int sy=t+400;
         ctx.drawTextWithShadow(textRenderer,Text.literal("SWITCH DELAY"),l+18,sy,ACCENT);
         ctx.drawTextWithShadow(textRenderer,Text.literal(KillAuraModule.switchDelayTicks+" ticks"),l+w-78,sy,TEXT);
         drawSlider(ctx,l+170,l+w-32,sy+22,(KillAuraModule.switchDelayTicks-2)/18.0F);
 
-        int ry=t+426;
+        int ry=t+460;
         ctx.drawTextWithShadow(textRenderer,Text.literal("KILL AURA REACH"),l+18,ry,ACCENT);
         ctx.drawTextWithShadow(textRenderer,Text.literal(String.format(java.util.Locale.ROOT,"%.1f blocks",KillAuraModule.reach)),l+w-112,ry,TEXT);
         drawSlider(ctx,l+170,l+w-32,ry+22,(KillAuraModule.reach-3)/3.0F);
 
-        ctx.drawTextWithShadow(textRenderer,Text.literal("AUTO TRAP BLOCK: "+AutoTrapModule.getBlockModeName()+"  ›"),l+18,t+472,ACCENT);
-        int ay=t+494;
+        ctx.drawTextWithShadow(textRenderer,Text.literal("AUTO TRAP BLOCK: "+AutoTrapModule.getBlockModeName()+"  ›"),l+18,t+506,ACCENT);
+        int ay=t+528;
         ctx.drawTextWithShadow(textRenderer,Text.literal("AIM ASSIST STRENGTH"),l+18,ay,ACCENT);
         ctx.drawTextWithShadow(textRenderer,Text.literal(String.format(java.util.Locale.ROOT,"%.0f%%",CombatAssistModule.aimStrength*200)),l+w-72,ay,TEXT);
         drawSlider(ctx,l+170,l+w-32,ay+22,(CombatAssistModule.aimStrength-0.05F)/0.45F);
+        int spinY=t+574;
+        ctx.drawTextWithShadow(textRenderer,Text.literal("SPIN SPEED"),l+18,spinY,TEXT);
+        ctx.drawTextWithShadow(textRenderer,Text.literal(String.format(java.util.Locale.ROOT,"%.0f°/s",SpinModule.speed)),l+w-86,spinY,ACCENT);
+        drawSlider(ctx,l+170,l+w-32,spinY+22,(SpinModule.speed-30.0F)/1770.0F);
 
         int by=t+h-34;
         ctx.fill(l+18,by-5,l+112,by+17,0xFF392747);
@@ -225,10 +234,10 @@ public final class Cart3rCheatScreen extends Screen {
         if(my>=t+312&&my<=t+334){if(mx<l+190)KillAuraModule.cycleTargetMode();else KillAuraModule.cycleRotationMode();save();return true;}
         if(my>=t+336&&my<=t+358){KillAuraModule.cycleTimingMode();save();return true;}
         int x0=l+170,x1=l+w-32;
-        if(sliderHit(mx,my,x0,x1,t+366)){draggingSwitchDelay=true;updateSwitchDelay(mx,x0,x1);save();return true;}
-        if(sliderHit(mx,my,x0,x1,t+426)){draggingReach=true;updateReach(mx,x0,x1);save();return true;}
-        if(my>=t+470&&my<=t+492&&mx>=l+16&&mx<=l+w-16){AutoTrapModule.cycleBlockMode();save();return true;}
-        if(sliderHit(mx,my,x0,x1,t+494)){draggingStrength=true;updateStrength(mx,x0,x1);save();return true;}
+        if(sliderHit(mx,my,x0,x1,t+400)){draggingSwitchDelay=true;updateSwitchDelay(mx,x0,x1);save();return true;}
+        if(sliderHit(mx,my,x0,x1,t+460)){draggingReach=true;updateReach(mx,x0,x1);save();return true;}
+        if(my>=t+504&&my<=t+526&&mx>=l+16&&mx<=l+w-16){AutoTrapModule.cycleBlockMode();save();return true;}
+        if(sliderHit(mx,my,x0,x1,t+528)){draggingStrength=true;updateStrength(mx,x0,x1);save();return true;}
         for(int i=0;i<MODULES.length;i++){int y=t+68+i*34;if(mx>=l+13&&mx<l+w-100&&my>=y-5&&my<=y+31){enabled[i]=!enabled[i];applyStates();save();return true;}}
         return super.mouseClicked(mx,my,button);
     }
@@ -236,14 +245,15 @@ public final class Cart3rCheatScreen extends Screen {
     private void updateReach(double mx,int x0,int x1){float a=(float)((mx-x0)/(double)(x1-x0));KillAuraModule.setReach(3+Math.max(0,Math.min(1,a))*3);}
     private void updateStrength(double mx,int x0,int x1){float a=(float)((mx-x0)/(double)(x1-x0));CombatAssistModule.setAimStrength(0.05F+Math.max(0,Math.min(1,a))*0.45F);}
     private void updateSwitchDelay(double mx,int x0,int x1){float a=(float)((mx-x0)/(double)(x1-x0));KillAuraModule.switchDelayTicks=2+Math.round(Math.max(0,Math.min(1,a))*18);}
+    private void updateSpinSpeed(double mx,int x0,int x1){float a=(float)((mx-x0)/(double)(x1-x0));SpinModule.setSpeed(30.0F+Math.max(0,Math.min(1,a))*1770.0F);}
     @Override
     public boolean mouseDragged(double mx,double my,int button,double dx,double dy){
-        if(button==0&&(draggingReach||draggingStrength||draggingSwitchDelay)){int l=panelLeft(),x0=l+170,x1=l+panelWidth()-32;if(draggingReach)updateReach(mx,x0,x1);if(draggingStrength)updateStrength(mx,x0,x1);if(draggingSwitchDelay)updateSwitchDelay(mx,x0,x1);return true;}
+        if(button==0&&(draggingReach||draggingStrength||draggingSwitchDelay||draggingSpinSpeed)){int l=panelLeft(),x0=l+170,x1=l+panelWidth()-32;if(draggingReach)updateReach(mx,x0,x1);if(draggingStrength)updateStrength(mx,x0,x1);if(draggingSwitchDelay)updateSwitchDelay(mx,x0,x1);if(draggingSpinSpeed)updateSpinSpeed(mx,x0,x1);return true;}
         return super.mouseDragged(mx,my,button,dx,dy);
     }
     @Override
     public boolean mouseReleased(double mx,double my,int button){
-        if(button==0&&(draggingReach||draggingStrength||draggingSwitchDelay)){draggingReach=false;draggingStrength=false;draggingSwitchDelay=false;save();return true;}
+        if(button==0&&(draggingReach||draggingStrength||draggingSwitchDelay)){draggingReach=false;draggingStrength=false;draggingSwitchDelay=false;draggingSpinSpeed=false;save();return true;}
         return super.mouseReleased(mx,my,button);
     }
     @Override public boolean shouldPause(){return false;}
