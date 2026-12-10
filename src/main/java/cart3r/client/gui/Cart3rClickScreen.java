@@ -215,6 +215,11 @@ public final class Cart3rClickScreen extends Screen {
     }
 
     @Override
+    public void renderBackground(DrawContext context, int mouseX, int mouseY, float delta) {
+        // Keep the live Minecraft world visible through the fully transparent Liquid Glass menu.
+    }
+
+    @Override
     public void render(DrawContext context, int mouseX, int mouseY, float delta) {
         // Draw vanilla's dimmed world/background FIRST. Calling super.render at
         // the end covers every custom pixel and was the cause of the black menu.
