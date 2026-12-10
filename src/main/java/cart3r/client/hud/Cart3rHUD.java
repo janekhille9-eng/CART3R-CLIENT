@@ -5,6 +5,7 @@ import cart3r.client.gui.Cart3rClickScreen;
 import net.fabricmc.fabric.api.client.rendering.v1.HudRenderCallback;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.gui.DrawContext;
+import net.minecraft.client.gui.PlayerSkinDrawer;
 import net.minecraft.client.network.PlayerListEntry;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.util.hit.EntityHitResult;
@@ -75,24 +76,29 @@ public final class Cart3rHUD {
         int desiredWidth = 166;
         for (String line : lines) desiredWidth = Math.max(desiredWidth, client.textRenderer.getWidth(line) + 18);
         int width = Math.min(desiredWidth, availableWidth);
-        int height = 50 + lines.size() * 15;
+        int height = 54 + lines.size() * 15;
         int x = Math.max(0, Math.min(mainX, screenWidth - width));
         int y = Math.max(0, Math.min(mainY, client.getWindow().getScaledHeight() - height));
 
         drawPanel(context, x, y, width, height);
+        // Render the actual local player's skin head (including its hat layer).
+        context.fill(x + 6, y + 4, x + 27, y + 25, 0xFFFFB8D0);
+        context.fill(x + 7, y + 5, x + 26, y + 24, 0xFF211722);
+        PlayerSkinDrawer.draw(context, client.player.getSkinTextures(), x + 8, y + 6, 17);
         String profileName = client.player.getName().getString();
         String header = "CART3R  /  " + profileName;
+        int headerMax = Math.max(1, width - (width >= 250 ? 154 : 42));
         context.drawTextWithShadow(client.textRenderer,
-                Text.literal(client.textRenderer.trimToWidth(header, Math.max(1, width - 18))),
-                x + 9, y + 7, 0xFFFFA9C8);
+                Text.literal(client.textRenderer.trimToWidth(header, headerMax)),
+                x + 32, y + 8, 0xFFFFA9C8);
         if (width >= 250) {
             context.drawTextWithShadow(client.textRenderer,
                     Text.literal("COSMIC GLASS  " + Cart3rClient.VERSION),
-                    x + width - 112, y + 7, MUTED);
+                    x + width - 112, y + 8, MUTED);
         }
-        context.fill(x + 8, y + 20, x + width - 8, y + 21, EDGE);
+        context.fill(x + 8, y + 27, x + width - 8, y + 28, EDGE);
 
-        int lineY = y + 27;
+        int lineY = y + 34;
         for (int i = 0; i < lines.size(); i++) {
             String visibleLine = client.textRenderer.trimToWidth(lines.get(i), Math.max(1, width - 18));
             context.drawTextWithShadow(client.textRenderer, Text.literal(visibleLine), x + 9, lineY, colors.get(i));
