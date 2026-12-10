@@ -5,11 +5,14 @@ import cart3r.client.combat.KillAuraModule;
 import cart3r.client.combat.AutoTrapModule;
 import cart3r.client.combat.AutoWebModule;
 import cart3r.client.combat.AutoTotemModule;
+import cart3r.client.Cart3rClient;
+import net.minecraft.client.option.KeyBinding;
+import net.minecraft.client.util.InputUtil;
+import org.lwjgl.glfw.GLFW;
 import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.client.gui.DrawContext;
 import net.minecraft.client.gui.screen.Screen;
 import net.minecraft.text.Text;
-
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.OutputStream;
@@ -17,28 +20,23 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.Properties;
 
-/**
- * Configuration for the combat helpers that are actually implemented.
- * These options are intended for private worlds or servers that permit them.
- */
 public final class Cart3rCheatScreen extends Screen {
-    private static final int PURPLE = 0xFF9B62D5;
-    private static final int TEXT = 0xFFF5F0FF;
-    private static final int MUTED = 0xFFB9AFC5;
+    private static final int ACCENT = 0xFFFF78A9;
+    private static final int TEXT = 0xFFFFF5FA;
+    private static final int MUTED = 0xFFB99AA9;
     private static final int PANEL = 0xF20D0A18;
     private static final String[] MODULES = {"Kill Aura", "Aim Assist", "Trigger Bot", "Auto Trap", "Auto Web", "Auto Totem"};
     private static final String[] DESCRIPTIONS = {
-            "Attacks visible players and hostile mobs in the selected range.",
-            "Gently adjusts your view toward a nearby visible target.",
-            "Attacks a living target already under your crosshair.",
-            "Builds an enclosure using the selected solid block material.",
-            "Places cobwebs around a nearby player.",
-            "Moves a hotbar totem into your offhand when available."
+        "Attacks players and selected hostile mobs.",
+        "Gently adjusts your view toward a nearby target.",
+        "Attacks a living target already under your crosshair.",
+        "Builds an enclosure around a nearby opponent.",
+        "Places cobwebs around a nearby player.",
+        "Moves a hotbar totem into your offhand."
     };
-
     private final boolean[] enabled = new boolean[MODULES.length];
-    private boolean draggingReach;
-    private boolean draggingStrength;
+    private boolean draggingReach, draggingStrength, draggingSwitchDelay;
+    private int listeningForBind = -1;
 
     public Cart3rCheatScreen() {
         super(Text.literal("CART3R CLIENT - CHEAT"));
@@ -52,22 +50,21 @@ public final class Cart3rCheatScreen extends Screen {
     private void load() {
         Path path = configPath();
         if (Files.isRegularFile(path)) {
-            Properties properties = new Properties();
-            try (InputStream input = Files.newInputStream(path)) {
-                properties.load(input);
-                enabled[0] = Boolean.parseBoolean(properties.getProperty("module.kill_aura", "false"));
-                enabled[1] = Boolean.parseBoolean(properties.getProperty("module.aim_assist", "false"));
-                enabled[2] = Boolean.parseBoolean(properties.getProperty("module.trigger_bot", "false"));
-                enabled[3] = Boolean.parseBoolean(properties.getProperty("module.auto_trap", "false"));
-                enabled[4] = Boolean.parseBoolean(properties.getProperty("module.auto_web", "false"));
-                enabled[5] = Boolean.parseBoolean(properties.getProperty("module.auto_totem", "false"));
-                AutoTrapModule.blockMode = parseInt(properties.getProperty("autotrap.block_mode"), 0, 0, 3);
-                KillAuraModule.setReach(parseFloat(properties.getProperty("killaura.reach"), 3.0F, 3.0F, 6.0F));
-                KillAuraModule.hostileMobs = Boolean.parseBoolean(properties.getProperty("killaura.hostile_mobs", "true"));
-                CombatAssistModule.setAimStrength(parseFloat(properties.getProperty("aimassist.strength"), 0.22F, 0.05F, 0.5F));
-                KillAuraModule.throughWalls = Boolean.parseBoolean(properties.getProperty("killaura.through_walls", "false"));
-            } catch (IOException exception) {
-                System.err.println("[CART3R CLIENT] Could not load CHEAT settings: " + exception.getMessage());
+            Properties p = new Properties();
+            try (InputStream in = Files.newInputStream(path)) {
+                p.load(in);
+                for (int i = 0; i < enabled.length; i++) enabled[i] = Boolean.parseBoolean(p.getProperty("module." + new String[]{"kill_aura","aim_assist","trigger_bot","auto_trap","auto_web","auto_totem"}[i], "false"));
+                AutoTrapModule.blockMode = parseInt(p.getProperty("autotrap.block_mode"), 0, 0, 3);
+                KillAuraModule.setReach(parseFloat(p.getProperty("killaura.reach"), 3, 3, 6));
+                KillAuraModule.hostileMobs = Boolean.parseBoolean(p.getProperty("killaura.hostile_mobs", "true"));
+                KillAuraModule.throughWalls = Boolean.parseBoolean(p.getProperty("killaura.through_walls", "false"));
+                KillAuraModule.targetMode = parseEnum(p.getProperty("killaura.target_mode"), KillAuraModule.TargetMode.SINGLE, KillAuraModule.TargetMode.class);
+                KillAuraModule.rotationMode = parseEnum(p.getProperty("killaura.rotation_mode"), KillAuraModule.RotationMode.LEGIT, KillAuraModule.RotationMode.class);
+                KillAuraModule.timingMode = parseEnum(p.getProperty("killaura.timing_mode"), KillAuraModule.TimingMode.TICK, KillAuraModule.TimingMode.class);
+                KillAuraModule.switchDelayTicks = parseInt(p.getProperty("killaura.switch_delay"), 8, 2, 20);
+                CombatAssistModule.setAimStrength(parseFloat(p.getProperty("aimassist.strength"), 0.22F, 0.05F, 0.5F));
+            } catch (IOException e) {
+                System.err.println("[CART3R CLIENT] Could not load combat settings: " + e.getMessage());
             }
         }
         applyStates();
@@ -83,260 +80,171 @@ public final class Cart3rCheatScreen extends Screen {
     }
 
     private void save() {
-        Properties properties = new Properties();
-        properties.setProperty("module.kill_aura", Boolean.toString(enabled[0]));
-        properties.setProperty("module.aim_assist", Boolean.toString(enabled[1]));
-        properties.setProperty("module.trigger_bot", Boolean.toString(enabled[2]));
-        properties.setProperty("module.auto_trap", Boolean.toString(enabled[3]));
-        properties.setProperty("module.auto_web", Boolean.toString(enabled[4]));
-        properties.setProperty("module.auto_totem", Boolean.toString(enabled[5]));
-        properties.setProperty("autotrap.block_mode", Integer.toString(AutoTrapModule.blockMode));
-        properties.setProperty("killaura.reach", Float.toString(KillAuraModule.reach));
-        properties.setProperty("killaura.hostile_mobs", Boolean.toString(KillAuraModule.hostileMobs));
-        properties.setProperty("killaura.through_walls", Boolean.toString(KillAuraModule.throughWalls));
-        properties.setProperty("aimassist.strength", Float.toString(CombatAssistModule.aimStrength));
+        Properties p = new Properties();
+        String[] keys = {"kill_aura","aim_assist","trigger_bot","auto_trap","auto_web","auto_totem"};
+        for (int i = 0; i < enabled.length; i++) p.setProperty("module." + keys[i], Boolean.toString(enabled[i]));
+        p.setProperty("autotrap.block_mode", Integer.toString(AutoTrapModule.blockMode));
+        p.setProperty("killaura.reach", Float.toString(KillAuraModule.reach));
+        p.setProperty("killaura.hostile_mobs", Boolean.toString(KillAuraModule.hostileMobs));
+        p.setProperty("killaura.through_walls", Boolean.toString(KillAuraModule.throughWalls));
+        p.setProperty("killaura.target_mode", KillAuraModule.targetMode.name());
+        p.setProperty("killaura.rotation_mode", KillAuraModule.rotationMode.name());
+        p.setProperty("killaura.timing_mode", KillAuraModule.timingMode.name());
+        p.setProperty("killaura.switch_delay", Integer.toString(KillAuraModule.switchDelayTicks));
+        p.setProperty("aimassist.strength", Float.toString(CombatAssistModule.aimStrength));
         try {
             Files.createDirectories(configPath().getParent());
             Path temp = configPath().resolveSibling("cart3r-cheat.properties.tmp");
-            try (OutputStream output = Files.newOutputStream(temp)) {
-                properties.store(output, "CART3R CLIENT combat settings");
-            }
+            try (OutputStream out = Files.newOutputStream(temp)) { p.store(out, "CART3R combat settings"); }
             try {
-                Files.move(temp, configPath(), java.nio.file.StandardCopyOption.REPLACE_EXISTING,
-                        java.nio.file.StandardCopyOption.ATOMIC_MOVE);
+                Files.move(temp, configPath(), java.nio.file.StandardCopyOption.REPLACE_EXISTING, java.nio.file.StandardCopyOption.ATOMIC_MOVE);
             } catch (java.nio.file.AtomicMoveNotSupportedException ignored) {
                 Files.move(temp, configPath(), java.nio.file.StandardCopyOption.REPLACE_EXISTING);
             }
-        } catch (IOException exception) {
-            System.err.println("[CART3R CLIENT] Could not save CHEAT settings: " + exception.getMessage());
+        } catch (IOException e) {
+            System.err.println("[CART3R CLIENT] Could not save combat settings: " + e.getMessage());
         }
     }
 
-    private static int parseInt(String value, int fallback, int min, int max) {
-        try {
-            int parsed = Integer.parseInt(value);
-            return Math.max(min, Math.min(max, parsed));
-        } catch (RuntimeException ignored) {
-            return fallback;
+    private static int parseInt(String s, int fallback, int min, int max) {
+        try { return Math.max(min, Math.min(max, Integer.parseInt(s))); }
+        catch (RuntimeException ignored) { return fallback; }
+    }
+    private static float parseFloat(String s, float fallback, float min, float max) {
+        try { float v = Float.parseFloat(s); return Float.isFinite(v) ? Math.max(min, Math.min(max, v)) : fallback; }
+        catch (RuntimeException ignored) { return fallback; }
+    }
+    private static <E extends Enum<E>> E parseEnum(String s, E fallback, Class<E> type) {
+        try { return s == null ? fallback : Enum.valueOf(type, s); }
+        catch (IllegalArgumentException ignored) { return fallback; }
+    }
+
+    private int panelWidth() { return Math.max(300, Math.min(560, width - 24)); }
+    private int panelHeight() { return Math.min(620, height - 24); }
+    private int panelLeft() { return (width - panelWidth()) / 2; }
+    private int panelTop() { return (height - panelHeight()) / 2; }
+
+    @Override
+    public void render(DrawContext ctx, int mouseX, int mouseY, float delta) {
+        super.render(ctx, mouseX, mouseY, delta);
+        ctx.fill(0, 0, width, height, 0xB9000000);
+        int l = panelLeft(), t = panelTop(), w = panelWidth(), h = panelHeight();
+        ctx.fill(l, t, l+w, t+h, PANEL);
+        ctx.fill(l+3, t+2, l+w-3, t+4, ACCENT);
+        ctx.drawTextWithShadow(textRenderer, Text.literal("CART3R CLIENT  /  COMBAT"), l+18, t+15, 0xFFFFC5D9);
+        ctx.drawTextWithShadow(textRenderer, Text.literal("ACTIVE MODULES"), l+18, t+43, ACCENT);
+        for (int i=0;i<MODULES.length;i++) {
+            int x=l+18, y=t+68+i*34;
+            if (mouseX>=x-5 && mouseX<=l+w-13 && mouseY>=y-5 && mouseY<=y+30) ctx.fill(x-5,y-5,l+w-13,y+31,0x33FF78A9);
+            ctx.fill(x,y,x+14,y+14,enabled[i]?ACCENT:0xFF29242F);
+            ctx.drawTextWithShadow(textRenderer,Text.literal(enabled[i]?"✓":"×"),x+2,y+2,TEXT);
+            ctx.drawTextWithShadow(textRenderer,Text.literal(MODULES[i]),x+24,y,enabled[i]?TEXT:MUTED);
+            ctx.drawTextWithShadow(textRenderer,Text.literal(DESCRIPTIONS[i]),x+24,y+16,MUTED);
+            KeyBinding binding = Cart3rClient.getCombatKeyBinding(i);
+            String keyName = binding == null ? "?" : binding.getBoundKeyLocalizedText().getString();
+            int bindLeft = l + w - 91;
+            ctx.fill(bindLeft, y - 3, l + w - 14, y + 17, listeningForBind == i ? 0xFFFF78A9 : 0x663B2A3A);
+            ctx.drawCenteredTextWithShadow(textRenderer,
+                    Text.literal(listeningForBind == i ? "PRESS KEY" : keyName),
+                    bindLeft + 38, y + 2, listeningForBind == i ? 0xFF21131B : 0xFFFFD6E5);
+            ctx.drawTextWithShadow(textRenderer,Text.literal(enabled[i]?"ON":"OFF"),l+w-125,y+2,enabled[i]?ACCENT:MUTED);
         }
+
+        toggleRow(ctx,l,t+270,"TARGET HOSTILE MOBS",KillAuraModule.hostileMobs);
+        toggleRow(ctx,l,t+292,"THROUGH-WALL VISIBILITY FILTER",KillAuraModule.throughWalls);
+        ctx.drawTextWithShadow(textRenderer,Text.literal("TARGET: "+KillAuraModule.targetMode.name()+"  ›"),l+18,t+316,ACCENT);
+        ctx.drawTextWithShadow(textRenderer,Text.literal("ROTATION: "+KillAuraModule.rotationMode.name()+"  ›"),l+205,t+316,ACCENT);
+        ctx.drawTextWithShadow(textRenderer,Text.literal("TIMING: "+KillAuraModule.timingMode.name()+"  ›"),l+18,t+340,ACCENT);
+
+        int sy=t+366;
+        ctx.drawTextWithShadow(textRenderer,Text.literal("SWITCH DELAY"),l+18,sy,ACCENT);
+        ctx.drawTextWithShadow(textRenderer,Text.literal(KillAuraModule.switchDelayTicks+" ticks"),l+w-78,sy,TEXT);
+        drawSlider(ctx,l+170,l+w-32,sy+22,(KillAuraModule.switchDelayTicks-2)/18.0F);
+
+        int ry=t+426;
+        ctx.drawTextWithShadow(textRenderer,Text.literal("KILL AURA REACH"),l+18,ry,ACCENT);
+        ctx.drawTextWithShadow(textRenderer,Text.literal(String.format(java.util.Locale.ROOT,"%.1f blocks",KillAuraModule.reach)),l+w-112,ry,TEXT);
+        drawSlider(ctx,l+170,l+w-32,ry+22,(KillAuraModule.reach-3)/3.0F);
+
+        ctx.drawTextWithShadow(textRenderer,Text.literal("AUTO TRAP BLOCK: "+AutoTrapModule.getBlockModeName()+"  ›"),l+18,t+472,ACCENT);
+        int ay=t+494;
+        ctx.drawTextWithShadow(textRenderer,Text.literal("AIM ASSIST STRENGTH"),l+18,ay,ACCENT);
+        ctx.drawTextWithShadow(textRenderer,Text.literal(String.format(java.util.Locale.ROOT,"%.0f%%",CombatAssistModule.aimStrength*200)),l+w-72,ay,TEXT);
+        drawSlider(ctx,l+170,l+w-32,ay+22,(CombatAssistModule.aimStrength-0.05F)/0.45F);
+
+        int by=t+h-34;
+        ctx.fill(l+18,by-5,l+112,by+17,0xFF392747);
+        ctx.drawCenteredTextWithShadow(textRenderer,Text.literal("BACK"),l+65,by+1,TEXT);
+        ctx.drawTextWithShadow(textRenderer,Text.literal("Use only where automation is permitted."),l+126,by+1,MUTED);
     }
 
-    private static float parseFloat(String value, float fallback, float min, float max) {
-        try {
-            float parsed = Float.parseFloat(value);
-            return Float.isFinite(parsed) ? Math.max(min, Math.min(max, parsed)) : fallback;
-        } catch (RuntimeException ignored) {
-            return fallback;
-        }
+    private void toggleRow(DrawContext ctx,int left,int y,String label,boolean state) {
+        ctx.fill(left+18,y,left+32,y+14,state?ACCENT:0xFF29242F);
+        ctx.drawTextWithShadow(textRenderer,Text.literal(state?"✓":"×"),left+20,y+2,TEXT);
+        ctx.drawTextWithShadow(textRenderer,Text.literal(label),left+40,y+2,state?TEXT:MUTED);
     }
-
-    private int panelWidth() {
-        return Math.max(300, Math.min(560, width - 24));
-    }
-
-    private int panelHeight() {
-        return Math.min(560, height - 24);
-    }
-
-    private int panelLeft() {
-        return (width - panelWidth()) / 2;
-    }
-
-    private int panelTop() {
-        return (height - panelHeight()) / 2;
+    private void drawSlider(DrawContext ctx,int x0,int x1,int y,float amount) {
+        float a=Math.max(0,Math.min(1,amount)); int knob=x0+Math.round((x1-x0)*a);
+        ctx.fill(x0,y,x1,y+4,0xFF302638); ctx.fill(x0,y,knob,y+4,ACCENT);
+        ctx.fill(knob-4,y-4,knob+5,y+8,0xFFFFD8E7);
     }
 
     @Override
-    public void render(DrawContext context, int mouseX, int mouseY, float delta) {
-        // Screen.render draws the vanilla background; it must run before our UI,
-        // otherwise its final background pass paints over the entire CHEAT panel.
-        super.render(context, mouseX, mouseY, delta);
-        context.fill(0, 0, width, height, 0xB9000000);
-        int left = panelLeft();
-        int top = panelTop();
-        int panelW = panelWidth();
-        int panelH = panelHeight();
-
-        context.fill(left, top, left + panelW, top + panelH, PANEL);
-        context.fill(left + 3, top + 2, left + panelW - 3, top + 4, PURPLE);
-        context.drawTextWithShadow(textRenderer, Text.literal("CART3R CLIENT  /  CHEAT"),
-                left + 18, top + 15, 0xFFD4B2FF);
-        context.drawTextWithShadow(textRenderer, Text.literal("ACTIVE MODULES"),
-                left + 18, top + 43, PURPLE);
-
-        for (int i = 0; i < MODULES.length; i++) {
-            int x = left + 18;
-            int y = top + 68 + i * 44;
-            boolean hovered = mouseX >= x && mouseX <= left + panelW - 18
-                    && mouseY >= y - 5 && mouseY <= y + 34;
-            if (hovered) context.fill(x - 5, y - 5, left + panelW - 13, y + 35, 0x559B62D5);
-            context.fill(x, y, x + 14, y + 14, enabled[i] ? 0xFF603C7F : 0xFF29242F);
-            context.drawTextWithShadow(textRenderer, Text.literal(enabled[i] ? "✓" : "×"),
-                    x + 2, y + 2, TEXT);
-            context.drawTextWithShadow(textRenderer, Text.literal(MODULES[i]),
-                    x + 24, y, enabled[i] ? TEXT : MUTED);
-            context.drawTextWithShadow(textRenderer, Text.literal(DESCRIPTIONS[i]),
-                    x + 24, y + 16, MUTED);
-            context.drawTextWithShadow(textRenderer, Text.literal(enabled[i] ? "ON" : "OFF"),
-                    left + panelW - 48, y + 2, enabled[i] ? 0xFFB98AE8 : MUTED);
+    public boolean keyPressed(int keyCode, int scanCode, int modifiers) {
+        if (listeningForBind >= 0) {
+            if (keyCode == GLFW.GLFW_KEY_ESCAPE) {
+                listeningForBind = -1;
+                return true;
+            }
+            KeyBinding binding = Cart3rClient.getCombatKeyBinding(listeningForBind);
+            if (binding != null && keyCode != GLFW.GLFW_KEY_UNKNOWN) {
+                binding.setBoundKey(InputUtil.fromKeyCode(keyCode, scanCode));
+                KeyBinding.updateKeysByCode();
+                client.options.write();
+            }
+            listeningForBind = -1;
+            return true;
         }
-
-        int reachY = top + 392;
-        context.drawTextWithShadow(textRenderer, Text.literal("KILL AURA REACH"),
-                left + 18, reachY, PURPLE);
-        context.drawTextWithShadow(textRenderer,
-                Text.literal(String.format(java.util.Locale.ROOT, "%.1f blocks", KillAuraModule.reach)),
-                left + panelW - 112, reachY, TEXT);
-        drawSlider(context, left + 170, left + panelW - 32, reachY + 22,
-                (KillAuraModule.reach - 3.0F) / 3.0F);
-
-        int mobToggleY = top + 344;
-        context.fill(left + 18, mobToggleY, left + 32, mobToggleY + 14,
-                KillAuraModule.hostileMobs ? 0xFF603C7F : 0xFF29242F);
-        context.drawTextWithShadow(textRenderer, Text.literal(KillAuraModule.hostileMobs ? "✓" : "×"),
-                left + 20, mobToggleY + 2, TEXT);
-        context.drawTextWithShadow(textRenderer, Text.literal("TARGET HOSTILE MOBS"),
-                left + 40, mobToggleY + 2, KillAuraModule.hostileMobs ? TEXT : MUTED);
-
-        int wallToggleY = top + 368;
-        context.fill(left + 18, wallToggleY, left + 32, wallToggleY + 14,
-                KillAuraModule.throughWalls ? 0xFF603C7F : 0xFF29242F);
-        context.drawTextWithShadow(textRenderer, Text.literal(KillAuraModule.throughWalls ? "✓" : "×"),
-                left + 20, wallToggleY + 2, TEXT);
-        context.drawTextWithShadow(textRenderer, Text.literal("ATTACK THROUGH WALLS (SERVER MAY BLOCK IT)"),
-                left + 40, wallToggleY + 2, KillAuraModule.throughWalls ? TEXT : MUTED);
-
-        context.drawTextWithShadow(textRenderer, Text.literal("AUTO TRAP BLOCK: " + AutoTrapModule.getBlockModeName() + "  >"),
-                left + 18, top + 432, PURPLE);
-
-        int strengthY = top + 454;
-        context.drawTextWithShadow(textRenderer, Text.literal("AIM ASSIST STRENGTH"),
-                left + 18, strengthY, PURPLE);
-        context.drawTextWithShadow(textRenderer,
-                Text.literal(String.format(java.util.Locale.ROOT, "%.0f%%", CombatAssistModule.aimStrength * 200.0F)),
-                left + panelW - 72, strengthY, TEXT);
-        drawSlider(context, left + 170, left + panelW - 32, strengthY + 22,
-                (CombatAssistModule.aimStrength - 0.05F) / 0.45F);
-
-        int buttonY = top + panelH - 34;
-        context.fill(left + 18, buttonY - 5, left + 112, buttonY + 17, 0xFF392747);
-        context.drawCenteredTextWithShadow(textRenderer, Text.literal("BACK"),
-                left + 65, buttonY + 1, TEXT);
-        context.drawTextWithShadow(textRenderer,
-                Text.literal("Use only where combat automation is permitted."),
-                left + 126, buttonY + 1, MUTED);
-    }
-
-    private void drawSlider(DrawContext context, int x0, int x1, int y, float amount) {
-        float clamped = Math.max(0.0F, Math.min(1.0F, amount));
-        int knob = x0 + Math.round((x1 - x0) * clamped);
-        context.fill(x0, y, x1, y + 4, 0xFF302638);
-        context.fill(x0, y, knob, y + 4, PURPLE);
-        context.fill(knob - 4, y - 4, knob + 5, y + 8, 0xFFD8B8FF);
+        return super.keyPressed(keyCode, scanCode, modifiers);
     }
 
     @Override
-    public boolean mouseClicked(double mouseX, double mouseY, int button) {
-        if (button != 0) return super.mouseClicked(mouseX, mouseY, button);
-        int left = panelLeft();
-        int top = panelTop();
-        int panelW = panelWidth();
-        int buttonY = top + panelHeight() - 34;
-        if (mouseX >= left + 18 && mouseX <= left + 112
-                && mouseY >= buttonY - 5 && mouseY <= buttonY + 17) {
-            client.setScreen(new Cart3rClickScreen());
-            return true;
-        }
-
-        int mobToggleY = top + 344;
-        if (mouseX >= left + 16 && mouseX <= left + panelWidth() - 16
-                && mouseY >= mobToggleY - 2 && mouseY <= mobToggleY + 18) {
-            KillAuraModule.hostileMobs = !KillAuraModule.hostileMobs;
-            save();
-            return true;
-        }
-        int wallToggleY = top + 368;
-        if (mouseX >= left + 16 && mouseX <= left + panelWidth() - 16
-                && mouseY >= wallToggleY - 2 && mouseY <= wallToggleY + 18) {
-            KillAuraModule.throughWalls = !KillAuraModule.throughWalls;
-            save();
-            return true;
-        }
-
-        int reachY = top + 392;
-        int strengthY = top + 454;
-        int blockModeY = top + 432;
-        if (mouseX >= left + 16 && mouseX <= left + panelWidth() - 16
-                && mouseY >= blockModeY - 4 && mouseY <= blockModeY + 18) {
-            AutoTrapModule.cycleBlockMode();
-            save();
-            return true;
-        }
-
-        int x0 = left + 170;
-        int x1 = left + panelW - 32;
-        if (mouseY >= reachY - 7 && mouseY <= reachY + 12 && mouseX >= x0 - 8 && mouseX <= x1 + 8) {
-            draggingReach = true;
-            updateReach(mouseX, x0, x1);
-            save();
-            return true;
-        }
-        if (mouseY >= strengthY - 7 && mouseY <= strengthY + 12 && mouseX >= x0 - 8 && mouseX <= x1 + 8) {
-            draggingStrength = true;
-            updateStrength(mouseX, x0, x1);
-            save();
-            return true;
-        }
-
-        for (int i = 0; i < MODULES.length; i++) {
-            int y = top + 68 + i * 44;
-            if (mouseX >= left + 13 && mouseX <= left + panelW - 13
-                    && mouseY >= y - 5 && mouseY <= y + 35) {
-                enabled[i] = !enabled[i];
-                applyStates();
-                save();
+    public boolean mouseClicked(double mx,double my,int button) {
+        if(button!=0) return super.mouseClicked(mx,my,button);
+        int l=panelLeft(),t=panelTop(),w=panelWidth(),by=t+panelHeight()-34;
+        for (int i=0;i<MODULES.length;i++) {
+            int y=t+68+i*34;
+            if (mx>=l+w-94 && mx<=l+w-10 && my>=y-5 && my<=y+21) {
+                listeningForBind = i;
                 return true;
             }
         }
-        return super.mouseClicked(mouseX, mouseY, button);
+        if(mx>=l+18&&mx<=l+112&&my>=by-5&&my<=by+17){client.setScreen(new Cart3rClickScreen());return true;}
+        if(my>=t+268&&my<=t+288){KillAuraModule.hostileMobs=!KillAuraModule.hostileMobs;save();return true;}
+        if(my>=t+290&&my<=t+310){KillAuraModule.throughWalls=!KillAuraModule.throughWalls;save();return true;}
+        if(my>=t+312&&my<=t+334){if(mx<l+190)KillAuraModule.cycleTargetMode();else KillAuraModule.cycleRotationMode();save();return true;}
+        if(my>=t+336&&my<=t+358){KillAuraModule.cycleTimingMode();save();return true;}
+        int x0=l+170,x1=l+w-32;
+        if(sliderHit(mx,my,x0,x1,t+366)){draggingSwitchDelay=true;updateSwitchDelay(mx,x0,x1);save();return true;}
+        if(sliderHit(mx,my,x0,x1,t+426)){draggingReach=true;updateReach(mx,x0,x1);save();return true;}
+        if(my>=t+470&&my<=t+492&&mx>=l+16&&mx<=l+w-16){AutoTrapModule.cycleBlockMode();save();return true;}
+        if(sliderHit(mx,my,x0,x1,t+494)){draggingStrength=true;updateStrength(mx,x0,x1);save();return true;}
+        for(int i=0;i<MODULES.length;i++){int y=t+68+i*34;if(mx>=l+13&&mx<l+w-100&&my>=y-5&&my<=y+31){enabled[i]=!enabled[i];applyStates();save();return true;}}
+        return super.mouseClicked(mx,my,button);
     }
-
-    private void updateReach(double mouseX, int x0, int x1) {
-        float amount = (float) ((mouseX - x0) / (double) (x1 - x0));
-        KillAuraModule.setReach(3.0F + Math.max(0.0F, Math.min(1.0F, amount)) * 3.0F);
-    }
-
-    private void updateStrength(double mouseX, int x0, int x1) {
-        float amount = (float) ((mouseX - x0) / (double) (x1 - x0));
-        CombatAssistModule.setAimStrength(0.05F + Math.max(0.0F, Math.min(1.0F, amount)) * 0.45F);
-    }
-
+    private boolean sliderHit(double mx,double my,int x0,int x1,int y){return my>=y-7&&my<=y+34&&mx>=x0-8&&mx<=x1+8;}
+    private void updateReach(double mx,int x0,int x1){float a=(float)((mx-x0)/(double)(x1-x0));KillAuraModule.setReach(3+Math.max(0,Math.min(1,a))*3);}
+    private void updateStrength(double mx,int x0,int x1){float a=(float)((mx-x0)/(double)(x1-x0));CombatAssistModule.setAimStrength(0.05F+Math.max(0,Math.min(1,a))*0.45F);}
+    private void updateSwitchDelay(double mx,int x0,int x1){float a=(float)((mx-x0)/(double)(x1-x0));KillAuraModule.switchDelayTicks=2+Math.round(Math.max(0,Math.min(1,a))*18);}
     @Override
-    public boolean mouseDragged(double mouseX, double mouseY, int button, double deltaX, double deltaY) {
-        if (button == 0 && (draggingReach || draggingStrength)) {
-            int left = panelLeft();
-            int x0 = left + 170;
-            int x1 = left + panelWidth() - 32;
-            if (draggingReach) updateReach(mouseX, x0, x1);
-            if (draggingStrength) updateStrength(mouseX, x0, x1);
-            return true;
-        }
-        return super.mouseDragged(mouseX, mouseY, button, deltaX, deltaY);
+    public boolean mouseDragged(double mx,double my,int button,double dx,double dy){
+        if(button==0&&(draggingReach||draggingStrength||draggingSwitchDelay)){int l=panelLeft(),x0=l+170,x1=l+panelWidth()-32;if(draggingReach)updateReach(mx,x0,x1);if(draggingStrength)updateStrength(mx,x0,x1);if(draggingSwitchDelay)updateSwitchDelay(mx,x0,x1);return true;}
+        return super.mouseDragged(mx,my,button,dx,dy);
     }
-
     @Override
-    public boolean mouseReleased(double mouseX, double mouseY, int button) {
-        if (button == 0 && (draggingReach || draggingStrength)) {
-            draggingReach = false;
-            draggingStrength = false;
-            save();
-            return true;
-        }
-        return super.mouseReleased(mouseX, mouseY, button);
+    public boolean mouseReleased(double mx,double my,int button){
+        if(button==0&&(draggingReach||draggingStrength||draggingSwitchDelay)){draggingReach=false;draggingStrength=false;draggingSwitchDelay=false;save();return true;}
+        return super.mouseReleased(mx,my,button);
     }
-
-    @Override
-    public boolean shouldPause() {
-        return false;
-    }
+    @Override public boolean shouldPause(){return false;}
 }

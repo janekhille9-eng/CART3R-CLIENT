@@ -29,6 +29,8 @@ public final class VisualEffectsRenderer {
     public static boolean speedEnabled = true;
     public static boolean damageEnabled = true;
     public static boolean circleEnabled = true;
+    /** Soft rose mist around nearby players, inspired by premium PvP visual packs. */
+    public static boolean pinkMistEnabled = true;
     public static boolean jumpEnabled = true;
     public static boolean landingEnabled = true;
     public static int particleAmount = 55;
@@ -139,13 +141,22 @@ public final class VisualEffectsRenderer {
         if (client.world == null || client.player == null || context.matrixStack() == null
                 || context.consumers() == null || context.camera() == null || effectIntensity <= 0) return;
         if (!trailsEnabled && !speedEnabled && !damageEnabled && !circleEnabled
-                && !jumpEnabled && !landingEnabled && PARTICLES.isEmpty()) return;
+                && !jumpEnabled && !landingEnabled && !pinkMistEnabled && PARTICLES.isEmpty()) return;
         Vec3d camera = context.camera().getPos();
         float tickDelta = context.tickCounter().getTickDelta(false);
         MatrixStack matrices = context.matrixStack();
         VertexConsumer out = context.consumers().getBuffer(RenderLayer.getDebugQuads());
         // Drive cosmetic rotations from frame time rather than the 20 TPS world clock.
         double renderSeconds = System.nanoTime() / 1_000_000_000.0;
+
+        if (pinkMistEnabled) {
+            matrices.push();
+            // The rose cloud is anchored to the camera, not an entity, so it fills
+            // the visible play area even when no players are nearby.
+            drawPinkMist(out, matrices.peek().getPositionMatrix(), renderSeconds * (animationSpeed / 55.0), effectIntensity / 100.0);
+            drawFloatingBills(out, matrices.peek().getPositionMatrix(), renderSeconds, effectIntensity / 100.0);
+            matrices.pop();
+        }
 
         for (PlayerEntity player : client.world.getPlayers()) {
             if (player.isInvisible() || player.isSpectator() || player.squaredDistanceTo(camera) > 48 * 48) continue;
@@ -163,20 +174,21 @@ public final class VisualEffectsRenderer {
                 double radius = 0.42 + circleSize / 100.0 * 0.55;
                 // Layered halos give the ground marker depth without filling it as a disc.
                 drawRing(out, matrix, radius * 1.10, 0.042, -phase * 0.55,
-                        111, 73, 176, (int)(72 * intensity), 1.35);
+                        174, 91, 126, (int)(78 * intensity), 1.35);
                 drawRing(out, matrix, radius, 0.045, phase,
-                        178, 126, 255, (int)(225 * intensity), 1.25);
+                        255, 139, 184, (int)(225 * intensity), 1.25);
                 drawRing(out, matrix, radius * 0.72, 0.048, -phase * 0.72,
-                        218, 183, 255, (int)(95 * intensity), 0.85);
+                        255, 218, 232, (int)(112 * intensity), 0.85);
+                drawOrbitingGlints(out, matrix, phase, radius * 0.88, intensity);
             }
             double speed = player.getVelocity().horizontalLength();
             if (speedEnabled && speed > 0.035) {
                 double pulse = 0.85 + Math.sin(phase * 2.2) * 0.12;
                 int speedAlpha = (int)(155 * Math.min(1.0, speed * 5.0) * intensity);
-                drawRing(out, matrix, 0.48 * pulse, 0.20, -phase, 190, 125, 255,
+                drawRing(out, matrix, 0.48 * pulse, 0.20, -phase, 255, 142, 190,
                         speedAlpha, 0.75);
                 drawRing(out, matrix, 0.61 * pulse, 0.13, phase * 0.7,
-                        130, 91, 220, speedAlpha / 2, 0.55);
+                        213, 105, 157, speedAlpha / 2, 0.55);
                 drawSpeedStreaks(out, matrix, phase, speed, intensity);
             }
             if (jumpEnabled && track.jumpTicks > 0) {
@@ -184,11 +196,11 @@ public final class VisualEffectsRenderer {
                 double expansion = 0.28 + progress * 1.15;
                 int alpha = (int)(235 * (1.0 - progress) * intensity);
                 drawRing(out, matrix, expansion, 0.12, phase * 0.7,
-                        205, 158, 255, alpha, 1.7);
+                        255, 164, 202, alpha, 1.7);
                 drawRing(out, matrix, expansion * 0.72, 0.145, -phase * 0.9,
-                        130, 88, 225, alpha * 3 / 4, 1.0);
+                        224, 112, 165, alpha * 3 / 4, 1.0);
                 drawRing(out, matrix, expansion * 0.48, 0.17, phase * 1.25,
-                        238, 210, 255, alpha / 2, 0.7);
+                        255, 231, 241, alpha / 2, 0.7);
                 for (int ray = 0; ray < 8; ray++) {
                     double angle = phase + ray * Math.PI / 4.0;
                     double radius = 0.35 + progress * 0.65;
@@ -197,17 +209,17 @@ public final class VisualEffectsRenderer {
                     float x1 = (float)(Math.cos(angle) * (radius + 0.22));
                     float z1 = (float)(Math.sin(angle) * (radius + 0.22));
                     quad(out, matrix, x0, 0.04f, z0, x0, 0.075f, z0, x1, 0.075f, z1, x1, 0.04f, z1,
-                            225, 190, 255, alpha * 2 / 3);
+                            255, 207, 226, alpha * 2 / 3);
                 }
             }
             if (landingEnabled && track.landTicks > 0) {
                 double progress = 1.0 - track.landTicks / 12.0;
                 drawRing(out, matrix, 0.35 + progress * 0.95, 0.025, 0,
-                        164, 103, 235, (int)(210 * (1.0 - progress) * intensity), 1.0);
+                        255, 164, 202, (int)(210 * (1.0 - progress) * intensity), 1.0);
             }
             if (damageEnabled && track.damageTicks > 0) {
                 drawRing(out, matrix, 0.43, player.getHeight() * 0.58, phase,
-                        255, 105, 190, (int)(120 * track.damageTicks / 9.0 * intensity), 0.55);
+                        255, 116, 164, (int)(120 * track.damageTicks / 9.0 * intensity), 0.55);
             }
             matrices.pop();
         }
@@ -220,7 +232,7 @@ public final class VisualEffectsRenderer {
             int alpha = (int)(230 * (1.0 - p.age / (double)p.life) * effectIntensity / 100.0);
             float size = 0.018f + 0.018f * (1.0f - p.age / (float)p.life);
             quad(out, context.matrixStack().peek().getPositionMatrix(), x-size,y-size,z, x+size,y-size,z,
-                    x+size,y+size,z, x-size,y+size,z, 190,135,255,alpha);
+                    x+size,y+size,z, x-size,y+size,z, 255,190,218,alpha);
         }
     }
 
@@ -247,9 +259,9 @@ public final class VisualEffectsRenderer {
                     double sx = -delta.z / len * width;
                     double sz = delta.x / len * width;
                     int alpha = (int)(215 * fade * intensity * (style == 1 || style == 3 ? pulse : 1.0));
-                    int red = style == 2 ? 145 : style == 1 ? 207 : style == 3 ? (int)(125 + 80 * fade) : 180;
-                    int green = style == 2 ? 92 : style == 1 ? 157 : style == 3 ? (int)(95 + 130 * (1.0 - fade)) : 115;
-                    int blue = 255;
+                    int red = style == 2 ? 185 : style == 1 ? 235 : style == 3 ? (int)(205 + 45 * fade) : 255;
+                    int green = style == 2 ? 105 : style == 1 ? 125 : style == 3 ? (int)(105 + 85 * (1.0 - fade)) : 145;
+                    int blue = style == 2 ? 205 : style == 3 ? 220 : 190;
                     // Broad low-alpha underglow plus a sharper colored core:
                     // this gives the ribbon a glass/neon edge without changing its path.
                     double glow = width * 3.4;
@@ -289,6 +301,96 @@ public final class VisualEffectsRenderer {
         }
     }
 
+    /** Small rose-white orbiting glints make the ground aura feel crystalline. */
+    private static void drawOrbitingGlints(VertexConsumer out, Matrix4f m, double phase, double radius, double intensity) {
+        for (int i = 0; i < 4; i++) {
+            double angle = phase * 0.72 + i * Math.PI * 0.5;
+            double x = Math.cos(angle) * radius;
+            double z = Math.sin(angle) * radius;
+            double y = 0.075 + Math.sin(phase * 1.4 + i * 1.7) * 0.025;
+            int alpha = (int)((105 + 65 * (0.5 + 0.5 * Math.sin(phase * 2.0 + i))) * intensity);
+            float cx = (float)x, cy = (float)y, cz = (float)z;
+            float size = 0.025f;
+            quad(out, m, cx-size,cy,cz, cx+size,cy,cz, cx+size*0.25f,cy+size*1.7f,cz, cx-size*0.25f,cy+size*1.7f,cz,
+                    255,235,244,alpha);
+            quad(out, m, cx,cy,cz-size, cx,cy,cz+size, cx,cy+size*1.7f,cz+size*0.25f, cx,cy+size*1.7f,cz-size*0.25f,
+                    255,166,202,alpha);
+        }
+    }
+
+    /**
+     * Low-opacity cylindrical wisps form a soft, drifting rose fog.
+     * The uneven radius and layered alpha keep it cloud-like rather than a hard ring.
+     */
+    private static void drawPinkMist(VertexConsumer out, Matrix4f m, double phase, double intensity) {
+        final int segments = 48;
+        for (int layer = 0; layer < 3; layer++) {
+            double baseRadius = 5.2 + layer * 2.15;
+            double centerY = -0.5 + layer * 2.05;
+            double drift = phase * (layer % 2 == 0 ? 0.22 : -0.17) + layer * 1.9;
+            for (int i = 0; i < segments; i++) {
+                double a0 = Math.PI * 2.0 * i / segments;
+                double a1 = Math.PI * 2.0 * (i + 1) / segments;
+                double wave0 = Math.sin(a0 * 3.0 + drift) * 0.62
+                        + Math.sin(a0 * 7.0 - drift * 0.7) * 0.24;
+                double wave1 = Math.sin(a1 * 3.0 + drift) * 0.62
+                        + Math.sin(a1 * 7.0 - drift * 0.7) * 0.24;
+                double r0 = baseRadius + wave0;
+                double r1 = baseRadius + wave1;
+                double inner = 0.72 + 0.18 * Math.sin(drift + i * 0.31);
+                float x00 = (float)(Math.cos(a0) * (r0 - inner));
+                float z00 = (float)(Math.sin(a0) * (r0 - inner));
+                float x01 = (float)(Math.cos(a0) * (r0 + inner));
+                float z01 = (float)(Math.sin(a0) * (r0 + inner));
+                float x10 = (float)(Math.cos(a1) * (r1 + inner));
+                float z10 = (float)(Math.sin(a1) * (r1 + inner));
+                float x11 = (float)(Math.cos(a1) * (r1 - inner));
+                float z11 = (float)(Math.sin(a1) * (r1 - inner));
+                double bob = Math.sin(phase * 0.65 + layer * 1.6) * 0.34;
+                float low = (float)(centerY - 0.95 + bob);
+                float high = (float)(centerY + 0.95 + bob
+                        + Math.sin(a0 * 2.0 + drift) * 0.28);
+                int alpha = (int)((layer == 1 ? 30 : 23)
+                        * intensity * (0.72 + 0.28 * (0.5 + 0.5 * Math.sin(a0 * 4.0 + drift))));
+                int red = layer == 1 ? 255 : 247;
+                int green = layer == 1 ? 151 : 181;
+                int blue = layer == 1 ? 198 : 218;
+                quad(out, m, x00,low,z00, x01,low,z01, x10,high,z10, x11,high,z11,
+                        red,green,blue,alpha);
+            }
+        }
+    }
+
+    /** Small readable rose-tinted banknotes drift through the whole mist volume. */
+    private static void drawFloatingBills(VertexConsumer out, Matrix4f m, double time, double intensity) {
+        for (int i = 0; i < 34; i++) {
+            double seed = i * 2.399963229728653;
+            double phase = time * (0.32 + (i % 5) * 0.055) + seed;
+            double radius = 2.4 + (i % 9) * 1.12;
+            double x = Math.cos(seed + time * 0.035) * radius + Math.sin(phase * 0.7) * 0.65;
+            double z = Math.sin(seed + time * 0.035) * radius;
+            double y = -1.6 + (i % 8) * 0.82 + Math.sin(phase) * 0.48;
+            double width = 0.19 + (i % 3) * 0.025;
+            double height = width * 0.52;
+            double angle = phase * 0.8;
+            double c = Math.cos(angle), s = Math.sin(angle);
+            float ax = (float)(c * width), az = (float)(s * width);
+            float bx = (float)(-s * height * 0.55), bz = (float)(c * height * 0.55);
+            int alpha = (int)(205 * intensity);
+            // Pink paper face, pale border, and a tiny central seal.
+            quad(out, m, (float)x-ax-bx,(float)(y-height*0.15),(float)z-az-bz,
+                    (float)x+ax-bx,(float)(y+height*0.15),(float)z+az-bz,
+                    (float)x+ax+bx,(float)(y+height*0.15),(float)z+az+bz,
+                    (float)x-ax+bx,(float)(y-height*0.15),(float)z-az+bz,
+                    255,190,218,alpha);
+            quad(out, m, (float)x-ax*0.55f,(float)y+0.012f,(float)z-az*0.55f,
+                    (float)x+ax*0.55f,(float)y+0.012f,(float)z+az*0.55f,
+                    (float)x+bx*0.55f,(float)y+0.018f,(float)z+bz*0.55f,
+                    (float)x-bx*0.55f,(float)y+0.018f,(float)z-bz*0.55f,
+                    255,246,250,alpha);
+        }
+    }
+
     private static void drawSpeedStreaks(VertexConsumer out, Matrix4f m, double phase, double speed, double intensity) {
         for (int i=0;i<8;i++) {
             double a=phase+i*Math.PI/4;
@@ -296,7 +398,7 @@ public final class VisualEffectsRenderer {
             float x0=(float)(Math.cos(a)*inner), z0=(float)(Math.sin(a)*inner);
             float x1=(float)(Math.cos(a)*outer), z1=(float)(Math.sin(a)*outer);
             quad(out,m,x0,0.12f,z0,x0,0.145f,z0,x1,0.145f,z1,x1,0.12f,z1,
-                    195,145,255,(int)(130*intensity));
+                    255,175,210,(int)(130*intensity));
         }
     }
 

@@ -37,7 +37,7 @@ public final class CombatVisuals {
     public static boolean blockHighlightEnabled = true;
     public static boolean targetHighlightEnabled = true;
     private static final Identifier HUD_LAYER = Identifier.of("cart3r", "combat_visuals");
-    private static final int PURPLE = 0xFFB98AE8;
+    private static final int PURPLE = 0xFFFF8FB8;
     private static final int PANEL = 0xE90A0712;
     private static final Map<Integer, Deque<Vec3d>> PEARL_PATHS = new HashMap<>();
     private static final Map<Integer, Integer> PEARL_FADE_TICKS = new HashMap<>();
@@ -187,7 +187,7 @@ public final class CombatVisuals {
                                 previous.x - sideX, previous.y, previous.z - sideZ,
                                 point.x - sideX, point.y, point.z - sideZ,
                                 point.x + sideX, point.y, point.z + sideZ,
-                                184, 112, 255, alpha);
+                                255, 139, 184, alpha);
                     }
                 }
                 previous = point;

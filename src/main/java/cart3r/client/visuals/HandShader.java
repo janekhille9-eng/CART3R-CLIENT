@@ -32,7 +32,7 @@ public final class HandShader {
 
         @Override
         public VertexConsumer color(int red, int green, int blue, int alpha) {
-            delegate.color(clamp((int)(red * 0.90f)), clamp((int)(green * 0.62f)), clamp((int)(blue * 1.08f)), alpha);
+            delegate.color(clamp((int)(red * 1.00f)), clamp((int)(green * 0.78f)), clamp((int)(blue * 1.02f)), alpha);
             return this;
         }
 
