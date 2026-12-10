@@ -28,7 +28,7 @@ import java.util.Properties;
 public final class Cart3rCheatScreen extends Screen {
     private static final int PURPLE = 0xFFFF72B6;
     private static final int TEXT = 0xFFFF72B6;
-    private static final int MUTED = 0xFF8F8290;
+    private static final int MUTED = 0xFFFFB6D7;
     private static final int PANEL = 0x00000000;
     private static final String[] MODULES = {"Kill Aura", "Aim Assist", "Trigger Bot", "Auto Trap", "Auto Web", "Auto Totem", "Auto Armor", "Target Strafe", "Backtrack", "Spin"};
     private static final String[] DESCRIPTIONS = {
@@ -222,6 +222,11 @@ public final class Cart3rCheatScreen extends Screen {
 
     private int panelTop() {
         return (height - panelHeight()) / 2;
+    }
+
+    @Override
+    public void renderBackground(DrawContext context, int mouseX, int mouseY, float delta) {
+        // Keep the live Minecraft world visible through the fully transparent Liquid Glass menu.
     }
 
     @Override
