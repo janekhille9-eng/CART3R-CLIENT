@@ -23,6 +23,9 @@ public final class ChinaHatRenderer {
     public static int style = 0;
     public static boolean wingsEnabled = true;
     public static int wingStyle = 0;
+    public static boolean headAccessoryEnabled = false;
+    /** 0 halo, 1 cat ears, 2 devil horns, 3 floating star crown, 4 headphones. */
+    public static int headAccessoryStyle = 0;
 
     private static final int SEGMENTS = 48;
     private static final double BRIM_RADIUS = 0.62;
@@ -36,7 +39,7 @@ public final class ChinaHatRenderer {
 
     private static void render(WorldRenderContext context) {
         MinecraftClient client = MinecraftClient.getInstance();
-        if ((!enabled && !wingsEnabled) || client.world == null || client.player == null) return;
+        if ((!enabled && !wingsEnabled && !headAccessoryEnabled) || client.world == null || client.player == null) return;
 
         MatrixStack matrices = context.matrixStack();
         VertexConsumerProvider consumers = context.consumers();
@@ -60,6 +63,7 @@ public final class ChinaHatRenderer {
                     renderPos.z - camera.z
             );
             if (enabled) drawHat(vertices, matrices);
+            if (headAccessoryEnabled) drawHeadAccessory(vertices, matrices, animationPhase + player.getId() * 0.31);
             if (wingsEnabled) {
                 matrices.push();
                 matrices.translate(0.0, -player.getHeight() * 0.34, -0.10);
@@ -81,6 +85,89 @@ public final class ChinaHatRenderer {
             }
             matrices.pop();
         }
+    }
+
+    /** Lightweight animated head cosmetics, independent from the China Hat. */
+    private static void drawHeadAccessory(VertexConsumer out, MatrixStack matrices, double phase) {
+        Matrix4f m = matrices.peek().getPositionMatrix();
+        double pulse = 0.5 + 0.5 * Math.sin(phase * 1.7);
+        switch (headAccessoryStyle) {
+            case 0 -> { // Floating luminous halo
+                drawHalo(out, m, 0.0, 0.24 + pulse * 0.025, 0.0, 0.39, 255, 145, 205, 190);
+                drawHalo(out, m, 0.0, 0.27 + pulse * 0.025, 0.0, 0.34, 255, 225, 245, 110);
+            }
+            case 1 -> { // Cat ears
+                for (int side : new int[]{-1, 1}) {
+                    double x = side * 0.22;
+                    vertex(out, m, x - 0.14, 0.04, -0.02, 255, 125, 190, 220);
+                    vertex(out, m, x + 0.14, 0.04, -0.02, 255, 125, 190, 220);
+                    vertex(out, m, x + side * 0.015, 0.39, -0.04, 255, 205, 230, 235);
+                    vertex(out, m, x - 0.14, 0.04, -0.02, 255, 185, 220, 180);
+                    vertex(out, m, x + side * 0.015, 0.39, -0.04, 255, 205, 230, 180);
+                    vertex(out, m, x + 0.14, 0.04, -0.02, 255, 185, 220, 180);
+                }
+            }
+            case 2 -> { // Curved demon horns
+                for (int side : new int[]{-1, 1}) {
+                    for (int i = 0; i < 9; i++) {
+                        double t0 = i / 9.0, t1 = (i + 1) / 9.0;
+                        double x0 = side * (0.25 + 0.22 * t0 + 0.04 * Math.sin(t0 * Math.PI));
+                        double x1 = side * (0.25 + 0.22 * t1 + 0.04 * Math.sin(t1 * Math.PI));
+                        double y0 = 0.03 + 0.36 * t0, y1 = 0.03 + 0.36 * t1;
+                        double w0 = 0.075 * (1.0 - t0), w1 = 0.075 * (1.0 - t1);
+                        vertex(out, m, x0 - w0, y0, 0.0, 255, 92, 155, 225);
+                        vertex(out, m, x0 + w0, y0, 0.0, 255, 170, 205, 220);
+                        vertex(out, m, x1 + w1, y1, 0.0, 255, 170, 205, 190);
+                        vertex(out, m, x1 - w1, y1, 0.0, 255, 92, 155, 190);
+                    }
+                }
+            }
+            case 3 -> { // Floating star crown
+                drawHalo(out, m, 0.0, 0.22, 0.0, 0.34, 255, 170, 215, 150);
+                for (int i = 0; i < 5; i++) {
+                    double a = phase * 0.35 + i * Math.PI * 2.0 / 5.0;
+                    double x = Math.cos(a) * 0.38, z = Math.sin(a) * 0.38;
+                    double y = 0.28 + 0.06 * Math.sin(phase + i * 1.4);
+                    vertex(out, m, x - 0.045, y, z, 255, 215, 235, 230);
+                    vertex(out, m, x + 0.045, y, z, 255, 215, 235, 230);
+                    vertex(out, m, x, y + 0.13, z, 255, 255, 255, 245);
+                    vertex(out, m, x - 0.045, y, z, 255, 215, 235, 180);
+                    vertex(out, m, x, y + 0.13, z, 255, 255, 255, 200);
+                    vertex(out, m, x + 0.045, y, z, 255, 215, 235, 180);
+                }
+            }
+            default -> { // Floating cyber headphones / ear cups
+                for (int side : new int[]{-1, 1}) {
+                    drawHalo(out, m, side * 0.43, 0.08, 0.0, 0.13, 255, 130, 195, 220);
+                    drawHalo(out, m, side * 0.43, 0.08, 0.0, 0.075, 255, 220, 240, 170);
+                }
+                drawHalo(out, m, 0.0, 0.30, 0.0, 0.40, 255, 130, 195, 180);
+            }
+        }
+    }
+
+    private static void drawHalo(VertexConsumer out, Matrix4f m, double cx, double y, double cz,
+                                 double radius, int red, int green, int blue, int alpha) {
+        for (int i = 0; i < 40; i++) {
+            double a0 = Math.PI * 2.0 * i / 40.0, a1 = Math.PI * 2.0 * (i + 1) / 40.0;
+            double x0 = cx + Math.cos(a0) * radius, z0 = cz + Math.sin(a0) * radius;
+            double x1 = cx + Math.cos(a1) * radius, z1 = cz + Math.sin(a1) * radius;
+            vertex(out, m, x0, y, z0, red, green, blue, alpha);
+            vertex(out, m, x1, y, z1, red, green, blue, alpha);
+            vertex(out, m, x1, y + 0.018, z1, 255, 230, 245, alpha / 2);
+            vertex(out, m, x0, y + 0.018, z0, 255, 230, 245, alpha / 2);
+        }
+    }
+
+    public static String getHeadAccessoryName() {
+        return switch (headAccessoryStyle) {
+            case 1 -> "CAT EARS"; case 2 -> "DEVIL HORNS"; case 3 -> "STAR CROWN";
+            case 4 -> "CYBER HEADPHONES"; default -> "FLOATING HALO";
+        };
+    }
+    public static void nextHeadAccessory() {
+        headAccessoryStyle = (headAccessoryStyle + 1) % 5;
+        headAccessoryEnabled = true;
     }
 
     private static void drawHat(VertexConsumer out, MatrixStack matrices) {
