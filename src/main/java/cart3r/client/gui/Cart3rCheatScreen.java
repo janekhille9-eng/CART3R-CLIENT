@@ -6,6 +6,8 @@ import cart3r.client.combat.AutoTrapModule;
 import cart3r.client.combat.AutoWebModule;
 import cart3r.client.combat.AutoTotemModule;
 import cart3r.client.combat.AutoArmorModule;
+import cart3r.client.combat.TargetStrafeModule;
+import cart3r.client.combat.BacktrackModule;
 import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.client.gui.DrawContext;
 import net.minecraft.client.gui.screen.Screen;
@@ -23,11 +25,11 @@ import java.util.Properties;
  * These options are intended for private worlds or servers that permit them.
  */
 public final class Cart3rCheatScreen extends Screen {
-    private static final int PURPLE = 0xFF9B62D5;
-    private static final int TEXT = 0xFFF5F0FF;
-    private static final int MUTED = 0xFFB9AFC5;
-    private static final int PANEL = 0xF20D0A18;
-    private static final String[] MODULES = {"Kill Aura", "Aim Assist", "Trigger Bot", "Auto Trap", "Auto Web", "Auto Totem", "Auto Armor"};
+    private static final int PURPLE = 0xFFFF72B6;
+    private static final int TEXT = 0xFFFF72B6;
+    private static final int MUTED = 0xFF8F8290;
+    private static final int PANEL = 0xB8F5F7FB;
+    private static final String[] MODULES = {"Kill Aura", "Aim Assist", "Trigger Bot", "Auto Trap", "Auto Web", "Auto Totem", "Auto Armor", "Target Strafe", "Backtrack"};
     private static final String[] DESCRIPTIONS = {
             "Attacks visible players and hostile mobs in the selected range.",
             "Gently adjusts your view toward a nearby visible target.",
@@ -35,7 +37,9 @@ public final class Cart3rCheatScreen extends Screen {
             "Builds an enclosure using the selected solid block material.",
             "Places cobwebs around a nearby player.",
             "Moves a hotbar totem into your offhand when available.",
-            "Equips better armor pieces from your inventory."
+            "Equips better armor pieces from your inventory.",
+            "Circles the nearest visible player while you move.",
+            "Delays nearby target position updates for a short local rewind."
     };
 
     private final boolean[] enabled = new boolean[MODULES.length];
@@ -64,6 +68,8 @@ public final class Cart3rCheatScreen extends Screen {
                 enabled[4] = Boolean.parseBoolean(properties.getProperty("module.auto_web", "false"));
                 enabled[5] = Boolean.parseBoolean(properties.getProperty("module.auto_totem", "false"));
                 enabled[6] = Boolean.parseBoolean(properties.getProperty("module.auto_armor", "false"));
+                enabled[7] = Boolean.parseBoolean(properties.getProperty("module.target_strafe", "false"));
+                enabled[8] = Boolean.parseBoolean(properties.getProperty("module.backtrack", "false"));
                 AutoTrapModule.blockMode = parseInt(properties.getProperty("autotrap.block_mode"), 0, 0, 3);
                 KillAuraModule.setReach(parseFloat(properties.getProperty("killaura.reach"), 3.0F, 3.0F, 6.0F));
                 KillAuraModule.hostileMobs = Boolean.parseBoolean(properties.getProperty("killaura.hostile_mobs", "true"));
@@ -84,6 +90,8 @@ public final class Cart3rCheatScreen extends Screen {
         AutoWebModule.enabled = enabled[4];
         AutoTotemModule.enabled = enabled[5];
         AutoArmorModule.enabled = enabled[6];
+        TargetStrafeModule.enabled = enabled[7];
+        BacktrackModule.enabled = enabled[8];
     }
 
     /** Persist the live module states after a keybind toggles a module. */
@@ -104,6 +112,8 @@ public final class Cart3rCheatScreen extends Screen {
         properties.setProperty("module.auto_web", Boolean.toString(AutoWebModule.enabled));
         properties.setProperty("module.auto_totem", Boolean.toString(AutoTotemModule.enabled));
         properties.setProperty("module.auto_armor", Boolean.toString(AutoArmorModule.enabled));
+        properties.setProperty("module.target_strafe", Boolean.toString(TargetStrafeModule.enabled));
+        properties.setProperty("module.backtrack", Boolean.toString(BacktrackModule.enabled));
         try {
             Files.createDirectories(path.getParent());
             Path temp = path.resolveSibling("cart3r-cheat.properties.tmp");
@@ -130,6 +140,8 @@ public final class Cart3rCheatScreen extends Screen {
         properties.setProperty("module.auto_web", Boolean.toString(enabled[4]));
         properties.setProperty("module.auto_totem", Boolean.toString(enabled[5]));
         properties.setProperty("module.auto_armor", Boolean.toString(enabled[6]));
+        properties.setProperty("module.target_strafe", Boolean.toString(enabled[7]));
+        properties.setProperty("module.backtrack", Boolean.toString(enabled[8]));
         properties.setProperty("autotrap.block_mode", Integer.toString(AutoTrapModule.blockMode));
         properties.setProperty("killaura.reach", Float.toString(KillAuraModule.reach));
         properties.setProperty("killaura.hostile_mobs", Boolean.toString(KillAuraModule.hostileMobs));
@@ -206,10 +218,10 @@ public final class Cart3rCheatScreen extends Screen {
 
         for (int i = 0; i < MODULES.length; i++) {
             int x = left + 18;
-            int y = top + 68 + i * 38;
+            int y = top + 68 + i * 31;
             boolean hovered = mouseX >= x && mouseX <= left + panelW - 18
-                    && mouseY >= y - 5 && mouseY <= y + 33;
-            if (hovered) context.fill(x - 5, y - 5, left + panelW - 13, y + 35, 0x559B62D5);
+                    && mouseY >= y - 4 && mouseY <= y + 29;
+            if (hovered) { context.fill(x - 5, y - 4, left + panelW - 13, y + 29, 0x35F48FBE); context.fill(x - 5, y - 4, x - 3, y + 29, 0xFFFF72B6); }
             context.fill(x, y, x + 14, y + 14, enabled[i] ? 0xFF603C7F : 0xFF29242F);
             context.drawTextWithShadow(textRenderer, Text.literal(enabled[i] ? "✓" : "×"),
                     x + 2, y + 2, TEXT);
@@ -221,7 +233,7 @@ public final class Cart3rCheatScreen extends Screen {
                     left + panelW - 48, y + 2, enabled[i] ? 0xFFB98AE8 : MUTED);
         }
 
-        int reachY = top + 392;
+        int reachY = top + 399;
         context.drawTextWithShadow(textRenderer, Text.literal("KILL AURA REACH"),
                 left + 18, reachY, PURPLE);
         context.drawTextWithShadow(textRenderer,
@@ -230,7 +242,7 @@ public final class Cart3rCheatScreen extends Screen {
         drawSlider(context, left + 170, left + panelW - 32, reachY + 22,
                 (KillAuraModule.reach - 3.0F) / 3.0F);
 
-        int mobToggleY = top + 344;
+        int mobToggleY = top + 352;
         context.fill(left + 18, mobToggleY, left + 32, mobToggleY + 14,
                 KillAuraModule.hostileMobs ? 0xFF603C7F : 0xFF29242F);
         context.drawTextWithShadow(textRenderer, Text.literal(KillAuraModule.hostileMobs ? "✓" : "×"),
@@ -238,7 +250,7 @@ public final class Cart3rCheatScreen extends Screen {
         context.drawTextWithShadow(textRenderer, Text.literal("TARGET HOSTILE MOBS"),
                 left + 40, mobToggleY + 2, KillAuraModule.hostileMobs ? TEXT : MUTED);
 
-        int wallToggleY = top + 368;
+        int wallToggleY = top + 375;
         context.fill(left + 18, wallToggleY, left + 32, wallToggleY + 14,
                 KillAuraModule.throughWalls ? 0xFF603C7F : 0xFF29242F);
         context.drawTextWithShadow(textRenderer, Text.literal(KillAuraModule.throughWalls ? "✓" : "×"),
@@ -249,7 +261,7 @@ public final class Cart3rCheatScreen extends Screen {
         context.drawTextWithShadow(textRenderer, Text.literal("AUTO TRAP BLOCK: " + AutoTrapModule.getBlockModeName() + "  >"),
                 left + 18, top + 432, PURPLE);
 
-        int strengthY = top + 454;
+        int strengthY = top + 459;
         context.drawTextWithShadow(textRenderer, Text.literal("AIM ASSIST STRENGTH"),
                 left + 18, strengthY, PURPLE);
         context.drawTextWithShadow(textRenderer,
@@ -305,7 +317,7 @@ public final class Cart3rCheatScreen extends Screen {
 
         int reachY = top + 392;
         int strengthY = top + 454;
-        int blockModeY = top + 432;
+        int blockModeY = top + 437;
         if (mouseX >= left + 16 && mouseX <= left + panelWidth() - 16
                 && mouseY >= blockModeY - 4 && mouseY <= blockModeY + 18) {
             AutoTrapModule.cycleBlockMode();
@@ -331,7 +343,7 @@ public final class Cart3rCheatScreen extends Screen {
         for (int i = 0; i < MODULES.length; i++) {
             int y = top + 68 + i * 38;
             if (mouseX >= left + 13 && mouseX <= left + panelW - 13
-                    && mouseY >= y - 5 && mouseY <= y + 33) {
+                    && mouseY >= y - 4 && mouseY <= y + 29) {
                 enabled[i] = !enabled[i];
                 applyStates();
                 save();
