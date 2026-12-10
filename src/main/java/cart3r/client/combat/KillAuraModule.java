@@ -37,7 +37,7 @@ public final class KillAuraModule {
     public static int switchDelayTicks = 8;
 
     private static LivingEntity lockedTarget;
-    private static int switchTicks;
+    private static int switchTicks;\n    private static int switchIndex;
     private static int multiIndex;
 
     private KillAuraModule() {}
@@ -86,13 +86,13 @@ public final class KillAuraModule {
     private static LivingEntity chooseTarget(List<LivingEntity> targets) {
         switch (targetMode) {
             case SWITCH -> {
-                if (lockedTarget == null || !targets.contains(lockedTarget)
-                        || switchTicks++ >= Math.max(1, switchDelayTicks)) {
+                if (lockedTarget == null || !targets.contains(lockedTarget)) {
+                    switchIndex = 0;
                     lockedTarget = targets.get(0);
-                    if (targets.size() > 1 && lockedTarget == targets.get(0) && switchTicks > 0) {
-                        int current = targets.indexOf(lockedTarget);
-                        lockedTarget = targets.get((current + 1) % targets.size());
-                    }
+                    switchTicks = 0;
+                } else if (targets.size() > 1 && ++switchTicks >= Math.max(1, switchDelayTicks)) {
+                    switchIndex = (targets.indexOf(lockedTarget) + 1) % targets.size();
+                    lockedTarget = targets.get(switchIndex);
                     switchTicks = 0;
                 }
                 return lockedTarget;
