@@ -247,10 +247,10 @@ public final class Cart3rClickScreen extends Screen {
         context.fill(left + 4, top, left + panelW - 4, top + panelH, PANEL);
         context.fill(left, top + 5, left + 4, top + panelH - 5, PANEL);
         context.fill(left + panelW - 4, top + 5, left + panelW, top + panelH - 5, PANEL);
-        context.fill(left + 4, top, left + panelW - 4, top + 2, PURPLE);
-        context.fill(left + 4, top + panelH - 2, left + panelW - 4, top + panelH, EDGE);
-        context.fill(left, top + 5, left + 1, top + panelH - 5, EDGE);
-        context.fill(left + panelW - 1, top + 5, left + panelW, top + panelH - 5, EDGE);
+        context.fill(left + 4, top, left + panelW - 4, top + 1, 0x55FFD0E6);
+        context.fill(left + 4, top + panelH - 1, left + panelW - 4, top + panelH, 0x33FFD0E6);
+        context.fill(left, top + 5, left + 1, top + panelH - 5, 0x22FFD0E6);
+        context.fill(left + panelW - 1, top + 5, left + panelW, top + panelH - 5, 0x22FFD0E6);
 
         context.drawTextWithShadow(textRenderer, menuText("CART3R CLIENT"), left + 18, top + 17, 0xFFFF72B6);
         drawGlassCard(context, left + 252, top + 39, 58, 17, 0xFFE9EDF2);
@@ -312,9 +312,9 @@ public final class Cart3rClickScreen extends Screen {
         boolean fullscreen = MinecraftClient.getInstance().getWindow().isFullscreen();
         int knobX = trackLeft + Math.round((MAX_ASPECT - aspectRatio) / (MAX_ASPECT - MIN_ASPECT) * (trackRight - trackLeft));
         int sliderColor = fullscreen ? 0xFF51475A : PURPLE;
-        context.fill(trackLeft, trackY, trackRight, trackY + 4, 0xFFE3E7EC);
-        context.fill(trackLeft, trackY, knobX, trackY + 4, sliderColor);
-        context.fill(knobX - 4, trackY - 4, knobX + 5, trackY + 8, fullscreen ? 0xFF81758B : 0xFFD8B8FF);
+        context.fill(trackLeft, trackY, trackRight, trackY + 1, 0x44FFFFFF);
+        context.fill(trackLeft, trackY, knobX, trackY + 1, 0x88FF9BCB);
+        context.fill(knobX - 4, trackY - 4, knobX + 5, trackY + 8, 0x88FFE4F0);
         context.drawTextWithShadow(textRenderer, menuText("21:9"), trackLeft, top + 926, MUTED);
         context.drawTextWithShadow(textRenderer, menuText("4:3"), trackRight - 20, top + 926, MUTED);
 
@@ -359,9 +359,9 @@ public final class Cart3rClickScreen extends Screen {
         context.drawTextWithShadow(textRenderer, menuText(value + "%"), left + 340, y, TEXT);
         int x0 = left + 170, x1 = left + 330, yy = y + 15;
         int knob = x0 + Math.round((x1 - x0) * value / 100.0f);
-        context.fill(x0, yy, x1, yy + 3, 0xFF302638);
-        context.fill(x0, yy, knob, yy + 3, PURPLE);
-        context.fill(knob - 3, yy - 3, knob + 4, yy + 6, 0xFFD8B8FF);
+        context.fill(x0, yy, x1, yy + 1, 0x44FFFFFF);
+        context.fill(x0, yy, knob, yy + 1, 0x88FF9BCB);
+        context.fill(knob - 3, yy - 3, knob + 4, yy + 6, 0x88FFE4F0);
     }
     private int visualSliderAt(double x, double y, int left, int top) {
         int[] rows = {466, 502, 538, 574, 610};
@@ -389,7 +389,10 @@ public final class Cart3rClickScreen extends Screen {
             drawWaterRipple(context, x - 6, y - 4, 366, 21);
         }
         int color = enabled ? 0xFF46515C : 0xFF9AA4AE;
-        context.fill(x, y, x + 12, y + 12, enabled ? 0xFFB7C0CA : 0xFFE8EBEF);
+        context.fill(x, y, x + 12, y + 1, 0x55FFD0E6);
+        context.fill(x, y + 11, x + 12, y + 12, 0x33FFD0E6);
+        context.fill(x, y, x + 1, y + 12, 0x33FFD0E6);
+        context.fill(x + 11, y, x + 12, y + 12, 0x33FFD0E6);
         context.drawTextWithShadow(textRenderer, menuText(enabled ? "✓" : "×"), x + 2, y + 2, TEXT);
         context.drawTextWithShadow(textRenderer, menuText(label), x + 22, y + 2, enabled ? TEXT : MUTED);
         context.drawTextWithShadow(textRenderer, menuText(enabled ? tr("ON", "WŁ.") : tr("OFF", "WYŁ.")), x + 285, y + 2, color);
