@@ -157,13 +157,17 @@ public class Cart3rClient implements ClientModInitializer {
                 Cart3rHUD.showKeystrokes = !Cart3rHUD.showKeystrokes;
                 Cart3rClickScreen.saveSettings();
             }
-            while (killAuraKey.wasPressed()) KillAuraModule.enabled = !KillAuraModule.enabled;
-            while (autoTrapKey.wasPressed()) AutoTrapModule.enabled = !AutoTrapModule.enabled;
-            while (autoWebKey.wasPressed()) AutoWebModule.enabled = !AutoWebModule.enabled;
-            while (aimAssistKey.wasPressed()) CombatAssistModule.aimAssistEnabled = !CombatAssistModule.aimAssistEnabled;
-            while (triggerBotKey.wasPressed()) CombatAssistModule.triggerBotEnabled = !CombatAssistModule.triggerBotEnabled;
-            while (autoTotemKey.wasPressed()) AutoTotemModule.enabled = !AutoTotemModule.enabled;
-            while (spinKey.wasPressed()) SpinModule.enabled = !SpinModule.enabled;
+            // Do not process combat hotkeys while a screen is open. In particular,
+            // this prevents the key being captured by CHEATS from also toggling a module.
+            if (client.currentScreen == null) {
+                while (killAuraKey.wasPressed()) KillAuraModule.enabled = !KillAuraModule.enabled;
+                while (autoTrapKey.wasPressed()) AutoTrapModule.enabled = !AutoTrapModule.enabled;
+                while (autoWebKey.wasPressed()) AutoWebModule.enabled = !AutoWebModule.enabled;
+                while (aimAssistKey.wasPressed()) CombatAssistModule.aimAssistEnabled = !CombatAssistModule.aimAssistEnabled;
+                while (triggerBotKey.wasPressed()) CombatAssistModule.triggerBotEnabled = !CombatAssistModule.triggerBotEnabled;
+                while (autoTotemKey.wasPressed()) AutoTotemModule.enabled = !AutoTotemModule.enabled;
+                while (spinKey.wasPressed()) SpinModule.enabled = !SpinModule.enabled;
+            }
             while (fakeLagSimKey.wasPressed()) cart3r.client.visuals.FakeLagSimulator.enabled = !cart3r.client.visuals.FakeLagSimulator.enabled;
         });
 
