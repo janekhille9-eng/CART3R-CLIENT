@@ -259,7 +259,7 @@ public final class Cart3rCheatScreen extends Screen {
                 left + 40, wallToggleY + 2, KillAuraModule.throughWalls ? TEXT : MUTED);
 
         context.drawTextWithShadow(textRenderer, Text.literal("AUTO TRAP BLOCK: " + AutoTrapModule.getBlockModeName() + "  >"),
-                left + 18, top + 432, PURPLE);
+                left + 18, top + 437, PURPLE);
 
         int strengthY = top + 459;
         context.drawTextWithShadow(textRenderer, Text.literal("AIM ASSIST STRENGTH"),
@@ -300,14 +300,14 @@ public final class Cart3rCheatScreen extends Screen {
             return true;
         }
 
-        int mobToggleY = top + 344;
+        int mobToggleY = top + 352;
         if (mouseX >= left + 16 && mouseX <= left + panelWidth() - 16
                 && mouseY >= mobToggleY - 2 && mouseY <= mobToggleY + 18) {
             KillAuraModule.hostileMobs = !KillAuraModule.hostileMobs;
             save();
             return true;
         }
-        int wallToggleY = top + 368;
+        int wallToggleY = top + 375;
         if (mouseX >= left + 16 && mouseX <= left + panelWidth() - 16
                 && mouseY >= wallToggleY - 2 && mouseY <= wallToggleY + 18) {
             KillAuraModule.throughWalls = !KillAuraModule.throughWalls;
@@ -315,8 +315,8 @@ public final class Cart3rCheatScreen extends Screen {
             return true;
         }
 
-        int reachY = top + 392;
-        int strengthY = top + 454;
+        int reachY = top + 399;
+        int strengthY = top + 459;
         int blockModeY = top + 437;
         if (mouseX >= left + 16 && mouseX <= left + panelWidth() - 16
                 && mouseY >= blockModeY - 4 && mouseY <= blockModeY + 18) {
@@ -341,7 +341,7 @@ public final class Cart3rCheatScreen extends Screen {
         }
 
         for (int i = 0; i < MODULES.length; i++) {
-            int y = top + 68 + i * 38;
+            int y = top + 68 + i * 31;
             if (mouseX >= left + 13 && mouseX <= left + panelW - 13
                     && mouseY >= y - 4 && mouseY <= y + 29) {
                 enabled[i] = !enabled[i];
