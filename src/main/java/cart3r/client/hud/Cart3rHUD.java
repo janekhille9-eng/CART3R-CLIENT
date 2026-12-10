@@ -6,6 +6,8 @@ import net.fabricmc.fabric.api.client.rendering.v1.HudRenderCallback;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.gui.DrawContext;
 import net.minecraft.client.network.PlayerListEntry;
+import net.minecraft.entity.LivingEntity;
+import net.minecraft.util.hit.EntityHitResult;
 import net.minecraft.item.ItemStack;
 import net.minecraft.text.Text;
 
@@ -106,6 +108,45 @@ public final class Cart3rHUD {
         }
 
         if (showArmor) drawArmor(context, client);
+        drawTargetInfo(context, client);
+    }
+
+    /** Premium target card follows the entity under the crosshair. */
+    private static void drawTargetInfo(DrawContext context, MinecraftClient client) {
+        if (!(client.crosshairTarget instanceof EntityHitResult hit)
+                || !(hit.getEntity() instanceof LivingEntity target)
+                || target.isRemoved() || !target.isAlive()) return;
+
+        int width = 148, height = 48;
+        int x = Math.min(client.getWindow().getScaledWidth() - width - 6,
+                client.getWindow().getScaledWidth() / 2 + 14);
+        int y = Math.min(client.getWindow().getScaledHeight() - height - 8,
+                client.getWindow().getScaledHeight() / 2 + 14);
+        x = Math.max(4, x); y = Math.max(4, y);
+        long now = System.currentTimeMillis();
+        double pulse = 0.5 + 0.5 * Math.sin(now / 310.0);
+        int glow = 115 + (int)(65 * pulse);
+
+        context.fill(x + 2, y, x + width - 2, y + height, 0xD90C0912);
+        context.fill(x + 4, y + 2, x + width - 4, y + 4, 0x3DFFFFFF);
+        context.fill(x, y + 3, x + 2, y + height - 3, 0xFFFF9FC2);
+        context.fill(x + width - 2, y + 3, x + width, y + height - 3, 0xFFFF9FC2);
+        context.fill(x + 3, y, x + width - 3, y + 1, (glow << 24) | 0x00FF8FB8);
+        context.fill(x + 3, y + height - 1, x + width - 3, y + height, 0xFFFFC5DA);
+
+        String name = client.textRenderer.trimToWidth(target.getDisplayName().getString(), 102);
+        context.drawTextWithShadow(client.textRenderer, Text.literal(name), x + 8, y + 6, 0xFFFFF5FA);
+        float maxHealth = Math.max(1.0f, target.getMaxHealth());
+        float health = Math.max(0.0f, Math.min(maxHealth, target.getHealth()));
+        int barWidth = (int)Math.round(104.0 * health / maxHealth);
+        context.fill(x + 8, y + 20, x + 112, y + 24, 0xFF39212E);
+        if (barWidth > 0) context.fill(x + 8, y + 20, x + 8 + barWidth, y + 24,
+                health / maxHealth > 0.5f ? 0xFFFFA9CA : 0xFFFF6F91);
+        String hp = String.format(java.util.Locale.ROOT, "%.1f / %.1f", health, maxHealth);
+        context.drawTextWithShadow(client.textRenderer, Text.literal(hp), x + 8, y + 30, 0xFFFFD8E7);
+        String distance = String.format(java.util.Locale.ROOT, "%.1fm",
+                Math.sqrt(client.player.squaredDistanceTo(target)));
+        context.drawTextWithShadow(client.textRenderer, Text.literal(distance), x + 116, y + 30, 0xFFE9B7CB);
     }
 
     /**
