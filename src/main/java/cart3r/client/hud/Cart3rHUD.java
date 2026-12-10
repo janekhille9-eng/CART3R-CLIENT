@@ -55,7 +55,7 @@ public final class Cart3rHUD {
         List<Integer> colors = new ArrayList<>();
         int fps = client.getCurrentFps();
         lines.add("FPS  " + fps);
-        colors.add(fps >= 120 ? 0xFF9FE6C0 : fps >= 60 ? TEXT : 0xFFFFA0B8);
+        colors.add(TEXT);
 
         if (showCoordinates) {
             lines.add(String.format(java.util.Locale.ROOT, Cart3rClickScreen.tr("XYZ  %.1f  /  %.1f  /  %.1f", "XYZ  %.1f  /  %.1f  /  %.1f"),
@@ -68,12 +68,12 @@ public final class Cart3rHUD {
                     : client.getNetworkHandler().getPlayerListEntry(client.player.getUuid());
             int latency = entry == null ? -1 : entry.getLatency();
             lines.add(latency < 0 ? "PING  --" : "PING  " + latency + " ms");
-            colors.add(latency < 0 ? MUTED : latency < 80 ? 0xFF9FE6C0 : latency < 160 ? 0xFFFFD58F : 0xFFFFA0B8);
+            colors.add(TEXT);
         }
 
         if (showCPS) {
             lines.add(Cart3rClickScreen.tr("CPS  L ", "CPS  L ") + CPSCounter.getLeftCps() + Cart3rClickScreen.tr("  /  R ", "  /  P ") + CPSCounter.getRightCps());
-            colors.add(0xFFD4B2FF);
+            colors.add(TEXT);
         }
 
         // Size the card from its actual contents so long coordinates and ping
@@ -88,7 +88,7 @@ public final class Cart3rHUD {
         int y = Math.max(0, Math.min(mainY, client.getWindow().getScaledHeight() - height));
 
         drawGlassPanel(context, x, y, width, height, 7);
-        context.drawTextWithShadow(client.textRenderer, Text.literal("CART3R"), x + 9, y + 7, 0xFFC9A3FF);
+        context.drawTextWithShadow(client.textRenderer, Text.literal("CART3R"), x + 9, y + 7, TEXT);
         if (width >= 190) {
             context.drawTextWithShadow(client.textRenderer, Text.literal("COSMIC GLASS  /  " + Cart3rClient.VERSION), x + 73, y + 7, MUTED);
         }
@@ -267,8 +267,7 @@ public final class Cart3rHUD {
             int slotX = panelX + 6 + visualSlot * (slotWidth + gap);
             int slotY = panelY + 4;
 
-            context.fill(slotX, slotY, slotX + slotWidth, slotY + slotHeight, 0xB51C1426);
-            context.fill(slotX, slotY, slotX + slotWidth, slotY + 1, (glowAlpha << 24) | 0x00A978D8);
+            // Armor slots remain completely clear; only the item icon and pink text are rendered.
 
             if (!stack.isEmpty()) {
                 context.drawItem(stack, slotX + 5, slotY + 2);
@@ -284,20 +283,19 @@ public final class Cart3rHUD {
                     // Durability is displayed as pink text only; no colored bar.
                     if (remaining <= 0.2) {
                         int warningAlpha = 130 + (int) (125 * pulse);
-                        context.fill(slotX, slotY, slotX + 1, slotY + slotHeight,
-                                (warningAlpha << 24) | 0x00E87591);
+                        // No warning background or tint: durability remains pink text only.
                     }
                     context.drawCenteredTextWithShadow(client.textRenderer, Text.literal(percent + "%"),
-                            slotX + slotWidth / 2, slotY + 28, color);
+                            slotX + slotWidth / 2, slotY + 28, TEXT);
                 } else {
                     context.drawCenteredTextWithShadow(client.textRenderer, Text.literal("∞"),
-                            slotX + slotWidth / 2, slotY + 28, 0xFFC9A3FF);
+                            slotX + slotWidth / 2, slotY + 28, TEXT);
                 }
             } else {
                 context.drawCenteredTextWithShadow(client.textRenderer, Text.literal("—"),
-                        slotX + slotWidth / 2, slotY + 12, 0xFF756782);
+                        slotX + slotWidth / 2, slotY + 12, TEXT);
                 context.drawCenteredTextWithShadow(client.textRenderer, Text.literal(Cart3rClickScreen.tr("EMPTY", "PUSTE")),
-                        slotX + slotWidth / 2, slotY + 28, 0xFF756782);
+                        slotX + slotWidth / 2, slotY + 28, TEXT);
             }
         }
     }
