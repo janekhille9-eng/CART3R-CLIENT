@@ -42,6 +42,19 @@ public class Cart3rClient implements ClientModInitializer {
     private static KeyBinding fakeLagSimKey;
     private static KeyBinding autoTotemKey;
 
+    /** Returns the combat toggle binding in the same order as Cart3rCheatScreen. */
+    public static KeyBinding getCombatKeyBinding(int moduleIndex) {
+        return switch (moduleIndex) {
+            case 0 -> killAuraKey;
+            case 1 -> aimAssistKey;
+            case 2 -> triggerBotKey;
+            case 3 -> autoTrapKey;
+            case 4 -> autoWebKey;
+            case 5 -> autoTotemKey;
+            default -> null;
+        };
+    }
+
     @Override
     public void onInitializeClient() {
         Cart3rClickScreen.loadSettings();
