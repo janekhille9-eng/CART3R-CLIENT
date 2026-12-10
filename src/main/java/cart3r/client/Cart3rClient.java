@@ -4,6 +4,7 @@ import cart3r.client.gui.Cart3rClickScreen;
 import cart3r.client.gui.Cart3rCheatScreen;
 import cart3r.client.gui.HudEditorScreen;
 import cart3r.client.combat.KillAuraModule;
+import cart3r.client.combat.SpinModule;
 import cart3r.client.combat.TargetStrafeModule;
 import cart3r.client.combat.BacktrackModule;
 import cart3r.client.combat.AutoTrapModule;
@@ -48,11 +49,13 @@ public class Cart3rClient implements ClientModInitializer {
     private static KeyBinding autoArmorKey;
     private static KeyBinding targetStrafeKey;
     private static KeyBinding backtrackKey;
+    private static KeyBinding spinKey;
 
     @Override
     public void onInitializeClient() {
         Cart3rClickScreen.loadSettings();
         KillAuraModule.register();
+        SpinModule.register();
         AutoTrapModule.register();
         AutoWebModule.register();
         AutoTotemModule.register();
@@ -121,6 +124,8 @@ public class Cart3rClient implements ClientModInitializer {
                 "key.cart3r.backtrack", InputUtil.Type.KEYSYM, GLFW.GLFW_KEY_T, "category.cart3r"));
         fakeLagSimKey = KeyBindingHelper.registerKeyBinding(new KeyBinding(
                 "key.cart3r.fake_lag_sim", InputUtil.Type.KEYSYM, GLFW.GLFW_KEY_F7, "category.cart3r"));
+        spinKey = KeyBindingHelper.registerKeyBinding(new KeyBinding(
+                "key.cart3r.spin", InputUtil.Type.KEYSYM, GLFW.GLFW_KEY_R, "category.cart3r"));
         cart3r.client.visuals.FakeLagSimulator.register();
 
         ClientTickEvents.END_CLIENT_TICK.register(client -> {
@@ -166,6 +171,7 @@ public class Cart3rClient implements ClientModInitializer {
             while (backtrackKey.wasPressed()) { BacktrackModule.enabled = !BacktrackModule.enabled; combatBindChanged = true; }
             if (combatBindChanged) Cart3rCheatScreen.syncAndSaveModuleStates();
             while (fakeLagSimKey.wasPressed()) cart3r.client.visuals.FakeLagSimulator.enabled = !cart3r.client.visuals.FakeLagSimulator.enabled;
+            while (spinKey.wasPressed()) { SpinModule.enabled = !SpinModule.enabled; Cart3rCheatScreen.syncAndSaveModuleStates(); }
         });
 
         System.out.println("================================");
@@ -179,7 +185,7 @@ public class Cart3rClient implements ClientModInitializer {
         System.out.println("       F6: HUD EDITOR");
         System.out.println("       B: WINGS ON/OFF");
         System.out.println("       F8: SPOTIFY PLAYER");
-        System.out.println("       G: TARGET STRAFE  |  T: BACKTRACK");
+        System.out.println("       G: TARGET STRAFE  |  T: BACKTRACK  |  R: SPIN");
         System.out.println("================================");
     }
 }
