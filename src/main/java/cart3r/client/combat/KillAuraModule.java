@@ -144,10 +144,16 @@ public final class KillAuraModule {
         targetScanCooldown = 0;
     }
 
-    public static void cycleMode() {
-        mode = Mode.values()[(mode.ordinal() + 1) % Mode.values().length];
+    public static void setMode(Mode selected) {
+        if (selected == null) return;
+        mode = selected;
         cachedTarget = null;
         switchIndex = 0;
+        switchCooldown = 0;
+    }
+
+    public static void cycleMode() {
+        setMode(Mode.values()[(mode.ordinal() + 1) % Mode.values().length]);
     }
 
     public static String getModeName() {
