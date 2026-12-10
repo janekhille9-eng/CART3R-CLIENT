@@ -3,6 +3,14 @@ package cart3r.client.hud;
 import cart3r.client.Cart3rClient;
 import cart3r.client.gui.Cart3rClickScreen;
 import cart3r.client.spotify.SpotifyManager;
+import cart3r.client.combat.KillAuraModule;
+import cart3r.client.combat.AutoTrapModule;
+import cart3r.client.combat.AutoWebModule;
+import cart3r.client.combat.AutoTotemModule;
+import cart3r.client.combat.AutoArmorModule;
+import cart3r.client.combat.TargetStrafeModule;
+import cart3r.client.combat.BacktrackModule;
+import cart3r.client.combat.CombatAssistModule;
 import net.fabricmc.fabric.api.client.rendering.v1.HudRenderCallback;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.gui.DrawContext;
@@ -20,6 +28,7 @@ public final class Cart3rHUD {
     public static boolean showPing = true;
     public static boolean showCPS = true;
     public static boolean showArmor = true;
+    public static boolean showEnabledModules = true;
     public static int mainX = 10, mainY = 10;
     public static int keysX = 190, keysY = 10;
     public static int armorX = -1, armorY = -1;
@@ -108,6 +117,7 @@ public final class Cart3rHUD {
 
         if (showArmor) drawArmor(context, client);
         drawSpotifyLockScreenWidget(context, client);
+        if (showEnabledModules) drawEnabledModules(context, client);
     }
 
     /** Compact lock-screen-inspired Spotify glass card, anchored at the top center of the game HUD. */
@@ -151,6 +161,66 @@ public final class Cart3rHUD {
                 x + cardWidth - 25, y + 17, 0xFFFFA9CC);
         context.drawTextWithShadow(client.textRenderer, Text.literal("SPOTIFY"),
                 x + cardWidth - 65, y + 5, 0xFFBDA7B8);
+    }
+
+    /**
+     * Compact glass status stack beside the crosshair. Only enabled modules are
+     * listed, so the player can see the current combat state without opening a menu.
+     */
+    private static void drawEnabledModules(DrawContext context, MinecraftClient client) {
+        List<String> active = new ArrayList<>();
+        if (KillAuraModule.enabled) active.add("Kill Aura");
+        if (CombatAssistModule.aimAssistEnabled) active.add("Aim Assist");
+        if (CombatAssistModule.triggerBotEnabled) active.add("Trigger Bot");
+        if (AutoTrapModule.enabled) active.add("Auto Trap");
+        if (AutoWebModule.enabled) active.add("Auto Web");
+        if (AutoTotemModule.enabled) active.add("Auto Totem");
+        if (AutoArmorModule.enabled) active.add("Auto Armor");
+        if (TargetStrafeModule.enabled) active.add("Target Strafe");
+        if (BacktrackModule.enabled) active.add("Backtrack");
+
+        int screenWidth = client.getWindow().getScaledWidth();
+        int screenHeight = client.getWindow().getScaledHeight();
+        int lineHeight = 12;
+        int panelWidth = 116;
+        for (String name : active) {
+            panelWidth = Math.max(panelWidth, Math.min(164, client.textRenderer.getWidth(name) + 34));
+        }
+        panelWidth = Math.min(panelWidth, Math.max(90, screenWidth - 12));
+        int rowCount = Math.max(1, active.size());
+        int panelHeight = 22 + rowCount * lineHeight;
+        int x = Math.min(screenWidth - panelWidth - 6, screenWidth / 2 + 17);
+        x = Math.max(4, x);
+        int y = Math.max(4, Math.min(screenHeight - panelHeight - 4,
+                screenHeight / 2 - panelHeight / 2));
+
+        // Translucent dark glass with a subtle pink edge and top reflection.
+        context.fill(x + 4, y, x + panelWidth - 4, y + panelHeight, 0xB90C0913);
+        context.fill(x + 2, y + 3, x + panelWidth - 2, y + panelHeight - 3, 0xB90C0913);
+        context.fill(x + 8, y + 2, x + panelWidth - 8, y + 4, 0x55FFFFFF);
+        context.fill(x + 7, y, x + panelWidth - 7, y + 1, 0xCCF28FBE);
+        context.fill(x + 7, y + panelHeight - 1, x + panelWidth - 7, y + panelHeight, 0x99D66B9D);
+
+        String header = "ACTIVE  " + active.size();
+        context.drawTextWithShadow(client.textRenderer, Text.literal(header),
+                x + 8, y + 5, 0xFFFFAFCF);
+        context.fill(x + 7, y + 17, x + panelWidth - 7, y + 18, 0x44FFFFFF);
+
+        if (active.isEmpty()) {
+            context.drawTextWithShadow(client.textRenderer,
+                    Text.literal(Cart3rClickScreen.tr("No modules active", "Brak aktywnych")),
+                    x + 8, y + 23, 0xFFB7A9C9);
+            return;
+        }
+
+        int lineY = y + 22;
+        for (String name : active) {
+            context.fill(x + 8, lineY + 3, x + 12, lineY + 7, 0xFFFF8FBE);
+            String visible = client.textRenderer.trimToWidth(name, Math.max(1, panelWidth - 29));
+            context.drawTextWithShadow(client.textRenderer, Text.literal(visible),
+                    x + 17, lineY, 0xFFFFD3E5);
+            lineY += lineHeight;
+        }
     }
 
     private static void drawPanel(DrawContext context, int x, int y, int width, int height) {
