@@ -96,15 +96,25 @@ public final class ChinaHatRenderer {
                 drawHalo(out, m, 0.0, 0.24 + pulse * 0.025, 0.0, 0.39, 255, 145, 205, 190);
                 drawHalo(out, m, 0.0, 0.27 + pulse * 0.025, 0.0, 0.34, 255, 225, 245, 110);
             }
-            case 1 -> { // Cat ears
+            case 1 -> { // Full, layered cat ears with bright pink inner panels
                 for (int side : new int[]{-1, 1}) {
-                    double x = side * 0.22;
-                    vertex(out, m, x - 0.14, 0.04, -0.02, 255, 125, 190, 220);
-                    vertex(out, m, x + 0.14, 0.04, -0.02, 255, 125, 190, 220);
-                    vertex(out, m, x + side * 0.015, 0.39, -0.04, 255, 205, 230, 235);
-                    vertex(out, m, x - 0.14, 0.04, -0.02, 255, 185, 220, 180);
-                    vertex(out, m, x + side * 0.015, 0.39, -0.04, 255, 205, 230, 180);
-                    vertex(out, m, x + 0.14, 0.04, -0.02, 255, 185, 220, 180);
+                    double x = side * 0.235;
+                    double tipX = x + side * 0.025;
+                    // Outer ear: two overlapping triangles create a rounded, filled silhouette.
+                    vertex(out, m, x - 0.155, 0.025, -0.015, 255, 105, 180, 245);
+                    vertex(out, m, x + 0.155, 0.025, -0.015, 255, 155, 210, 245);
+                    vertex(out, m, tipX, 0.425, -0.035, 255, 225, 242, 250);
+                    vertex(out, m, x - 0.13, 0.035, 0.018, 225, 75, 155, 220);
+                    vertex(out, m, tipX, 0.36, 0.018, 255, 190, 225, 240);
+                    vertex(out, m, x + 0.13, 0.035, 0.018, 245, 105, 185, 220);
+                    // Inner ear inset, visibly smaller and brighter.
+                    vertex(out, m, x - 0.083, 0.075, -0.045, 255, 105, 175, 250);
+                    vertex(out, m, x + 0.083, 0.075, -0.045, 255, 130, 195, 250);
+                    vertex(out, m, tipX, 0.315, -0.052, 255, 225, 240, 250);
+                    // Fine luminous rim.
+                    vertex(out, m, x - 0.155, 0.025, -0.018, 255, 225, 245, 210);
+                    vertex(out, m, tipX, 0.425, -0.038, 255, 245, 250, 235);
+                    vertex(out, m, x + 0.155, 0.025, -0.018, 255, 225, 245, 210);
                 }
             }
             case 2 -> { // Curved demon horns
@@ -236,11 +246,14 @@ public final class ChinaHatRenderer {
                 double tipZ = -0.16 - t * 0.10;
                 double midX = side * (0.28 + t * 0.39);
                 double midY = rootY - 0.13 + Math.sin(t * Math.PI) * 0.06;
-                int alpha = 188 - feather * 8;
-                vertex(out, matrix, rootX, rootY, rootZ, red, green, blue, alpha);
-                vertex(out, matrix, tipX, tipY, tipZ, red, green, blue, alpha);
-                vertex(out, matrix, midX, midY, rootZ + 0.055, Math.min(255, red), Math.min(255, green + 25), blue, alpha / 2);
-                vertex(out, matrix, side * (0.21 + t * 0.08), rootY - 0.16, rootZ + 0.06, red, green, blue, alpha / 2);
+                int alpha = 232 - feather * 5;
+                int featherRed = Math.min(255, red + (feather % 3) * 10);
+                int featherGreen = Math.min(255, green + (feather % 4) * 13);
+                int featherBlue = Math.min(255, blue - (feather % 3) * 7);
+                vertex(out, matrix, rootX, rootY, rootZ, featherRed, featherGreen, featherBlue, alpha);
+                vertex(out, matrix, tipX, tipY, tipZ, featherRed, featherGreen, featherBlue, alpha);
+                vertex(out, matrix, midX, midY, rootZ + 0.055, 255, Math.min(255, featherGreen + 28), 255, alpha * 3 / 4);
+                vertex(out, matrix, side * (0.21 + t * 0.08), rootY - 0.16, rootZ + 0.06, featherRed, featherGreen, featherBlue, alpha * 3 / 4);
             }
             // Fine luminous edge follows the outer wing silhouette.
             for (int segment = 0; segment < 8; segment++) {
