@@ -154,7 +154,14 @@ public final class VisualEffectsRenderer {
             // The rose cloud is anchored to the camera, not an entity, so it fills
             // the visible play area even when no players are nearby.
             drawPinkMist(out, matrices.peek().getPositionMatrix(), renderSeconds * (animationSpeed / 55.0), effectIntensity / 100.0);
+            // Face the camera: XZ-oriented paper was almost edge-on and looked like
+            // random particles. These are clear, readable little banknotes.
             drawFloatingBills(out, matrices.peek().getPositionMatrix(), renderSeconds, effectIntensity / 100.0);
+            matrices.push();
+            Vec3d gardenAnchor = client.player.getLerpedPos(tickDelta);
+            matrices.translate(gardenAnchor.x - camera.x, gardenAnchor.y - camera.y, gardenAnchor.z - camera.z);
+            drawSakuraGarden(out, matrices.peek().getPositionMatrix(), renderSeconds, effectIntensity / 100.0);
+            matrices.pop();
             matrices.pop();
         }
 
@@ -363,33 +370,121 @@ public final class VisualEffectsRenderer {
         }
     }
 
-    /** Small readable rose-tinted banknotes drift through the whole mist volume. */
+    /** Camera-facing rose banknotes, with a clear paper border and central seal. */
     private static void drawFloatingBills(VertexConsumer out, Matrix4f m, double time, double intensity) {
-        for (int i = 0; i < 34; i++) {
+        for (int i = 0; i < 22; i++) {
             double seed = i * 2.399963229728653;
-            double phase = time * (0.32 + (i % 5) * 0.055) + seed;
-            double radius = 2.4 + (i % 9) * 1.12;
-            double x = Math.cos(seed + time * 0.035) * radius + Math.sin(phase * 0.7) * 0.65;
-            double z = Math.sin(seed + time * 0.035) * radius;
-            double y = -1.6 + (i % 8) * 0.82 + Math.sin(phase) * 0.48;
-            double width = 0.19 + (i % 3) * 0.025;
-            double height = width * 0.52;
-            double angle = phase * 0.8;
-            double c = Math.cos(angle), s = Math.sin(angle);
-            float ax = (float)(c * width), az = (float)(s * width);
-            float bx = (float)(-s * height * 0.55), bz = (float)(c * height * 0.55);
-            int alpha = (int)(205 * intensity);
-            // Pink paper face, pale border, and a tiny central seal.
-            quad(out, m, (float)x-ax-bx,(float)(y-height*0.15),(float)z-az-bz,
-                    (float)x+ax-bx,(float)(y+height*0.15),(float)z+az-bz,
-                    (float)x+ax+bx,(float)(y+height*0.15),(float)z+az+bz,
-                    (float)x-ax+bx,(float)(y-height*0.15),(float)z-az+bz,
-                    255,190,218,alpha);
-            quad(out, m, (float)x-ax*0.55f,(float)y+0.012f,(float)z-az*0.55f,
-                    (float)x+ax*0.55f,(float)y+0.012f,(float)z+az*0.55f,
-                    (float)x+bx*0.55f,(float)y+0.018f,(float)z+bz*0.55f,
-                    (float)x-bx*0.55f,(float)y+0.018f,(float)z-bz*0.55f,
-                    255,246,250,alpha);
+            double phase = time * (0.20 + (i % 5) * 0.045) + seed;
+            double x = Math.sin(seed + time * 0.075) * (1.1 + (i % 5) * 0.56);
+            double y = Math.cos(seed * 0.7 + time * 0.11) * (1.0 + (i % 4) * 0.52);
+            double z = -3.2 - (i % 7) * 0.92;
+            double w = 0.20 + (i % 3) * 0.045;
+            double h = w * 0.56;
+            double angle = Math.sin(phase) * 0.32;
+            double c = Math.cos(angle), sn = Math.sin(angle);
+            float ax=(float)(c*w), ay=(float)(sn*w);
+            float bx=(float)(-sn*h), by=(float)(c*h);
+            int alpha=(int)(220*intensity);
+            // Main note face (billboard plane parallel to the screen).
+            quad(out,m,(float)x-ax-bx,(float)y-ay-by,(float)z,
+                    (float)x+ax-bx,(float)y+ay-by,(float)z,
+                    (float)x+ax+bx,(float)y+ay+by,(float)z,
+                    (float)x-ax+bx,(float)y-ay+by,(float)z,255,190,218,alpha);
+            // Bright inset border and a small medallion make the paper read as money.
+            double inset=0.78;
+            quad(out,m,(float)(x-ax*inset-bx*inset),(float)(y-ay*inset-by*inset),(float)(z-0.006),
+                    (float)(x+ax*inset-bx*inset),(float)(y+ay*inset-by*inset),(float)(z-0.006),
+                    (float)(x+ax*inset+bx*inset),(float)(y+ay*inset+by*inset),(float)(z-0.006),
+                    (float)(x-ax*inset+bx*inset),(float)(y-ay*inset+by*inset),(float)(z-0.006),
+                    255,239,247,(int)(190*intensity));
+            float seal=(float)(w*0.22);
+            quad(out,m,(float)x-seal,(float)y-seal,(float)(z-0.012),
+                    (float)x+seal,(float)y-seal,(float)(z-0.012),
+                    (float)x+seal,(float)y+seal,(float)(z-0.012),
+                    (float)x-seal,(float)y+seal,(float)(z-0.012),
+                    255,120,174,(int)(230*intensity));
+            // Fine central stripe, like the printed detail on a banknote.
+            quad(out,m,(float)(x-seal*0.18),(float)(y-seal*1.5),(float)(z-0.018),
+                    (float)(x+seal*0.18),(float)(y-seal*1.5),(float)(z-0.018),
+                    (float)(x+seal*0.18),(float)(y+seal*1.5),(float)(z-0.018),
+                    (float)(x-seal*0.18),(float)(y+seal*1.5),(float)(z-0.018),
+                    255,247,250,(int)(220*intensity));
+        }
+    }
+
+    /** Stylized sakura silhouettes and falling five-petal blossoms in the world view. */
+    private static void drawSakuraGarden(VertexConsumer out, Matrix4f m, double time, double intensity) {
+        for (int tree=0; tree<3; tree++) {
+            double tx=(tree-1)*6.8 + Math.sin(time*0.12+tree)*0.35;
+            double tz=-10.0-(tree%2)*3.2;
+            double base=-1.9+(tree%2)*0.25;
+            double height=5.8+(tree%2)*0.9;
+            float trunkW=0.105f;
+            // Tapered trunk and main fork.
+            quad(out,m,(float)(tx-trunkW), (float)base, (float)tz,
+                    (float)(tx+trunkW), (float)base, (float)tz,
+                    (float)(tx+0.045), (float)(base+height), (float)tz,
+                    (float)(tx-0.045), (float)(base+height), (float)tz,
+                    112,76,88,(int)(225*intensity));
+            for(int branch=0;branch<5;branch++){
+                double rootY=base+height*(0.38+branch*0.105);
+                double dir=branch%2==0?1:-1;
+                double reach=1.05+(branch%3)*0.32;
+                double endX=tx+dir*reach;
+                double endY=rootY+0.75+(branch%2)*0.25;
+                quad(out,m,(float)(tx-0.045),(float)rootY,(float)(tz-0.01),
+                        (float)(tx+0.045),(float)rootY,(float)(tz-0.01),
+                        (float)(endX+0.025),(float)endY,(float)(tz-0.01),
+                        (float)(endX-0.025),(float)endY,(float)(tz-0.01),
+                        135,91,105,(int)(210*intensity));
+            }
+            // Large, overlapping blossom canopies, intentionally much leafier.
+            for(int cluster=0;cluster<13;cluster++){
+                double a=cluster*Math.PI*2/13.0 + tree*0.4;
+                double cx=tx+Math.cos(a)*(1.05+(cluster%3)*0.18);
+                double cy=base+height*(0.72+(cluster%4)*0.055)+Math.sin(a)*0.82;
+                double size=0.52+(cluster%3)*0.12;
+                drawBlossomCluster(out,m,cx,cy,tz-0.025,size,time,tree*17+cluster,intensity);
+            }
+        }
+        // Petals float toward the ground in front of the grove.
+        for(int i=0;i<34;i++){
+            double phase=time*(0.18+(i%6)*0.025)+i*2.17;
+            double x=Math.sin(phase*0.7+i)* (2.0+(i%7)*0.72);
+            double y=2.8-Math.floorMod((int)(time*3.0+i*19),95)*0.075;
+            double z=-5.0-(i%9)*0.9;
+            double size=0.045+(i%3)*0.012;
+            float sx=(float)(Math.cos(phase)*size), sy=(float)(Math.sin(phase)*size*0.55);
+            quad(out,m,(float)x-sx,(float)y-sy,(float)z,(float)x+sx,(float)y+sy,(float)z,
+                    (float)x+sy,(float)y+sx,(float)z,(float)x-sy,(float)y-sx,(float)z,
+                    255,174,207,(int)(190*intensity));
+        }
+    }
+
+    private static void drawBlossomCluster(VertexConsumer out, Matrix4f m,double x,double y,double z,
+                                             double size,double time,int seed,double intensity) {
+        double sway=Math.sin(time*0.55+seed)*0.08;
+        double[][] offsets={{0,0},{-0.65,0.18},{0.62,0.12},{-0.28,0.58},{0.35,0.62}};
+        for(int k=0;k<offsets.length;k++){
+            double cx=x+offsets[k][0]*size+sway, cy=y+offsets[k][1]*size;
+            double r=size*(0.48+(k%2)*0.08);
+            int alpha=(int)((k%2==0?205:175)*intensity);
+            quad(out,m,(float)(cx-r),(float)(cy-r*0.35),(float)z,
+                    (float)(cx+r),(float)(cy-r*0.35),(float)z,
+                    (float)(cx+r*0.35),(float)(cy+r*0.55),(float)z,
+                    (float)(cx-r*0.35),(float)(cy+r*0.55),(float)z,
+                    k%3==0?255:246,k%3==0?190:151,k%3==0?218:190,alpha);
+            quad(out,m,(float)(cx-r*0.35),(float)(cy-r),(float)z,
+                    (float)(cx+r*0.35),(float)(cy-r),(float)z,
+                    (float)(cx+r*0.55),(float)(cy+r*0.35),(float)z,
+                    (float)(cx-r*0.55),(float)(cy+r*0.35),(float)z,
+                    255,205,224,alpha);
+            float dot=(float)(r*0.16);
+            quad(out,m,(float)cx-dot,(float)cy-dot,(float)(z-0.008),
+                    (float)cx+dot,(float)cy-dot,(float)(z-0.008),
+                    (float)cx+dot,(float)cy+dot,(float)(z-0.008),
+                    (float)cx-dot,(float)cy+dot,(float)(z-0.008),
+                    255,247,215,alpha);
         }
     }
 
