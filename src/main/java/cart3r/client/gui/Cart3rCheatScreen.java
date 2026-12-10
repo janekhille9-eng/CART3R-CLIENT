@@ -28,7 +28,7 @@ public final class Cart3rCheatScreen extends Screen {
     private static final int PURPLE = 0xFFFF72B6;
     private static final int TEXT = 0xFFFF72B6;
     private static final int MUTED = 0xFF8F8290;
-    private static final int PANEL = 0xB8F5F7FB;
+    private static final int PANEL = 0x00000000;
     private static final String[] MODULES = {"Kill Aura", "Aim Assist", "Trigger Bot", "Auto Trap", "Auto Web", "Auto Totem", "Auto Armor", "Target Strafe", "Backtrack"};
     private static final String[] DESCRIPTIONS = {
             "Attacks visible players and hostile mobs in the selected range.",
@@ -211,13 +211,16 @@ public final class Cart3rCheatScreen extends Screen {
         // Screen.render draws the vanilla background; it must run before our UI,
         // otherwise its final background pass paints over the entire CHEAT panel.
         super.render(context, mouseX, mouseY, delta);
-        context.fill(0, 0, width, height, 0xB9000000);
+        context.fill(0, 0, width, height, 0x00000000);
         int left = panelLeft();
         int top = panelTop();
         int panelW = panelWidth();
         int panelH = panelHeight();
 
-        context.fill(left, top, left + panelW, top + panelH, PANEL);
+        context.fill(left + 4, top, left + panelW - 4, top + 1, 0x44FFFFFF);
+        context.fill(left + 4, top + panelH - 1, left + panelW - 4, top + panelH, 0x33FFD0E6);
+        context.fill(left, top + 4, left + 1, top + panelH - 4, 0x22FFD0E6);
+        context.fill(left + panelW - 1, top + 4, left + panelW, top + panelH - 4, 0x22FFD0E6);
         context.fill(left + 3, top + 2, left + panelW - 3, top + 4, PURPLE);
         context.drawTextWithShadow(textRenderer, Text.literal("CART3R CLIENT  /  CHEAT"),
                 left + 18, top + 15, 0xFFD4B2FF);
@@ -229,8 +232,9 @@ public final class Cart3rCheatScreen extends Screen {
             int y = top + 68 + i * 31;
             boolean hovered = mouseX >= x && mouseX <= left + panelW - 18
                     && mouseY >= y - 4 && mouseY <= y + 29;
-            if (hovered) { context.fill(x - 5, y - 4, left + panelW - 13, y + 29, 0x35F48FBE); context.fill(x - 5, y - 4, x - 3, y + 29, 0xFFFF72B6); }
-            context.fill(x, y, x + 14, y + 14, enabled[i] ? 0xFF603C7F : 0xFF29242F);
+            if (hovered) { context.fill(x - 5, y - 4, left + panelW - 13, y + 29, 0x00000000); context.fill(x - 5, y - 4, x - 3, y + 29, 0xFFFF72B6); }
+            context.fill(x, y, x + 14, y + 1, 0x55FFD0E6);
+            context.fill(x, y + 13, x + 14, y + 14, 0x33FFD0E6);
             context.drawTextWithShadow(textRenderer, Text.literal(enabled[i] ? "✓" : "×"),
                     x + 2, y + 2, TEXT);
             context.drawTextWithShadow(textRenderer, Text.literal(MODULES[i]),
@@ -301,7 +305,8 @@ public final class Cart3rCheatScreen extends Screen {
                 (KillAuraModule.spinSpeed - 0.1F) / 4.9F);
 
         int buttonY = top + panelH - 34;
-        context.fill(left + 18, buttonY - 5, left + 112, buttonY + 17, 0xFF392747);
+        context.fill(left + 18, buttonY - 5, left + 112, buttonY - 4, 0x55FFFFFF);
+        context.fill(left + 18, buttonY + 16, left + 112, buttonY + 17, 0x33FFD0E6);
         context.drawCenteredTextWithShadow(textRenderer, Text.literal("BACK"),
                 left + 65, buttonY + 1, TEXT);
         context.drawTextWithShadow(textRenderer,
@@ -312,7 +317,7 @@ public final class Cart3rCheatScreen extends Screen {
     private void drawSlider(DrawContext context, int x0, int x1, int y, float amount) {
         float clamped = Math.max(0.0F, Math.min(1.0F, amount));
         int knob = x0 + Math.round((x1 - x0) * clamped);
-        context.fill(x0, y, x1, y + 4, 0xFF302638);
+        context.fill(x0, y, x1, y + 1, 0x44FFFFFF);
         context.fill(x0, y, knob, y + 4, PURPLE);
         context.fill(knob - 4, y - 4, knob + 5, y + 8, 0xFFD8B8FF);
     }
