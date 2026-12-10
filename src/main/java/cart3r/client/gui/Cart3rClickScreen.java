@@ -247,7 +247,7 @@ public final class Cart3rClickScreen extends Screen {
         context.fill(left + 4, top, left + panelW - 4, top + panelH, PANEL);
         context.fill(left, top + 5, left + 4, top + panelH - 5, PANEL);
         context.fill(left + panelW - 4, top + 5, left + panelW, top + panelH - 5, PANEL);
-        context.fill(left + 4, top, left + panelW - 4, top + 2, PURPLE);
+        context.fill(left + 4, top, left + panelW - 4, top + 2, ACCENT);
         context.fill(left + 4, top + panelH - 2, left + panelW - 4, top + panelH, EDGE);
         context.fill(left, top + 5, left + 1, top + panelH - 5, EDGE);
         context.fill(left + panelW - 1, top + 5, left + panelW, top + panelH - 5, EDGE);
@@ -268,7 +268,7 @@ public final class Cart3rClickScreen extends Screen {
         drawGlassCard(context, left + 12, top + 252, panelW - 24, 378, 0xC4F9F3F8);
         drawGlassCard(context, left + 12, top + 632, panelW - 24, 258, 0xB51A111A);
 
-        context.drawTextWithShadow(textRenderer, menuText(tr("HUD MODULES", "MODUŁY HUD")), left + 18, top + 66, PURPLE);
+        context.drawTextWithShadow(textRenderer, menuText(tr("HUD MODULES", "MODUŁY HUD")), left + 18, top + 66, ACCENT);
         drawOption(context, left + 18, top + 88, tr("Main HUD", "Główny HUD"), Cart3rHUD.enabled);
         drawOption(context, left + 18, top + 116, tr("Coordinates", "Koordynaty"), Cart3rHUD.showCoordinates);
         drawOption(context, left + 18, top + 144, tr("Keystrokes", "Klawisze"), Cart3rHUD.showKeystrokes);
@@ -276,7 +276,7 @@ public final class Cart3rClickScreen extends Screen {
         drawOption(context, left + 18, top + 200, tr("CPS Counter", "Licznik CPS"), Cart3rHUD.showCPS);
         drawOption(context, left + 18, top + 228, tr("Armor HUD", "HUD zbroi"), Cart3rHUD.showArmor);
 
-        context.drawTextWithShadow(textRenderer, menuText(tr("VISUALS", "WIZUALNE")), left + 18, top + 256, PURPLE);
+        context.drawTextWithShadow(textRenderer, menuText(tr("VISUALS", "WIZUALNE")), left + 18, top + 256, ACCENT);
         drawOption(context, left + 18, top + 276, tr("China Hat", "Chiński kapelusz"), ChinaHatRenderer.enabled);
         context.drawTextWithShadow(textRenderer, menuText(ChinaHatRenderer.getStyleName() + "  •  " + ChinaHatRenderer.getWingStyleName()), left + 222, top + 278, 0xFFE45A9D);
         drawOption(context, left + 18, top + 302, tr("Player Trails", "Smugi gracza"), VisualEffectsRenderer.trailsEnabled);
@@ -291,7 +291,7 @@ public final class Cart3rClickScreen extends Screen {
         drawVisualSlider(context, left, top + 538, tr("CIRCLE SIZE", "ROZMIAR OKRĘGU"), VisualEffectsRenderer.circleSize);
         drawVisualSlider(context, left, top + 574, tr("ANIMATION SPEED", "SZYBKOŚĆ ANIMACJI"), VisualEffectsRenderer.animationSpeed);
         drawVisualSlider(context, left, top + 610, tr("EFFECT INTENSITY", "INTENSYWNOŚĆ EFEKTÓW"), VisualEffectsRenderer.effectIntensity);
-        context.drawTextWithShadow(textRenderer, menuText(tr("COMBAT & CUSTOMIZATION", "WALKA I PERSONALIZACJA")), left + 18, top + 632, PURPLE);
+        context.drawTextWithShadow(textRenderer, menuText(tr("COMBAT & CUSTOMIZATION", "WALKA I PERSONALIZACJA")), left + 18, top + 632, ACCENT);
         drawOption(context, left + 18, top + 644, tr("Target Render", "Podgląd celu"), CombatVisuals.targetRenderEnabled);
         drawOption(context, left + 18, top + 672, tr("Ender Pearl Trail", "Smuga perły kresu"), CombatVisuals.pearlTrailEnabled);
         drawOption(context, left + 18, top + 700, tr("Block Highlight", "Podświetlenie bloku"), CombatVisuals.blockHighlightEnabled);
@@ -301,9 +301,9 @@ public final class Cart3rClickScreen extends Screen {
         drawOption(context, left + 18, top + 840, tr("Target Highlight", "Podświetlenie celu"), CombatVisuals.targetHighlightEnabled);
         drawOption(context, left + 18, top + 868, tr("Hand Shader", "Shader dłoni"), HandShader.enabled);
         context.drawTextWithShadow(textRenderer, menuText(CrosshairVisuals.getStyleName()), left + 285, top + 786, TEXT);
-        context.drawTextWithShadow(textRenderer, menuText(tr("SOUND STYLE", "RODZAJ DŹWIĘKU")), left + 18, top + 756, PURPLE);
+        context.drawTextWithShadow(textRenderer, menuText(tr("SOUND STYLE", "RODZAJ DŹWIĘKU")), left + 18, top + 756, ACCENT);
         context.drawTextWithShadow(textRenderer, menuText(HitSoundEffects.getStyleName()), left + 285, top + 756, TEXT);
-        context.drawTextWithShadow(textRenderer, menuText(tr("ASPECT RATIO", "PROPORCJE EKRANU")), left + 18, top + 894, PURPLE);
+        context.drawTextWithShadow(textRenderer, menuText(tr("ASPECT RATIO", "PROPORCJE EKRANU")), left + 18, top + 894, ACCENT);
         context.drawTextWithShadow(textRenderer, menuText(String.format(java.util.Locale.ROOT, "%.2f:1", aspectRatio)),
                 left + panelW - 72, top + 894, TEXT);
         int trackLeft = left + 22;
@@ -311,7 +311,7 @@ public final class Cart3rClickScreen extends Screen {
         int trackY = top + 916;
         boolean fullscreen = MinecraftClient.getInstance().getWindow().isFullscreen();
         int knobX = trackLeft + Math.round((MAX_ASPECT - aspectRatio) / (MAX_ASPECT - MIN_ASPECT) * (trackRight - trackLeft));
-        int sliderColor = fullscreen ? 0xFF51475A : PURPLE;
+        int sliderColor = fullscreen ? 0xFF51475A : ACCENT;
         context.fill(trackLeft, trackY, trackRight, trackY + 4, 0xFFE3E7EC);
         context.fill(trackLeft, trackY, knobX, trackY + 4, sliderColor);
         context.fill(knobX - 4, trackY - 4, knobX + 5, trackY + 8, fullscreen ? 0xFF81758B : 0xFFFFC5D9);
@@ -355,12 +355,12 @@ public final class Cart3rClickScreen extends Screen {
         boolean hovered = renderMouseX >= left + 12 && renderMouseX <= left + 378
                 && renderMouseY >= y - 4 && renderMouseY <= y + 22;
         if (hovered) context.fill(left + 12, y - 4, left + 378, y + 25, 0x24E58EAF);
-        context.drawTextWithShadow(textRenderer, menuText(label), left + 18, y, PURPLE);
+        context.drawTextWithShadow(textRenderer, menuText(label), left + 18, y, ACCENT);
         context.drawTextWithShadow(textRenderer, menuText(value + "%"), left + 340, y, TEXT);
         int x0 = left + 170, x1 = left + 330, yy = y + 15;
         int knob = x0 + Math.round((x1 - x0) * value / 100.0f);
         context.fill(x0, yy, x1, yy + 3, 0xFF59434F);
-        context.fill(x0, yy, knob, yy + 3, PURPLE);
+        context.fill(x0, yy, knob, yy + 3, ACCENT);
         context.fill(knob - 3, yy - 3, knob + 4, yy + 6, 0xFFD8B8FF);
     }
     private int visualSliderAt(double x, double y, int left, int top) {
