@@ -378,10 +378,10 @@ public final class VisualEffectsRenderer {
             float bx = (float)(-s * height * 0.55), bz = (float)(c * height * 0.55);
             int alpha = (int)(205 * intensity);
             // Pink paper face, pale border, and a tiny central seal.
-            quad(out, m, (float)x-ax-bx,(float)y-height*0.15f,(float)z-az-bz,
-                    (float)x+ax-bx,(float)y+height*0.15f,(float)z+az-bz,
-                    (float)x+ax+bx,(float)y+height*0.15f,(float)z+az+bz,
-                    (float)x-ax+bx,(float)y-height*0.15f,(float)z-az+bz,
+            quad(out, m, (float)x-ax-bx,(float)(y-height*0.15),(float)z-az-bz,
+                    (float)x+ax-bx,(float)(y+height*0.15),(float)z+az-bz,
+                    (float)x+ax+bx,(float)(y+height*0.15),(float)z+az+bz,
+                    (float)x-ax+bx,(float)(y-height*0.15),(float)z-az+bz,
                     255,190,218,alpha);
             quad(out, m, (float)x-ax*0.55f,(float)y+0.012f,(float)z-az*0.55f,
                     (float)x+ax*0.55f,(float)y+0.012f,(float)z+az*0.55f,
