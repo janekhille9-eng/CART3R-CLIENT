@@ -119,7 +119,7 @@ public final class Cart3rHUD {
         context.fill(x + 5, y + 5, x + width - 5, y + 6, 0x20FFB7D2);
         context.fill(x + 1, y + 2, x + 3, y + height - 2, DEEP);
         context.fill(x + width - 3, y + 2, x + width - 1, y + height - 2, DEEP);
-        context.fill(x + 3, y, x + width - 3, y + 1, PURPLE);
+        context.fill(x + 3, y, x + width - 3, y + 1, ACCENT);
         context.fill(x + 3, y + height - 1, x + width - 3, y + height, EDGE);
         context.fill(x, y + 4, x + 1, y + height - 4, EDGE);
         context.fill(x + width - 1, y + 4, x + width, y + height - 4, EDGE);
