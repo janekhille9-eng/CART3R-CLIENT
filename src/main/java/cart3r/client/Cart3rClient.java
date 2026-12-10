@@ -1,6 +1,7 @@
 package cart3r.client;
 
 import cart3r.client.gui.Cart3rClickScreen;
+import cart3r.client.gui.Cart3rCheatScreen;
 import cart3r.client.gui.HudEditorScreen;
 import cart3r.client.combat.KillAuraModule;
 import cart3r.client.combat.AutoTrapModule;
