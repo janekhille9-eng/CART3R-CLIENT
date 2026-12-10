@@ -30,7 +30,7 @@ public final class Cart3rClickScreen extends Screen {
     private static final int ACCENT = 0xFFFF78A9;
     private static final int TEXT = 0xFF3B3440;
     private static final int MUTED = 0xFF987A89;
-    private static final int PANEL = 0xBDF7F1F6;
+    private static final int PANEL = 0x83F8F5FA;
     private static final int EDGE = 0xFFFFB8D0;
     private static final float MIN_ASPECT = 4.0f / 3.0f;
     private static final float MAX_ASPECT = 21.0f / 9.0f;
@@ -217,7 +217,7 @@ public final class Cart3rClickScreen extends Screen {
         renderMouseX = (int) menuMouse[0];
         renderMouseY = (int) menuMouse[1];
         // Keep the live world visible through the menu; only add a light cinematic dim.
-        context.fill(0, 0, width, height, 0x260A0710);
+        context.fill(0, 0, width, height, 0x160A0710);
         drawSakuraBackdrop(context, System.currentTimeMillis());
 
         // Subtle animated starfield: deterministic positions avoid per-frame
@@ -265,9 +265,9 @@ public final class Cart3rClickScreen extends Screen {
         context.fill(left + 18, top + 51, left + panelW - 18, top + 52, EDGE);
 
         // Layered glass cards visually separate the module groups without changing click coordinates.
-        drawGlassCard(context, left + 12, top + 60, panelW - 24, 190, 0xC8FBF8FC);
-        drawGlassCard(context, left + 12, top + 252, panelW - 24, 378, 0xC4F9F3F8);
-        drawGlassCard(context, left + 12, top + 632, panelW - 24, 258, 0xB51A111A);
+        drawGlassCard(context, left + 12, top + 60, panelW - 24, 190, 0x83FBF8FC);
+        drawGlassCard(context, left + 12, top + 252, panelW - 24, 378, 0x7EF9F3F8);
+        drawGlassCard(context, left + 12, top + 632, panelW - 24, 258, 0x82FBF8FC);
 
         context.drawTextWithShadow(textRenderer, menuText(tr("HUD MODULES", "MODUŁY HUD")), left + 18, top + 66, ACCENT);
         drawOption(context, left + 18, top + 88, tr("Main HUD", "Główny HUD"), Cart3rHUD.enabled);
