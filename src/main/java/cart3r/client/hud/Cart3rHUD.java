@@ -25,7 +25,7 @@ public final class Cart3rHUD {
 
     private static final int TEXT = 0xFFFFF9FC;
     private static final int MUTED = 0xFFE7B8CA;
-    private static final int PURPLE = 0xFFFF82B2;
+    private static final int ACCENT = 0xFFFF82B2;
     private static final int DEEP = 0xD90C0A10;
     private static final int EDGE = 0xFFFFB8D0;
 
@@ -149,7 +149,7 @@ public final class Cart3rHUD {
         double pulse = (Math.sin(now / 420.0) + 1.0) * 0.5;
         int glowAlpha = 90 + (int) (90 * pulse);
 
-        context.fill(panelX + 3, panelY, panelX + panelWidth - 3, panelY + panelHeight, 0xB90D0A16);
+        context.fill(panelX + 3, panelY, panelX + panelWidth - 3, panelY + panelHeight, 0xC90D0A12);
         context.fill(panelX + 6, panelY + 2, panelX + panelWidth - 6, panelY + 5, 0x2EFFFFFF);
         context.fill(panelX + 6, panelY + 5, panelX + panelWidth - 6, panelY + 6, 0x24FFB7D2);
         context.fill(panelX, panelY + 3, panelX + 3, panelY + panelHeight - 3, 0xE9090810);
@@ -191,7 +191,7 @@ public final class Cart3rHUD {
                             slotX + slotWidth / 2, slotY + 28, color);
                 } else {
                     context.drawCenteredTextWithShadow(client.textRenderer, Text.literal("∞"),
-                            slotX + slotWidth / 2, slotY + 28, 0xFFC9A3FF);
+                            slotX + slotWidth / 2, slotY + 28, 0xFFFFA9C8);
                 }
             } else {
                 context.drawCenteredTextWithShadow(client.textRenderer, Text.literal("—"),
