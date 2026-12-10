@@ -27,18 +27,18 @@ import java.nio.file.AtomicMoveNotSupportedException;
 import java.util.Properties;
 
 public final class Cart3rClickScreen extends Screen {
-    private static final int PURPLE = 0xFFFF72B6;
-    private static final int TEXT = 0xFFFF72B6;
-    private static final int MUTED = 0xFFE45A9D;
-    private static final int PANEL = 0xF5FFFFFF;
-    private static final int EDGE = 0xFFFFC5DF;
+    private static final int ACCENT = 0xFFFF78A9;
+    private static final int TEXT = 0xFF3B3440;
+    private static final int MUTED = 0xFF987A89;
+    private static final int PANEL = 0x83F8F5FA;
+    private static final int EDGE = 0xFFFFB8D0;
     private static final float MIN_ASPECT = 4.0f / 3.0f;
     private static final float MAX_ASPECT = 21.0f / 9.0f;
     private static float aspectRatio = 16.0f / 9.0f;
     private static boolean polishLanguage = false;
 
     private static Text menuText(String value) {
-        return Text.literal(value).styled(style -> style.withBold(true).withItalic(true).withColor(0xFFFF72B6));
+        return Text.literal(value).styled(style -> style.withBold(true).withItalic(false).withColor(0xFF3B3440));
     }
 
     public static String tr(String english, String polish) {
@@ -109,6 +109,7 @@ public final class Cart3rClickScreen extends Screen {
         VisualEffectsRenderer.circleEnabled = readBoolean(properties, "visual.circle", VisualEffectsRenderer.circleEnabled);
         VisualEffectsRenderer.jumpEnabled = readBoolean(properties, "visual.jump", VisualEffectsRenderer.jumpEnabled);
         VisualEffectsRenderer.landingEnabled = readBoolean(properties, "visual.landing", VisualEffectsRenderer.landingEnabled);
+        VisualEffectsRenderer.pinkMistEnabled = readBoolean(properties, "visual.sky_sakura", VisualEffectsRenderer.pinkMistEnabled);
         VisualEffectsRenderer.particleAmount = Math.max(0, Math.min(100, readInt(properties, "visual.particles", VisualEffectsRenderer.particleAmount)));
         VisualEffectsRenderer.trailLength = Math.max(0, Math.min(100, readInt(properties, "visual.trailLength", VisualEffectsRenderer.trailLength)));
         VisualEffectsRenderer.circleSize = Math.max(0, Math.min(100, readInt(properties, "visual.circleSize", VisualEffectsRenderer.circleSize)));
@@ -179,6 +180,7 @@ public final class Cart3rClickScreen extends Screen {
         properties.setProperty("visual.circle", Boolean.toString(VisualEffectsRenderer.circleEnabled));
         properties.setProperty("visual.jump", Boolean.toString(VisualEffectsRenderer.jumpEnabled));
         properties.setProperty("visual.landing", Boolean.toString(VisualEffectsRenderer.landingEnabled));
+        properties.setProperty("visual.sky_sakura", Boolean.toString(VisualEffectsRenderer.pinkMistEnabled));
         properties.setProperty("visual.particles", Integer.toString(VisualEffectsRenderer.particleAmount));
         properties.setProperty("visual.trailLength", Integer.toString(VisualEffectsRenderer.trailLength));
         properties.setProperty("visual.circleSize", Integer.toString(VisualEffectsRenderer.circleSize));
@@ -216,7 +218,8 @@ public final class Cart3rClickScreen extends Screen {
         double[] menuMouse = toMenuCoordinates(mouseX, mouseY);
         renderMouseX = (int) menuMouse[0];
         renderMouseY = (int) menuMouse[1];
-        context.fill(0, 0, width, height, 0xDDEEF1F5);
+        // Keep the live world visible through the menu; only add a light cinematic dim.
+        context.fill(0, 0, width, height, 0x160A0710);
         drawSakuraBackdrop(context, System.currentTimeMillis());
 
         // Subtle animated starfield: deterministic positions avoid per-frame
@@ -247,28 +250,28 @@ public final class Cart3rClickScreen extends Screen {
         context.fill(left + 4, top, left + panelW - 4, top + panelH, PANEL);
         context.fill(left, top + 5, left + 4, top + panelH - 5, PANEL);
         context.fill(left + panelW - 4, top + 5, left + panelW, top + panelH - 5, PANEL);
-        context.fill(left + 4, top, left + panelW - 4, top + 2, PURPLE);
+        context.fill(left + 4, top, left + panelW - 4, top + 2, ACCENT);
         context.fill(left + 4, top + panelH - 2, left + panelW - 4, top + panelH, EDGE);
         context.fill(left, top + 5, left + 1, top + panelH - 5, EDGE);
         context.fill(left + panelW - 1, top + 5, left + panelW, top + panelH - 5, EDGE);
 
-        context.drawTextWithShadow(textRenderer, menuText("CART3R CLIENT"), left + 18, top + 17, 0xFFFF72B6);
+        context.drawTextWithShadow(textRenderer, menuText("CART3R CLIENT"), left + 18, top + 17, 0xFFFF78A9);
         drawGlassCard(context, left + 252, top + 39, 58, 17, 0xFFE9EDF2);
         drawGlassCard(context, left + 314, top + 39, 58, 17, 0x4A7D58A8);
         context.drawCenteredTextWithShadow(textRenderer, menuText("HUD ↗"), left + 281, top + 44, 0xFF414B56);
-        context.drawCenteredTextWithShadow(textRenderer, menuText("CHEAT ↗"), left + 343, top + 44, 0xFFFF72B6);
+        context.drawCenteredTextWithShadow(textRenderer, menuText("CHEAT ↗"), left + 343, top + 44, 0xFFFF78A9);
         context.drawTextWithShadow(textRenderer, menuText("COSMIC GLASS  •  1.21.4"), left + 18, top + 32, MUTED);
         context.drawTextWithShadow(textRenderer, menuText(polishLanguage ? "JĘZYK: PL" : "LANG: EN"),
                 left + panelW - 88, top + 17, 0xFFFF72B6);
-        context.drawTextWithShadow(textRenderer, menuText("PROFILE: " + ProfileManager.getActiveName()), left + 218, top + 32, 0xFFD4B2FF);
+        context.drawTextWithShadow(textRenderer, menuText("PROFILE: " + ProfileManager.getActiveName()), left + 218, top + 32, 0xFFFFB8D0);
         context.fill(left + 18, top + 51, left + panelW - 18, top + 52, EDGE);
 
         // Layered glass cards visually separate the module groups without changing click coordinates.
-        drawGlassCard(context, left + 12, top + 60, panelW - 24, 190, 0xF5FFFFFF);
-        drawGlassCard(context, left + 12, top + 252, panelW - 24, 378, 0xF3FFFFFF);
-        drawGlassCard(context, left + 12, top + 632, panelW - 24, 258, 0x321C1428);
+        drawGlassCard(context, left + 12, top + 60, panelW - 24, 190, 0x83FBF8FC);
+        drawGlassCard(context, left + 12, top + 252, panelW - 24, 378, 0x7EF9F3F8);
+        drawGlassCard(context, left + 12, top + 632, panelW - 24, 258, 0x82FBF8FC);
 
-        context.drawTextWithShadow(textRenderer, menuText(tr("HUD MODULES", "MODUŁY HUD")), left + 18, top + 66, PURPLE);
+        context.drawTextWithShadow(textRenderer, menuText(tr("HUD MODULES", "MODUŁY HUD")), left + 18, top + 66, ACCENT);
         drawOption(context, left + 18, top + 88, tr("Main HUD", "Główny HUD"), Cart3rHUD.enabled);
         drawOption(context, left + 18, top + 116, tr("Coordinates", "Koordynaty"), Cart3rHUD.showCoordinates);
         drawOption(context, left + 18, top + 144, tr("Keystrokes", "Klawisze"), Cart3rHUD.showKeystrokes);
@@ -276,22 +279,23 @@ public final class Cart3rClickScreen extends Screen {
         drawOption(context, left + 18, top + 200, tr("CPS Counter", "Licznik CPS"), Cart3rHUD.showCPS);
         drawOption(context, left + 18, top + 228, tr("Armor HUD", "HUD zbroi"), Cart3rHUD.showArmor);
 
-        context.drawTextWithShadow(textRenderer, menuText(tr("VISUALS", "WIZUALNE")), left + 18, top + 256, PURPLE);
+        context.drawTextWithShadow(textRenderer, menuText(tr("VISUALS", "WIZUALNE")), left + 18, top + 256, ACCENT);
         drawOption(context, left + 18, top + 276, tr("China Hat", "Chiński kapelusz"), ChinaHatRenderer.enabled);
         context.drawTextWithShadow(textRenderer, menuText(ChinaHatRenderer.getStyleName() + "  •  " + ChinaHatRenderer.getWingStyleName()), left + 222, top + 278, 0xFFE45A9D);
         drawOption(context, left + 18, top + 302, tr("Player Trails", "Smugi gracza"), VisualEffectsRenderer.trailsEnabled);
-        context.drawTextWithShadow(textRenderer, menuText(VisualEffectsRenderer.getTrailStyleName()), left + 222, top + 304, 0xFFFFA9D0);
+        context.drawTextWithShadow(textRenderer, menuText(VisualEffectsRenderer.getTrailStyleName()), left + 222, top + 304, 0xFFFF9DBF);
         drawOption(context, left + 18, top + 328, tr("Speed Effect", "Efekt prędkości"), VisualEffectsRenderer.speedEnabled);
         drawOption(context, left + 18, top + 354, tr("Damage Effect", "Efekt obrażeń"), VisualEffectsRenderer.damageEnabled);
         drawOption(context, left + 18, top + 380, tr("Circle Effect", "Okrąg pod graczem"), VisualEffectsRenderer.circleEnabled);
         drawOption(context, left + 18, top + 406, tr("Jump Effect", "Efekt skoku"), VisualEffectsRenderer.jumpEnabled);
         drawOption(context, left + 18, top + 432, tr("Landing Effect", "Efekt lądowania"), VisualEffectsRenderer.landingEnabled);
+        context.drawTextWithShadow(textRenderer, menuText("SKY + SAKURA: " + (VisualEffectsRenderer.pinkMistEnabled ? "ON" : "OFF")), left + 222, top + 434, 0xFFE45A9D);
         drawVisualSlider(context, left, top + 466, tr("PARTICLE AMOUNT", "ILOŚĆ CZĄSTECZEK"), VisualEffectsRenderer.particleAmount);
         drawVisualSlider(context, left, top + 502, tr("TRAIL LENGTH", "DŁUGOŚĆ SMUGI"), VisualEffectsRenderer.trailLength);
         drawVisualSlider(context, left, top + 538, tr("CIRCLE SIZE", "ROZMIAR OKRĘGU"), VisualEffectsRenderer.circleSize);
         drawVisualSlider(context, left, top + 574, tr("ANIMATION SPEED", "SZYBKOŚĆ ANIMACJI"), VisualEffectsRenderer.animationSpeed);
         drawVisualSlider(context, left, top + 610, tr("EFFECT INTENSITY", "INTENSYWNOŚĆ EFEKTÓW"), VisualEffectsRenderer.effectIntensity);
-        context.drawTextWithShadow(textRenderer, menuText(tr("COMBAT & CUSTOMIZATION", "WALKA I PERSONALIZACJA")), left + 18, top + 632, PURPLE);
+        context.drawTextWithShadow(textRenderer, menuText(tr("COMBAT & CUSTOMIZATION", "WALKA I PERSONALIZACJA")), left + 18, top + 632, ACCENT);
         drawOption(context, left + 18, top + 644, tr("Target Render", "Podgląd celu"), CombatVisuals.targetRenderEnabled);
         drawOption(context, left + 18, top + 672, tr("Ender Pearl Trail", "Smuga perły kresu"), CombatVisuals.pearlTrailEnabled);
         drawOption(context, left + 18, top + 700, tr("Block Highlight", "Podświetlenie bloku"), CombatVisuals.blockHighlightEnabled);
@@ -301,9 +305,9 @@ public final class Cart3rClickScreen extends Screen {
         drawOption(context, left + 18, top + 840, tr("Target Highlight", "Podświetlenie celu"), CombatVisuals.targetHighlightEnabled);
         drawOption(context, left + 18, top + 868, tr("Hand Shader", "Shader dłoni"), HandShader.enabled);
         context.drawTextWithShadow(textRenderer, menuText(CrosshairVisuals.getStyleName()), left + 285, top + 786, TEXT);
-        context.drawTextWithShadow(textRenderer, menuText(tr("SOUND STYLE", "RODZAJ DŹWIĘKU")), left + 18, top + 756, PURPLE);
+        context.drawTextWithShadow(textRenderer, menuText(tr("SOUND STYLE", "RODZAJ DŹWIĘKU")), left + 18, top + 756, ACCENT);
         context.drawTextWithShadow(textRenderer, menuText(HitSoundEffects.getStyleName()), left + 285, top + 756, TEXT);
-        context.drawTextWithShadow(textRenderer, menuText(tr("ASPECT RATIO", "PROPORCJE EKRANU")), left + 18, top + 894, PURPLE);
+        context.drawTextWithShadow(textRenderer, menuText(tr("ASPECT RATIO", "PROPORCJE EKRANU")), left + 18, top + 894, ACCENT);
         context.drawTextWithShadow(textRenderer, menuText(String.format(java.util.Locale.ROOT, "%.2f:1", aspectRatio)),
                 left + panelW - 72, top + 894, TEXT);
         int trackLeft = left + 22;
@@ -311,10 +315,10 @@ public final class Cart3rClickScreen extends Screen {
         int trackY = top + 916;
         boolean fullscreen = MinecraftClient.getInstance().getWindow().isFullscreen();
         int knobX = trackLeft + Math.round((MAX_ASPECT - aspectRatio) / (MAX_ASPECT - MIN_ASPECT) * (trackRight - trackLeft));
-        int sliderColor = fullscreen ? 0xFF51475A : PURPLE;
+        int sliderColor = fullscreen ? 0xFF51475A : ACCENT;
         context.fill(trackLeft, trackY, trackRight, trackY + 4, 0xFFE3E7EC);
         context.fill(trackLeft, trackY, knobX, trackY + 4, sliderColor);
-        context.fill(knobX - 4, trackY - 4, knobX + 5, trackY + 8, fullscreen ? 0xFF81758B : 0xFFD8B8FF);
+        context.fill(knobX - 4, trackY - 4, knobX + 5, trackY + 8, fullscreen ? 0xFF81758B : 0xFFFFC5D9);
         context.drawTextWithShadow(textRenderer, menuText("21:9"), trackLeft, top + 926, MUTED);
         context.drawTextWithShadow(textRenderer, menuText("4:3"), trackRight - 20, top + 926, MUTED);
 
@@ -326,41 +330,126 @@ public final class Cart3rClickScreen extends Screen {
 
 
     /** Animated sakura branches and drifting petals around the white menu. */
+    /**
+     * Premium Sakura garden backdrop. The trees are deliberately kept at the
+     * outer edges so the glass menu remains readable while the blossoms sway.
+     */
     private void drawSakuraBackdrop(DrawContext context, long now) {
+        // Soft atmospheric halos behind each tree.
         for (int side : new int[]{-1, 1}) {
-            int baseX = side < 0 ? 8 : width - 18;
-            int baseY = height - 12;
-            for (int branch = 0; branch < 4; branch++) {
-                int bx = baseX + side * branch * 9;
-                int by = baseY - branch * 76;
-                context.fill(bx, by - 2, bx + 3, by + 3, 0xFF8A756D);
-                for (int petal = 0; petal < 7; petal++) {
-                    double sway = Math.sin(now / 650.0 + branch + petal * 0.7) * 5.0;
-                    int px = bx + side * (12 + petal * 7) + (int)sway;
-                    int py = by - 12 - (petal % 3) * 8;
-                    context.fill(px, py, px + 6, py + 4, 0xBFEFAFC5);
-                    context.fill(px + 2, py - 2, px + 5, py + 6, 0x99F7C9D7);
+            int anchorX = side < 0 ? Math.max(12, width / 13) : width - Math.max(12, width / 13);
+            int baseY = height + 8;
+            int treeHeight = Math.max(150, (int) (height * 0.72f));
+            int trunkWidth = Math.max(5, width / 260);
+
+            // A soft rose-moon halo gives the silhouette depth without
+            // painting over the readable center of the glass menu.
+            int haloWidth = Math.max(18, width / 24);
+            for (int layer = 4; layer >= 1; layer--) {
+                int halfWidth = haloWidth * layer;
+                int haloAlpha = 7 + (5 - layer) * 3;
+                context.fill(anchorX - halfWidth, baseY - treeHeight - 28,
+                        anchorX + halfWidth, baseY + 2,
+                        (haloAlpha << 24) | 0x00F3AFC8);
+            }
+
+            // A layered, gently tapered trunk.
+            for (int segment = 0; segment < 18; segment++) {
+                double t = segment / 18.0;
+                int y = baseY - (int) (treeHeight * t);
+                int drift = (int) Math.round(Math.sin(now / 1700.0 + t * 2.4 + side) * (3 + 8 * t));
+                int x = anchorX + drift;
+                int thickness = Math.max(2, trunkWidth - (int) (t * trunkWidth * 0.72));
+                context.fill(x - thickness, y - 5, x + thickness + 1, y + 5,
+                        segment % 3 == 0 ? 0x806F5660 : 0x996E5960);
+                context.fill(x - 1, y - 4, x + 1, y + 4, 0x557F6870);
+            }
+
+            // Five sweeping branches create a recognizable Sakura silhouette.
+            for (int branch = 0; branch < 5; branch++) {
+                double t = 0.34 + branch * 0.125;
+                int rootY = baseY - (int) (treeHeight * t);
+                int rootX = anchorX + (int) Math.round(Math.sin(now / 1900.0 + branch) * 5);
+                int reach = Math.max(34, (int) (width * (0.045 + branch * 0.006)));
+                int direction = side < 0 ? 1 : -1;
+                for (int step = 0; step < 12; step++) {
+                    double p = step / 12.0;
+                    int bx = rootX + direction * (int) (reach * p);
+                    int by = rootY - (int) (treeHeight * (0.09 * p + 0.045 * Math.sin(p * Math.PI)));
+                    int thickness = Math.max(1, trunkWidth / 2 - step / 5);
+                    context.fill(bx - thickness, by - thickness, bx + thickness + 1, by + thickness + 1,
+                            0xA77B626B);
+                }
+
+                // Blossom clusters follow each branch, with a slow natural sway.
+                for (int cluster = 0; cluster < 4; cluster++) {
+                    double p = 0.28 + cluster * 0.22;
+                    double sway = Math.sin(now / 1250.0 + branch * 0.8 + cluster) * 4.0;
+                    int cx = rootX + direction * (int) (reach * p) + (int) sway;
+                    int cy = rootY - (int) (treeHeight * (0.09 * p + 0.045 * Math.sin(p * Math.PI)));
+                    drawSakuraBloom(context, cx, cy, 0.72 + 0.12 * ((branch + cluster) % 3), now, branch * 7 + cluster);
                 }
             }
+
+            // Crown blossoms soften the top of the tree.
+            int crownY = baseY - treeHeight;
+            for (int bloom = 0; bloom < 13; bloom++) {
+                double angle = bloom * Math.PI * 2.0 / 13.0;
+                int radiusX = Math.max(22, (int) (width * 0.035));
+                int radiusY = Math.max(15, (int) (height * 0.055));
+                int cx = anchorX + (int) (Math.cos(angle) * radiusX);
+                int cy = crownY + (int) (Math.sin(angle) * radiusY);
+                drawSakuraBloom(context, cx, cy, 0.85, now, bloom + (side < 0 ? 0 : 20));
+            }
         }
-        for (int i = 0; i < 28; i++) {
-            int x = Math.floorMod(i * 83 + (int)(now / (12 + i % 7)), Math.max(1, width));
-            int y = Math.floorMod(i * 47 + (int)(now / (18 + i % 5)), Math.max(1, height));
-            int drift = (int)Math.round(Math.sin(now / 500.0 + i) * 4.0);
-            context.fill(x + drift, y, x + drift + 4, y + 3, 0xBFE8A1B9);
+
+        // Floating petals drift diagonally with varied speeds and subtle rotation-like offsets.
+        for (int i = 0; i < 34; i++) {
+            int speed = 16 + i % 9;
+            int x = Math.floorMod(i * 83 + (int) (now / speed), Math.max(1, width));
+            int y = Math.floorMod(i * 47 + (int) (now / (speed + 11)), Math.max(1, height));
+            double flutter = Math.sin(now / 430.0 + i * 1.37) * (3.0 + i % 4);
+            int px = x + (int) Math.round(flutter);
+            int alpha = 95 + (int) (65 * ((Math.sin(now / 700.0 + i) + 1.0) * 0.5));
+            int color = i % 3 == 0 ? 0x00F5C4D5 : i % 3 == 1 ? 0x00EBAAC2 : 0x00FFF0F5;
+            context.fill(px, y, px + 4, y + 2, (alpha << 24) | color);
+            context.fill(px + 1, y - 1, px + 3, y + 3, (Math.max(35, alpha - 35) << 24) | color);
+        }
+    }
+
+    private void drawSakuraBloom(DrawContext context, int centerX, int centerY,
+                                  double scale, long now, int seed) {
+        int radius = Math.max(2, (int) Math.round(5 * scale));
+        int sway = (int) Math.round(Math.sin(now / 1050.0 + seed * 0.73) * 2.0);
+        int x = centerX + sway;
+        int y = centerY;
+        int petal = seed % 4 == 0 ? 0xBFFFEAF1 : seed % 3 == 0 ? 0xCFF4B5C9 : 0xBFE99DB8;
+        // Five soft petals and a warm center read as blossoms even at small GUI scales.
+        context.fill(x - radius, y - radius / 2, x + 1, y + radius / 2 + 1, petal);
+        context.fill(x + 1, y - radius / 2, x + radius + 1, y + radius / 2 + 1, petal);
+        context.fill(x - radius / 2, y - radius, x + radius / 2 + 1, y + 1, petal);
+        context.fill(x - radius / 2, y + 1, x + radius / 2 + 1, y + radius + 1, petal);
+        context.fill(x - 1, y - 1, x + 2, y + 2, 0xDFFFF4D9);
+        context.fill(x, y, x + 1, y + 1, 0xFFFFF8E8);
+        // A tiny moving glint makes dense blossom clusters feel alive.
+        double glint = (Math.sin(now / 560.0 + seed * 1.91) + 1.0) * 0.5;
+        if (glint > 0.82) {
+            int glintAlpha = (int) (90 + (glint - 0.82) * 450);
+            context.fill(x + radius + 1, y - radius, x + radius + 2, y - radius + 1,
+                    (Math.min(190, glintAlpha) << 24) | 0x00FFFFFF);
         }
     }
 
     private void drawVisualSlider(DrawContext context, int left, int y, String label, int value) {
         boolean hovered = renderMouseX >= left + 12 && renderMouseX <= left + 378
                 && renderMouseY >= y - 4 && renderMouseY <= y + 22;
-        if (hovered) context.fill(left + 12, y - 4, left + 378, y + 25, 0x22D68AA6);
-        context.drawTextWithShadow(textRenderer, menuText(label), left + 18, y, PURPLE);
+        if (hovered) context.fill(left + 12, y - 4, left + 378, y + 25, 0x24E58EAF);
+        context.drawTextWithShadow(textRenderer, menuText(label), left + 18, y, ACCENT);
         context.drawTextWithShadow(textRenderer, menuText(value + "%"), left + 340, y, TEXT);
         int x0 = left + 170, x1 = left + 330, yy = y + 15;
         int knob = x0 + Math.round((x1 - x0) * value / 100.0f);
-        context.fill(x0, yy, x1, yy + 3, 0xFF302638);
-        context.fill(x0, yy, knob, yy + 3, PURPLE);
+        context.fill(x0, yy, x1, yy + 3, 0xFF59434F);
+        context.fill(x0, yy, knob, yy + 3, ACCENT);
         context.fill(knob - 3, yy - 3, knob + 4, yy + 6, 0xFFD8B8FF);
     }
     private int visualSliderAt(double x, double y, int left, int top) {
@@ -388,7 +477,7 @@ public final class Cart3rClickScreen extends Screen {
             context.fill(x - 6, y - 4, x - 4, y + 17, 0xFFD8B8FF);
         }
         int color = enabled ? 0xFF46515C : 0xFF9AA4AE;
-        context.fill(x, y, x + 12, y + 12, enabled ? 0xFFB7C0CA : 0xFFE8EBEF);
+        context.fill(x, y, x + 12, y + 12, enabled ? 0xFFFFA9C8 : 0xFFEDE5EA);
         context.drawTextWithShadow(textRenderer, menuText(enabled ? "✓" : "×"), x + 2, y + 2, TEXT);
         context.drawTextWithShadow(textRenderer, menuText(label), x + 22, y + 2, enabled ? TEXT : MUTED);
         context.drawTextWithShadow(textRenderer, menuText(enabled ? tr("ON", "WŁ.") : tr("OFF", "WYŁ.")), x + 285, y + 2, color);
@@ -398,13 +487,21 @@ public final class Cart3rClickScreen extends Screen {
         context.fill(x + 3, y, x + cardWidth - 3, y + cardHeight, fill);
         context.fill(x, y + 3, x + 3, y + cardHeight - 3, fill);
         context.fill(x + cardWidth - 3, y + 3, x + cardWidth, y + cardHeight - 3, fill);
-        // Glass specular highlight, soft inner reflection and a crisp lavender rim.
-        context.fill(x + 4, y + 1, x + cardWidth - 4, y + 2, 0x66FFFFFF);
-        context.fill(x + 4, y + 2, x + cardWidth - 4, y + 5, 0x1A000000);
-        context.fill(x + 4, y + 6, x + cardWidth - 4, y + 7, 0x14000000);
-        context.fill(x + 3, y + cardHeight - 2, x + cardWidth - 3, y + cardHeight - 1, 0x223A4652);
-        context.fill(x + 1, y + 4, x + 2, y + cardHeight - 4, 0x223A4652);
-        context.fill(x + cardWidth - 2, y + 4, x + cardWidth - 1, y + cardHeight - 4, 0x223A4652);
+        // Frosted-glass reflections: a bright top edge, a soft inner reflection,
+        // a rose-tinted lower rim and a slow highlight travelling across the card.
+        context.fill(x + 4, y + 1, x + cardWidth - 4, y + 2, 0x88FFFFFF);
+        context.fill(x + 4, y + 2, x + cardWidth - 4, y + 5, 0x1AFFFFFF);
+        context.fill(x + 4, y + 6, x + cardWidth - 4, y + 7, 0x14FFB8D0);
+        context.fill(x + 3, y + cardHeight - 2, x + cardWidth - 3, y + cardHeight - 1, 0x33FF9DBF);
+        context.fill(x + 1, y + 4, x + 2, y + cardHeight - 4, 0x22FFB8D0);
+        context.fill(x + cardWidth - 2, y + 4, x + cardWidth - 1, y + cardHeight - 4, 0x22FFB8D0);
+        if (cardWidth > 40) {
+            long now = System.currentTimeMillis();
+            double phase = (now % 5200L) / 5200.0;
+            int sweepX = x + 5 + (int) Math.round(phase * (cardWidth - 16));
+            context.fill(sweepX, y + 3, Math.min(x + cardWidth - 5, sweepX + 2),
+                    y + cardHeight - 3, 0x12FFFFFF);
+        }
     }
 
     private float uiScale() {
@@ -556,7 +653,7 @@ public final class Cart3rClickScreen extends Screen {
         if (scaledMouseY >= top + 350 && scaledMouseY <= top + 372) { VisualEffectsRenderer.damageEnabled = !VisualEffectsRenderer.damageEnabled; saveSettings(); return true; }
         if (scaledMouseY >= top + 376 && scaledMouseY <= top + 398) { VisualEffectsRenderer.circleEnabled = !VisualEffectsRenderer.circleEnabled; saveSettings(); return true; }
         if (scaledMouseY >= top + 402 && scaledMouseY <= top + 424) { VisualEffectsRenderer.jumpEnabled = !VisualEffectsRenderer.jumpEnabled; saveSettings(); return true; }
-        if (scaledMouseY >= top + 428 && scaledMouseY <= top + 450) { VisualEffectsRenderer.landingEnabled = !VisualEffectsRenderer.landingEnabled; saveSettings(); return true; }
+        if (scaledMouseY >= top + 428 && scaledMouseY <= top + 450) { if (scaledMouseX >= left + 210) VisualEffectsRenderer.pinkMistEnabled = !VisualEffectsRenderer.pinkMistEnabled; else VisualEffectsRenderer.landingEnabled = !VisualEffectsRenderer.landingEnabled; saveSettings(); return true; }
         int slider = visualSliderAt(scaledMouseX, scaledMouseY, left, top);
         if (slider >= 0) { draggingVisualSlider = slider; updateVisualSlider(scaledMouseX, slider, left); saveSettings(); return true; }
         if (scaledMouseY >= top + 640 && scaledMouseY <= top + 666) { CombatVisuals.targetRenderEnabled = !CombatVisuals.targetRenderEnabled; saveSettings(); return true; }
