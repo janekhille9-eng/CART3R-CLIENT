@@ -45,6 +45,7 @@ public final class Cart3rCheatScreen extends Screen {
     private final boolean[] enabled = new boolean[MODULES.length];
     private boolean draggingReach;
     private boolean draggingStrength;
+    private boolean draggingSpinSpeed;
 
     public Cart3rCheatScreen() {
         super(Text.literal("CART3R CLIENT - CHEAT"));
@@ -75,6 +76,10 @@ public final class Cart3rCheatScreen extends Screen {
                 KillAuraModule.hostileMobs = Boolean.parseBoolean(properties.getProperty("killaura.hostile_mobs", "true"));
                 CombatAssistModule.setAimStrength(parseFloat(properties.getProperty("aimassist.strength"), 0.22F, 0.05F, 0.5F));
                 KillAuraModule.throughWalls = Boolean.parseBoolean(properties.getProperty("killaura.through_walls", "false"));
+                try { KillAuraModule.mode = KillAuraModule.Mode.valueOf(properties.getProperty("killaura.mode", "SINGLE")); }
+                catch (IllegalArgumentException ignored) { KillAuraModule.mode = KillAuraModule.Mode.SINGLE; }
+                KillAuraModule.ultraSpinFocus = Boolean.parseBoolean(properties.getProperty("killaura.ultra_spin_focus", "false"));
+                KillAuraModule.spinSpeed = parseFloat(properties.getProperty("killaura.spin_speed"), 1.0F, 0.1F, 5.0F);
             } catch (IOException exception) {
                 System.err.println("[CART3R CLIENT] Could not load CHEAT settings: " + exception.getMessage());
             }
@@ -146,6 +151,9 @@ public final class Cart3rCheatScreen extends Screen {
         properties.setProperty("killaura.reach", Float.toString(KillAuraModule.reach));
         properties.setProperty("killaura.hostile_mobs", Boolean.toString(KillAuraModule.hostileMobs));
         properties.setProperty("killaura.through_walls", Boolean.toString(KillAuraModule.throughWalls));
+        properties.setProperty("killaura.mode", KillAuraModule.mode.name());
+        properties.setProperty("killaura.ultra_spin_focus", Boolean.toString(KillAuraModule.ultraSpinFocus));
+        properties.setProperty("killaura.spin_speed", Float.toString(KillAuraModule.spinSpeed));
         properties.setProperty("aimassist.strength", Float.toString(CombatAssistModule.aimStrength));
         try {
             Files.createDirectories(configPath().getParent());
@@ -187,7 +195,7 @@ public final class Cart3rCheatScreen extends Screen {
     }
 
     private int panelHeight() {
-        return Math.min(560, height - 24);
+        return Math.min(680, height - 24);
     }
 
     private int panelLeft() {
