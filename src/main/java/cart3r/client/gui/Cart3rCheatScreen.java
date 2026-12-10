@@ -46,6 +46,7 @@ public final class Cart3rCheatScreen extends Screen {
     private boolean draggingReach;
     private boolean draggingStrength;
     private boolean draggingSpinSpeed;
+    private boolean draggingFov, draggingStrafeRadius, draggingStrafeSpeed;
 
     public Cart3rCheatScreen() {
         super(Text.literal("CART3R CLIENT - CHEAT"));
@@ -80,6 +81,10 @@ public final class Cart3rCheatScreen extends Screen {
                 catch (IllegalArgumentException ignored) { KillAuraModule.mode = KillAuraModule.Mode.SINGLE; }
                 KillAuraModule.ultraSpinFocus = Boolean.parseBoolean(properties.getProperty("killaura.ultra_spin_focus", "false"));
                 KillAuraModule.spinSpeed = parseFloat(properties.getProperty("killaura.spin_speed"), 1.0F, 0.1F, 5.0F);
+                KillAuraModule.maxFov = parseFloat(properties.getProperty("killaura.max_fov"), 180.0F, 15.0F, 360.0F);
+                TargetStrafeModule.radius = parseFloat(properties.getProperty("targetstrafe.radius"), 2.4F, 1.2F, 4.5F);
+                TargetStrafeModule.speed = parseFloat(properties.getProperty("targetstrafe.speed"), 0.045F, 0.01F, 0.12F);
+                TargetStrafeModule.reverseDirection = Boolean.parseBoolean(properties.getProperty("targetstrafe.reverse", "false"));
             } catch (IOException exception) {
                 System.err.println("[CART3R CLIENT] Could not load CHEAT settings: " + exception.getMessage());
             }
@@ -154,6 +159,10 @@ public final class Cart3rCheatScreen extends Screen {
         properties.setProperty("killaura.mode", KillAuraModule.mode.name());
         properties.setProperty("killaura.ultra_spin_focus", Boolean.toString(KillAuraModule.ultraSpinFocus));
         properties.setProperty("killaura.spin_speed", Float.toString(KillAuraModule.spinSpeed));
+        properties.setProperty("killaura.max_fov", Float.toString(KillAuraModule.maxFov));
+        properties.setProperty("targetstrafe.radius", Double.toString(TargetStrafeModule.radius));
+        properties.setProperty("targetstrafe.speed", Double.toString(TargetStrafeModule.speed));
+        properties.setProperty("targetstrafe.reverse", Boolean.toString(TargetStrafeModule.reverseDirection));
         properties.setProperty("aimassist.strength", Float.toString(CombatAssistModule.aimStrength));
         try {
             Files.createDirectories(configPath().getParent());
@@ -195,7 +204,7 @@ public final class Cart3rCheatScreen extends Screen {
     }
 
     private int panelHeight() {
-        return Math.min(680, height - 24);
+        return Math.min(800, height - 24);
     }
 
     private int panelLeft() {
@@ -303,6 +312,26 @@ public final class Cart3rCheatScreen extends Screen {
                 left + panelW - 72, spinSpeedY, TEXT);
         drawSlider(context, left + 170, left + panelW - 32, spinSpeedY + 22,
                 (KillAuraModule.spinSpeed - 0.1F) / 4.9F);
+        
+        int fovY = top + 590;
+        context.drawTextWithShadow(textRenderer, Text.literal("TARGET FOV"), left + 18, fovY, PURPLE);
+        context.drawTextWithShadow(textRenderer, Text.literal(String.format(java.util.Locale.ROOT, "%.0f°", KillAuraModule.maxFov)), left + panelW - 72, fovY, TEXT);
+        drawSlider(context, left + 170, left + panelW - 32, fovY + 20, (KillAuraModule.maxFov - 15.0F) / 345.0F);
+
+        int strafeRadiusY = top + 625;
+        context.drawTextWithShadow(textRenderer, Text.literal("STRAFE ORBIT RADIUS"), left + 18, strafeRadiusY, PURPLE);
+        context.drawTextWithShadow(textRenderer, Text.literal(String.format(java.util.Locale.ROOT, "%.1f blocks", TargetStrafeModule.radius)), left + panelW - 112, strafeRadiusY, TEXT);
+        drawSlider(context, left + 170, left + panelW - 32, strafeRadiusY + 20, (float)((TargetStrafeModule.radius - 1.2) / 3.3));
+
+        int strafeSpeedY = top + 660;
+        context.drawTextWithShadow(textRenderer, Text.literal("STRAFE ORBIT SPEED"), left + 18, strafeSpeedY, PURPLE);
+        context.drawTextWithShadow(textRenderer, Text.literal(String.format(java.util.Locale.ROOT, "%.2fx", TargetStrafeModule.speed / 0.045)), left + panelW - 72, strafeSpeedY, TEXT);
+        drawSlider(context, left + 170, left + panelW - 32, strafeSpeedY + 20, (float)((TargetStrafeModule.speed - 0.01) / 0.11));
+
+        int reverseY = top + 695;
+        context.fill(left + 18, reverseY, left + 32, reverseY + 14, TargetStrafeModule.reverseDirection ? 0x66FF72B6 : 0x22000000);
+        context.drawTextWithShadow(textRenderer, Text.literal(TargetStrafeModule.reverseDirection ? "✓" : "×"), left + 20, reverseY + 2, TEXT);
+        context.drawTextWithShadow(textRenderer, Text.literal("REVERSE STRAFE DIRECTION"), left + 40, reverseY + 2, TargetStrafeModule.reverseDirection ? TEXT : MUTED);
 
         int buttonY = top + panelH - 34;
         context.fill(left + 18, buttonY - 5, left + 112, buttonY - 4, 0x55FFFFFF);
@@ -360,6 +389,20 @@ public final class Cart3rCheatScreen extends Screen {
             save();
             return true;
         }
+        int fovY = top + 590, strafeRadiusY = top + 625, strafeSpeedY = top + 660, reverseY = top + 695;
+        int sliderX0 = left + 170, sliderX1 = left + panelW - 32;
+        if (mouseY >= fovY - 5 && mouseY <= fovY + 25 && mouseX >= sliderX0 - 8 && mouseX <= sliderX1 + 8) {
+            draggingFov = true; updateFov(mouseX, sliderX0, sliderX1); save(); return true;
+        }
+        if (mouseY >= strafeRadiusY - 5 && mouseY <= strafeRadiusY + 25 && mouseX >= sliderX0 - 8 && mouseX <= sliderX1 + 8) {
+            draggingStrafeRadius = true; updateStrafeRadius(mouseX, sliderX0, sliderX1); save(); return true;
+        }
+        if (mouseY >= strafeSpeedY - 5 && mouseY <= strafeSpeedY + 25 && mouseX >= sliderX0 - 8 && mouseX <= sliderX1 + 8) {
+            draggingStrafeSpeed = true; updateStrafeSpeed(mouseX, sliderX0, sliderX1); save(); return true;
+        }
+        if (mouseX >= left + 16 && mouseX <= left + panelW - 16 && mouseY >= reverseY - 3 && mouseY <= reverseY + 18) {
+            TargetStrafeModule.reverseDirection = !TargetStrafeModule.reverseDirection; save(); return true;
+        }
         int spinY = top + 530;
         if (mouseX >= left + 16 && mouseX <= left + panelWidth() - 16
                 && mouseY >= spinY - 3 && mouseY <= spinY + 18) {
@@ -411,6 +454,20 @@ public final class Cart3rCheatScreen extends Screen {
         return super.mouseClicked(mouseX, mouseY, button);
     }
 
+
+    private void updateFov(double mouseX, int x0, int x1) {
+        float amount = (float)((mouseX - x0) / (double)(x1 - x0));
+        KillAuraModule.maxFov = 15.0F + Math.max(0.0F, Math.min(1.0F, amount)) * 345.0F;
+    }
+    private void updateStrafeRadius(double mouseX, int x0, int x1) {
+        float amount = (float)((mouseX - x0) / (double)(x1 - x0));
+        TargetStrafeModule.radius = 1.2 + Math.max(0.0F, Math.min(1.0F, amount)) * 3.3;
+    }
+    private void updateStrafeSpeed(double mouseX, int x0, int x1) {
+        float amount = (float)((mouseX - x0) / (double)(x1 - x0));
+        TargetStrafeModule.speed = 0.01 + Math.max(0.0F, Math.min(1.0F, amount)) * 0.11;
+    }
+
     private void updateReach(double mouseX, int x0, int x1) {
         float amount = (float) ((mouseX - x0) / (double) (x1 - x0));
         KillAuraModule.setReach(3.0F + Math.max(0.0F, Math.min(1.0F, amount)) * 3.0F);
@@ -428,6 +485,13 @@ public final class Cart3rCheatScreen extends Screen {
 
     @Override
     public boolean mouseDragged(double mouseX, double mouseY, int button, double deltaX, double deltaY) {
+        if (button == 0 && (draggingFov || draggingStrafeRadius || draggingStrafeSpeed)) {
+            int left = panelLeft(), x0 = left + 170, x1 = left + panelWidth() - 32;
+            if (draggingFov) updateFov(mouseX, x0, x1);
+            if (draggingStrafeRadius) updateStrafeRadius(mouseX, x0, x1);
+            if (draggingStrafeSpeed) updateStrafeSpeed(mouseX, x0, x1);
+            return true;
+        }
         if (button == 0 && draggingSpinSpeed) {
             int left = panelLeft();
             updateSpinSpeed(mouseX, left + 170, left + panelWidth() - 32);
@@ -446,6 +510,10 @@ public final class Cart3rCheatScreen extends Screen {
 
     @Override
     public boolean mouseReleased(double mouseX, double mouseY, int button) {
+        if (button == 0 && (draggingFov || draggingStrafeRadius || draggingStrafeSpeed)) {
+            draggingFov = draggingStrafeRadius = draggingStrafeSpeed = false;
+            save(); return true;
+        }
         if (button == 0 && draggingSpinSpeed) {
             draggingSpinSpeed = false;
             save();
