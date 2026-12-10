@@ -322,7 +322,7 @@ public final class Cart3rCheatScreen extends Screen {
                     modeX + modeWidth / 2, modeButtonY + 6, selected ? TEXT : MUTED);
         }
 
-        int spinY = top + 530;
+        int spinY = top + 542;
         context.fill(left + 18, spinY, left + 32, spinY + 14,
                 KillAuraModule.ultraSpinFocus ? 0x66FF72B6 : 0x22000000);
         context.drawTextWithShadow(textRenderer, Text.literal(KillAuraModule.ultraSpinFocus ? "✓" : "×"),
@@ -330,7 +330,7 @@ public final class Cart3rCheatScreen extends Screen {
         context.drawTextWithShadow(textRenderer, Text.literal("ULTRA SPIN FOCUS"),
                 left + 40, spinY + 2, KillAuraModule.ultraSpinFocus ? TEXT : MUTED);
 
-        int spinSpeedY = top + 560;
+        int spinSpeedY = top + 570;
         context.drawTextWithShadow(textRenderer, Text.literal("SPIN SPEED"),
                 left + 18, spinSpeedY, PURPLE);
         context.drawTextWithShadow(textRenderer,
@@ -339,29 +339,29 @@ public final class Cart3rCheatScreen extends Screen {
         drawSlider(context, left + 170, left + panelW - 32, spinSpeedY + 22,
                 (KillAuraModule.spinSpeed - 0.1F) / 4.9F);
         
-        int fovY = top + 590;
+        int fovY = top + 600;
         context.drawTextWithShadow(textRenderer, Text.literal("TARGET FOV"), left + 18, fovY, PURPLE);
         context.drawTextWithShadow(textRenderer, Text.literal(String.format(java.util.Locale.ROOT, "%.0f°", KillAuraModule.maxFov)), left + panelW - 72, fovY, TEXT);
         drawSlider(context, left + 170, left + panelW - 32, fovY + 20, (KillAuraModule.maxFov - 15.0F) / 345.0F);
 
-        int strafeRadiusY = top + 625;
+        int strafeRadiusY = top + 635;
         context.drawTextWithShadow(textRenderer, Text.literal("STRAFE ORBIT RADIUS"), left + 18, strafeRadiusY, PURPLE);
         context.drawTextWithShadow(textRenderer, Text.literal(String.format(java.util.Locale.ROOT, "%.1f blocks", TargetStrafeModule.radius)), left + panelW - 112, strafeRadiusY, TEXT);
         drawSlider(context, left + 170, left + panelW - 32, strafeRadiusY + 20, (float)((TargetStrafeModule.radius - 1.2) / 3.3));
 
-        int strafeSpeedY = top + 660;
+        int strafeSpeedY = top + 670;
         context.drawTextWithShadow(textRenderer, Text.literal("STRAFE ORBIT SPEED"), left + 18, strafeSpeedY, PURPLE);
         context.drawTextWithShadow(textRenderer, Text.literal(String.format(java.util.Locale.ROOT, "%.2fx", TargetStrafeModule.speed / 0.045)), left + panelW - 72, strafeSpeedY, TEXT);
         drawSlider(context, left + 170, left + panelW - 32, strafeSpeedY + 20, (float)((TargetStrafeModule.speed - 0.01) / 0.11));
 
-        int reverseY = top + 695;
+        int reverseY = top + 705;
         context.fill(left + 18, reverseY, left + 32, reverseY + 14, TargetStrafeModule.reverseDirection ? 0x66FF72B6 : 0x22000000);
         context.drawTextWithShadow(textRenderer, Text.literal(TargetStrafeModule.reverseDirection ? "✓" : "×"), left + 20, reverseY + 2, TEXT);
         context.drawTextWithShadow(textRenderer, Text.literal("REVERSE STRAFE DIRECTION"), left + 40, reverseY + 2, TargetStrafeModule.reverseDirection ? TEXT : MUTED);
 
         context.drawTextWithShadow(textRenderer, Text.literal("KEYBINDS  •  Kill Aura: J  •  Target Strafe: G  •  Spin: R"),
-                left + 18, top + 710, MUTED);
-        int spinModuleSpeedY = top + 730;
+                left + 18, top + 720, MUTED);
+        int spinModuleSpeedY = top + 740;
         context.drawTextWithShadow(textRenderer, Text.literal("CONTINUOUS SPIN SPEED"), left + 18, spinModuleSpeedY, PURPLE);
         context.drawTextWithShadow(textRenderer, Text.literal(String.format(java.util.Locale.ROOT, "%.1f° / tick", SpinModule.speed)), left + panelW - 112, spinModuleSpeedY, TEXT);
         drawSlider(context, left + 170, left + panelW - 32, spinModuleSpeedY + 18, (SpinModule.speed - 0.5F) / 29.5F);
@@ -397,7 +397,7 @@ public final class Cart3rCheatScreen extends Screen {
             return true;
         }
 
-        int spinModuleSpeedY = top + 730;
+        int spinModuleSpeedY = top + 740;
         int spinSliderX0 = left + 170, spinSliderX1 = left + panelW - 32;
         if (mouseY >= spinModuleSpeedY - 5 && mouseY <= spinModuleSpeedY + 25
                 && mouseX >= spinSliderX0 - 8 && mouseX <= spinSliderX1 + 8) {
@@ -437,7 +437,7 @@ public final class Cart3rCheatScreen extends Screen {
                 return true;
             }
         }
-        int fovY = top + 590, strafeRadiusY = top + 625, strafeSpeedY = top + 660, reverseY = top + 695;
+        int fovY = top + 600, strafeRadiusY = top + 635, strafeSpeedY = top + 670, reverseY = top + 705;
         int sliderX0 = left + 170, sliderX1 = left + panelW - 32;
         if (mouseY >= fovY - 5 && mouseY <= fovY + 25 && mouseX >= sliderX0 - 8 && mouseX <= sliderX1 + 8) {
             draggingFov = true; updateFov(mouseX, sliderX0, sliderX1); save(); return true;
@@ -451,14 +451,14 @@ public final class Cart3rCheatScreen extends Screen {
         if (mouseX >= left + 16 && mouseX <= left + panelW - 16 && mouseY >= reverseY - 3 && mouseY <= reverseY + 18) {
             TargetStrafeModule.reverseDirection = !TargetStrafeModule.reverseDirection; save(); return true;
         }
-        int spinY = top + 530;
+        int spinY = top + 542;
         if (mouseX >= left + 16 && mouseX <= left + panelWidth() - 16
                 && mouseY >= spinY - 3 && mouseY <= spinY + 18) {
             KillAuraModule.ultraSpinFocus = !KillAuraModule.ultraSpinFocus;
             save();
             return true;
         }
-        int spinSpeedY = top + 560;
+        int spinSpeedY = top + 570;
         if (mouseY >= spinSpeedY - 7 && mouseY <= spinSpeedY + 28
                 && mouseX >= sliderX0 - 8 && mouseX <= sliderX1 + 8) {
             draggingSpinSpeed = true;
