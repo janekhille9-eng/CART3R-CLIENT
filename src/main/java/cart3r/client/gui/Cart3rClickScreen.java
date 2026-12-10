@@ -89,6 +89,8 @@ public final class Cart3rClickScreen extends Screen {
         Cart3rHUD.armorY = readInt(properties, "hud.armorY", Cart3rHUD.armorY);
         ChinaHatRenderer.enabled = readBoolean(properties, "visual.chinaHat", ChinaHatRenderer.enabled);
         ChinaHatRenderer.style = Math.max(0, Math.min(5, readInt(properties, "visual.chinaHatStyle", ChinaHatRenderer.style)));
+        ChinaHatRenderer.headAccessoryEnabled = readBoolean(properties, "visual.headAccessoryEnabled", ChinaHatRenderer.headAccessoryEnabled);
+        ChinaHatRenderer.headAccessoryStyle = Math.max(0, Math.min(4, readInt(properties, "visual.headAccessoryStyle", ChinaHatRenderer.headAccessoryStyle)));
         ChinaHatRenderer.wingsEnabled = readBoolean(properties, "visual.wings", ChinaHatRenderer.wingsEnabled);
         ChinaHatRenderer.wingStyle = Math.max(0, Math.min(2, readInt(properties, "visual.wingStyle", ChinaHatRenderer.wingStyle)));
         VisualEffectsRenderer.trailStyle = Math.max(0, Math.min(3, readInt(properties, "visual.trailStyle", VisualEffectsRenderer.trailStyle)));
@@ -98,7 +100,8 @@ public final class Cart3rClickScreen extends Screen {
         CombatVisuals.targetHighlightEnabled = readBoolean(properties, "visual.targetHighlight", CombatVisuals.targetHighlightEnabled);
         HandShader.enabled = readBoolean(properties, "visual.handShader", HandShader.enabled);
         CrosshairVisuals.enabled = readBoolean(properties, "visual.customCrosshair", CrosshairVisuals.enabled);
-        CrosshairVisuals.style = Math.max(0, Math.min(2, readInt(properties, "visual.crosshairStyle", CrosshairVisuals.style)));
+        CrosshairVisuals.style = Math.max(0, Math.min(3, readInt(properties, "visual.crosshairStyle", CrosshairVisuals.style)));
+        VisualEffectsRenderer.hitParticlesEnabled = readBoolean(properties, "visual.hitParticles", VisualEffectsRenderer.hitParticlesEnabled);
         PlayerListVisuals.enabled = readBoolean(properties, "visual.playerList", PlayerListVisuals.enabled);
         HitSoundEffects.enabled = readBoolean(properties, "sound.hit.enabled", HitSoundEffects.enabled);
         HitSoundEffects.soundStyle = Math.max(0, Math.min(HitSoundEffects.STYLES.length - 1,
@@ -160,6 +163,8 @@ public final class Cart3rClickScreen extends Screen {
         properties.setProperty("hud.armorY", Integer.toString(Cart3rHUD.armorY));
         properties.setProperty("visual.chinaHat", Boolean.toString(ChinaHatRenderer.enabled));
         properties.setProperty("visual.chinaHatStyle", Integer.toString(ChinaHatRenderer.style));
+        properties.setProperty("visual.headAccessoryEnabled", Boolean.toString(ChinaHatRenderer.headAccessoryEnabled));
+        properties.setProperty("visual.headAccessoryStyle", Integer.toString(ChinaHatRenderer.headAccessoryStyle));
         properties.setProperty("visual.wings", Boolean.toString(ChinaHatRenderer.wingsEnabled));
         properties.setProperty("visual.wingStyle", Integer.toString(ChinaHatRenderer.wingStyle));
         properties.setProperty("visual.trailStyle", Integer.toString(VisualEffectsRenderer.trailStyle));
@@ -170,6 +175,7 @@ public final class Cart3rClickScreen extends Screen {
         properties.setProperty("visual.handShader", Boolean.toString(HandShader.enabled));
         properties.setProperty("visual.customCrosshair", Boolean.toString(CrosshairVisuals.enabled));
         properties.setProperty("visual.crosshairStyle", Integer.toString(CrosshairVisuals.style));
+        properties.setProperty("visual.hitParticles", Boolean.toString(VisualEffectsRenderer.hitParticlesEnabled));
         properties.setProperty("visual.playerList", Boolean.toString(PlayerListVisuals.enabled));
         properties.setProperty("sound.hit.enabled", Boolean.toString(HitSoundEffects.enabled));
         properties.setProperty("sound.hit.style", Integer.toString(HitSoundEffects.soundStyle));
@@ -278,7 +284,7 @@ public final class Cart3rClickScreen extends Screen {
 
         context.drawTextWithShadow(textRenderer, menuText(tr("VISUALS", "WIZUALNE")), left + 18, top + 256, PURPLE);
         drawOption(context, left + 18, top + 276, tr("China Hat", "Chiński kapelusz"), ChinaHatRenderer.enabled);
-        context.drawTextWithShadow(textRenderer, menuText(ChinaHatRenderer.getStyleName() + "  •  " + ChinaHatRenderer.getWingStyleName()), left + 222, top + 278, 0xFFE45A9D);
+        context.drawTextWithShadow(textRenderer, menuText(ChinaHatRenderer.getStyleName() + "  •  " + (ChinaHatRenderer.headAccessoryEnabled ? ChinaHatRenderer.getHeadAccessoryName() : "NO ACCESSORY")), left + 222, top + 278, 0xFFE45A9D);
         drawOption(context, left + 18, top + 302, tr("Player Trails", "Smugi gracza"), VisualEffectsRenderer.trailsEnabled);
         context.drawTextWithShadow(textRenderer, menuText(VisualEffectsRenderer.getTrailStyleName()), left + 222, top + 304, 0xFFFFA9D0);
         drawOption(context, left + 18, top + 328, tr("Speed Effect", "Efekt prędkości"), VisualEffectsRenderer.speedEnabled);
@@ -301,6 +307,7 @@ public final class Cart3rClickScreen extends Screen {
         drawOption(context, left + 18, top + 840, tr("Target Scanner Spiral", "Różowa spirala skanera"), CombatVisuals.targetHighlightEnabled);
         drawOption(context, left + 18, top + 868, tr("Hand Shader", "Shader dłoni"), HandShader.enabled);
         context.drawTextWithShadow(textRenderer, menuText(CrosshairVisuals.getStyleName()), left + 285, top + 786, TEXT);
+        context.drawTextWithShadow(textRenderer, menuText(VisualEffectsRenderer.hitParticlesEnabled ? "HIT PARTICLES: ON" : "HIT PARTICLES: OFF"), left + 222, top + 730, 0xFFFFA9D0);
         context.drawTextWithShadow(textRenderer, menuText(tr("SOUND STYLE", "RODZAJ DŹWIĘKU")), left + 18, top + 756, PURPLE);
         context.drawTextWithShadow(textRenderer, menuText(HitSoundEffects.getStyleName()), left + 285, top + 756, TEXT);
         context.drawTextWithShadow(textRenderer, menuText(tr("ASPECT RATIO", "PROPORCJE EKRANU")), left + 18, top + 894, PURPLE);
@@ -488,8 +495,10 @@ public final class Cart3rClickScreen extends Screen {
         double[] menuMouse = toMenuCoordinates(mouseX, mouseY);
         if (button == 1) {
             double rx = menuMouse[0], ry = menuMouse[1];
-            if (ry >= 282 && ry <= 304 && rx >= 325 && rx <= 382) {
-                ChinaHatRenderer.nextWingStyle(); saveSettings(); return true;
+            if (ry >= 282 && ry <= 304) {
+                if (rx >= 325) ChinaHatRenderer.nextWingStyle();
+                else ChinaHatRenderer.nextHeadAccessory();
+                saveSettings(); return true;
             }
             return super.mouseClicked(mouseX, mouseY, button);
         }
@@ -563,7 +572,7 @@ public final class Cart3rClickScreen extends Screen {
             return true;
         }
         if (scaledMouseY >= top + 272 && scaledMouseY <= top + 294) {
-            if (scaledMouseX >= left + 315) ChinaHatRenderer.wingsEnabled = !ChinaHatRenderer.wingsEnabled;
+            if (scaledMouseX >= left + 315) ChinaHatRenderer.headAccessoryEnabled = !ChinaHatRenderer.headAccessoryEnabled;
             else if (scaledMouseX >= left + 210) ChinaHatRenderer.nextStyle();
             else ChinaHatRenderer.enabled = !ChinaHatRenderer.enabled;
             saveSettings();
@@ -585,7 +594,11 @@ public final class Cart3rClickScreen extends Screen {
         if (scaledMouseY >= top + 640 && scaledMouseY <= top + 666) { CombatVisuals.targetRenderEnabled = !CombatVisuals.targetRenderEnabled; saveSettings(); return true; }
         if (scaledMouseY >= top + 668 && scaledMouseY <= top + 694) { CombatVisuals.pearlTrailEnabled = !CombatVisuals.pearlTrailEnabled; saveSettings(); return true; }
         if (scaledMouseY >= top + 696 && scaledMouseY <= top + 722) { CombatVisuals.blockHighlightEnabled = !CombatVisuals.blockHighlightEnabled; saveSettings(); return true; }
-        if (scaledMouseY >= top + 724 && scaledMouseY <= top + 750) { HitSoundEffects.enabled = !HitSoundEffects.enabled; saveSettings(); return true; }
+        if (scaledMouseY >= top + 724 && scaledMouseY <= top + 750) {
+            if (scaledMouseX >= left + 210) VisualEffectsRenderer.hitParticlesEnabled = !VisualEffectsRenderer.hitParticlesEnabled;
+            else HitSoundEffects.enabled = !HitSoundEffects.enabled;
+            saveSettings(); return true;
+        }
         if (scaledMouseY >= top + 752 && scaledMouseY <= top + 776) {
             HitSoundEffects.nextStyle();
             saveSettings();
