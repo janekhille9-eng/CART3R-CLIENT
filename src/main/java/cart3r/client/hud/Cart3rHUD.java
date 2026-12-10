@@ -165,7 +165,7 @@ public final class Cart3rHUD {
             int slotY = panelY + 4;
 
             context.fill(slotX, slotY, slotX + slotWidth, slotY + slotHeight, 0xC51A111A);
-            context.fill(slotX, slotY, slotX + slotWidth, slotY + 1, (glowAlpha << 24) | 0x00A978D8);
+            context.fill(slotX, slotY, slotX + slotWidth, slotY + 1, (glowAlpha << 24) | 0x00FFB7D2);
 
             if (!stack.isEmpty()) {
                 context.drawItem(stack, slotX + 5, slotY + 2);
