@@ -66,6 +66,7 @@ public final class Cart3rCheatScreen extends Screen {
                 KillAuraModule.targetMode = parseEnum(p.getProperty("killaura.target_mode"), KillAuraModule.TargetMode.SINGLE, KillAuraModule.TargetMode.class);
                 KillAuraModule.rotationMode = parseEnum(p.getProperty("killaura.rotation_mode"), KillAuraModule.RotationMode.LEGIT, KillAuraModule.RotationMode.class);
                 KillAuraModule.timingMode = parseEnum(p.getProperty("killaura.timing_mode"), KillAuraModule.TimingMode.TICK, KillAuraModule.TimingMode.class);
+                KillAuraModule.targetPriority = parseEnum(p.getProperty("killaura.target_priority"), KillAuraModule.TargetPriority.CROSSHAIR, KillAuraModule.TargetPriority.class);
                 KillAuraModule.switchDelayTicks = parseInt(p.getProperty("killaura.switch_delay"), 8, 2, 20);
                 CombatAssistModule.setAimStrength(parseFloat(p.getProperty("aimassist.strength"), 0.22F, 0.05F, 0.5F));
                 SpinModule.setSpeed(parseFloat(p.getProperty("spin.speed"), 720.0F, 30.0F, 1800.0F));
@@ -100,6 +101,7 @@ public final class Cart3rCheatScreen extends Screen {
         p.setProperty("killaura.target_mode", KillAuraModule.targetMode.name());
         p.setProperty("killaura.rotation_mode", KillAuraModule.rotationMode.name());
         p.setProperty("killaura.timing_mode", KillAuraModule.timingMode.name());
+        p.setProperty("killaura.target_priority", KillAuraModule.targetPriority.name());
         p.setProperty("killaura.switch_delay", Integer.toString(KillAuraModule.switchDelayTicks));
         p.setProperty("aimassist.strength", Float.toString(CombatAssistModule.aimStrength));
         p.setProperty("spin.speed", Float.toString(SpinModule.speed));
@@ -166,6 +168,7 @@ public final class Cart3rCheatScreen extends Screen {
         ctx.drawTextWithShadow(textRenderer,Text.literal("TARGET: "+KillAuraModule.targetMode.name()+"  ›"),l+18,t+350,ACCENT);
         ctx.drawTextWithShadow(textRenderer,Text.literal("ROTATION: "+KillAuraModule.rotationMode.name()+"  ›"),l+205,t+350,ACCENT);
         ctx.drawTextWithShadow(textRenderer,Text.literal("TIMING: "+KillAuraModule.timingMode.name()+"  ›"),l+18,t+374,ACCENT);
+        ctx.drawTextWithShadow(textRenderer,Text.literal("FOCUS: "+KillAuraModule.targetPriority.name()+"  ›"),l+205,t+374,ACCENT);
 
         int sy=t+400;
         ctx.drawTextWithShadow(textRenderer,Text.literal("SWITCH DELAY"),l+18,sy,ACCENT);
@@ -241,7 +244,7 @@ public final class Cart3rCheatScreen extends Screen {
         if(my>=t+302&&my<=t+322){KillAuraModule.hostileMobs=!KillAuraModule.hostileMobs;save();return true;}
         if(my>=t+324&&my<=t+344){KillAuraModule.throughWalls=!KillAuraModule.throughWalls;save();return true;}
         if(my>=t+346&&my<=t+368){if(mx<l+190)KillAuraModule.cycleTargetMode();else KillAuraModule.cycleRotationMode();save();return true;}
-        if(my>=t+370&&my<=t+392){KillAuraModule.cycleTimingMode();save();return true;}
+        if(my>=t+370&&my<=t+392){if(mx<l+195)KillAuraModule.cycleTimingMode();else KillAuraModule.cycleTargetPriority();save();return true;}
         int x0=l+170,x1=l+w-32;
         if(sliderHit(mx,my,x0,x1,t+400)){draggingSwitchDelay=true;updateSwitchDelay(mx,x0,x1);save();return true;}
         if(sliderHit(mx,my,x0,x1,t+460)){draggingReach=true;updateReach(mx,x0,x1);save();return true;}
