@@ -57,6 +57,9 @@ public final class Cart3rCheatScreen extends Screen {
                 p.load(in);
                 for (int i = 0; i < enabled.length; i++) enabled[i] = Boolean.parseBoolean(p.getProperty("module." + new String[]{"kill_aura","aim_assist","trigger_bot","auto_trap","auto_web","auto_totem","spin"}[i], "false"));
                 AutoTrapModule.blockMode = parseInt(p.getProperty("autotrap.block_mode"), 0, 0, 3);
+                AutoTrapModule.wallHeight = parseInt(p.getProperty("autotrap.wall_height"), 2, 1, 3);
+                AutoTrapModule.roofEnabled = Boolean.parseBoolean(p.getProperty("autotrap.roof", "true"));
+                AutoTrapModule.placementDelay = parseInt(p.getProperty("autotrap.placement_delay"), 3, 1, 8);
                 KillAuraModule.setReach(parseFloat(p.getProperty("killaura.reach"), 3, 3, 6));
                 KillAuraModule.hostileMobs = Boolean.parseBoolean(p.getProperty("killaura.hostile_mobs", "true"));
                 KillAuraModule.throughWalls = Boolean.parseBoolean(p.getProperty("killaura.through_walls", "false"));
@@ -88,6 +91,9 @@ public final class Cart3rCheatScreen extends Screen {
         String[] keys = {"kill_aura","aim_assist","trigger_bot","auto_trap","auto_web","auto_totem","spin"};
         for (int i = 0; i < enabled.length; i++) p.setProperty("module." + keys[i], Boolean.toString(enabled[i]));
         p.setProperty("autotrap.block_mode", Integer.toString(AutoTrapModule.blockMode));
+        p.setProperty("autotrap.wall_height", Integer.toString(AutoTrapModule.wallHeight));
+        p.setProperty("autotrap.roof", Boolean.toString(AutoTrapModule.roofEnabled));
+        p.setProperty("autotrap.placement_delay", Integer.toString(AutoTrapModule.placementDelay));
         p.setProperty("killaura.reach", Float.toString(KillAuraModule.reach));
         p.setProperty("killaura.hostile_mobs", Boolean.toString(KillAuraModule.hostileMobs));
         p.setProperty("killaura.through_walls", Boolean.toString(KillAuraModule.throughWalls));
@@ -125,7 +131,7 @@ public final class Cart3rCheatScreen extends Screen {
     }
 
     private int panelWidth() { return Math.max(300, Math.min(560, width - 24)); }
-    private int panelHeight() { return Math.min(660, height - 24); }
+    private int panelHeight() { return Math.min(700, height - 24); }
     private int panelLeft() { return (width - panelWidth()) / 2; }
     private int panelTop() { return (height - panelHeight()) / 2; }
 
@@ -171,12 +177,15 @@ public final class Cart3rCheatScreen extends Screen {
         ctx.drawTextWithShadow(textRenderer,Text.literal(String.format(java.util.Locale.ROOT,"%.1f blocks",KillAuraModule.reach)),l+w-112,ry,TEXT);
         drawSlider(ctx,l+170,l+w-32,ry+22,(KillAuraModule.reach-3)/3.0F);
 
-        ctx.drawTextWithShadow(textRenderer,Text.literal("AUTO TRAP BLOCK: "+AutoTrapModule.getBlockModeName()+"  ›"),l+18,t+506,ACCENT);
-        int ay=t+528;
+        ctx.drawTextWithShadow(textRenderer,Text.literal("TRAP BLOCK: "+AutoTrapModule.getBlockModeName()+"  ›"),l+18,t+506,ACCENT);
+        ctx.drawTextWithShadow(textRenderer,Text.literal("WALL: "+AutoTrapModule.wallHeight+" HIGH  ›"),l+230,t+506,ACCENT);
+        ctx.drawTextWithShadow(textRenderer,Text.literal("ROOF: "+(AutoTrapModule.roofEnabled?"ON":"OFF")+"  ›"),l+18,t+528,ACCENT);
+        ctx.drawTextWithShadow(textRenderer,Text.literal("DELAY: "+AutoTrapModule.placementDelay+" TICKS  ›"),l+230,t+528,ACCENT);
+        int ay=t+550;
         ctx.drawTextWithShadow(textRenderer,Text.literal("AIM ASSIST STRENGTH"),l+18,ay,ACCENT);
         ctx.drawTextWithShadow(textRenderer,Text.literal(String.format(java.util.Locale.ROOT,"%.0f%%",CombatAssistModule.aimStrength*200)),l+w-72,ay,TEXT);
         drawSlider(ctx,l+170,l+w-32,ay+22,(CombatAssistModule.aimStrength-0.05F)/0.45F);
-        int spinY=t+574;
+        int spinY=t+596;
         ctx.drawTextWithShadow(textRenderer,Text.literal("SPIN SPEED"),l+18,spinY,TEXT);
         ctx.drawTextWithShadow(textRenderer,Text.literal(String.format(java.util.Locale.ROOT,"%.0f°/s",SpinModule.speed)),l+w-86,spinY,ACCENT);
         drawSlider(ctx,l+170,l+w-32,spinY+22,(SpinModule.speed-30.0F)/1770.0F);
@@ -236,9 +245,12 @@ public final class Cart3rCheatScreen extends Screen {
         int x0=l+170,x1=l+w-32;
         if(sliderHit(mx,my,x0,x1,t+400)){draggingSwitchDelay=true;updateSwitchDelay(mx,x0,x1);save();return true;}
         if(sliderHit(mx,my,x0,x1,t+460)){draggingReach=true;updateReach(mx,x0,x1);save();return true;}
-        if(my>=t+504&&my<=t+526&&mx>=l+16&&mx<=l+w-16){AutoTrapModule.cycleBlockMode();save();return true;}
-        if(sliderHit(mx,my,x0,x1,t+528)){draggingStrength=true;updateStrength(mx,x0,x1);save();return true;}
-        if(sliderHit(mx,my,x0,x1,t+574)){draggingSpinSpeed=true;updateSpinSpeed(mx,x0,x1);save();return true;}
+        if(my>=t+502&&my<=t+524&&mx>=l+16&&mx<l+220){AutoTrapModule.cycleBlockMode();save();return true;}
+        if(my>=t+502&&my<=t+524&&mx>=l+220&&mx<=l+w-16){AutoTrapModule.cycleWallHeight();save();return true;}
+        if(my>=t+524&&my<=t+546&&mx>=l+16&&mx<l+220){AutoTrapModule.toggleRoof();save();return true;}
+        if(my>=t+524&&my<=t+546&&mx>=l+220&&mx<=l+w-16){AutoTrapModule.cyclePlacementDelay();save();return true;}
+        if(sliderHit(mx,my,x0,x1,t+550)){draggingStrength=true;updateStrength(mx,x0,x1);save();return true;}
+        if(sliderHit(mx,my,x0,x1,t+596)){draggingSpinSpeed=true;updateSpinSpeed(mx,x0,x1);save();return true;}
         for(int i=0;i<MODULES.length;i++){int y=t+68+i*34;if(mx>=l+13&&mx<l+w-100&&my>=y-5&&my<=y+31){enabled[i]=!enabled[i];applyStates();save();return true;}}
         return super.mouseClicked(mx,my,button);
     }
