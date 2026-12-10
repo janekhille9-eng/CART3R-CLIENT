@@ -2,14 +2,15 @@ package cart3r.client.combat;
 
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.minecraft.client.MinecraftClient;
+import net.minecraft.component.DataComponentTypes;
 import net.minecraft.entity.EquipmentSlot;
-import net.minecraft.item.ArmorItem;
+import net.minecraft.entity.attribute.EntityAttributes;
 import net.minecraft.item.ItemStack;
 import net.minecraft.screen.slot.SlotActionType;
 
 /**
- * Automatically equips better armor from the player's inventory.
- * Uses ordinary inventory clicks and only runs while no screen is open.
+ * Automatically equips the strongest available equipment for each armor slot.
+ * Uses the 1.21.4 data-component API and ordinary player-inventory clicks.
  */
 public final class AutoArmorModule {
     public static boolean enabled;
@@ -43,27 +44,23 @@ public final class AutoArmorModule {
             EquipmentSlot equipmentSlot = armorSlots[i];
             int armorHandlerSlot = handlerSlots[i];
             ItemStack equipped = handler.getSlot(armorHandlerSlot).getStack();
-            int equippedProtection = protectionFor(equipped, equipmentSlot);
+            double bestScore = equipmentScore(equipped, equipmentSlot);
 
             int bestInventorySlot = -1;
             int bestHandlerSlot = -1;
-            int bestProtection = equippedProtection;
 
-            for (int inventoryIndex = 0; inventoryIndex < player.getInventory().size(); inventoryIndex++) {
-                // Do not consider the armor slots or offhand as inventory candidates.
-                if (inventoryIndex >= 36) continue;
+            for (int inventoryIndex = 0; inventoryIndex < 36; inventoryIndex++) {
                 ItemStack candidate = player.getInventory().getStack(inventoryIndex);
-                int protection = protectionFor(candidate, equipmentSlot);
-                if (protection > bestProtection) {
-                    bestProtection = protection;
+                double score = equipmentScore(candidate, equipmentSlot);
+                if (score > bestScore) {
+                    bestScore = score;
                     bestInventorySlot = inventoryIndex;
                     bestHandlerSlot = inventoryIndex < 9 ? 36 + inventoryIndex : inventoryIndex;
                 }
             }
 
             if (bestInventorySlot >= 0) {
-                // Pick up the candidate, place it in the armor slot, then return
-                // the previously equipped item to the candidate's inventory slot.
+                // Pick up the candidate, equip it, then return the old piece to its source slot.
                 client.interactionManager.clickSlot(handler.syncId, bestHandlerSlot, 0,
                         SlotActionType.PICKUP, player);
                 client.interactionManager.clickSlot(handler.syncId, armorHandlerSlot, 0,
@@ -77,9 +74,26 @@ public final class AutoArmorModule {
         cooldown = 8;
     }
 
-    private static int protectionFor(ItemStack stack, EquipmentSlot slot) {
-        if (stack.isEmpty() || !(stack.getItem() instanceof ArmorItem armor)
-                || armor.getSlotType() != slot) return -1;
-        return armor.getProtection() * 100 + Math.round(armor.getToughness() * 10.0F);
+    private static double equipmentScore(ItemStack stack, EquipmentSlot slot) {
+        if (stack.isEmpty()) return -1.0;
+        var equippable = stack.get(DataComponentTypes.EQUIPPABLE);
+        if (equippable == null || equippable.slot() != slot) return -1.0;
+
+        double[] score = {0.0};
+        stack.applyAttributeModifiers(slot, (attribute, modifier) -> {
+            if (attribute.equals(EntityAttributes.ARMOR)) {
+                score[0] += modifier.value() * 100.0;
+            } else if (attribute.equals(EntityAttributes.ARMOR_TOUGHNESS)) {
+                score[0] += modifier.value() * 10.0;
+            } else if (attribute.equals(EntityAttributes.KNOCKBACK_RESISTANCE)) {
+                score[0] += modifier.value() * 25.0;
+            }
+        });
+
+        // Prefer a less damaged piece when its defensive stats are otherwise equal.
+        if (stack.isDamageable() && stack.getMaxDamage() > 0) {
+            score[0] += 1.0 - (double) stack.getDamage() / stack.getMaxDamage();
+        }
+        return score[0];
     }
 }
