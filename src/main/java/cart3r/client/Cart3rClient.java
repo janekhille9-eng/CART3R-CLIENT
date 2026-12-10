@@ -6,6 +6,7 @@ import cart3r.client.combat.KillAuraModule;
 import cart3r.client.combat.AutoTrapModule;
 import cart3r.client.combat.AutoWebModule;
 import cart3r.client.combat.AutoTotemModule;
+import cart3r.client.combat.AutoArmorModule;
 import cart3r.client.combat.CombatAssistModule;
 import cart3r.client.hud.Cart3rHUD;
 import cart3r.client.hud.CPSCounter;
@@ -41,6 +42,7 @@ public class Cart3rClient implements ClientModInitializer {
     private static KeyBinding triggerBotKey;
     private static KeyBinding fakeLagSimKey;
     private static KeyBinding autoTotemKey;
+    private static KeyBinding autoArmorKey;
 
     @Override
     public void onInitializeClient() {
@@ -49,6 +51,7 @@ public class Cart3rClient implements ClientModInitializer {
         AutoTrapModule.register();
         AutoWebModule.register();
         AutoTotemModule.register();
+        AutoArmorModule.register();
         CombatAssistModule.register();
         SpotifyManager.load();
         Cart3rHUD.register();
@@ -103,7 +106,7 @@ public class Cart3rClient implements ClientModInitializer {
                 "key.cart3r.trigger_bot", InputUtil.Type.KEYSYM, GLFW.GLFW_KEY_M, "category.cart3r"));
         autoTotemKey = KeyBindingHelper.registerKeyBinding(new KeyBinding(
                 "key.cart3r.auto_totem", InputUtil.Type.KEYSYM, GLFW.GLFW_KEY_F9, "category.cart3r"));
-        fakeLagSimKey = KeyBindingHelper.registerKeyBinding(new KeyBinding(
+        autoArmorKey = KeyBindingHelper.registerKeyBinding(new KeyBinding(\n                "key.cart3r.auto_armor", InputUtil.Type.KEYSYM, GLFW.GLFW_KEY_F10, "category.cart3r"));\n        fakeLagSimKey = KeyBindingHelper.registerKeyBinding(new KeyBinding(
                 "key.cart3r.fake_lag_sim", InputUtil.Type.KEYSYM, GLFW.GLFW_KEY_F7, "category.cart3r"));
         cart3r.client.visuals.FakeLagSimulator.register();
 
@@ -144,7 +147,7 @@ public class Cart3rClient implements ClientModInitializer {
             while (autoWebKey.wasPressed()) { AutoWebModule.enabled = !AutoWebModule.enabled; combatBindChanged = true; }
             while (aimAssistKey.wasPressed()) { CombatAssistModule.aimAssistEnabled = !CombatAssistModule.aimAssistEnabled; combatBindChanged = true; }
             while (triggerBotKey.wasPressed()) { CombatAssistModule.triggerBotEnabled = !CombatAssistModule.triggerBotEnabled; combatBindChanged = true; }
-            while (autoTotemKey.wasPressed()) { AutoTotemModule.enabled = !AutoTotemModule.enabled; combatBindChanged = true; }
+            while (autoTotemKey.wasPressed()) { AutoTotemModule.enabled = !AutoTotemModule.enabled; combatBindChanged = true; }\n            while (autoArmorKey.wasPressed()) { AutoArmorModule.enabled = !AutoArmorModule.enabled; combatBindChanged = true; }
             if (combatBindChanged) Cart3rCheatScreen.syncAndSaveModuleStates();
             while (fakeLagSimKey.wasPressed()) cart3r.client.visuals.FakeLagSimulator.enabled = !cart3r.client.visuals.FakeLagSimulator.enabled;
         });
