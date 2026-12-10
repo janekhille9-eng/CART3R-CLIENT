@@ -158,7 +158,10 @@ public final class VisualEffectsRenderer {
             double phase = renderSeconds * (animationSpeed / 55.0) + player.getId() * 0.53;
             double intensity = effectIntensity / 100.0;
 
-            if (trailsEnabled) drawTrail(out, matrix, track.positions, renderPos, intensity, trailStyle, phase);
+            if (trailsEnabled) {
+                drawTrail(out, matrix, track.positions, renderPos, intensity, trailStyle, phase);
+                if (track.jumpTicks > 0) drawVerticalBodyTrail(out, matrix, player.getHeight(), phase, intensity, track.jumpTicks / 12.0);
+            }
             if (circleEnabled) {
                 double radius = 0.42 + circleSize / 100.0 * 0.55;
                 // Layered halos give the ground marker depth without filling it as a disc.
@@ -184,11 +187,11 @@ public final class VisualEffectsRenderer {
                 double expansion = 0.28 + progress * 1.15;
                 int alpha = (int)(235 * (1.0 - progress) * intensity);
                 drawRing(out, matrix, expansion, 0.12, phase * 0.7,
-                        205, 158, 255, alpha, 1.7);
+                        255, 112, 190, alpha, 1.7);
                 drawRing(out, matrix, expansion * 0.72, 0.145, -phase * 0.9,
-                        130, 88, 225, alpha * 3 / 4, 1.0);
+                        235, 76, 165, alpha * 3 / 4, 1.0);
                 drawRing(out, matrix, expansion * 0.48, 0.17, phase * 1.25,
-                        238, 210, 255, alpha / 2, 0.7);
+                        255, 190, 225, alpha / 2, 0.7);
                 for (int ray = 0; ray < 8; ray++) {
                     double angle = phase + ray * Math.PI / 4.0;
                     double radius = 0.35 + progress * 0.65;
@@ -221,6 +224,29 @@ public final class VisualEffectsRenderer {
             float size = 0.018f + 0.018f * (1.0f - p.age / (float)p.life);
             quad(out, context.matrixStack().peek().getPositionMatrix(), x-size,y-size,z, x+size,y-size,z,
                     x+size,y+size,z, x-size,y+size,z, 190,135,255,alpha);
+        }
+    }
+
+    /** A full-height double helix which wraps the player's silhouette during a jump. */
+    private static void drawVerticalBodyTrail(VertexConsumer out, Matrix4f m, double height,
+                                              double phase, double intensity, double remaining) {
+        int segments = 36;
+        double radius = 0.34;
+        for (int strand = 0; strand < 2; strand++) {
+            for (int i = 0; i < segments; i++) {
+                double t0 = i / (double) segments, t1 = (i + 1) / (double) segments;
+                double a0 = phase * 1.35 + t0 * Math.PI * 4.0 + strand * Math.PI;
+                double a1 = phase * 1.35 + t1 * Math.PI * 4.0 + strand * Math.PI;
+                double r0 = radius * (0.82 + 0.18 * Math.sin(t0 * Math.PI));
+                double r1 = radius * (0.82 + 0.18 * Math.sin(t1 * Math.PI));
+                float x0 = (float)(Math.cos(a0) * r0), z0 = (float)(Math.sin(a0) * r0);
+                float x1 = (float)(Math.cos(a1) * r1), z1 = (float)(Math.sin(a1) * r1);
+                float y0 = (float)(0.05 + t0 * height), y1 = (float)(0.05 + t1 * height);
+                int alpha = (int)(190 * intensity * remaining * (0.35 + 0.65 * (1.0 - t0)));
+                quad(out, m, x0 - 0.018f, y0, z0, x0 + 0.018f, y0, z0,
+                        x1 + 0.018f, y1, z1, x1 - 0.018f, y1, z1,
+                        strand == 0 ? 255 : 235, strand == 0 ? 105 : 75, strand == 0 ? 190 : 165, alpha);
+            }
         }
     }
 
