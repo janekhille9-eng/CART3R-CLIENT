@@ -361,10 +361,10 @@ public final class Cart3rCheatScreen extends Screen {
 
         context.drawTextWithShadow(textRenderer, Text.literal("KEYBINDS  •  Kill Aura: J  •  Target Strafe: G  •  Spin: R"),
                 left + 18, top + 720, MUTED);
-        int spinModuleSpeedY = top + 740;
+        int spinModuleSpeedY = top + 730;
         context.drawTextWithShadow(textRenderer, Text.literal("CONTINUOUS SPIN SPEED"), left + 18, spinModuleSpeedY, PURPLE);
         context.drawTextWithShadow(textRenderer, Text.literal(String.format(java.util.Locale.ROOT, "%.1f° / tick", SpinModule.speed)), left + panelW - 112, spinModuleSpeedY, TEXT);
-        drawSlider(context, left + 170, left + panelW - 32, spinModuleSpeedY + 18, (SpinModule.speed - 0.5F) / 29.5F);
+        drawSlider(context, left + 170, left + panelW - 32, spinModuleSpeedY + 14, (SpinModule.speed - 0.5F) / 29.5F);
 
         int buttonY = top + panelH - 34;
         context.fill(left + 18, buttonY - 5, left + 112, buttonY - 4, 0x55FFFFFF);
@@ -397,7 +397,7 @@ public final class Cart3rCheatScreen extends Screen {
             return true;
         }
 
-        int spinModuleSpeedY = top + 740;
+        int spinModuleSpeedY = top + 730;
         int spinSliderX0 = left + 170, spinSliderX1 = left + panelW - 32;
         if (mouseY >= spinModuleSpeedY - 5 && mouseY <= spinModuleSpeedY + 25
                 && mouseX >= spinSliderX0 - 8 && mouseX <= spinSliderX1 + 8) {
