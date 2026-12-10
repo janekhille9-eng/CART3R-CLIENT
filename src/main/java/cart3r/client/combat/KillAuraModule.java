@@ -23,6 +23,7 @@ public final class KillAuraModule {
     public enum TargetMode { SINGLE, SWITCH, MULTI }
     public enum RotationMode { LEGIT, SILENT }
     public enum TimingMode { TICK, SNAP }
+    public enum TargetPriority { CROSSHAIR, DISTANCE, LOW_HEALTH }
 
     public static boolean enabled = false;
     public static boolean hostileMobs = true;
@@ -33,6 +34,7 @@ public final class KillAuraModule {
     public static TargetMode targetMode = TargetMode.SINGLE;
     public static RotationMode rotationMode = RotationMode.LEGIT;
     public static TimingMode timingMode = TimingMode.TICK;
+    public static TargetPriority targetPriority = TargetPriority.CROSSHAIR;
     /** Number of client ticks to stay on each target in Switch mode. */
     public static int switchDelayTicks = 8;
 
@@ -59,7 +61,7 @@ public final class KillAuraModule {
         List<LivingEntity> targets = new ArrayList<>(client.world.getEntitiesByClass(
                 LivingEntity.class, search,
                 entity -> entity != self && isEligibleTarget(self, entity)));
-        targets.sort(Comparator.comparingDouble(self::squaredDistanceTo));
+        targets.sort(Comparator.comparingDouble(target -> targetScore(self, target)));
         if (targets.isEmpty()) {
             lockedTarget = null;
             switchTicks = 0;
@@ -84,6 +86,25 @@ public final class KillAuraModule {
         }
     }
 
+    private static double targetScore(PlayerEntity self, LivingEntity target) {
+        double distance = self.squaredDistanceTo(target);
+        return switch (targetPriority) {
+            case CROSSHAIR -> angularError(self, target) * 0.035 + distance * 0.012;
+            case DISTANCE -> distance;
+            case LOW_HEALTH -> target.getHealth() / Math.max(1.0f, target.getMaxHealth()) * 8.0 + distance * 0.002;
+        };
+    }
+
+    private static double angularError(PlayerEntity self, LivingEntity target) {
+        Vec3d point = target.getBoundingBox().getCenter();
+        double dx=point.x-self.getX(), dy=point.y-self.getEyeY(), dz=point.z-self.getZ();
+        double horizontal=Math.sqrt(dx*dx+dz*dz);
+        float wantedYaw=(float)(MathHelper.atan2(dz,dx)*(180.0/Math.PI))-90.0F;
+        float wantedPitch=(float)(-(MathHelper.atan2(dy,horizontal)*(180.0/Math.PI)));
+        double yaw=Math.abs(MathHelper.wrapDegrees(wantedYaw-self.getYaw()));
+        double pitch=Math.abs(wantedPitch-self.getPitch());
+        return yaw*yaw + pitch*pitch*0.7;
+    }
     private static LivingEntity chooseTarget(List<LivingEntity> targets) {
         switch (targetMode) {
             case SWITCH -> {
@@ -160,5 +181,10 @@ public final class KillAuraModule {
 
     public static void cycleTimingMode() {
         timingMode = timingMode == TimingMode.TICK ? TimingMode.SNAP : TimingMode.TICK;
+    }
+
+    public static void cycleTargetPriority() {
+        targetPriority = TargetPriority.values()[(targetPriority.ordinal()+1)%TargetPriority.values().length];
+        lockedTarget = null;
     }
 }
