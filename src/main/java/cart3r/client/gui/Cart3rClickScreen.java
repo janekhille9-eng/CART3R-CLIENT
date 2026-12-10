@@ -109,6 +109,7 @@ public final class Cart3rClickScreen extends Screen {
         VisualEffectsRenderer.circleEnabled = readBoolean(properties, "visual.circle", VisualEffectsRenderer.circleEnabled);
         VisualEffectsRenderer.jumpEnabled = readBoolean(properties, "visual.jump", VisualEffectsRenderer.jumpEnabled);
         VisualEffectsRenderer.landingEnabled = readBoolean(properties, "visual.landing", VisualEffectsRenderer.landingEnabled);
+        VisualEffectsRenderer.pinkMistEnabled = readBoolean(properties, "visual.sky_sakura", VisualEffectsRenderer.pinkMistEnabled);
         VisualEffectsRenderer.particleAmount = Math.max(0, Math.min(100, readInt(properties, "visual.particles", VisualEffectsRenderer.particleAmount)));
         VisualEffectsRenderer.trailLength = Math.max(0, Math.min(100, readInt(properties, "visual.trailLength", VisualEffectsRenderer.trailLength)));
         VisualEffectsRenderer.circleSize = Math.max(0, Math.min(100, readInt(properties, "visual.circleSize", VisualEffectsRenderer.circleSize)));
@@ -179,6 +180,7 @@ public final class Cart3rClickScreen extends Screen {
         properties.setProperty("visual.circle", Boolean.toString(VisualEffectsRenderer.circleEnabled));
         properties.setProperty("visual.jump", Boolean.toString(VisualEffectsRenderer.jumpEnabled));
         properties.setProperty("visual.landing", Boolean.toString(VisualEffectsRenderer.landingEnabled));
+        properties.setProperty("visual.sky_sakura", Boolean.toString(VisualEffectsRenderer.pinkMistEnabled));
         properties.setProperty("visual.particles", Integer.toString(VisualEffectsRenderer.particleAmount));
         properties.setProperty("visual.trailLength", Integer.toString(VisualEffectsRenderer.trailLength));
         properties.setProperty("visual.circleSize", Integer.toString(VisualEffectsRenderer.circleSize));
@@ -287,6 +289,7 @@ public final class Cart3rClickScreen extends Screen {
         drawOption(context, left + 18, top + 380, tr("Circle Effect", "Okrąg pod graczem"), VisualEffectsRenderer.circleEnabled);
         drawOption(context, left + 18, top + 406, tr("Jump Effect", "Efekt skoku"), VisualEffectsRenderer.jumpEnabled);
         drawOption(context, left + 18, top + 432, tr("Landing Effect", "Efekt lądowania"), VisualEffectsRenderer.landingEnabled);
+        context.drawTextWithShadow(textRenderer, menuText("SKY + SAKURA: " + (VisualEffectsRenderer.pinkMistEnabled ? "ON" : "OFF")), left + 222, top + 434, 0xFFE45A9D);
         drawVisualSlider(context, left, top + 466, tr("PARTICLE AMOUNT", "ILOŚĆ CZĄSTECZEK"), VisualEffectsRenderer.particleAmount);
         drawVisualSlider(context, left, top + 502, tr("TRAIL LENGTH", "DŁUGOŚĆ SMUGI"), VisualEffectsRenderer.trailLength);
         drawVisualSlider(context, left, top + 538, tr("CIRCLE SIZE", "ROZMIAR OKRĘGU"), VisualEffectsRenderer.circleSize);
@@ -650,7 +653,7 @@ public final class Cart3rClickScreen extends Screen {
         if (scaledMouseY >= top + 350 && scaledMouseY <= top + 372) { VisualEffectsRenderer.damageEnabled = !VisualEffectsRenderer.damageEnabled; saveSettings(); return true; }
         if (scaledMouseY >= top + 376 && scaledMouseY <= top + 398) { VisualEffectsRenderer.circleEnabled = !VisualEffectsRenderer.circleEnabled; saveSettings(); return true; }
         if (scaledMouseY >= top + 402 && scaledMouseY <= top + 424) { VisualEffectsRenderer.jumpEnabled = !VisualEffectsRenderer.jumpEnabled; saveSettings(); return true; }
-        if (scaledMouseY >= top + 428 && scaledMouseY <= top + 450) { VisualEffectsRenderer.landingEnabled = !VisualEffectsRenderer.landingEnabled; saveSettings(); return true; }
+        if (scaledMouseY >= top + 428 && scaledMouseY <= top + 450) { if (scaledMouseX >= left + 210) VisualEffectsRenderer.pinkMistEnabled = !VisualEffectsRenderer.pinkMistEnabled; else VisualEffectsRenderer.landingEnabled = !VisualEffectsRenderer.landingEnabled; saveSettings(); return true; }
         int slider = visualSliderAt(scaledMouseX, scaledMouseY, left, top);
         if (slider >= 0) { draggingVisualSlider = slider; updateVisualSlider(scaledMouseX, slider, left); saveSettings(); return true; }
         if (scaledMouseY >= top + 640 && scaledMouseY <= top + 666) { CombatVisuals.targetRenderEnabled = !CombatVisuals.targetRenderEnabled; saveSettings(); return true; }
