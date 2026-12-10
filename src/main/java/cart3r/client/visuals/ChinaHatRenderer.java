@@ -128,12 +128,10 @@ public final class ChinaHatRenderer {
                     double a = phase * 0.35 + i * Math.PI * 2.0 / 5.0;
                     double x = Math.cos(a) * 0.38, z = Math.sin(a) * 0.38;
                     double y = 0.28 + 0.06 * Math.sin(phase + i * 1.4);
-                    vertex(out, m, x - 0.045, y, z, 255, 215, 235, 230);
-                    vertex(out, m, x + 0.045, y, z, 255, 215, 235, 230);
+                    vertex(out, m, x - 0.045, y + 0.045, z, 255, 215, 235, 220);
+                    vertex(out, m, x, y - 0.025, z, 255, 170, 215, 220);
+                    vertex(out, m, x + 0.045, y + 0.045, z, 255, 215, 235, 220);
                     vertex(out, m, x, y + 0.13, z, 255, 255, 255, 245);
-                    vertex(out, m, x - 0.045, y, z, 255, 215, 235, 180);
-                    vertex(out, m, x, y + 0.13, z, 255, 255, 255, 200);
-                    vertex(out, m, x + 0.045, y, z, 255, 215, 235, 180);
                 }
             }
             default -> { // Floating cyber headphones / ear cups
