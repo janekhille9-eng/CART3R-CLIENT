@@ -327,29 +327,96 @@ public final class Cart3rClickScreen extends Screen {
 
 
     /** Animated sakura branches and drifting petals around the white menu. */
+    /**
+     * Premium Sakura garden backdrop. The trees are deliberately kept at the
+     * outer edges so the glass menu remains readable while the blossoms sway.
+     */
     private void drawSakuraBackdrop(DrawContext context, long now) {
+        // Soft atmospheric halos behind each tree.
         for (int side : new int[]{-1, 1}) {
-            int baseX = side < 0 ? 8 : width - 18;
-            int baseY = height - 12;
-            for (int branch = 0; branch < 4; branch++) {
-                int bx = baseX + side * branch * 9;
-                int by = baseY - branch * 76;
-                context.fill(bx, by - 2, bx + 3, by + 3, 0xFF8A756D);
-                for (int petal = 0; petal < 7; petal++) {
-                    double sway = Math.sin(now / 650.0 + branch + petal * 0.7) * 5.0;
-                    int px = bx + side * (12 + petal * 7) + (int)sway;
-                    int py = by - 12 - (petal % 3) * 8;
-                    context.fill(px, py, px + 6, py + 4, 0xBFEFAFC5);
-                    context.fill(px + 2, py - 2, px + 5, py + 6, 0x99F7C9D7);
+            int anchorX = side < 0 ? Math.max(12, width / 13) : width - Math.max(12, width / 13);
+            int baseY = height + 8;
+            int treeHeight = Math.max(150, (int) (height * 0.72f));
+            int trunkWidth = Math.max(5, width / 260);
+
+            // A layered, gently tapered trunk.
+            for (int segment = 0; segment < 18; segment++) {
+                double t = segment / 18.0;
+                int y = baseY - (int) (treeHeight * t);
+                int drift = (int) Math.round(Math.sin(now / 1700.0 + t * 2.4 + side) * (3 + 8 * t));
+                int x = anchorX + drift;
+                int thickness = Math.max(2, trunkWidth - (int) (t * trunkWidth * 0.72));
+                context.fill(x - thickness, y - 5, x + thickness + 1, y + 5,
+                        segment % 3 == 0 ? 0x806F5660 : 0x996E5960);
+                context.fill(x - 1, y - 4, x + 1, y + 4, 0x557F6870);
+            }
+
+            // Five sweeping branches create a recognizable Sakura silhouette.
+            for (int branch = 0; branch < 5; branch++) {
+                double t = 0.34 + branch * 0.125;
+                int rootY = baseY - (int) (treeHeight * t);
+                int rootX = anchorX + (int) Math.round(Math.sin(now / 1900.0 + branch) * 5);
+                int reach = Math.max(34, (int) (width * (0.045 + branch * 0.006)));
+                int direction = side < 0 ? 1 : -1;
+                for (int step = 0; step < 12; step++) {
+                    double p = step / 12.0;
+                    int bx = rootX + direction * (int) (reach * p);
+                    int by = rootY - (int) (treeHeight * (0.09 * p + 0.045 * Math.sin(p * Math.PI)));
+                    int thickness = Math.max(1, trunkWidth / 2 - step / 5);
+                    context.fill(bx - thickness, by - thickness, bx + thickness + 1, by + thickness + 1,
+                            0xA77B626B);
+                }
+
+                // Blossom clusters follow each branch, with a slow natural sway.
+                for (int cluster = 0; cluster < 4; cluster++) {
+                    double p = 0.28 + cluster * 0.22;
+                    double sway = Math.sin(now / 1250.0 + branch * 0.8 + cluster) * 4.0;
+                    int cx = rootX + direction * (int) (reach * p) + (int) sway;
+                    int cy = rootY - (int) (treeHeight * (0.09 * p + 0.045 * Math.sin(p * Math.PI)));
+                    drawSakuraBloom(context, cx, cy, 0.72 + 0.12 * ((branch + cluster) % 3), now, branch * 7 + cluster);
                 }
             }
+
+            // Crown blossoms soften the top of the tree.
+            int crownY = baseY - treeHeight;
+            for (int bloom = 0; bloom < 13; bloom++) {
+                double angle = bloom * Math.PI * 2.0 / 13.0;
+                int radiusX = Math.max(22, (int) (width * 0.035));
+                int radiusY = Math.max(15, (int) (height * 0.055));
+                int cx = anchorX + (int) (Math.cos(angle) * radiusX);
+                int cy = crownY + (int) (Math.sin(angle) * radiusY);
+                drawSakuraBloom(context, cx, cy, 0.85, now, bloom + (side < 0 ? 0 : 20));
+            }
         }
-        for (int i = 0; i < 28; i++) {
-            int x = Math.floorMod(i * 83 + (int)(now / (12 + i % 7)), Math.max(1, width));
-            int y = Math.floorMod(i * 47 + (int)(now / (18 + i % 5)), Math.max(1, height));
-            int drift = (int)Math.round(Math.sin(now / 500.0 + i) * 4.0);
-            context.fill(x + drift, y, x + drift + 4, y + 3, 0xBFE8A1B9);
+
+        // Floating petals drift diagonally with varied speeds and subtle rotation-like offsets.
+        for (int i = 0; i < 34; i++) {
+            int speed = 16 + i % 9;
+            int x = Math.floorMod(i * 83 + (int) (now / speed), Math.max(1, width));
+            int y = Math.floorMod(i * 47 + (int) (now / (speed + 11)), Math.max(1, height));
+            double flutter = Math.sin(now / 430.0 + i * 1.37) * (3.0 + i % 4);
+            int px = x + (int) Math.round(flutter);
+            int alpha = 95 + (int) (65 * ((Math.sin(now / 700.0 + i) + 1.0) * 0.5));
+            int color = i % 3 == 0 ? 0x00F5C4D5 : i % 3 == 1 ? 0x00EBAAC2 : 0x00FFF0F5;
+            context.fill(px, y, px + 4, y + 2, (alpha << 24) | color);
+            context.fill(px + 1, y - 1, px + 3, y + 3, (Math.max(35, alpha - 35) << 24) | color);
         }
+    }
+
+    private void drawSakuraBloom(DrawContext context, int centerX, int centerY,
+                                  double scale, long now, int seed) {
+        int radius = Math.max(2, (int) Math.round(5 * scale));
+        int sway = (int) Math.round(Math.sin(now / 1050.0 + seed * 0.73) * 2.0);
+        int x = centerX + sway;
+        int y = centerY;
+        int petal = seed % 4 == 0 ? 0xBFFFEAF1 : seed % 3 == 0 ? 0xCFF4B5C9 : 0xBFE99DB8;
+        // Five soft petals and a warm center read as blossoms even at small GUI scales.
+        context.fill(x - radius, y - radius / 2, x + 1, y + radius / 2 + 1, petal);
+        context.fill(x + 1, y - radius / 2, x + radius + 1, y + radius / 2 + 1, petal);
+        context.fill(x - radius / 2, y - radius, x + radius / 2 + 1, y + 1, petal);
+        context.fill(x - radius / 2, y + 1, x + radius / 2 + 1, y + radius + 1, petal);
+        context.fill(x - 1, y - 1, x + 2, y + 2, 0xDFFFF4D9);
+        context.fill(x, y, x + 1, y + 1, 0xFFFFF8E8);
     }
 
     private void drawVisualSlider(DrawContext context, int left, int y, String label, int value) {
