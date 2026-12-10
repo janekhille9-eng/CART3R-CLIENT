@@ -2,6 +2,7 @@ package cart3r.client.hud;
 
 import cart3r.client.Cart3rClient;
 import cart3r.client.gui.Cart3rClickScreen;
+import cart3r.client.spotify.SpotifyManager;
 import net.fabricmc.fabric.api.client.rendering.v1.HudRenderCallback;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.gui.DrawContext;
@@ -106,6 +107,50 @@ public final class Cart3rHUD {
         }
 
         if (showArmor) drawArmor(context, client);
+        drawSpotifyLockScreenWidget(context, client);
+    }
+
+    /** Compact lock-screen-inspired Spotify glass card, anchored at the top center of the game HUD. */
+    private static void drawSpotifyLockScreenWidget(DrawContext context, MinecraftClient client) {
+        int screenWidth = client.getWindow().getScaledWidth();
+        int cardWidth = Math.min(286, Math.max(190, screenWidth - 16));
+        int cardHeight = 46;
+        int x = (screenWidth - cardWidth) / 2;
+        int y = 8;
+        boolean connected = SpotifyManager.isConnected();
+        String title = connected ? SpotifyManager.getTrack() : "Spotify • press F8 to connect";
+        String subtitle = connected
+                ? (SpotifyManager.getArtist().isBlank() ? SpotifyManager.getAlbum() : SpotifyManager.getArtist())
+                : "CART3R MUSIC";
+        if (title == null || title.isBlank()) title = "Nothing playing";
+        if (subtitle == null) subtitle = "";
+
+        // Soft rounded silhouette built from layered rectangles (no external textures/shaders).
+        context.fill(x + 8, y, x + cardWidth - 8, y + cardHeight, 0xB90A0812);
+        context.fill(x + 3, y + 4, x + cardWidth - 3, y + cardHeight - 4, 0xB90A0812);
+        context.fill(x + 10, y + 2, x + cardWidth - 10, y + 4, 0x45FFFFFF);
+        context.fill(x + 12, y + 5, x + cardWidth - 12, y + 6, 0x20FFFFFF);
+        context.fill(x + 12, y + cardHeight - 2, x + cardWidth - 12, y + cardHeight - 1, 0x66F28AB8);
+
+        int discX = x + 13;
+        int discY = y + 10;
+        context.fill(discX + 1, discY, discX + 19, discY + 18, 0xFF211421);
+        context.fill(discX + 3, discY + 2, discX + 17, discY + 16, 0xFFB94D82);
+        context.fill(discX + 7, discY + 6, discX + 13, discY + 12, 0xFFFFD8E8);
+        context.fill(discX + 9, discY + 8, discX + 11, discY + 10, 0xFF7C315A);
+
+        int textX = x + 42;
+        int textWidth = Math.max(40, cardWidth - 92);
+        String safeTitle = client.textRenderer.trimToWidth(title, textWidth);
+        String safeSubtitle = client.textRenderer.trimToWidth(subtitle, textWidth);
+        context.drawTextWithShadow(client.textRenderer, Text.literal(safeTitle), textX, y + 10, 0xFFFFC5DF);
+        context.drawTextWithShadow(client.textRenderer, Text.literal(safeSubtitle), textX, y + 25, 0xFFE7D6E1);
+
+        String playback = connected && SpotifyManager.isPlaying() ? "Ⅱ" : "▶";
+        context.drawCenteredTextWithShadow(client.textRenderer, Text.literal(playback),
+                x + cardWidth - 25, y + 17, 0xFFFFA9CC);
+        context.drawTextWithShadow(client.textRenderer, Text.literal("SPOTIFY"),
+                x + cardWidth - 65, y + 5, 0xFFBDA7B8);
     }
 
     private static void drawPanel(DrawContext context, int x, int y, int width, int height) {
