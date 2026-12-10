@@ -188,6 +188,7 @@ public final class VisualEffectsRenderer {
                 drawRing(out, matrix, radius * 0.72, ringHeight + 0.014, -phase * 0.72,
                         255, 218, 232, (int)(112 * intensity), 0.85);
                 drawOrbitingGlints(out, matrix, phase, radius * 0.88, intensity);
+                if (player == client.player) drawCircleLogo(out, matrix, phase, ringHeight + 0.018, intensity);
             }
             double speed = player.getVelocity().horizontalLength();
             if (speedEnabled && speed > 0.035) {
@@ -308,6 +309,54 @@ public final class VisualEffectsRenderer {
                     (float)(x1+Math.sin(a1)*w),(float)y,(float)(z1-Math.cos(a1)*w),
                     (float)(x1-Math.sin(a1)*w),(float)y,(float)(z1+Math.cos(a1)*w),r,g,b,alpha);
         }
+    }
+
+    /** A compact pixel logo rotates inside the player's circular halo. */
+    private static void drawCircleLogo(VertexConsumer out, Matrix4f m, double phase, double y, double intensity) {
+        String label = "CART3R CLIENT";
+        double scale = 0.0155;
+        double total = label.length() * 4.0 * scale;
+        double rotation = -phase * 0.48;
+        double c = Math.cos(rotation), sn = Math.sin(rotation);
+        for (int i=0;i<label.length();i++) {
+            String[] glyph = logoGlyph(label.charAt(i));
+            for (int row=0;row<5;row++) for (int col=0;col<3;col++) {
+                if (glyph[row].charAt(col) != '1') continue;
+                double lx = (i*4.0+col)*scale-total/2.0+scale/2.0;
+                double lz = (row-2.0)*scale;
+                double x = lx*c-lz*sn, z = lx*sn+lz*c;
+                drawLogoPixel(out,m,x,z,y,scale*0.39,c,sn,
+                        (i+row)%4==0?255:255,(i+row)%4==0?239:177,(i+row)%4==0?248:211,
+                        (int)(235*intensity));
+            }
+        }
+    }
+
+    private static String[] logoGlyph(char ch) {
+        return switch(ch) {
+            case 'C' -> new String[]{"111","100","100","100","111"};
+            case 'A' -> new String[]{"010","101","111","101","101"};
+            case 'R' -> new String[]{"110","101","110","101","101"};
+            case 'T' -> new String[]{"111","010","010","010","010"};
+            case '3' -> new String[]{"110","001","011","001","110"};
+            case 'L' -> new String[]{"100","100","100","100","111"};
+            case 'I' -> new String[]{"111","010","010","010","111"};
+            case 'E' -> new String[]{"111","100","110","100","111"};
+            case 'N' -> new String[]{"101","111","111","111","101"};
+            default -> new String[]{"000","000","000","000","000"};
+        };
+    }
+
+    private static void drawLogoPixel(VertexConsumer out, Matrix4f m,double x,double z,double y,
+                                      double half,double c,double sn,int red,int green,int blue,int alpha) {
+        double[][] corners={{-half,-half},{half,-half},{half,half},{-half,half}};
+        float[] px=new float[4], pz=new float[4];
+        for(int i=0;i<4;i++){
+            px[i]=(float)(x+corners[i][0]*c-corners[i][1]*sn);
+            pz[i]=(float)(z+corners[i][0]*sn+corners[i][1]*c);
+        }
+        quad(out,m,px[0],(float)y,pz[0],px[1],(float)y,pz[1],
+                px[2],(float)y,pz[2],px[3],(float)y,pz[3],red,green,blue,alpha);
     }
 
     /** Small rose-white orbiting glints make the ground aura feel crystalline. */
