@@ -30,7 +30,7 @@ public final class Cart3rClickScreen extends Screen {
     private static final int PURPLE = 0xFFFF72B6;
     private static final int TEXT = 0xFFFF72B6;
     private static final int MUTED = 0xFFE45A9D;
-    private static final int PANEL = 0xF5FFFFFF;
+    private static final int PANEL = 0xB9F7F9FC;
     private static final int EDGE = 0xFFFFC5DF;
     private static final float MIN_ASPECT = 4.0f / 3.0f;
     private static final float MAX_ASPECT = 21.0f / 9.0f;
@@ -216,7 +216,7 @@ public final class Cart3rClickScreen extends Screen {
         double[] menuMouse = toMenuCoordinates(mouseX, mouseY);
         renderMouseX = (int) menuMouse[0];
         renderMouseY = (int) menuMouse[1];
-        context.fill(0, 0, width, height, 0xDDEEF1F5);
+        context.fill(0, 0, width, height, 0x35E8DCE7);
         drawSakuraBackdrop(context, System.currentTimeMillis());
 
         // Subtle animated starfield: deterministic positions avoid per-frame
@@ -264,9 +264,9 @@ public final class Cart3rClickScreen extends Screen {
         context.fill(left + 18, top + 51, left + panelW - 18, top + 52, EDGE);
 
         // Layered glass cards visually separate the module groups without changing click coordinates.
-        drawGlassCard(context, left + 12, top + 60, panelW - 24, 190, 0xF5FFFFFF);
-        drawGlassCard(context, left + 12, top + 252, panelW - 24, 378, 0xF3FFFFFF);
-        drawGlassCard(context, left + 12, top + 632, panelW - 24, 258, 0x321C1428);
+        drawGlassCard(context, left + 12, top + 60, panelW - 24, 190, 0xA9F7FAFC);
+        drawGlassCard(context, left + 12, top + 252, panelW - 24, 378, 0x9AF7FAFC);
+        drawGlassCard(context, left + 12, top + 632, panelW - 24, 258, 0x77938AA5);
 
         context.drawTextWithShadow(textRenderer, menuText(tr("HUD MODULES", "MODUŁY HUD")), left + 18, top + 66, PURPLE);
         drawOption(context, left + 18, top + 88, tr("Main HUD", "Główny HUD"), Cart3rHUD.enabled);
@@ -354,7 +354,7 @@ public final class Cart3rClickScreen extends Screen {
     private void drawVisualSlider(DrawContext context, int left, int y, String label, int value) {
         boolean hovered = renderMouseX >= left + 12 && renderMouseX <= left + 378
                 && renderMouseY >= y - 4 && renderMouseY <= y + 22;
-        if (hovered) context.fill(left + 12, y - 4, left + 378, y + 25, 0x22D68AA6);
+        if (hovered) { context.fill(left + 12, y - 4, left + 378, y + 25, 0x2FD68AA6); drawWaterRipple(context, left + 12, y - 4, 366, 29); }
         context.drawTextWithShadow(textRenderer, menuText(label), left + 18, y, PURPLE);
         context.drawTextWithShadow(textRenderer, menuText(value + "%"), left + 340, y, TEXT);
         int x0 = left + 170, x1 = left + 330, yy = y + 15;
@@ -384,8 +384,9 @@ public final class Cart3rClickScreen extends Screen {
         boolean hovered = renderMouseX >= x - 6 && renderMouseX <= x + 360
                 && renderMouseY >= y - 4 && renderMouseY <= y + 17;
         if (hovered) {
-            context.fill(x - 6, y - 4, x + 360, y + 17, 0x22D68AA6);
+            context.fill(x - 6, y - 4, x + 360, y + 17, 0x35D68AA6);
             context.fill(x - 6, y - 4, x - 4, y + 17, 0xFFD8B8FF);
+            drawWaterRipple(context, x - 6, y - 4, 366, 21);
         }
         int color = enabled ? 0xFF46515C : 0xFF9AA4AE;
         context.fill(x, y, x + 12, y + 12, enabled ? 0xFFB7C0CA : 0xFFE8EBEF);
@@ -405,6 +406,29 @@ public final class Cart3rClickScreen extends Screen {
         context.fill(x + 3, y + cardHeight - 2, x + cardWidth - 3, y + cardHeight - 1, 0x223A4652);
         context.fill(x + 1, y + 4, x + 2, y + cardHeight - 4, 0x223A4652);
         context.fill(x + cardWidth - 2, y + 4, x + cardWidth - 1, y + cardHeight - 4, 0x223A4652);
+    }
+
+    /** Small animated concentric highlights give hovered glass controls a water-ripple response. */
+    private void drawWaterRipple(DrawContext context, int left, int top, int rippleWidth, int rippleHeight) {
+        int cx = Math.max(left + 2, Math.min(left + rippleWidth - 3, renderMouseX));
+        int cy = Math.max(top + 2, Math.min(top + rippleHeight - 3, renderMouseY));
+        long now = System.currentTimeMillis();
+        for (int ring = 0; ring < 2; ring++) {
+            double phase = ((now % 900L) / 900.0 + ring * 0.48) % 1.0;
+            double radius = 3.0 + phase * 22.0;
+            int alpha = (int) (75 * (1.0 - phase));
+            int color = (alpha << 24) | 0x00F48FBE;
+            for (int point = 0; point < 28; point++) {
+                double angle = point * (Math.PI * 2.0 / 28.0);
+                int px = cx + (int) Math.round(Math.cos(angle) * radius);
+                int py = cy + (int) Math.round(Math.sin(angle) * radius * 0.52);
+                if (px >= left + 1 && px < left + rippleWidth - 1
+                        && py >= top + 1 && py < top + rippleHeight - 1) {
+                    context.fill(px, py, px + 2, py + 1, color);
+                }
+            }
+        }
+        context.fill(cx - 8, cy, cx + 9, cy + 1, 0x18FFFFFF);
     }
 
     private float uiScale() {
