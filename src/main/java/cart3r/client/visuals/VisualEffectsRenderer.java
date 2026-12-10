@@ -149,6 +149,15 @@ public final class VisualEffectsRenderer {
         // Drive cosmetic rotations from frame time rather than the 20 TPS world clock.
         double renderSeconds = System.nanoTime() / 1_000_000_000.0;
 
+        if (pinkMistEnabled) {
+            matrices.push();
+            // The rose cloud is anchored to the camera, not an entity, so it fills
+            // the visible play area even when no players are nearby.
+            drawPinkMist(out, matrices.peek().getPositionMatrix(), renderSeconds * (animationSpeed / 55.0), intensity);
+            drawFloatingBills(out, matrices.peek().getPositionMatrix(), renderSeconds, intensity);
+            matrices.pop();
+        }
+
         for (PlayerEntity player : client.world.getPlayers()) {
             if (player.isInvisible() || player.isSpectator() || player.squaredDistanceTo(camera) > 48 * 48) continue;
             Track track = TRACKS.get(player.getUuid());
@@ -160,7 +169,6 @@ public final class VisualEffectsRenderer {
             double phase = renderSeconds * (animationSpeed / 55.0) + player.getId() * 0.53;
             double intensity = effectIntensity / 100.0;
 
-            if (pinkMistEnabled) drawPinkMist(out, matrix, phase, intensity);
             if (trailsEnabled) drawTrail(out, matrix, track.positions, renderPos, intensity, trailStyle, phase);
             if (circleEnabled) {
                 double radius = 0.42 + circleSize / 100.0 * 0.55;
@@ -317,19 +325,19 @@ public final class VisualEffectsRenderer {
     private static void drawPinkMist(VertexConsumer out, Matrix4f m, double phase, double intensity) {
         final int segments = 48;
         for (int layer = 0; layer < 3; layer++) {
-            double baseRadius = 0.53 + layer * 0.105;
-            double centerY = 0.20 + layer * 0.29;
+            double baseRadius = 5.2 + layer * 2.15;
+            double centerY = -0.5 + layer * 2.05;
             double drift = phase * (layer % 2 == 0 ? 0.22 : -0.17) + layer * 1.9;
             for (int i = 0; i < segments; i++) {
                 double a0 = Math.PI * 2.0 * i / segments;
                 double a1 = Math.PI * 2.0 * (i + 1) / segments;
-                double wave0 = Math.sin(a0 * 3.0 + drift) * 0.045
-                        + Math.sin(a0 * 7.0 - drift * 0.7) * 0.018;
-                double wave1 = Math.sin(a1 * 3.0 + drift) * 0.045
-                        + Math.sin(a1 * 7.0 - drift * 0.7) * 0.018;
+                double wave0 = Math.sin(a0 * 3.0 + drift) * 0.62
+                        + Math.sin(a0 * 7.0 - drift * 0.7) * 0.24;
+                double wave1 = Math.sin(a1 * 3.0 + drift) * 0.62
+                        + Math.sin(a1 * 7.0 - drift * 0.7) * 0.24;
                 double r0 = baseRadius + wave0;
                 double r1 = baseRadius + wave1;
-                double inner = 0.055 + 0.012 * Math.sin(drift + i * 0.31);
+                double inner = 0.72 + 0.18 * Math.sin(drift + i * 0.31);
                 float x00 = (float)(Math.cos(a0) * (r0 - inner));
                 float z00 = (float)(Math.sin(a0) * (r0 - inner));
                 float x01 = (float)(Math.cos(a0) * (r0 + inner));
@@ -338,11 +346,11 @@ public final class VisualEffectsRenderer {
                 float z10 = (float)(Math.sin(a1) * (r1 + inner));
                 float x11 = (float)(Math.cos(a1) * (r1 - inner));
                 float z11 = (float)(Math.sin(a1) * (r1 - inner));
-                double bob = Math.sin(phase * 0.65 + layer * 1.6) * 0.035;
-                float low = (float)(centerY - 0.13 + bob);
-                float high = (float)(centerY + 0.13 + bob
-                        + Math.sin(a0 * 2.0 + drift) * 0.035);
-                int alpha = (int)((layer == 1 ? 22 : 16)
+                double bob = Math.sin(phase * 0.65 + layer * 1.6) * 0.34;
+                float low = (float)(centerY - 0.95 + bob);
+                float high = (float)(centerY + 0.95 + bob
+                        + Math.sin(a0 * 2.0 + drift) * 0.28);
+                int alpha = (int)((layer == 1 ? 30 : 23)
                         * intensity * (0.72 + 0.28 * (0.5 + 0.5 * Math.sin(a0 * 4.0 + drift))));
                 int red = layer == 1 ? 255 : 247;
                 int green = layer == 1 ? 151 : 181;
@@ -350,6 +358,36 @@ public final class VisualEffectsRenderer {
                 quad(out, m, x00,low,z00, x01,low,z01, x10,high,z10, x11,high,z11,
                         red,green,blue,alpha);
             }
+        }
+    }
+
+    /** Small readable rose-tinted banknotes drift through the whole mist volume. */
+    private static void drawFloatingBills(VertexConsumer out, Matrix4f m, double time, double intensity) {
+        for (int i = 0; i < 34; i++) {
+            double seed = i * 2.399963229728653;
+            double phase = time * (0.32 + (i % 5) * 0.055) + seed;
+            double radius = 2.4 + (i % 9) * 1.12;
+            double x = Math.cos(seed + time * 0.035) * radius + Math.sin(phase * 0.7) * 0.65;
+            double z = Math.sin(seed + time * 0.035) * radius;
+            double y = -1.6 + (i % 8) * 0.82 + Math.sin(phase) * 0.48;
+            double width = 0.19 + (i % 3) * 0.025;
+            double height = width * 0.52;
+            double angle = phase * 0.8;
+            double c = Math.cos(angle), s = Math.sin(angle);
+            float ax = (float)(c * width), az = (float)(s * width);
+            float bx = (float)(-s * height * 0.55), bz = (float)(c * height * 0.55);
+            int alpha = (int)(205 * intensity);
+            // Pink paper face, pale border, and a tiny central seal.
+            quad(out, m, (float)x-ax-bx,(float)y-height*0.15f,(float)z-az-bz,
+                    (float)x+ax-bx,(float)y+height*0.15f,(float)z+az-bz,
+                    (float)x+ax+bx,(float)y+height*0.15f,(float)z+az+bz,
+                    (float)x-ax+bx,(float)y-height*0.15f,(float)z-az+bz,
+                    255,190,218,alpha);
+            quad(out, m, (float)x-ax*0.55f,(float)y+0.012f,(float)z-az*0.55f,
+                    (float)x+ax*0.55f,(float)y+0.012f,(float)z+az*0.55f,
+                    (float)x+bx*0.55f,(float)y+0.018f,(float)z+bz*0.55f,
+                    (float)x-bx*0.55f,(float)y+0.018f,(float)z-bz*0.55f,
+                    255,246,250,alpha);
         }
     }
 
