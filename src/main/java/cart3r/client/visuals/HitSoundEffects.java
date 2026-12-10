@@ -7,6 +7,7 @@ import net.minecraft.sound.SoundEvent;
 import net.minecraft.sound.SoundEvents;
 import java.util.List;
 import net.minecraft.util.ActionResult;
+import cart3r.client.visuals.VisualEffectsRenderer;
 
 /**
  * Client-only hit feedback. This reacts to an entity attack input and never
@@ -38,7 +39,9 @@ public final class HitSoundEffects {
     public static void register() {
         AttackEntityCallback.EVENT.register((player, world, hand, target, hitResult) -> {
             MinecraftClient client = MinecraftClient.getInstance();
-            if (enabled && world.isClient && player == client.player && client.world != null) {
+            if (world.isClient && player == client.player && client.world != null) {
+                VisualEffectsRenderer.spawnHitParticles(target.getBoundingBox().getCenter());
+                if (!enabled) return ActionResult.PASS;
                 int style = Math.max(0, Math.min(SOUNDS.size() - 1, soundStyle));
                 float pitch = style == 0 ? 1.65f : style == 1 ? 1.25f : style == 2 ? 1.0f : style == 3 ? 0.9f : 1.45f;
                 client.world.playSound(player, player.getX(), player.getY(), player.getZ(),
