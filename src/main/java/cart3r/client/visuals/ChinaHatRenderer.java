@@ -62,7 +62,8 @@ public final class ChinaHatRenderer {
             if (enabled) drawHat(vertices, matrices);
             if (wingsEnabled) {
                 matrices.push();
-                matrices.translate(0.0, -player.getHeight() + 0.78, -0.48);
+                matrices.translate(0.0, -player.getHeight() * 0.34, -0.10);
+                matrices.scale(1.34f, 1.22f, 1.0f);
                 matrices.multiply(RotationAxis.POSITIVE_Y.rotationDegrees(-player.getBodyYaw()));
                 drawWings(vertices, matrices, animationPhase + player.getId() * 0.41);
                 matrices.pop();
@@ -132,24 +133,40 @@ public final class ChinaHatRenderer {
 
     private static void drawWings(VertexConsumer out, MatrixStack matrices, double phase) {
         Matrix4f matrix = matrices.peek().getPositionMatrix();
-        double flap = Math.sin(phase * 1.35) * 0.10;
+        double flap = Math.sin(phase * 1.15) * 0.14;
+        int red = wingStyle == 2 ? 150 : wingStyle == 1 ? 220 : 255;
+        int green = wingStyle == 2 ? 205 : wingStyle == 1 ? 155 : 190;
+        int blue = 255;
+
+        // Broad layered feathers begin behind the shoulder line and fan outward,
+        // keeping the geometry clear of the torso instead of clipping into it.
         for (int side : new int[]{-1, 1}) {
-            for (int feather = 0; feather < 7; feather++) {
-                double t = feather / 6.0;
-                double rootX = side * (0.14 + t * 0.07);
-                double tipX = side * (0.42 + t * 0.58);
-                double rootY = 0.19 - t * 0.035;
-                double tipY = 0.58 + Math.sin(t * Math.PI) * 0.22 + flap * (1.0 - t);
-                double rootZ = -0.015 - t * 0.018;
-                double tipZ = -0.24 - t * 0.055;
-                int r = wingStyle == 2 ? 100 : wingStyle == 1 ? 165 : 221;
-                int g = wingStyle == 2 ? 195 : wingStyle == 1 ? 130 : 211;
-                int b = wingStyle == 2 ? 255 : wingStyle == 1 ? 255 : 255;
-                int alpha = 205 - feather * 13;
-                vertex(out, matrix, rootX, rootY, rootZ, r, g, b, alpha);
-                vertex(out, matrix, tipX, tipY, tipZ, r, g, b, alpha);
-                vertex(out, matrix, side * (0.20 + t * 0.12), rootY - 0.13, rootZ + 0.025, r / 2 + 90, g / 2 + 80, b, alpha);
-                vertex(out, matrix, side * (0.18 + t * 0.12), rootY - 0.13, rootZ + 0.025, r, g, b, alpha / 2);
+            for (int feather = 0; feather < 9; feather++) {
+                double t = feather / 8.0;
+                double rootX = side * (0.17 + t * 0.045);
+                double tipX = side * (0.48 + t * 0.78);
+                double rootY = 0.02 - t * 0.025;
+                double tipY = 0.43 + Math.sin(t * Math.PI) * 0.27 + flap * (1.0 - t);
+                double rootZ = 0.035 - t * 0.012;
+                double tipZ = -0.16 - t * 0.10;
+                double midX = side * (0.28 + t * 0.39);
+                double midY = rootY - 0.13 + Math.sin(t * Math.PI) * 0.06;
+                int alpha = 188 - feather * 8;
+                vertex(out, matrix, rootX, rootY, rootZ, red, green, blue, alpha);
+                vertex(out, matrix, tipX, tipY, tipZ, red, green, blue, alpha);
+                vertex(out, matrix, midX, midY, rootZ + 0.055, Math.min(255, red), Math.min(255, green + 25), blue, alpha / 2);
+                vertex(out, matrix, side * (0.21 + t * 0.08), rootY - 0.16, rootZ + 0.06, red, green, blue, alpha / 2);
+            }
+            // Fine luminous edge follows the outer wing silhouette.
+            for (int segment = 0; segment < 8; segment++) {
+                double t0 = segment / 8.0, t1 = (segment + 1) / 8.0;
+                double x0 = side * (0.48 + t0 * 0.78), x1 = side * (0.48 + t1 * 0.78);
+                double y0 = 0.43 + Math.sin(t0 * Math.PI) * 0.27 + flap * (1.0 - t0);
+                double y1 = 0.43 + Math.sin(t1 * Math.PI) * 0.27 + flap * (1.0 - t1);
+                vertex(out, matrix, x0, y0, -0.16 - t0 * 0.10, 255, 205, 235, 165);
+                vertex(out, matrix, x1, y1, -0.16 - t1 * 0.10, 255, 205, 235, 165);
+                vertex(out, matrix, x1, y1 + 0.018, -0.16 - t1 * 0.10, 255, 225, 245, 90);
+                vertex(out, matrix, x0, y0 + 0.018, -0.16 - t0 * 0.10, 255, 225, 245, 90);
             }
         }
     }
