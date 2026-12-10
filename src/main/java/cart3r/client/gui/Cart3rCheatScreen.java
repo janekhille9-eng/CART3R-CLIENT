@@ -5,6 +5,10 @@ import cart3r.client.combat.KillAuraModule;
 import cart3r.client.combat.AutoTrapModule;
 import cart3r.client.combat.AutoWebModule;
 import cart3r.client.combat.AutoTotemModule;
+import cart3r.client.Cart3rClient;
+import net.minecraft.client.option.KeyBinding;
+import net.minecraft.client.util.InputUtil;
+import org.lwjgl.glfw.GLFW;
 import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.client.gui.DrawContext;
 import net.minecraft.client.gui.screen.Screen;
@@ -32,6 +36,7 @@ public final class Cart3rCheatScreen extends Screen {
     };
     private final boolean[] enabled = new boolean[MODULES.length];
     private boolean draggingReach, draggingStrength, draggingSwitchDelay;
+    private int listeningForBind = -1;
 
     public Cart3rCheatScreen() {
         super(Text.literal("CART3R CLIENT - CHEAT"));
@@ -135,7 +140,14 @@ public final class Cart3rCheatScreen extends Screen {
             ctx.drawTextWithShadow(textRenderer,Text.literal(enabled[i]?"✓":"×"),x+2,y+2,TEXT);
             ctx.drawTextWithShadow(textRenderer,Text.literal(MODULES[i]),x+24,y,enabled[i]?TEXT:MUTED);
             ctx.drawTextWithShadow(textRenderer,Text.literal(DESCRIPTIONS[i]),x+24,y+16,MUTED);
-            ctx.drawTextWithShadow(textRenderer,Text.literal(enabled[i]?"ON":"OFF"),l+w-48,y+2,enabled[i]?ACCENT:MUTED);
+            KeyBinding binding = Cart3rClient.getCombatKeyBinding(i);
+            String keyName = binding == null ? "?" : binding.getBoundKey().getLocalizedText().getString();
+            int bindLeft = l + w - 91;
+            ctx.fill(bindLeft, y - 3, l + w - 14, y + 17, listeningForBind == i ? 0xFFFF78A9 : 0x663B2A3A);
+            ctx.drawCenteredTextWithShadow(textRenderer,
+                    Text.literal(listeningForBind == i ? "PRESS KEY" : keyName),
+                    bindLeft + 38, y + 2, listeningForBind == i ? 0xFF21131B : 0xFFFFD6E5);
+            ctx.drawTextWithShadow(textRenderer,Text.literal(enabled[i]?"ON":"OFF"),l+w-125,y+2,enabled[i]?ACCENT:MUTED);
         }
 
         toggleRow(ctx,l,t+270,"TARGET HOSTILE MOBS",KillAuraModule.hostileMobs);
@@ -178,9 +190,35 @@ public final class Cart3rCheatScreen extends Screen {
     }
 
     @Override
+    public boolean keyPressed(int keyCode, int scanCode, int modifiers) {
+        if (listeningForBind >= 0) {
+            if (keyCode == GLFW.GLFW_KEY_ESCAPE) {
+                listeningForBind = -1;
+                return true;
+            }
+            KeyBinding binding = Cart3rClient.getCombatKeyBinding(listeningForBind);
+            if (binding != null && keyCode != GLFW.GLFW_KEY_UNKNOWN) {
+                binding.setBoundKey(InputUtil.fromKeyCode(keyCode, scanCode));
+                KeyBinding.updateKeysByCode();
+                client.options.write();
+            }
+            listeningForBind = -1;
+            return true;
+        }
+        return super.keyPressed(keyCode, scanCode, modifiers);
+    }
+
+    @Override
     public boolean mouseClicked(double mx,double my,int button) {
         if(button!=0) return super.mouseClicked(mx,my,button);
         int l=panelLeft(),t=panelTop(),w=panelWidth(),by=t+panelHeight()-34;
+        for (int i=0;i<MODULES.length;i++) {
+            int y=t+68+i*34;
+            if (mx>=l+w-94 && mx<=l+w-10 && my>=y-5 && my<=y+21) {
+                listeningForBind = i;
+                return true;
+            }
+        }
         if(mx>=l+18&&mx<=l+112&&my>=by-5&&my<=by+17){client.setScreen(new Cart3rClickScreen());return true;}
         if(my>=t+268&&my<=t+288){KillAuraModule.hostileMobs=!KillAuraModule.hostileMobs;save();return true;}
         if(my>=t+290&&my<=t+310){KillAuraModule.throughWalls=!KillAuraModule.throughWalls;save();return true;}
@@ -191,7 +229,7 @@ public final class Cart3rCheatScreen extends Screen {
         if(sliderHit(mx,my,x0,x1,t+426)){draggingReach=true;updateReach(mx,x0,x1);save();return true;}
         if(my>=t+470&&my<=t+492&&mx>=l+16&&mx<=l+w-16){AutoTrapModule.cycleBlockMode();save();return true;}
         if(sliderHit(mx,my,x0,x1,t+494)){draggingStrength=true;updateStrength(mx,x0,x1);save();return true;}
-        for(int i=0;i<MODULES.length;i++){int y=t+68+i*34;if(mx>=l+13&&mx<=l+w-13&&my>=y-5&&my<=y+31){enabled[i]=!enabled[i];applyStates();save();return true;}}
+        for(int i=0;i<MODULES.length;i++){int y=t+68+i*34;if(mx>=l+13&&mx<l+w-100&&my>=y-5&&my<=y+31){enabled[i]=!enabled[i];applyStates();save();return true;}}
         return super.mouseClicked(mx,my,button);
     }
     private boolean sliderHit(double mx,double my,int x0,int x1,int y){return my>=y-7&&my<=y+34&&mx>=x0-8&&mx<=x1+8;}
