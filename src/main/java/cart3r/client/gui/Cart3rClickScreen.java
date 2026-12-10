@@ -503,8 +503,8 @@ public final class Cart3rClickScreen extends Screen {
         if (button == 1) {
             double rx = menuMouse[0], ry = menuMouse[1];
             if (ry >= 282 && ry <= 304) {
-                if (rx >= 325) ChinaHatRenderer.nextWingStyle();
-                else ChinaHatRenderer.nextHeadAccessory();
+                if (rx >= 204) ChinaHatRenderer.nextHeadAccessory();
+                else ChinaHatRenderer.nextStyle();
                 saveSettings(); return true;
             }
             return super.mouseClicked(mouseX, mouseY, button);
@@ -579,8 +579,7 @@ public final class Cart3rClickScreen extends Screen {
             return true;
         }
         if (scaledMouseY >= top + 272 && scaledMouseY <= top + 294) {
-            if (scaledMouseX >= left + 315) ChinaHatRenderer.headAccessoryEnabled = !ChinaHatRenderer.headAccessoryEnabled;
-            else if (scaledMouseX >= left + 210) ChinaHatRenderer.nextStyle();
+            if (scaledMouseX >= left + 204) ChinaHatRenderer.headAccessoryEnabled = !ChinaHatRenderer.headAccessoryEnabled;
             else ChinaHatRenderer.enabled = !ChinaHatRenderer.enabled;
             saveSettings();
             return true;
