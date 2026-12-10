@@ -229,15 +229,16 @@ public final class Cart3rCheatScreen extends Screen {
             }
         }
         if(mx>=l+18&&mx<=l+112&&my>=by-5&&my<=by+17){client.setScreen(new Cart3rClickScreen());return true;}
-        if(my>=t+268&&my<=t+288){KillAuraModule.hostileMobs=!KillAuraModule.hostileMobs;save();return true;}
-        if(my>=t+290&&my<=t+310){KillAuraModule.throughWalls=!KillAuraModule.throughWalls;save();return true;}
-        if(my>=t+312&&my<=t+334){if(mx<l+190)KillAuraModule.cycleTargetMode();else KillAuraModule.cycleRotationMode();save();return true;}
-        if(my>=t+336&&my<=t+358){KillAuraModule.cycleTimingMode();save();return true;}
+        if(my>=t+302&&my<=t+322){KillAuraModule.hostileMobs=!KillAuraModule.hostileMobs;save();return true;}
+        if(my>=t+324&&my<=t+344){KillAuraModule.throughWalls=!KillAuraModule.throughWalls;save();return true;}
+        if(my>=t+346&&my<=t+368){if(mx<l+190)KillAuraModule.cycleTargetMode();else KillAuraModule.cycleRotationMode();save();return true;}
+        if(my>=t+370&&my<=t+392){KillAuraModule.cycleTimingMode();save();return true;}
         int x0=l+170,x1=l+w-32;
         if(sliderHit(mx,my,x0,x1,t+400)){draggingSwitchDelay=true;updateSwitchDelay(mx,x0,x1);save();return true;}
         if(sliderHit(mx,my,x0,x1,t+460)){draggingReach=true;updateReach(mx,x0,x1);save();return true;}
         if(my>=t+504&&my<=t+526&&mx>=l+16&&mx<=l+w-16){AutoTrapModule.cycleBlockMode();save();return true;}
         if(sliderHit(mx,my,x0,x1,t+528)){draggingStrength=true;updateStrength(mx,x0,x1);save();return true;}
+        if(sliderHit(mx,my,x0,x1,t+574)){draggingSpinSpeed=true;updateSpinSpeed(mx,x0,x1);save();return true;}
         for(int i=0;i<MODULES.length;i++){int y=t+68+i*34;if(mx>=l+13&&mx<l+w-100&&my>=y-5&&my<=y+31){enabled[i]=!enabled[i];applyStates();save();return true;}}
         return super.mouseClicked(mx,my,button);
     }
