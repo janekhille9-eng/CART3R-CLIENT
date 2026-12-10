@@ -411,7 +411,6 @@ public final class Cart3rCheatScreen extends Screen {
             return true;
         }
         int spinSpeedY = top + 560;
-        int sliderX0 = left + 170, sliderX1 = left + panelW - 32;
         if (mouseY >= spinSpeedY - 7 && mouseY <= spinSpeedY + 28
                 && mouseX >= sliderX0 - 8 && mouseX <= sliderX1 + 8) {
             draggingSpinSpeed = true;
