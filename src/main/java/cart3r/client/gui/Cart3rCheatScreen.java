@@ -82,6 +82,40 @@ public final class Cart3rCheatScreen extends Screen {
         AutoTotemModule.enabled = enabled[5];
     }
 
+    /** Persist the live module states after a keybind toggles a module. */
+    public static void syncAndSaveModuleStates() {
+        Path path = FabricLoader.getInstance().getConfigDir().resolve("cart3r-cheat.properties");
+        Properties properties = new Properties();
+        if (Files.isRegularFile(path)) {
+            try (InputStream input = Files.newInputStream(path)) {
+                properties.load(input);
+            } catch (IOException exception) {
+                System.err.println("[CART3R CLIENT] Could not read CHEAT settings before keybind save: " + exception.getMessage());
+            }
+        }
+        properties.setProperty("module.kill_aura", Boolean.toString(KillAuraModule.enabled));
+        properties.setProperty("module.aim_assist", Boolean.toString(CombatAssistModule.aimAssistEnabled));
+        properties.setProperty("module.trigger_bot", Boolean.toString(CombatAssistModule.triggerBotEnabled));
+        properties.setProperty("module.auto_trap", Boolean.toString(AutoTrapModule.enabled));
+        properties.setProperty("module.auto_web", Boolean.toString(AutoWebModule.enabled));
+        properties.setProperty("module.auto_totem", Boolean.toString(AutoTotemModule.enabled));
+        try {
+            Files.createDirectories(path.getParent());
+            Path temp = path.resolveSibling("cart3r-cheat.properties.tmp");
+            try (OutputStream output = Files.newOutputStream(temp)) {
+                properties.store(output, "CART3R CLIENT combat settings");
+            }
+            try {
+                Files.move(temp, path, java.nio.file.StandardCopyOption.REPLACE_EXISTING,
+                        java.nio.file.StandardCopyOption.ATOMIC_MOVE);
+            } catch (java.nio.file.AtomicMoveNotSupportedException ignored) {
+                Files.move(temp, path, java.nio.file.StandardCopyOption.REPLACE_EXISTING);
+            }
+        } catch (IOException exception) {
+            System.err.println("[CART3R CLIENT] Could not save CHEAT settings after keybind: " + exception.getMessage());
+        }
+    }
+
     private void save() {
         Properties properties = new Properties();
         properties.setProperty("module.kill_aura", Boolean.toString(enabled[0]));
