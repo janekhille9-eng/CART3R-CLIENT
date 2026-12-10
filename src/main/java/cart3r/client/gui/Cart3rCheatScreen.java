@@ -5,6 +5,7 @@ import cart3r.client.combat.KillAuraModule;
 import cart3r.client.combat.AutoTrapModule;
 import cart3r.client.combat.AutoWebModule;
 import cart3r.client.combat.AutoTotemModule;
+import cart3r.client.combat.AutoArmorModule;
 import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.client.gui.DrawContext;
 import net.minecraft.client.gui.screen.Screen;
@@ -26,14 +27,15 @@ public final class Cart3rCheatScreen extends Screen {
     private static final int TEXT = 0xFFF5F0FF;
     private static final int MUTED = 0xFFB9AFC5;
     private static final int PANEL = 0xF20D0A18;
-    private static final String[] MODULES = {"Kill Aura", "Aim Assist", "Trigger Bot", "Auto Trap", "Auto Web", "Auto Totem"};
+    private static final String[] MODULES = {"Kill Aura", "Aim Assist", "Trigger Bot", "Auto Trap", "Auto Web", "Auto Totem", "Auto Armor"};
     private static final String[] DESCRIPTIONS = {
             "Attacks visible players and hostile mobs in the selected range.",
             "Gently adjusts your view toward a nearby visible target.",
             "Attacks a living target already under your crosshair.",
             "Builds an enclosure using the selected solid block material.",
             "Places cobwebs around a nearby player.",
-            "Moves a hotbar totem into your offhand when available."
+            "Moves a hotbar totem into your offhand when available.",
+            "Equips better armor pieces from your inventory."
     };
 
     private final boolean[] enabled = new boolean[MODULES.length];
@@ -61,6 +63,7 @@ public final class Cart3rCheatScreen extends Screen {
                 enabled[3] = Boolean.parseBoolean(properties.getProperty("module.auto_trap", "false"));
                 enabled[4] = Boolean.parseBoolean(properties.getProperty("module.auto_web", "false"));
                 enabled[5] = Boolean.parseBoolean(properties.getProperty("module.auto_totem", "false"));
+                enabled[6] = Boolean.parseBoolean(properties.getProperty("module.auto_armor", "false"));
                 AutoTrapModule.blockMode = parseInt(properties.getProperty("autotrap.block_mode"), 0, 0, 3);
                 KillAuraModule.setReach(parseFloat(properties.getProperty("killaura.reach"), 3.0F, 3.0F, 6.0F));
                 KillAuraModule.hostileMobs = Boolean.parseBoolean(properties.getProperty("killaura.hostile_mobs", "true"));
@@ -80,6 +83,7 @@ public final class Cart3rCheatScreen extends Screen {
         AutoTrapModule.enabled = enabled[3];
         AutoWebModule.enabled = enabled[4];
         AutoTotemModule.enabled = enabled[5];
+        AutoArmorModule.enabled = enabled[6];
     }
 
     /** Persist the live module states after a keybind toggles a module. */
@@ -99,6 +103,7 @@ public final class Cart3rCheatScreen extends Screen {
         properties.setProperty("module.auto_trap", Boolean.toString(AutoTrapModule.enabled));
         properties.setProperty("module.auto_web", Boolean.toString(AutoWebModule.enabled));
         properties.setProperty("module.auto_totem", Boolean.toString(AutoTotemModule.enabled));
+        properties.setProperty("module.auto_armor", Boolean.toString(AutoArmorModule.enabled));
         try {
             Files.createDirectories(path.getParent());
             Path temp = path.resolveSibling("cart3r-cheat.properties.tmp");
@@ -124,6 +129,7 @@ public final class Cart3rCheatScreen extends Screen {
         properties.setProperty("module.auto_trap", Boolean.toString(enabled[3]));
         properties.setProperty("module.auto_web", Boolean.toString(enabled[4]));
         properties.setProperty("module.auto_totem", Boolean.toString(enabled[5]));
+        properties.setProperty("module.auto_armor", Boolean.toString(enabled[6]));
         properties.setProperty("autotrap.block_mode", Integer.toString(AutoTrapModule.blockMode));
         properties.setProperty("killaura.reach", Float.toString(KillAuraModule.reach));
         properties.setProperty("killaura.hostile_mobs", Boolean.toString(KillAuraModule.hostileMobs));
@@ -200,9 +206,9 @@ public final class Cart3rCheatScreen extends Screen {
 
         for (int i = 0; i < MODULES.length; i++) {
             int x = left + 18;
-            int y = top + 68 + i * 44;
+            int y = top + 68 + i * 38;
             boolean hovered = mouseX >= x && mouseX <= left + panelW - 18
-                    && mouseY >= y - 5 && mouseY <= y + 34;
+                    && mouseY >= y - 5 && mouseY <= y + 33;
             if (hovered) context.fill(x - 5, y - 5, left + panelW - 13, y + 35, 0x559B62D5);
             context.fill(x, y, x + 14, y + 14, enabled[i] ? 0xFF603C7F : 0xFF29242F);
             context.drawTextWithShadow(textRenderer, Text.literal(enabled[i] ? "✓" : "×"),
@@ -325,7 +331,7 @@ public final class Cart3rCheatScreen extends Screen {
         for (int i = 0; i < MODULES.length; i++) {
             int y = top + 68 + i * 44;
             if (mouseX >= left + 13 && mouseX <= left + panelW - 13
-                    && mouseY >= y - 5 && mouseY <= y + 35) {
+                    && mouseY >= y - 5 && mouseY <= y + 33) {
                 enabled[i] = !enabled[i];
                 applyStates();
                 save();
