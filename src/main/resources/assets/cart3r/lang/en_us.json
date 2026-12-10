@@ -13,5 +13,6 @@
   "key.cart3r.aim_assist": "Toggle Aim Assist",
   "key.cart3r.trigger_bot": "Toggle Trigger Bot",
   "key.cart3r.fake_lag_sim": "Toggle Fake Lag Visual Simulator",
-  "key.cart3r.auto_totem": "Toggle Auto Totem"
+  "key.cart3r.auto_totem": "Toggle Auto Totem",
+  "key.cart3r.auto_armor": "Toggle Auto Armor"
 }
