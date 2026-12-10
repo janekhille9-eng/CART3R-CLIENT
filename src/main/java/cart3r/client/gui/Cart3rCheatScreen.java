@@ -403,6 +403,11 @@ public final class Cart3rCheatScreen extends Screen {
         KillAuraModule.setReach(3.0F + Math.max(0.0F, Math.min(1.0F, amount)) * 3.0F);
     }
 
+    private void updateSpinSpeed(double mouseX, int x0, int x1) {
+        float amount = (float) ((mouseX - x0) / (double) (x1 - x0));
+        KillAuraModule.spinSpeed = 0.1F + Math.max(0.0F, Math.min(1.0F, amount)) * 4.9F;
+    }
+
     private void updateStrength(double mouseX, int x0, int x1) {
         float amount = (float) ((mouseX - x0) / (double) (x1 - x0));
         CombatAssistModule.setAimStrength(0.05F + Math.max(0.0F, Math.min(1.0F, amount)) * 0.45F);
@@ -410,6 +415,11 @@ public final class Cart3rCheatScreen extends Screen {
 
     @Override
     public boolean mouseDragged(double mouseX, double mouseY, int button, double deltaX, double deltaY) {
+        if (button == 0 && draggingSpinSpeed) {
+            int left = panelLeft();
+            updateSpinSpeed(mouseX, left + 170, left + panelWidth() - 32);
+            return true;
+        }
         if (button == 0 && (draggingReach || draggingStrength)) {
             int left = panelLeft();
             int x0 = left + 170;
@@ -423,6 +433,11 @@ public final class Cart3rCheatScreen extends Screen {
 
     @Override
     public boolean mouseReleased(double mouseX, double mouseY, int button) {
+        if (button == 0 && draggingSpinSpeed) {
+            draggingSpinSpeed = false;
+            save();
+            return true;
+        }
         if (button == 0 && (draggingReach || draggingStrength)) {
             draggingReach = false;
             draggingStrength = false;
