@@ -7,6 +7,7 @@ import cart3r.client.combat.AutoTrapModule;
 import cart3r.client.combat.AutoWebModule;
 import cart3r.client.combat.AutoTotemModule;
 import cart3r.client.combat.CombatAssistModule;
+import cart3r.client.combat.SpinModule;
 import cart3r.client.hud.Cart3rHUD;
 import cart3r.client.hud.CPSCounter;
 import cart3r.client.visuals.ChinaHatRenderer;
@@ -41,6 +42,7 @@ public class Cart3rClient implements ClientModInitializer {
     private static KeyBinding triggerBotKey;
     private static KeyBinding fakeLagSimKey;
     private static KeyBinding autoTotemKey;
+    private static KeyBinding spinKey;
 
     /** Returns the combat toggle binding in the same order as Cart3rCheatScreen. */
     public static KeyBinding getCombatKeyBinding(int moduleIndex) {
@@ -51,6 +53,7 @@ public class Cart3rClient implements ClientModInitializer {
             case 3 -> autoTrapKey;
             case 4 -> autoWebKey;
             case 5 -> autoTotemKey;
+            case 6 -> spinKey;
             default -> null;
         };
     }
@@ -63,6 +66,7 @@ public class Cart3rClient implements ClientModInitializer {
         AutoWebModule.register();
         AutoTotemModule.register();
         CombatAssistModule.register();
+        SpinModule.register();
         SpotifyManager.load();
         Cart3rHUD.register();
         CPSCounter.register();
@@ -116,6 +120,8 @@ public class Cart3rClient implements ClientModInitializer {
                 "key.cart3r.trigger_bot", InputUtil.Type.KEYSYM, GLFW.GLFW_KEY_M, "category.cart3r"));
         autoTotemKey = KeyBindingHelper.registerKeyBinding(new KeyBinding(
                 "key.cart3r.auto_totem", InputUtil.Type.KEYSYM, GLFW.GLFW_KEY_F9, "category.cart3r"));
+        spinKey = KeyBindingHelper.registerKeyBinding(new KeyBinding(
+                "key.cart3r.spin", InputUtil.Type.KEYSYM, GLFW.GLFW_KEY_O, "category.cart3r"));
         fakeLagSimKey = KeyBindingHelper.registerKeyBinding(new KeyBinding(
                 "key.cart3r.fake_lag_sim", InputUtil.Type.KEYSYM, GLFW.GLFW_KEY_F7, "category.cart3r"));
         cart3r.client.visuals.FakeLagSimulator.register();
@@ -157,6 +163,7 @@ public class Cart3rClient implements ClientModInitializer {
             while (aimAssistKey.wasPressed()) CombatAssistModule.aimAssistEnabled = !CombatAssistModule.aimAssistEnabled;
             while (triggerBotKey.wasPressed()) CombatAssistModule.triggerBotEnabled = !CombatAssistModule.triggerBotEnabled;
             while (autoTotemKey.wasPressed()) AutoTotemModule.enabled = !AutoTotemModule.enabled;
+            while (spinKey.wasPressed()) SpinModule.enabled = !SpinModule.enabled;
             while (fakeLagSimKey.wasPressed()) cart3r.client.visuals.FakeLagSimulator.enabled = !cart3r.client.visuals.FakeLagSimulator.enabled;
         });
 
