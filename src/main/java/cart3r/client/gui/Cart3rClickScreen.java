@@ -30,7 +30,7 @@ public final class Cart3rClickScreen extends Screen {
     private static final int PURPLE = 0xFFFF72B6;
     private static final int TEXT = 0xFFFF72B6;
     private static final int MUTED = 0xFFE45A9D;
-    private static final int PANEL = 0xB9F7F9FC;
+    private static final int PANEL = 0x00000000;
     private static final int EDGE = 0xFFFFC5DF;
     private static final float MIN_ASPECT = 4.0f / 3.0f;
     private static final float MAX_ASPECT = 21.0f / 9.0f;
@@ -216,7 +216,7 @@ public final class Cart3rClickScreen extends Screen {
         double[] menuMouse = toMenuCoordinates(mouseX, mouseY);
         renderMouseX = (int) menuMouse[0];
         renderMouseY = (int) menuMouse[1];
-        context.fill(0, 0, width, height, 0x35E8DCE7);
+        context.fill(0, 0, width, height, 0x00000000);
         drawSakuraBackdrop(context, System.currentTimeMillis());
 
         // Subtle animated starfield: deterministic positions avoid per-frame
@@ -284,7 +284,7 @@ public final class Cart3rClickScreen extends Screen {
         drawOption(context, left + 18, top + 328, tr("Speed Effect", "Efekt prędkości"), VisualEffectsRenderer.speedEnabled);
         drawOption(context, left + 18, top + 354, tr("Damage Effect", "Efekt obrażeń"), VisualEffectsRenderer.damageEnabled);
         drawOption(context, left + 18, top + 380, tr("Circle Effect", "Okrąg pod graczem"), VisualEffectsRenderer.circleEnabled);
-        drawOption(context, left + 18, top + 406, tr("Jump Effect", "Efekt skoku"), VisualEffectsRenderer.jumpEnabled);
+        drawOption(context, left + 18, top + 406, tr("Circle Jump / Water Burst", "Circle Jump / Różowa fala"), VisualEffectsRenderer.jumpEnabled);
         drawOption(context, left + 18, top + 432, tr("Landing Effect", "Efekt lądowania"), VisualEffectsRenderer.landingEnabled);
         drawVisualSlider(context, left, top + 466, tr("PARTICLE AMOUNT", "ILOŚĆ CZĄSTECZEK"), VisualEffectsRenderer.particleAmount);
         drawVisualSlider(context, left, top + 502, tr("TRAIL LENGTH", "DŁUGOŚĆ SMUGI"), VisualEffectsRenderer.trailLength);
@@ -298,7 +298,7 @@ public final class Cart3rClickScreen extends Screen {
         drawOption(context, left + 18, top + 728, tr("Hit Sound", "Dźwięk trafienia"), HitSoundEffects.enabled);
         drawOption(context, left + 18, top + 784, tr("Custom Crosshair", "Własny celownik"), CrosshairVisuals.enabled);
         drawOption(context, left + 18, top + 812, tr("Player List", "Lista graczy"), PlayerListVisuals.enabled);
-        drawOption(context, left + 18, top + 840, tr("Target Highlight", "Podświetlenie celu"), CombatVisuals.targetHighlightEnabled);
+        drawOption(context, left + 18, top + 840, tr("Target Scanner Spiral", "Różowa spirala skanera"), CombatVisuals.targetHighlightEnabled);
         drawOption(context, left + 18, top + 868, tr("Hand Shader", "Shader dłoni"), HandShader.enabled);
         context.drawTextWithShadow(textRenderer, menuText(CrosshairVisuals.getStyleName()), left + 285, top + 786, TEXT);
         context.drawTextWithShadow(textRenderer, menuText(tr("SOUND STYLE", "RODZAJ DŹWIĘKU")), left + 18, top + 756, PURPLE);
@@ -395,17 +395,13 @@ public final class Cart3rClickScreen extends Screen {
         context.drawTextWithShadow(textRenderer, menuText(enabled ? tr("ON", "WŁ.") : tr("OFF", "WYŁ.")), x + 285, y + 2, color);
     }
 
-    private void drawGlassCard(DrawContext context, int x, int y, int cardWidth, int cardHeight, int fill) {
-        context.fill(x + 3, y, x + cardWidth - 3, y + cardHeight, fill);
-        context.fill(x, y + 3, x + 3, y + cardHeight - 3, fill);
-        context.fill(x + cardWidth - 3, y + 3, x + cardWidth, y + cardHeight - 3, fill);
-        // Glass specular highlight, soft inner reflection and a crisp lavender rim.
-        context.fill(x + 4, y + 1, x + cardWidth - 4, y + 2, 0x66FFFFFF);
-        context.fill(x + 4, y + 2, x + cardWidth - 4, y + 5, 0x1A000000);
-        context.fill(x + 4, y + 6, x + cardWidth - 4, y + 7, 0x14000000);
-        context.fill(x + 3, y + cardHeight - 2, x + cardWidth - 3, y + cardHeight - 1, 0x223A4652);
-        context.fill(x + 1, y + 4, x + 2, y + cardHeight - 4, 0x223A4652);
-        context.fill(x + cardWidth - 2, y + 4, x + cardWidth - 1, y + cardHeight - 4, 0x223A4652);
+    /** Fully transparent Liquid Glass card: only a delicate white/pink contour and reflection. */
+    private void drawGlassCard(DrawContext context, int x, int y, int cardWidth, int cardHeight, int ignoredFill) {
+        context.fill(x + 5, y, x + cardWidth - 5, y + 1, 0x44FFFFFF);
+        context.fill(x + 5, y + cardHeight - 1, x + cardWidth - 5, y + cardHeight, 0x22FFD0E6);
+        context.fill(x, y + 5, x + 1, y + cardHeight - 5, 0x22FFD0E6);
+        context.fill(x + cardWidth - 1, y + 5, x + cardWidth, y + cardHeight - 5, 0x22FFD0E6);
+        context.fill(x + 8, y + 2, x + cardWidth - 8, y + 3, 0x18FFFFFF);
     }
 
     /** Small animated concentric highlights give hovered glass controls a water-ripple response. */
