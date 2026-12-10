@@ -22,9 +22,9 @@ import java.util.Properties;
  * These options are intended for private worlds or servers that permit them.
  */
 public final class Cart3rCheatScreen extends Screen {
-    private static final int PURPLE = 0xFF9B62D5;
-    private static final int TEXT = 0xFFF5F0FF;
-    private static final int MUTED = 0xFFB9AFC5;
+    private static final int PURPLE = GlassUi.ACCENT;
+    private static final int TEXT = GlassUi.TEXT;
+    private static final int MUTED = GlassUi.DIM;
     private static final int PANEL = 0xF20D0A18;
     private static final String[] MODULES = {"Kill Aura", "Aim Assist", "Trigger Bot", "Auto Trap", "Auto Web", "Auto Totem"};
     private static final String[] DESCRIPTIONS = {
@@ -151,14 +151,13 @@ public final class Cart3rCheatScreen extends Screen {
         // Screen.render draws the vanilla background; it must run before our UI,
         // otherwise its final background pass paints over the entire CHEAT panel.
         super.render(context, mouseX, mouseY, delta);
-        context.fill(0, 0, width, height, 0xB9000000);
+        GlassUi.backdrop(context, width, height, System.currentTimeMillis());
         int left = panelLeft();
         int top = panelTop();
         int panelW = panelWidth();
         int panelH = panelHeight();
 
-        context.fill(left, top, left + panelW, top + panelH, PANEL);
-        context.fill(left + 3, top + 2, left + panelW - 3, top + 4, PURPLE);
+        GlassUi.glass(context, left, top, panelW, panelH, 8);
         context.drawTextWithShadow(textRenderer, Text.literal("CART3R CLIENT  /  CHEAT"),
                 left + 18, top + 15, 0xFFD4B2FF);
         context.drawTextWithShadow(textRenderer, Text.literal("ACTIVE MODULES"),
@@ -169,8 +168,8 @@ public final class Cart3rCheatScreen extends Screen {
             int y = top + 68 + i * 44;
             boolean hovered = mouseX >= x && mouseX <= left + panelW - 18
                     && mouseY >= y - 5 && mouseY <= y + 34;
-            if (hovered) context.fill(x - 5, y - 5, left + panelW - 13, y + 35, 0x559B62D5);
-            context.fill(x, y, x + 14, y + 14, enabled[i] ? 0xFF603C7F : 0xFF29242F);
+            if (hovered) context.fill(x - 5, y - 5, left + panelW - 13, y + 35, 0x30A66BFF);
+            GlassUi.rounded(context, x, y, 14, 14, 3, enabled[i] ? PURPLE : GlassUi.TRACK);
             context.drawTextWithShadow(textRenderer, Text.literal(enabled[i] ? "✓" : "×"),
                     x + 2, y + 2, TEXT);
             context.drawTextWithShadow(textRenderer, Text.literal(MODULES[i]),
@@ -178,7 +177,7 @@ public final class Cart3rCheatScreen extends Screen {
             context.drawTextWithShadow(textRenderer, Text.literal(DESCRIPTIONS[i]),
                     x + 24, y + 16, MUTED);
             context.drawTextWithShadow(textRenderer, Text.literal(enabled[i] ? "ON" : "OFF"),
-                    left + panelW - 48, y + 2, enabled[i] ? 0xFFB98AE8 : MUTED);
+                    left + panelW - 48, y + 2, enabled[i] ? 0xFFC9A3FF : MUTED);
         }
 
         int reachY = top + 392;
@@ -191,16 +190,16 @@ public final class Cart3rCheatScreen extends Screen {
                 (KillAuraModule.reach - 3.0F) / 3.0F);
 
         int mobToggleY = top + 344;
-        context.fill(left + 18, mobToggleY, left + 32, mobToggleY + 14,
-                KillAuraModule.hostileMobs ? 0xFF603C7F : 0xFF29242F);
+        GlassUi.rounded(context, left + 18, mobToggleY, 14, 14, 3,
+                KillAuraModule.hostileMobs ? PURPLE : GlassUi.TRACK);
         context.drawTextWithShadow(textRenderer, Text.literal(KillAuraModule.hostileMobs ? "✓" : "×"),
                 left + 20, mobToggleY + 2, TEXT);
         context.drawTextWithShadow(textRenderer, Text.literal("TARGET HOSTILE MOBS"),
                 left + 40, mobToggleY + 2, KillAuraModule.hostileMobs ? TEXT : MUTED);
 
         int wallToggleY = top + 368;
-        context.fill(left + 18, wallToggleY, left + 32, wallToggleY + 14,
-                KillAuraModule.throughWalls ? 0xFF603C7F : 0xFF29242F);
+        GlassUi.rounded(context, left + 18, wallToggleY, 14, 14, 3,
+                KillAuraModule.throughWalls ? PURPLE : GlassUi.TRACK);
         context.drawTextWithShadow(textRenderer, Text.literal(KillAuraModule.throughWalls ? "✓" : "×"),
                 left + 20, wallToggleY + 2, TEXT);
         context.drawTextWithShadow(textRenderer, Text.literal("ATTACK THROUGH WALLS (SERVER MAY BLOCK IT)"),
@@ -219,7 +218,7 @@ public final class Cart3rCheatScreen extends Screen {
                 (CombatAssistModule.aimStrength - 0.05F) / 0.45F);
 
         int buttonY = top + panelH - 34;
-        context.fill(left + 18, buttonY - 5, left + 112, buttonY + 17, 0xFF392747);
+        GlassUi.card(context, left + 18, buttonY - 5, 94, 22, 0xFF241539);
         context.drawCenteredTextWithShadow(textRenderer, Text.literal("BACK"),
                 left + 65, buttonY + 1, TEXT);
         context.drawTextWithShadow(textRenderer,
@@ -228,11 +227,7 @@ public final class Cart3rCheatScreen extends Screen {
     }
 
     private void drawSlider(DrawContext context, int x0, int x1, int y, float amount) {
-        float clamped = Math.max(0.0F, Math.min(1.0F, amount));
-        int knob = x0 + Math.round((x1 - x0) * clamped);
-        context.fill(x0, y, x1, y + 4, 0xFF302638);
-        context.fill(x0, y, knob, y + 4, PURPLE);
-        context.fill(knob - 4, y - 4, knob + 5, y + 8, 0xFFD8B8FF);
+        GlassUi.slider(context, x0, x1, y, amount);
     }
 
     @Override

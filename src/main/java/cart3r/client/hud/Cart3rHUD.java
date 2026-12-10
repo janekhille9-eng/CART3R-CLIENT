@@ -35,6 +35,7 @@ public final class Cart3rHUD {
         // Render after the complete vanilla HUD so the CART3R overlay remains visible
         // above status bars, chat and other vanilla HUD layers on 1.21.4.
         HudRenderCallback.EVENT.register(Cart3rHUD::render);
+        GlassHud.register();
     }
 
     private static void render(DrawContext context, net.minecraft.client.render.RenderTickCounter tickCounter) {
@@ -77,18 +78,21 @@ public final class Cart3rHUD {
         int x = Math.max(0, Math.min(mainX, screenWidth - width));
         int y = Math.max(0, Math.min(mainY, client.getWindow().getScaledHeight() - height));
 
-        drawPanel(context, x, y, width, height);
-        context.drawTextWithShadow(client.textRenderer, Text.literal("CART3R"), x + 9, y + 7, 0xFFC9A3FF);
-        if (width >= 190) {
-            context.drawTextWithShadow(client.textRenderer, Text.literal("COSMIC GLASS  /  " + Cart3rClient.VERSION), x + 73, y + 7, MUTED);
-        }
-        context.fill(x + 8, y + 20, x + width - 8, y + 21, EDGE);
+        // The classic top-left card is replaced by GlassHud when that style is active.
+        if (!GlassHud.enabled) {
+            drawPanel(context, x, y, width, height);
+            context.drawTextWithShadow(client.textRenderer, Text.literal("CART3R"), x + 9, y + 7, 0xFFC9A3FF);
+            if (width >= 190) {
+                context.drawTextWithShadow(client.textRenderer, Text.literal("COSMIC GLASS  /  " + Cart3rClient.VERSION), x + 73, y + 7, MUTED);
+            }
+            context.fill(x + 8, y + 20, x + width - 8, y + 21, EDGE);
 
-        int lineY = y + 27;
-        for (int i = 0; i < lines.size(); i++) {
-            String visibleLine = client.textRenderer.trimToWidth(lines.get(i), Math.max(1, width - 18));
-            context.drawTextWithShadow(client.textRenderer, Text.literal(visibleLine), x + 9, lineY, colors.get(i));
-            lineY += 14;
+            int lineY = y + 27;
+            for (int i = 0; i < lines.size(); i++) {
+                String visibleLine = client.textRenderer.trimToWidth(lines.get(i), Math.max(1, width - 18));
+                context.drawTextWithShadow(client.textRenderer, Text.literal(visibleLine), x + 9, lineY, colors.get(i));
+                lineY += 14;
+            }
         }
 
         if (showKeystrokes) {
@@ -131,8 +135,12 @@ public final class Cart3rHUD {
         int screenWidth = client.getWindow().getScaledWidth();
         int screenHeight = client.getWindow().getScaledHeight();
         if (screenWidth < panelWidth + 8 || screenHeight < panelHeight + 8) return;
-        int panelX = armorX < 0 ? Math.max(4, (screenWidth - panelWidth) / 2) : Math.max(0, Math.min(armorX, screenWidth - panelWidth));
-        int panelY = armorY < 0 ? Math.max(4, screenHeight - panelHeight - 34) : Math.max(0, Math.min(armorY, screenHeight - panelHeight));
+
+        // Default position: centered above the hotbar, or bottom-right in the glass style.
+        int defaultX = GlassHud.enabled ? screenWidth - panelWidth - 6 : (screenWidth - panelWidth) / 2;
+        int defaultY = GlassHud.enabled ? screenHeight - panelHeight - 30 : screenHeight - panelHeight - 34;
+        int panelX = armorX < 0 ? Math.max(4, defaultX) : Math.max(0, Math.min(armorX, screenWidth - panelWidth));
+        int panelY = armorY < 0 ? Math.max(4, defaultY) : Math.max(0, Math.min(armorY, screenHeight - panelHeight));
 
         long now = System.currentTimeMillis();
         double pulse = (Math.sin(now / 420.0) + 1.0) * 0.5;

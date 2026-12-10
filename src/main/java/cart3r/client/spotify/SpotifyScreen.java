@@ -1,5 +1,6 @@
 package cart3r.client.spotify;
 
+import cart3r.client.gui.GlassUi;
 import net.minecraft.client.gui.DrawContext;
 import net.minecraft.client.gui.screen.Screen;
 import net.minecraft.client.gui.widget.ButtonWidget;
@@ -51,17 +52,13 @@ public final class SpotifyScreen extends Screen {
     @Override
     public void render(DrawContext context, int mouseX, int mouseY, float delta) {
         renderBackground(context, mouseX, mouseY, delta);
+        GlassUi.backdrop(context, width, height, System.currentTimeMillis());
         if (playbackButton != null) playbackButton.setMessage(Text.literal(SpotifyManager.isPlaying() ? "PAUSE" : "PLAY"));
         int panelWidth = 300;
         int panelHeight = 218;
         int left = (width - panelWidth) / 2;
         int top = (height - panelHeight) / 2;
-        context.fill(left + 3, top, left + panelWidth - 3, top + panelHeight, PANEL);
-        context.fill(left, top + 4, left + 3, top + panelHeight - 4, PANEL);
-        context.fill(left + panelWidth - 3, top + 4, left + panelWidth, top + panelHeight - 4, PANEL);
-        context.fill(left + 4, top, left + panelWidth - 4, top + 2, PURPLE);
-        context.fill(left + 4, top + panelHeight - 2, left + panelWidth - 4, top + panelHeight, 0xFF49305F);
-        context.fill(left + 5, top + 4, left + panelWidth - 5, top + 5, 0x30FFFFFF);
+        GlassUi.glass(context, left, top, panelWidth, panelHeight, 8);
 
         context.drawCenteredTextWithShadow(textRenderer, Text.literal("CART3R  /  SPOTIFY CONNECT"),
                 width / 2, top + 13, 0xFFDCC5FF);
