@@ -37,7 +37,8 @@ public final class KillAuraModule {
     public static int switchDelayTicks = 8;
 
     private static LivingEntity lockedTarget;
-    private static int switchTicks;\n    private static int switchIndex;
+    private static int switchTicks;
+    private static int switchIndex;
     private static int multiIndex;
 
     private KillAuraModule() {}
