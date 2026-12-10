@@ -138,12 +138,14 @@ public class Cart3rClient implements ClientModInitializer {
                 Cart3rHUD.showKeystrokes = !Cart3rHUD.showKeystrokes;
                 Cart3rClickScreen.saveSettings();
             }
-            while (killAuraKey.wasPressed()) KillAuraModule.enabled = !KillAuraModule.enabled;
-            while (autoTrapKey.wasPressed()) AutoTrapModule.enabled = !AutoTrapModule.enabled;
-            while (autoWebKey.wasPressed()) AutoWebModule.enabled = !AutoWebModule.enabled;
-            while (aimAssistKey.wasPressed()) CombatAssistModule.aimAssistEnabled = !CombatAssistModule.aimAssistEnabled;
-            while (triggerBotKey.wasPressed()) CombatAssistModule.triggerBotEnabled = !CombatAssistModule.triggerBotEnabled;
-            while (autoTotemKey.wasPressed()) AutoTotemModule.enabled = !AutoTotemModule.enabled;
+            boolean combatBindChanged = false;
+            while (killAuraKey.wasPressed()) { KillAuraModule.enabled = !KillAuraModule.enabled; combatBindChanged = true; }
+            while (autoTrapKey.wasPressed()) { AutoTrapModule.enabled = !AutoTrapModule.enabled; combatBindChanged = true; }
+            while (autoWebKey.wasPressed()) { AutoWebModule.enabled = !AutoWebModule.enabled; combatBindChanged = true; }
+            while (aimAssistKey.wasPressed()) { CombatAssistModule.aimAssistEnabled = !CombatAssistModule.aimAssistEnabled; combatBindChanged = true; }
+            while (triggerBotKey.wasPressed()) { CombatAssistModule.triggerBotEnabled = !CombatAssistModule.triggerBotEnabled; combatBindChanged = true; }
+            while (autoTotemKey.wasPressed()) { AutoTotemModule.enabled = !AutoTotemModule.enabled; combatBindChanged = true; }
+            if (combatBindChanged) Cart3rCheatScreen.syncAndSaveModuleStates();
             while (fakeLagSimKey.wasPressed()) cart3r.client.visuals.FakeLagSimulator.enabled = !cart3r.client.visuals.FakeLagSimulator.enabled;
         });
 
