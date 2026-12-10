@@ -54,7 +54,9 @@ public final class CrosshairVisuals {
                 int y0 = cy + (int)Math.round(Math.sin(a0) * radius);
                 int x1 = cx + (int)Math.round(Math.cos(a1) * radius);
                 int y1 = cy + (int)Math.round(Math.sin(a1) * radius);
-                fill(context, x0, y0, x0 + (x1 == x0 ? 1 : Integer.signum(x1 - x0)), y0 + (y1 == y0 ? 1 : Integer.signum(y1 - y0)));
+                int xMin = Math.min(x0, x1), xMax = Math.max(x0, x1);
+                int yMin = Math.min(y0, y1), yMax = Math.max(y0, y1);
+                fill(context, xMin, yMin, Math.max(xMin + 1, xMax + 1), Math.max(yMin + 1, yMax + 1));
             }
             fill(context, cx - 1, cy - 1, cx + 2, cy + 2);
             return;
