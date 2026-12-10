@@ -180,7 +180,7 @@ public final class VisualEffectsRenderer {
             if (circleEnabled) {
                 double radius = 0.42 + circleSize / 100.0 * 0.55;
                 // Layered halos give the ground marker depth without filling it as a disc.
-                double ringHeight = player == client.player ? 0.15 : 0.042;
+                double ringHeight = player == client.player ? (client.options.getPerspective().isFirstPerson() ? 1.12 : 0.15) : 0.042;
                 drawRing(out, matrix, radius * 1.10, ringHeight, -phase * 0.55,
                         174, 91, 126, (int)(78 * intensity), 1.35);
                 drawRing(out, matrix, radius, ringHeight + 0.008, phase,
@@ -203,7 +203,7 @@ public final class VisualEffectsRenderer {
                 double progress = 1.0 - track.jumpTicks / 12.0;
                 double expansion = 0.28 + progress * 1.15;
                 int alpha = (int)(235 * (1.0 - progress) * intensity);
-                double jumpRingHeight = player == client.player ? 0.17 : 0.12;
+                double jumpRingHeight = player == client.player ? (client.options.getPerspective().isFirstPerson() ? 1.18 : 0.17) : 0.12;
                 drawRing(out, matrix, expansion, jumpRingHeight, phase * 0.7,
                         255, 164, 202, alpha, 1.7);
                 drawRing(out, matrix, expansion * 0.72, jumpRingHeight + 0.025, -phase * 0.9,
