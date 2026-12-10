@@ -75,14 +75,20 @@ public final class Cart3rHUD {
         int desiredWidth = 166;
         for (String line : lines) desiredWidth = Math.max(desiredWidth, client.textRenderer.getWidth(line) + 18);
         int width = Math.min(desiredWidth, availableWidth);
-        int height = 48 + lines.size() * 14;
+        int height = 50 + lines.size() * 15;
         int x = Math.max(0, Math.min(mainX, screenWidth - width));
         int y = Math.max(0, Math.min(mainY, client.getWindow().getScaledHeight() - height));
 
         drawPanel(context, x, y, width, height);
-        context.drawTextWithShadow(client.textRenderer, Text.literal("CART3R"), x + 9, y + 7, 0xFFFFA9C8);
-        if (width >= 190) {
-            context.drawTextWithShadow(client.textRenderer, Text.literal("COSMIC GLASS  /  " + Cart3rClient.VERSION), x + 73, y + 7, MUTED);
+        String profileName = client.player.getName().getString();
+        String header = "CART3R  /  " + profileName;
+        context.drawTextWithShadow(client.textRenderer,
+                Text.literal(client.textRenderer.trimToWidth(header, Math.max(1, width - 18))),
+                x + 9, y + 7, 0xFFFFA9C8);
+        if (width >= 250) {
+            context.drawTextWithShadow(client.textRenderer,
+                    Text.literal("COSMIC GLASS  " + Cart3rClient.VERSION),
+                    x + width - 112, y + 7, MUTED);
         }
         context.fill(x + 8, y + 20, x + width - 8, y + 21, EDGE);
 
@@ -90,7 +96,7 @@ public final class Cart3rHUD {
         for (int i = 0; i < lines.size(); i++) {
             String visibleLine = client.textRenderer.trimToWidth(lines.get(i), Math.max(1, width - 18));
             context.drawTextWithShadow(client.textRenderer, Text.literal(visibleLine), x + 9, lineY, colors.get(i));
-            lineY += 14;
+            lineY += 15;
         }
 
         if (showKeystrokes) {
