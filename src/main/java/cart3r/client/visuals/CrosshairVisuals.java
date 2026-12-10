@@ -11,8 +11,8 @@ public final class CrosshairVisuals {
     public static boolean enabled = false;
     public static int style = 0;
     private static final Identifier HUD_LAYER = Identifier.of("cart3r", "custom_crosshair");
-    private static final int COLOR = 0xFFE0C4FF;
-    private static final int SHADOW = 0xA0100718;
+    private static final int COLOR = 0xFFFFD8E7;
+    private static final int SHADOW = 0xA0180B12;
 
     private CrosshairVisuals() {}
 
