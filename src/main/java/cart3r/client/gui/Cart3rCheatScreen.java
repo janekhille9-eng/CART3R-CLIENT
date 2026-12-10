@@ -141,7 +141,7 @@ public final class Cart3rCheatScreen extends Screen {
             ctx.drawTextWithShadow(textRenderer,Text.literal(MODULES[i]),x+24,y,enabled[i]?TEXT:MUTED);
             ctx.drawTextWithShadow(textRenderer,Text.literal(DESCRIPTIONS[i]),x+24,y+16,MUTED);
             KeyBinding binding = Cart3rClient.getCombatKeyBinding(i);
-            String keyName = binding == null ? "?" : binding.getBoundKey().getLocalizedText().getString();
+            String keyName = binding == null ? "?" : binding.getBoundKeyLocalizedText().getString();
             int bindLeft = l + w - 91;
             ctx.fill(bindLeft, y - 3, l + w - 14, y + 17, listeningForBind == i ? 0xFFFF78A9 : 0x663B2A3A);
             ctx.drawCenteredTextWithShadow(textRenderer,
