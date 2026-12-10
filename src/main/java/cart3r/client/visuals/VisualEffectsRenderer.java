@@ -173,11 +173,12 @@ public final class VisualEffectsRenderer {
             if (circleEnabled) {
                 double radius = 0.42 + circleSize / 100.0 * 0.55;
                 // Layered halos give the ground marker depth without filling it as a disc.
-                drawRing(out, matrix, radius * 1.10, 0.042, -phase * 0.55,
+                double ringHeight = player == client.player ? 0.15 : 0.042;
+                drawRing(out, matrix, radius * 1.10, ringHeight, -phase * 0.55,
                         174, 91, 126, (int)(78 * intensity), 1.35);
-                drawRing(out, matrix, radius, 0.045, phase,
+                drawRing(out, matrix, radius, ringHeight + 0.008, phase,
                         255, 139, 184, (int)(225 * intensity), 1.25);
-                drawRing(out, matrix, radius * 0.72, 0.048, -phase * 0.72,
+                drawRing(out, matrix, radius * 0.72, ringHeight + 0.014, -phase * 0.72,
                         255, 218, 232, (int)(112 * intensity), 0.85);
                 drawOrbitingGlints(out, matrix, phase, radius * 0.88, intensity);
             }
@@ -195,11 +196,12 @@ public final class VisualEffectsRenderer {
                 double progress = 1.0 - track.jumpTicks / 12.0;
                 double expansion = 0.28 + progress * 1.15;
                 int alpha = (int)(235 * (1.0 - progress) * intensity);
-                drawRing(out, matrix, expansion, 0.12, phase * 0.7,
+                double jumpRingHeight = player == client.player ? 0.17 : 0.12;
+                drawRing(out, matrix, expansion, jumpRingHeight, phase * 0.7,
                         255, 164, 202, alpha, 1.7);
-                drawRing(out, matrix, expansion * 0.72, 0.145, -phase * 0.9,
+                drawRing(out, matrix, expansion * 0.72, jumpRingHeight + 0.025, -phase * 0.9,
                         224, 112, 165, alpha * 3 / 4, 1.0);
-                drawRing(out, matrix, expansion * 0.48, 0.17, phase * 1.25,
+                drawRing(out, matrix, expansion * 0.48, jumpRingHeight + 0.05, phase * 1.25,
                         255, 231, 241, alpha / 2, 0.7);
                 for (int ray = 0; ray < 8; ray++) {
                     double angle = phase + ray * Math.PI / 4.0;
