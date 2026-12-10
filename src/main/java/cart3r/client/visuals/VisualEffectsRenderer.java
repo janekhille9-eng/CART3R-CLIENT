@@ -73,6 +73,7 @@ public final class VisualEffectsRenderer {
             boolean nearby = client.player == null || player.squaredDistanceTo(client.player) <= 48.0 * 48.0;
             if (trailsEnabled && nearby) {
                 if (player.getVelocity().horizontalLengthSquared() > 0.00015) {
+                    track.movingTicks = 4;
                     track.positions.addFirst(pos);
                     int max = 4 + trailLength * 2;
                     while (track.positions.size() > max) track.positions.removeLast();
@@ -81,6 +82,7 @@ public final class VisualEffectsRenderer {
                     // a short, smoothly fading tail instead of a permanent ribbon.
                     track.positions.removeLast();
                 }
+                if (track.movingTicks > 0) track.movingTicks--;
             } else {
                 // Do not retain trail points for distant entities or disabled trails.
                 track.positions.clear();
@@ -165,7 +167,7 @@ public final class VisualEffectsRenderer {
 
             if (trailsEnabled) {
                 drawTrail(out, matrix, track.positions, renderPos, intensity, trailStyle, phase);
-                if (track.jumpTicks > 0) drawVerticalBodyTrail(out, matrix, player.getHeight(), phase, intensity, track.jumpTicks / 12.0);
+                if (track.movingTicks > 0) drawVerticalBodyTrail(out, matrix, player.getHeight(), phase, intensity, track.movingTicks / 4.0);
             }
             if (circleEnabled) {
                 double radius = 0.42 + circleSize / 100.0 * 0.55;
@@ -235,13 +237,13 @@ public final class VisualEffectsRenderer {
     /** A full-height double helix which wraps the player's silhouette during a jump. */
     private static void drawVerticalBodyTrail(VertexConsumer out, Matrix4f m, double height,
                                               double phase, double intensity, double remaining) {
-        int segments = 36;
-        double radius = 0.34;
+        int segments = 52;
+        double radius = 0.40;
         for (int strand = 0; strand < 2; strand++) {
             for (int i = 0; i < segments; i++) {
                 double t0 = i / (double) segments, t1 = (i + 1) / (double) segments;
-                double a0 = phase * 1.35 + t0 * Math.PI * 4.0 + strand * Math.PI;
-                double a1 = phase * 1.35 + t1 * Math.PI * 4.0 + strand * Math.PI;
+                double a0 = phase * 1.55 + t0 * Math.PI * 5.0 + strand * Math.PI;
+                double a1 = phase * 1.55 + t1 * Math.PI * 5.0 + strand * Math.PI;
                 double r0 = radius * (0.82 + 0.18 * Math.sin(t0 * Math.PI));
                 double r1 = radius * (0.82 + 0.18 * Math.sin(t1 * Math.PI));
                 float x0 = (float)(Math.cos(a0) * r0), z0 = (float)(Math.sin(a0) * r0);
@@ -250,7 +252,7 @@ public final class VisualEffectsRenderer {
                 int alpha = (int)(190 * intensity * remaining * (0.35 + 0.65 * (1.0 - t0)));
                 quad(out, m, x0 - 0.018f, y0, z0, x0 + 0.018f, y0, z0,
                         x1 + 0.018f, y1, z1, x1 - 0.018f, y1, z1,
-                        strand == 0 ? 255 : 235, strand == 0 ? 105 : 75, strand == 0 ? 190 : 165, alpha);
+                        strand == 0 ? 255 : 245, strand == 0 ? 74 : 135, strand == 0 ? 175 : 220, alpha);
             }
         }
     }
@@ -353,7 +355,7 @@ public final class VisualEffectsRenderer {
         final Deque<Vec3d> positions = new ArrayDeque<>();
         float health;
         boolean wasGrounded;
-        int jumpTicks, landTicks, damageTicks;
+        int jumpTicks, landTicks, damageTicks, movingTicks;
         Track(PlayerEntity player) { health=player.getHealth(); wasGrounded=player.isOnGround(); }
     }
     private static final class Particle {
