@@ -14,11 +14,17 @@ public final class TargetStrafeModule {
     public static boolean reverseDirection = false;
     private static int direction = 1;
     private static int lastTargetId = -1;
+    private static final double TARGET_RANGE = 8.0;
 
     private TargetStrafeModule() {}
 
     public static void register() {
         ClientTickEvents.END_CLIENT_TICK.register(TargetStrafeModule::tick);
+    }
+
+    private static boolean isValidTarget(PlayerEntity player, PlayerEntity candidate) {
+        return candidate != player && candidate.isAlive() && !candidate.isSpectator()
+                && !candidate.isCreative() && !candidate.isTeammate(player) && player.canSee(candidate);
     }
 
     private static void tick(MinecraftClient client) {
@@ -31,15 +37,26 @@ public final class TargetStrafeModule {
                 || client.options.leftKey.isPressed() || client.options.rightKey.isPressed();
         if (!moving) return;
 
+        // Keep orbit focus stable instead of jumping between equally-near players each tick.
         PlayerEntity target = null;
-        double nearest = 6.0 * 6.0;
-        for (PlayerEntity candidate : client.world.getPlayers()) {
-            if (candidate == player || !candidate.isAlive() || candidate.isSpectator()
-                    || candidate.isCreative() || candidate.isTeammate(player) || !player.canSee(candidate)) continue;
-            double distance = player.squaredDistanceTo(candidate);
-            if (distance < nearest) {
-                nearest = distance;
-                target = candidate;
+        if (lastTargetId != -1) {
+            for (PlayerEntity candidate : client.world.getPlayers()) {
+                if (candidate.getId() == lastTargetId && isValidTarget(player, candidate)
+                        && player.squaredDistanceTo(candidate) <= TARGET_RANGE * TARGET_RANGE) {
+                    target = candidate;
+                    break;
+                }
+            }
+        }
+        if (target == null) {
+            double nearest = TARGET_RANGE * TARGET_RANGE;
+            for (PlayerEntity candidate : client.world.getPlayers()) {
+                if (!isValidTarget(player, candidate)) continue;
+                double distance = player.squaredDistanceTo(candidate);
+                if (distance < nearest) {
+                    nearest = distance;
+                    target = candidate;
+                }
             }
         }
         if (target == null) {
