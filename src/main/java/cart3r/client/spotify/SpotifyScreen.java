@@ -19,7 +19,7 @@ public final class SpotifyScreen extends Screen {
     protected void init() {
         int center = width / 2;
         int panelTop = Math.max(28, height / 2 - 112);
-        clientIdField = new TextFieldWidget(textRenderer, center - 132, panelTop + 72, 264, 20,
+        clientIdField = new TextFieldWidget(textRenderer, center - 122, panelTop + 72, 244, 20,
                 Text.literal("Spotify Client ID"));
         clientIdField.setMaxLength(64);
         clientIdField.setText(SpotifyManager.getClientId());
@@ -27,33 +27,33 @@ public final class SpotifyScreen extends Screen {
 
         addDrawableChild(ButtonWidget.builder(Text.literal("CONNECT"), button ->
                 SpotifyManager.connect(clientIdField.getText()))
-                .dimensions(center - 132, panelTop + 101, 128, 20).build());
+                .dimensions(center - 122, panelTop + 101, 118, 20).build());
         addDrawableChild(ButtonWidget.builder(Text.literal("REFRESH"), button ->
                 SpotifyManager.refreshPlayback())
-                .dimensions(center + 4, panelTop + 101, 128, 20).build());
+                .dimensions(center + 4, panelTop + 101, 118, 20).build());
         addDrawableChild(ButtonWidget.builder(Text.literal("PREVIOUS"), button ->
                 SpotifyManager.previous())
-                .dimensions(center - 132, panelTop + 135, 82, 20).build());
+                .dimensions(center - 122, panelTop + 135, 74, 20).build());
         playbackButton = ButtonWidget.builder(Text.literal(SpotifyManager.isPlaying() ? "PAUSE" : "PLAY"), button ->
                 SpotifyManager.togglePlayback())
-                .dimensions(center - 41, panelTop + 135, 82, 20).build();
+                .dimensions(center - 37, panelTop + 135, 74, 20).build();
         addDrawableChild(playbackButton);
         addDrawableChild(ButtonWidget.builder(Text.literal("NEXT"), button ->
                 SpotifyManager.next())
-                .dimensions(center + 50, panelTop + 135, 82, 20).build());
+                .dimensions(center + 48, panelTop + 135, 74, 20).build());
         addDrawableChild(ButtonWidget.builder(Text.literal("DISCONNECT"), button ->
                 SpotifyManager.disconnect())
-                .dimensions(center - 132, panelTop + 169, 128, 20).build());
+                .dimensions(center - 122, panelTop + 169, 118, 20).build());
         addDrawableChild(ButtonWidget.builder(Text.literal("DONE"), button -> close())
-                .dimensions(center + 4, panelTop + 169, 128, 20).build());
+                .dimensions(center + 4, panelTop + 169, 118, 20).build());
     }
 
     @Override
     public void render(DrawContext context, int mouseX, int mouseY, float delta) {
         renderBackground(context, mouseX, mouseY, delta);
         if (playbackButton != null) playbackButton.setMessage(Text.literal(SpotifyManager.isPlaying() ? "PAUSE" : "PLAY"));
-        int panelWidth = 300;
-        int panelHeight = 218;
+        int panelWidth = 280;
+        int panelHeight = 204;
         int left = (width - panelWidth) / 2;
         int top = (height - panelHeight) / 2;
         context.fill(left + 3, top, left + panelWidth - 3, top + panelHeight, PANEL);
