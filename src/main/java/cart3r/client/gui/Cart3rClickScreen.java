@@ -27,18 +27,18 @@ import java.nio.file.AtomicMoveNotSupportedException;
 import java.util.Properties;
 
 public final class Cart3rClickScreen extends Screen {
-    private static final int PURPLE = 0xFFFF72B6;
-    private static final int TEXT = 0xFFFF72B6;
-    private static final int MUTED = 0xFFE45A9D;
-    private static final int PANEL = 0xF5FFFFFF;
-    private static final int EDGE = 0xFFFFC5DF;
+    private static final int PURPLE = 0xFFFF78A9;
+    private static final int TEXT = 0xFF3B3440;
+    private static final int MUTED = 0xFF987A89;
+    private static final int PANEL = 0xEAFBFAFC;
+    private static final int EDGE = 0xFFFFB8D0;
     private static final float MIN_ASPECT = 4.0f / 3.0f;
     private static final float MAX_ASPECT = 21.0f / 9.0f;
     private static float aspectRatio = 16.0f / 9.0f;
     private static boolean polishLanguage = false;
 
     private static Text menuText(String value) {
-        return Text.literal(value).styled(style -> style.withBold(true).withItalic(true).withColor(0xFFFF72B6));
+        return Text.literal(value).styled(style -> style.withBold(true).withItalic(false).withColor(0xFF3B3440));
     }
 
     public static String tr(String english, String polish) {
@@ -252,7 +252,7 @@ public final class Cart3rClickScreen extends Screen {
         context.fill(left, top + 5, left + 1, top + panelH - 5, EDGE);
         context.fill(left + panelW - 1, top + 5, left + panelW, top + panelH - 5, EDGE);
 
-        context.drawTextWithShadow(textRenderer, menuText("CART3R CLIENT"), left + 18, top + 17, 0xFFFF72B6);
+        context.drawTextWithShadow(textRenderer, menuText("CART3R CLIENT"), left + 18, top + 17, 0xFFFF78A9);
         drawGlassCard(context, left + 252, top + 39, 58, 17, 0xFFE9EDF2);
         drawGlassCard(context, left + 314, top + 39, 58, 17, 0x4A7D58A8);
         context.drawCenteredTextWithShadow(textRenderer, menuText("HUD ↗"), left + 281, top + 44, 0xFF414B56);
@@ -264,8 +264,8 @@ public final class Cart3rClickScreen extends Screen {
         context.fill(left + 18, top + 51, left + panelW - 18, top + 52, EDGE);
 
         // Layered glass cards visually separate the module groups without changing click coordinates.
-        drawGlassCard(context, left + 12, top + 60, panelW - 24, 190, 0xF5FFFFFF);
-        drawGlassCard(context, left + 12, top + 252, panelW - 24, 378, 0xF3FFFFFF);
+        drawGlassCard(context, left + 12, top + 60, panelW - 24, 190, 0xEAFBFAFC);
+        drawGlassCard(context, left + 12, top + 252, panelW - 24, 378, 0xE8FAF7FA);
         drawGlassCard(context, left + 12, top + 632, panelW - 24, 258, 0x321C1428);
 
         context.drawTextWithShadow(textRenderer, menuText(tr("HUD MODULES", "MODUŁY HUD")), left + 18, top + 66, PURPLE);
@@ -280,7 +280,7 @@ public final class Cart3rClickScreen extends Screen {
         drawOption(context, left + 18, top + 276, tr("China Hat", "Chiński kapelusz"), ChinaHatRenderer.enabled);
         context.drawTextWithShadow(textRenderer, menuText(ChinaHatRenderer.getStyleName() + "  •  " + ChinaHatRenderer.getWingStyleName()), left + 222, top + 278, 0xFFE45A9D);
         drawOption(context, left + 18, top + 302, tr("Player Trails", "Smugi gracza"), VisualEffectsRenderer.trailsEnabled);
-        context.drawTextWithShadow(textRenderer, menuText(VisualEffectsRenderer.getTrailStyleName()), left + 222, top + 304, 0xFFFFA9D0);
+        context.drawTextWithShadow(textRenderer, menuText(VisualEffectsRenderer.getTrailStyleName()), left + 222, top + 304, 0xFFFF9DBF);
         drawOption(context, left + 18, top + 328, tr("Speed Effect", "Efekt prędkości"), VisualEffectsRenderer.speedEnabled);
         drawOption(context, left + 18, top + 354, tr("Damage Effect", "Efekt obrażeń"), VisualEffectsRenderer.damageEnabled);
         drawOption(context, left + 18, top + 380, tr("Circle Effect", "Okrąg pod graczem"), VisualEffectsRenderer.circleEnabled);
@@ -398,13 +398,21 @@ public final class Cart3rClickScreen extends Screen {
         context.fill(x + 3, y, x + cardWidth - 3, y + cardHeight, fill);
         context.fill(x, y + 3, x + 3, y + cardHeight - 3, fill);
         context.fill(x + cardWidth - 3, y + 3, x + cardWidth, y + cardHeight - 3, fill);
-        // Glass specular highlight, soft inner reflection and a crisp lavender rim.
-        context.fill(x + 4, y + 1, x + cardWidth - 4, y + 2, 0x66FFFFFF);
-        context.fill(x + 4, y + 2, x + cardWidth - 4, y + 5, 0x1A000000);
-        context.fill(x + 4, y + 6, x + cardWidth - 4, y + 7, 0x14000000);
-        context.fill(x + 3, y + cardHeight - 2, x + cardWidth - 3, y + cardHeight - 1, 0x223A4652);
-        context.fill(x + 1, y + 4, x + 2, y + cardHeight - 4, 0x223A4652);
-        context.fill(x + cardWidth - 2, y + 4, x + cardWidth - 1, y + cardHeight - 4, 0x223A4652);
+        // Frosted-glass reflections: a bright top edge, a soft inner reflection,
+        // a rose-tinted lower rim and a slow highlight travelling across the card.
+        context.fill(x + 4, y + 1, x + cardWidth - 4, y + 2, 0x88FFFFFF);
+        context.fill(x + 4, y + 2, x + cardWidth - 4, y + 5, 0x1AFFFFFF);
+        context.fill(x + 4, y + 6, x + cardWidth - 4, y + 7, 0x14FFB8D0);
+        context.fill(x + 3, y + cardHeight - 2, x + cardWidth - 3, y + cardHeight - 1, 0x33FF9DBF);
+        context.fill(x + 1, y + 4, x + 2, y + cardHeight - 4, 0x22FFB8D0);
+        context.fill(x + cardWidth - 2, y + 4, x + cardWidth - 1, y + cardHeight - 4, 0x22FFB8D0);
+        if (cardWidth > 40) {
+            long now = System.currentTimeMillis();
+            double phase = (now % 5200L) / 5200.0;
+            int sweepX = x + 5 + (int) Math.round(phase * (cardWidth - 16));
+            context.fill(sweepX, y + 3, Math.min(x + cardWidth - 5, sweepX + 2),
+                    y + cardHeight - 3, 0x12FFFFFF);
+        }
     }
 
     private float uiScale() {
