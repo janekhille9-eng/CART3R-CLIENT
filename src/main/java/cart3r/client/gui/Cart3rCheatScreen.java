@@ -278,12 +278,12 @@ public final class Cart3rCheatScreen extends Screen {
         drawSlider(context, left + 170, left + panelW - 32, strengthY + 22,
                 (CombatAssistModule.aimStrength - 0.05F) / 0.45F);
 
-        int modeY = top + 490;
+        int modeY = top + 500;
         context.drawTextWithShadow(textRenderer, Text.literal("KILL AURA MODE"), left + 18, modeY, PURPLE);
         context.drawTextWithShadow(textRenderer, Text.literal(KillAuraModule.getModeName() + "  >"),
                 left + 170, modeY, TEXT);
 
-        int spinY = top + 520;
+        int spinY = top + 530;
         context.fill(left + 18, spinY, left + 32, spinY + 14,
                 KillAuraModule.ultraSpinFocus ? 0x66FF72B6 : 0x22000000);
         context.drawTextWithShadow(textRenderer, Text.literal(KillAuraModule.ultraSpinFocus ? "✓" : "×"),
@@ -291,7 +291,7 @@ public final class Cart3rCheatScreen extends Screen {
         context.drawTextWithShadow(textRenderer, Text.literal("ULTRA SPIN FOCUS"),
                 left + 40, spinY + 2, KillAuraModule.ultraSpinFocus ? TEXT : MUTED);
 
-        int spinSpeedY = top + 550;
+        int spinSpeedY = top + 560;
         context.drawTextWithShadow(textRenderer, Text.literal("SPIN SPEED"),
                 left + 18, spinSpeedY, PURPLE);
         context.drawTextWithShadow(textRenderer,
@@ -348,21 +348,21 @@ public final class Cart3rCheatScreen extends Screen {
         int reachY = top + 399;
         int strengthY = top + 459;
         int blockModeY = top + 437;
-        int modeY = top + 490;
+        int modeY = top + 500;
         if (mouseX >= left + 16 && mouseX <= left + panelWidth() - 16
                 && mouseY >= modeY - 4 && mouseY <= modeY + 20) {
             KillAuraModule.cycleMode();
             save();
             return true;
         }
-        int spinY = top + 520;
+        int spinY = top + 530;
         if (mouseX >= left + 16 && mouseX <= left + panelWidth() - 16
                 && mouseY >= spinY - 3 && mouseY <= spinY + 18) {
             KillAuraModule.ultraSpinFocus = !KillAuraModule.ultraSpinFocus;
             save();
             return true;
         }
-        int spinSpeedY = top + 550;
+        int spinSpeedY = top + 560;
         int sliderX0 = left + 170, sliderX1 = left + panelW - 32;
         if (mouseY >= spinSpeedY - 7 && mouseY <= spinSpeedY + 28
                 && mouseX >= sliderX0 - 8 && mouseX <= sliderX1 + 8) {
