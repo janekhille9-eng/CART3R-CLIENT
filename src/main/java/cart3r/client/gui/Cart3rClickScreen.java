@@ -216,7 +216,8 @@ public final class Cart3rClickScreen extends Screen {
         double[] menuMouse = toMenuCoordinates(mouseX, mouseY);
         renderMouseX = (int) menuMouse[0];
         renderMouseY = (int) menuMouse[1];
-        // Keep the live world visible through the menu; only add a light cinematic dim.\n        context.fill(0, 0, width, height, 0x260A0710);
+        // Keep the live world visible through the menu; only add a light cinematic dim.
+        context.fill(0, 0, width, height, 0x260A0710);
         drawSakuraBackdrop(context, System.currentTimeMillis());
 
         // Subtle animated starfield: deterministic positions avoid per-frame
