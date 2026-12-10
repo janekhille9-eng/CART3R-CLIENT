@@ -26,7 +26,8 @@ public final class TargetStrafeModule {
                 || client.player.isFallFlying() || client.player.hasVehicle()) return;
 
         var player = client.player;
-        boolean moving = player.input.movementForward != 0.0F || player.input.movementSideways != 0.0F;
+        boolean moving = client.options.forwardKey.isPressed() || client.options.backKey.isPressed()
+                || client.options.leftKey.isPressed() || client.options.rightKey.isPressed();
         if (!moving) return;
 
         PlayerEntity target = null;
