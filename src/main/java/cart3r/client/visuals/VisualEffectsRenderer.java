@@ -31,6 +31,7 @@ public final class VisualEffectsRenderer {
     public static boolean circleEnabled = true;
     public static boolean jumpEnabled = true;
     public static boolean landingEnabled = true;
+    public static boolean hitParticlesEnabled = true;
     public static int particleAmount = 55;
     public static int trailLength = 65;
     public static int circleSize = 50;
@@ -119,6 +120,10 @@ public final class VisualEffectsRenderer {
             if (p.age >= p.life) iterator.remove();
         }
         if (PARTICLES.size() > MAX_PARTICLES) PARTICLES.subList(0, PARTICLES.size() - MAX_PARTICLES).clear();
+    }
+
+    public static void spawnHitParticles(Vec3d origin) {
+        if (hitParticlesEnabled) spawnBurst(origin, 18 + particleAmount / 4, 0.095);
     }
 
     private static void spawnBurst(Vec3d origin, int count, double speed) {
