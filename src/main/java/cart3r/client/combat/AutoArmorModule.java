@@ -80,6 +80,6 @@ public final class AutoArmorModule {
     private static int protectionFor(ItemStack stack, EquipmentSlot slot) {
         if (stack.isEmpty() || !(stack.getItem() instanceof ArmorItem armor)
                 || armor.getSlotType() != slot) return -1;
-        return armor.getProtection();
+        return armor.getProtection() * 100 + Math.round(armor.getToughness() * 10.0F);
     }
 }
