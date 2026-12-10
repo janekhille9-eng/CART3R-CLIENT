@@ -153,8 +153,8 @@ public final class VisualEffectsRenderer {
             matrices.push();
             // The rose cloud is anchored to the camera, not an entity, so it fills
             // the visible play area even when no players are nearby.
-            drawPinkMist(out, matrices.peek().getPositionMatrix(), renderSeconds * (animationSpeed / 55.0), intensity);
-            drawFloatingBills(out, matrices.peek().getPositionMatrix(), renderSeconds, intensity);
+            drawPinkMist(out, matrices.peek().getPositionMatrix(), renderSeconds * (animationSpeed / 55.0), effectIntensity / 100.0);
+            drawFloatingBills(out, matrices.peek().getPositionMatrix(), renderSeconds, effectIntensity / 100.0);
             matrices.pop();
         }
 
