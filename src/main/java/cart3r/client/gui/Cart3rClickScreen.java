@@ -339,6 +339,17 @@ public final class Cart3rClickScreen extends Screen {
             int treeHeight = Math.max(150, (int) (height * 0.72f));
             int trunkWidth = Math.max(5, width / 260);
 
+            // A soft rose-moon halo gives the silhouette depth without
+            // painting over the readable center of the glass menu.
+            int haloWidth = Math.max(18, width / 24);
+            for (int layer = 4; layer >= 1; layer--) {
+                int halfWidth = haloWidth * layer;
+                int haloAlpha = 7 + (5 - layer) * 3;
+                context.fill(anchorX - halfWidth, baseY - treeHeight - 28,
+                        anchorX + halfWidth, baseY + 2,
+                        (haloAlpha << 24) | 0x00F3AFC8);
+            }
+
             // A layered, gently tapered trunk.
             for (int segment = 0; segment < 18; segment++) {
                 double t = segment / 18.0;
@@ -417,6 +428,13 @@ public final class Cart3rClickScreen extends Screen {
         context.fill(x - radius / 2, y + 1, x + radius / 2 + 1, y + radius + 1, petal);
         context.fill(x - 1, y - 1, x + 2, y + 2, 0xDFFFF4D9);
         context.fill(x, y, x + 1, y + 1, 0xFFFFF8E8);
+        // A tiny moving glint makes dense blossom clusters feel alive.
+        double glint = (Math.sin(now / 560.0 + seed * 1.91) + 1.0) * 0.5;
+        if (glint > 0.82) {
+            int glintAlpha = (int) (90 + (glint - 0.82) * 450);
+            context.fill(x + radius + 1, y - radius, x + radius + 2, y - radius + 1,
+                    (Math.min(190, glintAlpha) << 24) | 0x00FFFFFF);
+        }
     }
 
     private void drawVisualSlider(DrawContext context, int left, int y, String label, int value) {
