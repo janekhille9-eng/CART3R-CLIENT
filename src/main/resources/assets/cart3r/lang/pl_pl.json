@@ -14,5 +14,7 @@
   "key.cart3r.trigger_bot": "Przełącz Trigger Bot",
   "key.cart3r.fake_lag_sim": "Przełącz wizualny symulator Fake Lag",
   "key.cart3r.auto_totem": "Przełącz Auto Totem",
-  "key.cart3r.auto_armor": "Przełącz Auto Armor"
+  "key.cart3r.auto_armor": "Przełącz Auto Armor",
+  "key.cart3r.target_strafe": "Przełącz Target Strafe",
+  "key.cart3r.backtrack": "Przełącz Backtrack"
 }
