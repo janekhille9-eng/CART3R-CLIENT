@@ -23,6 +23,11 @@ public final class AutoTrapModule {
     public static double range = 4.5;
     /** 0 = any solid block, 1 = obsidian, 2 = crying obsidian, 3 = end stone. */
     public static int blockMode = 0;
+    /** Number of wall blocks above the target's feet (1-3). */
+    public static int wallHeight = 2;
+    public static boolean roofEnabled = true;
+    /** Delay between successful placements, in client ticks. */
+    public static int placementDelay = 3;
     private static int tickDelay;
 
     private AutoTrapModule() {}
@@ -54,7 +59,7 @@ public final class AutoTrapModule {
         BlockPos feet = target.getBlockPos();
         java.util.List<BlockPos> placements = new java.util.ArrayList<>();
         // Two full side layers and a 3x3 roof, leaving the target's occupied space clear.
-        for (int y = 0; y <= 1; y++) {
+        for (int y = 0; y < Math.max(1, Math.min(3, wallHeight)); y++) {
             for (int x = -1; x <= 1; x++) {
                 for (int z = -1; z <= 1; z++) {
                     if (Math.abs(x) == 1 || Math.abs(z) == 1) {
@@ -63,18 +68,21 @@ public final class AutoTrapModule {
                 }
             }
         }
-        for (int x = -1; x <= 1; x++) {
-            for (int z = -1; z <= 1; z++) placements.add(feet.add(x, 2, z));
+        if (roofEnabled) {
+            int roofY = Math.max(1, Math.min(3, wallHeight));
+            for (int x = -1; x <= 1; x++) {
+                for (int z = -1; z <= 1; z++) placements.add(feet.add(x, roofY, z));
+            }
         }
 
         for (BlockPos placement : placements) {
             if (!client.world.getBlockState(placement).isReplaceable()) continue;
             if (placeAgainstSupport(client, placement, blockSlot)) {
-                tickDelay = 3;
+                tickDelay = Math.max(1, Math.min(8, placementDelay));
                 return;
             }
         }
-        tickDelay = 2;
+        tickDelay = Math.max(1, Math.min(8, placementDelay - 1));
     }
 
     private static BlockPos feetSafeTargetPos(PlayerEntity target) { return target.getBlockPos(); }
@@ -111,6 +119,9 @@ public final class AutoTrapModule {
     }
 
     public static void cycleBlockMode() { blockMode = (blockMode + 1) % 4; }
+    public static void cycleWallHeight() { wallHeight = wallHeight % 3 + 1; }
+    public static void cyclePlacementDelay() { placementDelay = placementDelay % 8 + 1; }
+    public static void toggleRoof() { roofEnabled = !roofEnabled; }
 
     private static boolean placeAgainstSupport(MinecraftClient client, BlockPos placement, int slot) {
         World world = client.world;
