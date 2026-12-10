@@ -23,7 +23,7 @@ public final class TargetStrafeModule {
     private static void tick(MinecraftClient client) {
         if (!enabled || client.player == null || client.world == null
                 || client.currentScreen != null || client.player.isSpectator()
-                || client.player.isFallFlying() || client.player.hasVehicle()) return;
+                || client.player.hasVehicle()) return;
 
         var player = client.player;
         boolean moving = client.options.forwardKey.isPressed() || client.options.backKey.isPressed()
