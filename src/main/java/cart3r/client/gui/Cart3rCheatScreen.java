@@ -307,8 +307,20 @@ public final class Cart3rCheatScreen extends Screen {
 
         int modeY = top + 500;
         context.drawTextWithShadow(textRenderer, Text.literal("KILL AURA MODE"), left + 18, modeY, PURPLE);
-        context.drawTextWithShadow(textRenderer, Text.literal(KillAuraModule.getModeName() + "  >"),
-                left + 170, modeY, TEXT);
+        String[] modeLabels = {"SINGLE", "SWITCH", "MULTI", "SILENT / LEGIT", "TICK / SNAP"};
+        int modeGap = 3;
+        int modeWidth = (panelW - 36 - modeGap * 4) / 5;
+        for (int i = 0; i < KillAuraModule.Mode.values().length; i++) {
+            int modeX = left + 18 + i * (modeWidth + modeGap);
+            int modeButtonY = modeY + 16;
+            boolean selected = KillAuraModule.mode == KillAuraModule.Mode.values()[i];
+            context.fill(modeX, modeButtonY, modeX + modeWidth, modeButtonY + 20,
+                    selected ? 0x55FF72B6 : 0x18000000);
+            context.fill(modeX, modeButtonY, modeX + modeWidth, modeButtonY + 1,
+                    selected ? 0xFFFF72B6 : 0x44FFD0E6);
+            context.drawCenteredTextWithShadow(textRenderer, Text.literal(modeLabels[i]),
+                    modeX + modeWidth / 2, modeButtonY + 6, selected ? TEXT : MUTED);
+        }
 
         int spinY = top + 530;
         context.fill(left + 18, spinY, left + 32, spinY + 14,
@@ -414,11 +426,16 @@ public final class Cart3rCheatScreen extends Screen {
         int strengthY = top + 459;
         int blockModeY = top + 437;
         int modeY = top + 500;
-        if (mouseX >= left + 16 && mouseX <= left + panelWidth() - 16
-                && mouseY >= modeY - 4 && mouseY <= modeY + 20) {
-            KillAuraModule.cycleMode();
-            save();
-            return true;
+        if (mouseY >= modeY + 12 && mouseY <= modeY + 40
+                && mouseX >= left + 18 && mouseX <= left + panelW - 18) {
+            int modeGap = 3;
+            int modeWidth = (panelW - 36 - modeGap * 4) / 5;
+            int selectedIndex = (int)((mouseX - (left + 18)) / (double)(modeWidth + modeGap));
+            if (selectedIndex >= 0 && selectedIndex < KillAuraModule.Mode.values().length) {
+                KillAuraModule.setMode(KillAuraModule.Mode.values()[selectedIndex]);
+                save();
+                return true;
+            }
         }
         int fovY = top + 590, strafeRadiusY = top + 625, strafeSpeedY = top + 660, reverseY = top + 695;
         int sliderX0 = left + 170, sliderX1 = left + panelW - 32;
