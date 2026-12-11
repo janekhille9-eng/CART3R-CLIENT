@@ -396,8 +396,13 @@ public final class Cart3rCheatScreen extends Screen {
             killAuraModesExpanded = !killAuraModesExpanded;
             return true;
         }
-        if (button != 0) return super.mouseClicked(mouseX, mouseY, button);
         int top = panelTop();
+        int blockModeRowY = top + 437;
+        if (button == 1 && mouseX >= left + 16 && mouseX <= left + panelWidth() - 16
+                && mouseY >= blockModeRowY - 4 && mouseY <= blockModeRowY + 18) {
+            AutoTrapModule.cycleBuildMode(); save(); return true;
+        }
+        if (button != 0) return super.mouseClicked(mouseX, mouseY, button);
         int panelW = panelWidth();
         int buttonY = top + panelHeight() - 34;
         if (mouseX >= left + 18 && mouseX <= left + 112
