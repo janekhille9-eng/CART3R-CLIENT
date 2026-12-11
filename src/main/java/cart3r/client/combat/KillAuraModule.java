@@ -108,18 +108,23 @@ public final class KillAuraModule {
         float yaw = (float) (MathHelper.atan2(dz, dx) * (180.0 / Math.PI)) - 90.0F;
         float pitch = (float) (-(MathHelper.atan2(dy, horizontal) * (180.0 / Math.PI)));
 
+        // Rotate the rendered player model only. Changing yaw/pitch directly
+        // also turns the first-person camera and causes visible camera snapping.
+        float currentBodyYaw = self.getBodyYaw();
+        float desiredYaw = yaw;
         if (ultraSpinFocus) {
             float spin = Math.max(0.1F, Math.min(5.0F, spinSpeed));
-            self.setYaw(self.getYaw() + spin * 12.0F);
-            self.setPitch(MathHelper.lerp(0.35F, self.getPitch(), pitch));
-        } else if (mode == Mode.TICK_SNAP) {
-            self.setYaw(yaw);
-            self.setPitch(pitch);
-        } else {
-            float smooth = Math.max(0.35F, Math.min(0.85F, rotationSmoothing));
-            self.setYaw(MathHelper.lerpAngleDegrees(smooth, self.getYaw(), yaw));
-            self.setPitch(MathHelper.lerp(smooth, self.getPitch(), pitch));
+            desiredYaw = currentBodyYaw + spin * 12.0F;
         }
+        float nextYaw;
+        if (mode == Mode.TICK_SNAP) {
+            nextYaw = desiredYaw;
+        } else {
+            float smooth = Math.max(0.12F, Math.min(0.85F, rotationSmoothing));
+            nextYaw = MathHelper.lerpAngleDegrees(smooth, currentBodyYaw, desiredYaw);
+        }
+        self.setBodyYaw(nextYaw);
+        self.setHeadYaw(nextYaw);
     }
 
     private static void attack(MinecraftClient client, PlayerEntity self, LivingEntity target) {
