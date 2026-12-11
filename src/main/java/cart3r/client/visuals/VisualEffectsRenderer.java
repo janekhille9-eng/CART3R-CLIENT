@@ -163,20 +163,20 @@ public final class VisualEffectsRenderer {
                 double radius = 0.42 + circleSize / 100.0 * 0.55;
                 // Layered halos give the ground marker depth without filling it as a disc.
                 drawRing(out, matrix, radius * 1.10, 0.042, -phase * 0.55,
-                        111, 73, 176, (int)(72 * intensity), 1.35);
+                        255, 105, 175, (int)(72 * intensity), 1.35);
                 drawRing(out, matrix, radius, 0.045, phase,
-                        178, 126, 255, (int)(225 * intensity), 1.25);
+                        255, 135, 195, (int)(225 * intensity), 1.25);
                 drawRing(out, matrix, radius * 0.72, 0.048, -phase * 0.72,
-                        218, 183, 255, (int)(95 * intensity), 0.85);
+                        255, 225, 240, (int)(95 * intensity), 0.85);
             }
             double speed = player.getVelocity().horizontalLength();
             if (speedEnabled && speed > 0.035) {
                 double pulse = 0.85 + Math.sin(phase * 2.2) * 0.12;
                 int speedAlpha = (int)(155 * Math.min(1.0, speed * 5.0) * intensity);
-                drawRing(out, matrix, 0.48 * pulse, 0.20, -phase, 190, 125, 255,
+                drawRing(out, matrix, 0.48 * pulse, 0.20, -phase, 255, 125, 190,
                         speedAlpha, 0.75);
                 drawRing(out, matrix, 0.61 * pulse, 0.13, phase * 0.7,
-                        130, 91, 220, speedAlpha / 2, 0.55);
+                        210, 85, 150, speedAlpha / 2, 0.55);
                 drawSpeedStreaks(out, matrix, phase, speed, intensity);
             }
             if (jumpEnabled && track.jumpTicks > 0) {
@@ -184,11 +184,11 @@ public final class VisualEffectsRenderer {
                 double expansion = 0.28 + progress * 1.15;
                 int alpha = (int)(235 * (1.0 - progress) * intensity);
                 drawRing(out, matrix, expansion, 0.12, phase * 0.7,
-                        205, 158, 255, alpha, 1.7);
+                        255, 170, 210, alpha, 1.7);
                 drawRing(out, matrix, expansion * 0.72, 0.145, -phase * 0.9,
-                        130, 88, 225, alpha * 3 / 4, 1.0);
+                        220, 95, 160, alpha * 3 / 4, 1.0);
                 drawRing(out, matrix, expansion * 0.48, 0.17, phase * 1.25,
-                        238, 210, 255, alpha / 2, 0.7);
+                        255, 230, 245, alpha / 2, 0.7);
                 for (int ray = 0; ray < 8; ray++) {
                     double angle = phase + ray * Math.PI / 4.0;
                     double radius = 0.35 + progress * 0.65;
@@ -203,7 +203,7 @@ public final class VisualEffectsRenderer {
             if (landingEnabled && track.landTicks > 0) {
                 double progress = 1.0 - track.landTicks / 12.0;
                 drawRing(out, matrix, 0.35 + progress * 0.95, 0.025, 0,
-                        164, 103, 235, (int)(210 * (1.0 - progress) * intensity), 1.0);
+                        255, 110, 180, (int)(210 * (1.0 - progress) * intensity), 1.0);
             }
             if (damageEnabled && track.damageTicks > 0) {
                 drawRing(out, matrix, 0.43, player.getHeight() * 0.58, phase,
@@ -220,7 +220,7 @@ public final class VisualEffectsRenderer {
             int alpha = (int)(230 * (1.0 - p.age / (double)p.life) * effectIntensity / 100.0);
             float size = 0.018f + 0.018f * (1.0f - p.age / (float)p.life);
             quad(out, context.matrixStack().peek().getPositionMatrix(), x-size,y-size,z, x+size,y-size,z,
-                    x+size,y+size,z, x-size,y+size,z, 190,135,255,alpha);
+                    x+size,y+size,z, x-size,y+size,z, 255,145,205,alpha);
         }
     }
 
@@ -247,8 +247,8 @@ public final class VisualEffectsRenderer {
                     double sx = -delta.z / len * width;
                     double sz = delta.x / len * width;
                     int alpha = (int)(215 * fade * intensity * (style == 1 || style == 3 ? pulse : 1.0));
-                    int red = style == 2 ? 145 : style == 1 ? 207 : style == 3 ? (int)(125 + 80 * fade) : 180;
-                    int green = style == 2 ? 92 : style == 1 ? 157 : style == 3 ? (int)(95 + 130 * (1.0 - fade)) : 115;
+                    int red = style == 2 ? 225 : style == 1 ? 255 : style == 3 ? (int)(210 + 45 * fade) : 255;
+                    int green = style == 2 ? 80 : style == 1 ? 125 : style == 3 ? (int)(85 + 85 * (1.0 - fade)) : 110;
                     int blue = 255;
                     // Broad low-alpha underglow plus a sharper colored core:
                     // this gives the ribbon a glass/neon edge without changing its path.
