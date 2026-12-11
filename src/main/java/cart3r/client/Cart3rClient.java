@@ -53,6 +53,23 @@ public class Cart3rClient implements ClientModInitializer {
     private static KeyBinding backtrackKey;
     private static KeyBinding spinKey;
 
+    public static KeyBinding getCombatKeyBinding(int index) {
+        return switch (index) {
+            case 0 -> killAuraKey;
+            case 1 -> aimAssistKey;
+            case 2 -> triggerBotKey;
+            case 3 -> autoTrapKey;
+            case 4 -> autoWebKey;
+            case 5 -> autoTotemKey;
+            case 6 -> autoArmorKey;
+            case 7 -> targetStrafeKey;
+            case 8 -> backtrackKey;
+            case 9 -> spinKey;
+            case 10 -> crystalAuraKey;
+            default -> null;
+        };
+    }
+
     @Override
     public void onInitializeClient() {
         Cart3rClickScreen.loadSettings();
