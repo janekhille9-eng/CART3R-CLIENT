@@ -17,7 +17,7 @@ import java.util.List;
 
 /** Client-side combat helper for private/test environments where automation is permitted. */
 public final class KillAuraModule {
-    public enum Mode { SINGLE, SWITCH, MULTI, SILENT_LEGIT, TICK_SNAP }
+    public enum Mode { SINGLE, SWITCH, MULTI, SILENT_LEGIT, TICK_SNAP, SILENT, LOCK_VIEW, SMOOTH }
 
     public static boolean enabled = false;
     public static boolean hostileMobs = true;
@@ -75,7 +75,9 @@ public final class KillAuraModule {
 
         LivingEntity focus = cachedTarget;
         if (focus == null) return;
-        if (mode != Mode.SILENT_LEGIT) rotateTo(self, focus);
+        if (mode == Mode.LOCK_VIEW) rotateCameraTo(self, focus, true);
+        else if (mode == Mode.SMOOTH) rotateCameraTo(self, focus, false);
+        else if (mode != Mode.SILENT_LEGIT) rotateTo(self, focus);
 
         if (mode == Mode.MULTI) {
             int attacked = 0;
@@ -127,6 +129,20 @@ public final class KillAuraModule {
         self.setHeadYaw(nextYaw);
     }
 
+    private static void rotateCameraTo(PlayerEntity self, LivingEntity target, boolean instant) {
+        Vec3d point = target.getBoundingBox().getCenter();
+        double dx = point.x - self.getX(), dy = point.y - self.getEyeY(), dz = point.z - self.getZ();
+        double horizontal = Math.sqrt(dx * dx + dz * dz);
+        float yaw = (float)(MathHelper.atan2(dz, dx) * (180.0 / Math.PI)) - 90.0F;
+        float pitch = (float)(-(MathHelper.atan2(dy, horizontal) * (180.0 / Math.PI)));
+        if (instant) { self.setYaw(yaw); self.setPitch(pitch); }
+        else {
+            float smooth = Math.max(0.08F, Math.min(0.45F, rotationSmoothing * 0.5F));
+            self.setYaw(MathHelper.lerpAngleDegrees(smooth, self.getYaw(), yaw));
+            self.setPitch(MathHelper.lerp(smooth, self.getPitch(), pitch));
+        }
+    }
+
     private static void attack(MinecraftClient client, PlayerEntity self, LivingEntity target) {
         client.interactionManager.attackEntity(self, target);
         self.swingHand(Hand.MAIN_HAND);
@@ -168,6 +184,9 @@ public final class KillAuraModule {
             case MULTI -> "MULTI";
             case SILENT_LEGIT -> "SILENT / LEGIT";
             case TICK_SNAP -> "TICK / SNAP";
+            case SILENT -> "SILENT (LOCAL)";
+            case LOCK_VIEW -> "LOCK VIEW";
+            case SMOOTH -> "SMOOTH";
         };
     }
 }
