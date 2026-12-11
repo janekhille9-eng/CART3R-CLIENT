@@ -73,15 +73,25 @@ public final class CombatVisuals {
         context.fill(x + 3, y + height - 2, x + width - 3, y + height, 0xFF7A234F);
 
         String name = living.getDisplayName().getString();
+        int textX = x + 34;
+        if (living instanceof PlayerEntity targetPlayer) {
+            Identifier skin = targetPlayer.getSkinTextures().texture();
+            context.drawTexture(RenderLayer::getGuiTextured, skin, x + 9, y + 7,
+                    8.0F, 8.0F, 16, 16, 64, 64);
+            context.drawTexture(RenderLayer::getGuiTextured, skin, x + 9, y + 7,
+                    40.0F, 8.0F, 16, 16, 64, 64);
+        } else {
+            textX = x + 9;
+        }
         context.drawTextWithShadow(client.textRenderer,
-                Text.literal(client.textRenderer.trimToWidth(name, 132)), x + 9, y + 7, 0xFFF5F0FF);
+                Text.literal(client.textRenderer.trimToWidth(name, x + width - 12 - textX)), textX, y + 7, 0xFFF5F0FF);
         float max = Math.max(1.0f, living.getMaxHealth());
         float health = Math.max(0.0f, Math.min(max, living.getHealth()));
-        int barX = x + 9, barY = y + 24, barW = 132;
+        int barX = textX, barY = y + 24, barW = x + 145 - textX;
         context.fill(barX, barY, barX + barW, barY + 6, 0xFF302638);
         context.fill(barX, barY, barX + Math.round(barW * health / max), barY + 6, PURPLE);
         String hp = String.format(java.util.Locale.ROOT, "%.1f / %.1f HP", health, max);
-        context.drawTextWithShadow(client.textRenderer, Text.literal(hp), x + 9, y + 34, 0xFFFFB8D9);
+        context.drawTextWithShadow(client.textRenderer, Text.literal(hp), textX, y + 34, 0xFFFFB8D9);
         context.drawTextWithShadow(client.textRenderer,
                 Text.literal(String.format(java.util.Locale.ROOT, "%.1fm", Math.sqrt(entity.squaredDistanceTo(client.player)))),
                 x + 157, y + 7, 0xFFE7B7CF);
