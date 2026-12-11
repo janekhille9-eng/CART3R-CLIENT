@@ -4,6 +4,7 @@ import cart3r.client.gui.Cart3rClickScreen;
 import cart3r.client.gui.Cart3rCheatScreen;
 import cart3r.client.gui.HudEditorScreen;
 import cart3r.client.combat.KillAuraModule;
+import cart3r.client.combat.CrystalAuraModule;
 import cart3r.client.combat.SpinModule;
 import cart3r.client.combat.TargetStrafeModule;
 import cart3r.client.combat.BacktrackModule;
@@ -40,6 +41,7 @@ public class Cart3rClient implements ClientModInitializer {
     private static KeyBinding toggleWingsKey;
     private static KeyBinding openSpotifyKey;
     private static KeyBinding killAuraKey;
+    private static KeyBinding crystalAuraKey;
     private static KeyBinding autoTrapKey;
     private static KeyBinding autoWebKey;
     private static KeyBinding aimAssistKey;
@@ -55,6 +57,7 @@ public class Cart3rClient implements ClientModInitializer {
     public void onInitializeClient() {
         Cart3rClickScreen.loadSettings();
         KillAuraModule.register();
+        CrystalAuraModule.register();
         SpinModule.register();
         AutoTrapModule.register();
         AutoWebModule.register();
@@ -106,6 +109,8 @@ public class Cart3rClient implements ClientModInitializer {
         // Module binds also appear in Minecraft Options > Controls and can be reassigned there.
         killAuraKey = KeyBindingHelper.registerKeyBinding(new KeyBinding(
                 "key.cart3r.kill_aura", InputUtil.Type.KEYSYM, GLFW.GLFW_KEY_J, "category.cart3r"));
+        crystalAuraKey = KeyBindingHelper.registerKeyBinding(new KeyBinding(
+                "key.cart3r.crystal_aura", InputUtil.Type.KEYSYM, GLFW.GLFW_KEY_C, "category.cart3r"));
         autoTrapKey = KeyBindingHelper.registerKeyBinding(new KeyBinding(
                 "key.cart3r.auto_trap", InputUtil.Type.KEYSYM, GLFW.GLFW_KEY_L, "category.cart3r"));
         autoWebKey = KeyBindingHelper.registerKeyBinding(new KeyBinding(
@@ -161,6 +166,7 @@ public class Cart3rClient implements ClientModInitializer {
             }
             boolean combatBindChanged = false;
             while (killAuraKey.wasPressed()) { KillAuraModule.enabled = !KillAuraModule.enabled; combatBindChanged = true; }
+            while (crystalAuraKey.wasPressed()) { CrystalAuraModule.enabled = !CrystalAuraModule.enabled; combatBindChanged = true; }
             while (autoTrapKey.wasPressed()) { AutoTrapModule.enabled = !AutoTrapModule.enabled; combatBindChanged = true; }
             while (autoWebKey.wasPressed()) { AutoWebModule.enabled = !AutoWebModule.enabled; combatBindChanged = true; }
             while (aimAssistKey.wasPressed()) { CombatAssistModule.aimAssistEnabled = !CombatAssistModule.aimAssistEnabled; combatBindChanged = true; }
