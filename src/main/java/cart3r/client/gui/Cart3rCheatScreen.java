@@ -2,6 +2,7 @@ package cart3r.client.gui;
 
 import cart3r.client.combat.CombatAssistModule;
 import cart3r.client.combat.KillAuraModule;
+import cart3r.client.combat.CrystalAuraModule;
 import cart3r.client.combat.AutoTrapModule;
 import cart3r.client.combat.AutoWebModule;
 import cart3r.client.combat.AutoTotemModule;
@@ -30,7 +31,7 @@ public final class Cart3rCheatScreen extends Screen {
     private static final int TEXT = 0xFFFF72B6;
     private static final int MUTED = 0xFFFFB6D7;
     private static final int PANEL = 0x00000000;
-    private static final String[] MODULES = {"Kill Aura", "Aim Assist", "Trigger Bot", "Auto Trap", "Auto Web", "Auto Totem", "Auto Armor", "Target Strafe", "Backtrack", "Spin"};
+    private static final String[] MODULES = {"Kill Aura", "Aim Assist", "Trigger Bot", "Auto Trap", "Auto Web", "Auto Totem", "Auto Armor", "Target Strafe", "Backtrack", "Spin", "Crystal Aura"};
 
     private final boolean[] enabled = new boolean[MODULES.length];
     private boolean draggingReach;
@@ -65,8 +66,16 @@ public final class Cart3rCheatScreen extends Screen {
                 enabled[7] = Boolean.parseBoolean(properties.getProperty("module.target_strafe", "false"));
                 enabled[8] = Boolean.parseBoolean(properties.getProperty("module.backtrack", "false"));
                 enabled[9] = Boolean.parseBoolean(properties.getProperty("module.spin", "false"));
+                enabled[10] = Boolean.parseBoolean(properties.getProperty("module.crystal_aura", "false"));
+                CrystalAuraModule.range = parseFloat(properties.getProperty("crystal.range"), 4.5F, 3.0F, 6.0F);
+                CrystalAuraModule.placeDelay = parseInt(properties.getProperty("crystal.place_delay"), 4, 0, 20);
+                CrystalAuraModule.breakDelay = parseInt(properties.getProperty("crystal.break_delay"), 2, 0, 20);
+                AutoTrapModule.range = parseFloat(properties.getProperty("autotrap.range"), 4.5F, 3.0F, 6.0F);
+                AutoTrapModule.delayTicks = parseInt(properties.getProperty("autotrap.delay"), 1, 0, 20);
+                try { AutoTrapModule.buildMode = AutoTrapModule.BuildMode.valueOf(properties.getProperty("autotrap.build_mode", "STRICT")); }
+                catch (IllegalArgumentException ignored) { AutoTrapModule.buildMode = AutoTrapModule.BuildMode.STRICT; }
                 SpinModule.speed = parseFloat(properties.getProperty("spin.speed"), 8.0F, 0.5F, 30.0F);
-                AutoTrapModule.blockMode = parseInt(properties.getProperty("autotrap.block_mode"), 0, 0, 3);
+                AutoTrapModule.blockMode = parseInt(properties.getProperty("autotrap.block_mode"), 0, 0, 4);
                 KillAuraModule.setReach(parseFloat(properties.getProperty("killaura.reach"), 3.0F, 3.0F, 6.0F));
                 KillAuraModule.hostileMobs = Boolean.parseBoolean(properties.getProperty("killaura.hostile_mobs", "true"));
                 CombatAssistModule.setAimStrength(parseFloat(properties.getProperty("aimassist.strength"), 0.22F, 0.05F, 0.5F));
@@ -97,6 +106,7 @@ public final class Cart3rCheatScreen extends Screen {
         TargetStrafeModule.enabled = enabled[7];
         BacktrackModule.enabled = enabled[8];
         SpinModule.enabled = enabled[9];
+        CrystalAuraModule.enabled = enabled[10];
     }
 
     /** Persist the live module states after a keybind toggles a module. */
@@ -120,6 +130,7 @@ public final class Cart3rCheatScreen extends Screen {
         properties.setProperty("module.target_strafe", Boolean.toString(TargetStrafeModule.enabled));
         properties.setProperty("module.backtrack", Boolean.toString(BacktrackModule.enabled));
         properties.setProperty("module.spin", Boolean.toString(SpinModule.enabled));
+        properties.setProperty("module.crystal_aura", Boolean.toString(CrystalAuraModule.enabled));
         try {
             Files.createDirectories(path.getParent());
             Path temp = path.resolveSibling("cart3r-cheat.properties.tmp");
@@ -149,8 +160,15 @@ public final class Cart3rCheatScreen extends Screen {
         properties.setProperty("module.target_strafe", Boolean.toString(enabled[7]));
         properties.setProperty("module.backtrack", Boolean.toString(enabled[8]));
         properties.setProperty("module.spin", Boolean.toString(enabled[9]));
+        properties.setProperty("module.crystal_aura", Boolean.toString(enabled[10]));
         properties.setProperty("spin.speed", Float.toString(SpinModule.speed));
         properties.setProperty("autotrap.block_mode", Integer.toString(AutoTrapModule.blockMode));
+        properties.setProperty("autotrap.range", Double.toString(AutoTrapModule.range));
+        properties.setProperty("autotrap.delay", Integer.toString(AutoTrapModule.delayTicks));
+        properties.setProperty("autotrap.build_mode", AutoTrapModule.buildMode.name());
+        properties.setProperty("crystal.range", Double.toString(CrystalAuraModule.range));
+        properties.setProperty("crystal.place_delay", Integer.toString(CrystalAuraModule.placeDelay));
+        properties.setProperty("crystal.break_delay", Integer.toString(CrystalAuraModule.breakDelay));
         properties.setProperty("killaura.reach", Float.toString(KillAuraModule.reach));
         properties.setProperty("killaura.hostile_mobs", Boolean.toString(KillAuraModule.hostileMobs));
         properties.setProperty("killaura.through_walls", Boolean.toString(KillAuraModule.throughWalls));
