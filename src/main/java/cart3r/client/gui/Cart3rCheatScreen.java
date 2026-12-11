@@ -330,26 +330,23 @@ public final class Cart3rCheatScreen extends Screen {
         }
 
         int spinY = top + 542;
-        context.fill(left + 18, spinY, left + 32, spinY + 14,
-                KillAuraModule.ultraSpinFocus ? 0x66FF72B6 : 0x22000000);
-        context.drawTextWithShadow(textRenderer, Text.literal(KillAuraModule.ultraSpinFocus ? "✓" : "×"),
-                left + 20, spinY + 2, TEXT);
-        context.drawTextWithShadow(textRenderer, Text.literal("ULTRA SPIN FOCUS"),
-                left + 40, spinY + 2, KillAuraModule.ultraSpinFocus ? TEXT : MUTED);
+        context.drawTextWithShadow(textRenderer, Text.literal("AUTO TRAP RANGE"), left + 18, spinY, PURPLE);
+        context.drawTextWithShadow(textRenderer, Text.literal(String.format(java.util.Locale.ROOT, "%.1f blocks", AutoTrapModule.range)), left + panelW - 112, spinY, TEXT);
+        drawSlider(context, left + 170, left + panelW - 32, spinY + 20, (float)((AutoTrapModule.range - 3.0) / 3.0));
 
         int spinSpeedY = top + 570;
-        context.drawTextWithShadow(textRenderer, Text.literal("SPIN SPEED"),
+        context.drawTextWithShadow(textRenderer, Text.literal("CRYSTAL PLACE DELAY"),
                 left + 18, spinSpeedY, PURPLE);
         context.drawTextWithShadow(textRenderer,
-                Text.literal(String.format(java.util.Locale.ROOT, "%.1fx", KillAuraModule.spinSpeed)),
+                Text.literal(CrystalAuraModule.placeDelay + " ticks"),
                 left + panelW - 72, spinSpeedY, TEXT);
         drawSlider(context, left + 170, left + panelW - 32, spinSpeedY + 22,
-                (KillAuraModule.spinSpeed - 0.1F) / 4.9F);
+                CrystalAuraModule.placeDelay / 20.0F);
         
         int fovY = top + 600;
-        context.drawTextWithShadow(textRenderer, Text.literal("TARGET FOV"), left + 18, fovY, PURPLE);
-        context.drawTextWithShadow(textRenderer, Text.literal(String.format(java.util.Locale.ROOT, "%.0f°", KillAuraModule.maxFov)), left + panelW - 72, fovY, TEXT);
-        drawSlider(context, left + 170, left + panelW - 32, fovY + 20, (KillAuraModule.maxFov - 15.0F) / 345.0F);
+        context.drawTextWithShadow(textRenderer, Text.literal("CRYSTAL BREAK DELAY"), left + 18, fovY, PURPLE);
+        context.drawTextWithShadow(textRenderer, Text.literal(CrystalAuraModule.breakDelay + " ticks"), left + panelW - 72, fovY, TEXT);
+        drawSlider(context, left + 170, left + panelW - 32, fovY + 20, CrystalAuraModule.breakDelay / 20.0F);
 
         int strafeRadiusY = top + 635;
         context.drawTextWithShadow(textRenderer, Text.literal("STRAFE ORBIT RADIUS"), left + 18, strafeRadiusY, PURPLE);
