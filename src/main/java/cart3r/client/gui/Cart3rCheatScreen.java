@@ -42,6 +42,7 @@ public final class Cart3rCheatScreen extends Screen {
     private final boolean[] enabled = new boolean[MODULES.length];
     private boolean draggingReach;
     private boolean draggingStrength;
+    private boolean draggingTrapSpeed;
     private int listeningForBind = -1;
 
     public Cart3rCheatScreen() {
@@ -66,6 +67,8 @@ public final class Cart3rCheatScreen extends Screen {
                 enabled[4] = Boolean.parseBoolean(properties.getProperty("module.auto_web", "false"));
                 enabled[5] = Boolean.parseBoolean(properties.getProperty("module.auto_totem", "false"));
                 AutoTrapModule.blockMode = parseInt(properties.getProperty("autotrap.block_mode"), 0, 0, 3);
+                AutoTrapModule.buildMode = parseInt(properties.getProperty("autotrap.build_mode"), 0, 0, 1);
+                AutoTrapModule.buildDelayTicks = parseInt(properties.getProperty("autotrap.build_delay"), 3, 1, 10);
                 KillAuraModule.setReach(parseFloat(properties.getProperty("killaura.reach"), 3.0F, 3.0F, 6.0F));
                 KillAuraModule.hostileMobs = Boolean.parseBoolean(properties.getProperty("killaura.hostile_mobs", "true"));
                 CombatAssistModule.setAimStrength(parseFloat(properties.getProperty("aimassist.strength"), 0.22F, 0.05F, 0.5F));
@@ -101,6 +104,8 @@ public final class Cart3rCheatScreen extends Screen {
         properties.setProperty("module.auto_web", Boolean.toString(enabled[4]));
         properties.setProperty("module.auto_totem", Boolean.toString(enabled[5]));
         properties.setProperty("autotrap.block_mode", Integer.toString(AutoTrapModule.blockMode));
+        properties.setProperty("autotrap.build_mode", Integer.toString(AutoTrapModule.buildMode));
+        properties.setProperty("autotrap.build_delay", Integer.toString(AutoTrapModule.buildDelayTicks));
         properties.setProperty("killaura.reach", Float.toString(KillAuraModule.reach));
         properties.setProperty("killaura.hostile_mobs", Boolean.toString(KillAuraModule.hostileMobs));
         properties.setProperty("killaura.through_walls", Boolean.toString(KillAuraModule.throughWalls));
@@ -146,7 +151,7 @@ public final class Cart3rCheatScreen extends Screen {
     }
 
     private int panelHeight() {
-        return Math.min(560, height - 24);
+        return Math.min(620, height - 24);
     }
 
     private int panelLeft() {
@@ -230,8 +235,19 @@ public final class Cart3rCheatScreen extends Screen {
 
         context.drawTextWithShadow(textRenderer, Text.literal("AUTO TRAP BLOCK: " + AutoTrapModule.getBlockModeName() + "  >"),
                 left + 18, top + 432, PURPLE);
+        context.drawTextWithShadow(textRenderer, Text.literal("AUTO TRAP MODE: " + AutoTrapModule.getBuildModeName() + "  >"),
+                left + 18, top + 480, PURPLE);
+        int trapSpeedY = top + 502;
+        context.drawTextWithShadow(textRenderer, Text.literal("BUILD SPEED"),
+                left + 18, trapSpeedY, PURPLE);
+        context.drawTextWithShadow(textRenderer,
+                Text.literal(AutoTrapModule.buildDelayTicks + " TICK DELAY"),
+                left + panelW - 112, trapSpeedY, TEXT);
+        drawSlider(context, left + 170, left + panelW - 32, trapSpeedY + 22,
+                (10.0F - AutoTrapModule.buildDelayTicks) / 9.0F);
 
         int strengthY = top + 454;
+        int trapSpeedY = top + 502;
         context.drawTextWithShadow(textRenderer, Text.literal("AIM ASSIST STRENGTH"),
                 left + 18, strengthY, PURPLE);
         context.drawTextWithShadow(textRenderer,
@@ -302,6 +318,13 @@ public final class Cart3rCheatScreen extends Screen {
             save();
             return true;
         }
+        int trapModeY = top + 480;
+        if (mouseX >= left + 16 && mouseX <= left + panelWidth() - 16
+                && mouseY >= trapModeY - 4 && mouseY <= trapModeY + 18) {
+            AutoTrapModule.cycleBuildMode();
+            save();
+            return true;
+        }
 
         int x0 = left + 170;
         int x1 = left + panelW - 32;
@@ -314,6 +337,13 @@ public final class Cart3rCheatScreen extends Screen {
         if (mouseY >= strengthY - 7 && mouseY <= strengthY + 12 && mouseX >= x0 - 8 && mouseX <= x1 + 8) {
             draggingStrength = true;
             updateStrength(mouseX, x0, x1);
+            save();
+            return true;
+        }
+        if (mouseY >= trapSpeedY + 14 && mouseY <= trapSpeedY + 30
+                && mouseX >= x0 - 8 && mouseX <= x1 + 8) {
+            draggingTrapSpeed = true;
+            updateTrapSpeed(mouseX, x0, x1);
             save();
             return true;
         }
@@ -363,14 +393,21 @@ public final class Cart3rCheatScreen extends Screen {
         CombatAssistModule.setAimStrength(0.05F + Math.max(0.0F, Math.min(1.0F, amount)) * 0.45F);
     }
 
+    private void updateTrapSpeed(double mouseX, int x0, int x1) {
+        float amount = (float) ((mouseX - x0) / (double) (x1 - x0));
+        amount = Math.max(0.0F, Math.min(1.0F, amount));
+        AutoTrapModule.buildDelayTicks = 10 - Math.round(amount * 9.0F);
+    }
+
     @Override
     public boolean mouseDragged(double mouseX, double mouseY, int button, double deltaX, double deltaY) {
-        if (button == 0 && (draggingReach || draggingStrength)) {
+        if (button == 0 && (draggingReach || draggingStrength || draggingTrapSpeed)) {
             int left = panelLeft();
             int x0 = left + 170;
             int x1 = left + panelWidth() - 32;
             if (draggingReach) updateReach(mouseX, x0, x1);
             if (draggingStrength) updateStrength(mouseX, x0, x1);
+            if (draggingTrapSpeed) updateTrapSpeed(mouseX, x0, x1);
             return true;
         }
         return super.mouseDragged(mouseX, mouseY, button, deltaX, deltaY);
@@ -381,6 +418,7 @@ public final class Cart3rCheatScreen extends Screen {
         if (button == 0 && (draggingReach || draggingStrength)) {
             draggingReach = false;
             draggingStrength = false;
+            draggingTrapSpeed = false;
             save();
             return true;
         }
