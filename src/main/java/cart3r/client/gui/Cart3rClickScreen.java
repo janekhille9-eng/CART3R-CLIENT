@@ -232,15 +232,15 @@ public final class Cart3rClickScreen extends Screen {
             context.fill(sx, sy, sx + size, sy + size, (alpha << 24) | rgb);
         }
 
-        float uiScale = Math.min(1.0f, Math.min(width / 410.0f, height / 992.0f));
+        float uiScale = Math.min(1.0f, Math.min(width / 410.0f, height / 440.0f));
         float offsetX = (width - 410.0f * uiScale) * 0.5f;
-        float offsetY = (height - 992.0f * uiScale) * 0.5f;
+        float offsetY = (height - 440.0f * uiScale) * 0.5f;
         context.getMatrices().push();
         context.getMatrices().translate(offsetX, offsetY, 0.0f);
         context.getMatrices().scale(uiScale, uiScale, 1.0f);
 
         int panelW = 390;
-        int panelH = 972;
+        int panelH = 420;
         int left = 10;
         int top = 10;
 
@@ -265,7 +265,7 @@ public final class Cart3rClickScreen extends Screen {
 
         // Layered glass cards visually separate the module groups without changing click coordinates.
         drawGlassCard(context, left + 12, top + 60, panelW - 24, 190, 0xD91A101C);
-        drawGlassCard(context, left + 12, top + 252, panelW - 24, 378, 0xD9160D19);
+        drawGlassCard(context, left + 12, top + 252, panelW - 24, 78, 0xD9160D19);
 
         context.drawTextWithShadow(textRenderer, menuText(tr("HUD MODULES", "MODUŁY HUD")), left + 18, top + 66, PURPLE);
         drawOption(context, left + 18, top + 88, tr("Main HUD", "Główny HUD"), Cart3rHUD.enabled);
@@ -280,24 +280,24 @@ public final class Cart3rClickScreen extends Screen {
         context.drawCenteredTextWithShadow(textRenderer, menuText(tr("OPEN VISUALS  ↗", "OTWÓRZ WIZUALNE  ↗")),
                 left + panelW / 2, top + 292, 0xFFFF72B6);
 
-        context.drawTextWithShadow(textRenderer, menuText(tr("ASPECT RATIO", "PROPORCJE EKRANU")), left + 18, top + 894, PURPLE);
+        context.drawTextWithShadow(textRenderer, menuText(tr("ASPECT RATIO", "PROPORCJE EKRANU")), left + 18, top + 344, PURPLE);
         context.drawTextWithShadow(textRenderer, menuText(String.format(java.util.Locale.ROOT, "%.2f:1", aspectRatio)),
-                left + panelW - 72, top + 894, TEXT);
+                left + panelW - 72, top + 344, TEXT);
         int trackLeft = left + 22;
         int trackRight = left + panelW - 22;
-        int trackY = top + 916;
+        int trackY = top + 366;
         boolean fullscreen = MinecraftClient.getInstance().getWindow().isFullscreen();
         int knobX = trackLeft + Math.round((MAX_ASPECT - aspectRatio) / (MAX_ASPECT - MIN_ASPECT) * (trackRight - trackLeft));
         int sliderColor = fullscreen ? 0xFF51475A : PURPLE;
         context.fill(trackLeft, trackY, trackRight, trackY + 4, 0xFFE3E7EC);
         context.fill(trackLeft, trackY, knobX, trackY + 4, sliderColor);
         context.fill(knobX - 4, trackY - 4, knobX + 5, trackY + 8, fullscreen ? 0xFF81758B : 0xFFD8B8FF);
-        context.drawTextWithShadow(textRenderer, menuText("21:9"), trackLeft, top + 926, MUTED);
-        context.drawTextWithShadow(textRenderer, menuText("4:3"), trackRight - 20, top + 926, MUTED);
+        context.drawTextWithShadow(textRenderer, menuText("21:9"), trackLeft, top + 376, MUTED);
+        context.drawTextWithShadow(textRenderer, menuText("4:3"), trackRight - 20, top + 376, MUTED);
 
         String aspectHint = fullscreen ? tr("EXIT FULLSCREEN TO CHANGE RATIO", "WYŁĄCZ PEŁNY EKRAN, ABY ZMIENIĆ") : tr("WINDOWED MODE  •  DRAG TO ADJUST", "TRYB OKIENKOWY  •  PRZECIĄGNIJ");
-        context.drawTextWithShadow(textRenderer, menuText(aspectHint), left + 18, top + 948, MUTED);
-        context.drawTextWithShadow(textRenderer, menuText(tr("BUILD " + cart3r.client.Cart3rClient.VERSION, "WERSJA " + cart3r.client.Cart3rClient.VERSION)), left + panelW - 100, top + 948, 0xFFE45A9D);
+        context.drawTextWithShadow(textRenderer, menuText(aspectHint), left + 18, top + 398, MUTED);
+        context.drawTextWithShadow(textRenderer, menuText(tr("BUILD " + cart3r.client.Cart3rClient.VERSION, "WERSJA " + cart3r.client.Cart3rClient.VERSION)), left + panelW - 100, top + 398, 0xFFE45A9D);
         context.getMatrices().pop();
     }
 
@@ -385,7 +385,7 @@ public final class Cart3rClickScreen extends Screen {
     }
 
     private float uiScale() {
-        return Math.min(1.0f, Math.min(width / 410.0f, height / 992.0f));
+        return Math.min(1.0f, Math.min(width / 410.0f, height / 440.0f));
     }
 
     private double[] toMenuCoordinates(double mouseX, double mouseY) {
@@ -447,7 +447,7 @@ public final class Cart3rClickScreen extends Screen {
         int top = 10;
 
         if (!MinecraftClient.getInstance().getWindow().isFullscreen()
-                && scaledMouseY >= top + 912 && scaledMouseY <= top + 940
+                && scaledMouseY >= top + 362 && scaledMouseY <= top + 390
                 && scaledMouseX >= left + 18 && scaledMouseX <= left + 372) {
             draggingAspectSlider = true;
             updateAspectFromMouse(scaledMouseX);
