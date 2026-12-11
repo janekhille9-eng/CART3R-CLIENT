@@ -19,9 +19,13 @@ public final class Cart3rHUD {
     public static boolean showPing = true;
     public static boolean showCPS = true;
     public static boolean showArmor = true;
+    public static boolean showKeybinds = true;
+    public static boolean showPotions = true;
     public static int mainX = 10, mainY = 10;
     public static int keysX = 190, keysY = 10;
     public static int armorX = -1, armorY = -1;
+    public static int keybindsX = 10, keybindsY = 180;
+    public static int potionsX = -1, potionsY = 10;
 
     private static final int TEXT = 0xFFF4F0FF;
     private static final int MUTED = 0xFFB7A9C9;
@@ -106,6 +110,72 @@ public final class Cart3rHUD {
         }
 
         if (showArmor) drawArmor(context, client);
+        if (showKeybinds) drawKeybinds(context, client);
+        if (showPotions) drawPotions(context, client);
+    }
+
+    /** Compact left-side list of configured CART3R combat binds. */
+    private static void drawKeybinds(DrawContext context, MinecraftClient client) {
+        String[] names = {"KILLAURA", "AIM ASSIST", "TRIGGER BOT", "AUTO TRAP", "AUTO WEB", "AUTO TOTEM"};
+        int count = 0;
+        for (int i = 0; i < names.length; i++) {
+            var key = Cart3rClient.getCombatModuleKey(i);
+            if (key != null) count++;
+        }
+        int width = 112;
+        int height = 22 + count * 13;
+        int x = Math.max(2, Math.min(keybindsX, client.getWindow().getScaledWidth() - width - 2));
+        int y = Math.max(2, Math.min(keybindsY, client.getWindow().getScaledHeight() - height - 2));
+        drawPanel(context, x, y, width, height);
+        context.drawTextWithShadow(client.textRenderer, Text.literal("KEYBINDS"), x + 7, y + 5, 0xFFFF72B6);
+        int rowY = y + 19;
+        for (int i = 0; i < names.length; i++) {
+            var key = Cart3rClient.getCombatModuleKey(i);
+            if (key == null) continue;
+            String value = key.getBoundKeyLocalizedText().getString();
+            context.drawTextWithShadow(client.textRenderer, Text.literal(names[i]), x + 7, rowY, MUTED);
+            int keyWidth = client.textRenderer.getWidth(value);
+            context.drawTextWithShadow(client.textRenderer, Text.literal(value), x + width - keyWidth - 7,
+                    rowY, 0xFFFFB8D8);
+            rowY += 13;
+        }
+    }
+
+    /** Active potion effects, anchored to the right edge by default. */
+    private static void drawPotions(DrawContext context, MinecraftClient client) {
+        var effects = client.player.getStatusEffects();
+        if (effects.isEmpty()) return;
+        int width = 142;
+        int rowHeight = 17;
+        int height = 18 + effects.size() * rowHeight;
+        int screenWidth = client.getWindow().getScaledWidth();
+        int screenHeight = client.getWindow().getScaledHeight();
+        int x = potionsX < 0 ? Math.max(2, screenWidth - width - 10)
+                : Math.max(2, Math.min(potionsX, screenWidth - width - 2));
+        int y = Math.max(2, Math.min(potionsY, screenHeight - height - 2));
+        drawPanel(context, x, y, width, height);
+        context.drawTextWithShadow(client.textRenderer, Text.literal("POTIONS"), x + 7, y + 5, 0xFFFF72B6);
+        int rowY = y + 19;
+        for (var effect : effects) {
+            String name = effect.getEffectType().value().getName().getString();
+            String amplifier = effect.getAmplifier() > 0 ? " " + toRoman(effect.getAmplifier() + 1) : "";
+            int seconds = Math.max(0, effect.getDuration() / 20);
+            String time = String.format(java.util.Locale.ROOT, "%d:%02d", seconds / 60, seconds % 60);
+            int color = effect.getEffectType().value().getColor();
+            context.fill(x + 7, rowY + 2, x + 11, rowY + 11, 0xFF000000 | color);
+            context.drawTextWithShadow(client.textRenderer,
+                    Text.literal(client.textRenderer.trimToWidth(name + amplifier, 82)), x + 15, rowY, TEXT);
+            int tw = client.textRenderer.getWidth(time);
+            context.drawTextWithShadow(client.textRenderer, Text.literal(time), x + width - tw - 7,
+                    rowY, MUTED);
+            rowY += rowHeight;
+        }
+    }
+
+    private static String toRoman(int level) {
+        return switch (level) { case 1 -> "I"; case 2 -> "II"; case 3 -> "III"; case 4 -> "IV";
+            case 5 -> "V"; case 6 -> "VI"; case 7 -> "VII"; case 8 -> "VIII"; case 9 -> "IX";
+            case 10 -> "X"; default -> Integer.toString(level); };
     }
 
     private static void drawPanel(DrawContext context, int x, int y, int width, int height) {
