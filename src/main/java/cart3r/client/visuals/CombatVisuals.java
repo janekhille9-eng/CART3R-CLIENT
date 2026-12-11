@@ -62,28 +62,44 @@ public final class CombatVisuals {
         Entity entity = hit.getEntity();
         if (!(entity instanceof LivingEntity living) || entity == client.player || !entity.isAlive()) return;
 
-        int width = 154;
+        int width = 190;
+        int height = 62;
         int x = (client.getWindow().getScaledWidth() - width) / 2;
-        int y = client.getWindow().getScaledHeight() - 76;
-        context.fill(x + 3, y, x + width - 3, y + 48, PANEL);
-        context.fill(x, y + 3, x + 3, y + 45, PANEL);
-        context.fill(x + width - 3, y + 3, x + width, y + 45, PANEL);
+        int y = client.getWindow().getScaledHeight() - 92;
+        context.fill(x + 3, y, x + width - 3, y + height, PANEL);
+        context.fill(x, y + 3, x + 3, y + height - 3, PANEL);
+        context.fill(x + width - 3, y + 3, x + width, y + height - 3, PANEL);
         context.fill(x + 3, y, x + width - 3, y + 2, PURPLE);
-        context.fill(x + 3, y + 46, x + width - 3, y + 48, 0xFF7A234F);
+        context.fill(x + 3, y + height - 2, x + width - 3, y + height, 0xFF7A234F);
 
         String name = living.getDisplayName().getString();
         context.drawTextWithShadow(client.textRenderer,
-                Text.literal(client.textRenderer.trimToWidth(name, width - 18)), x + 9, y + 7, 0xFFF5F0FF);
+                Text.literal(client.textRenderer.trimToWidth(name, 112)), x + 9, y + 7, 0xFFF5F0FF);
         float max = Math.max(1.0f, living.getMaxHealth());
         float health = Math.max(0.0f, Math.min(max, living.getHealth()));
-        int barX = x + 9, barY = y + 24, barW = width - 18;
+        int barX = x + 9, barY = y + 24, barW = 112;
         context.fill(barX, barY, barX + barW, barY + 6, 0xFF302638);
         context.fill(barX, barY, barX + Math.round(barW * health / max), barY + 6, PURPLE);
         String hp = String.format(java.util.Locale.ROOT, "%.1f / %.1f HP", health, max);
         context.drawTextWithShadow(client.textRenderer, Text.literal(hp), x + 9, y + 34, 0xFFFFB8D9);
         context.drawTextWithShadow(client.textRenderer,
                 Text.literal(String.format(java.util.Locale.ROOT, "%.1fm", Math.sqrt(entity.squaredDistanceTo(client.player)))),
-                x + width - 45, y + 34, 0xFFE7B7CF);
+                x + 132, y + 7, 0xFFE7B7CF);
+
+        // Show real equipped armor for player targets; no placeholder item icons.
+        if (living instanceof PlayerEntity targetPlayer) {
+            int itemX = x + 132;
+            int itemY = y + 27;
+            for (var slot : new net.minecraft.entity.EquipmentSlot[]{
+                    net.minecraft.entity.EquipmentSlot.HEAD,
+                    net.minecraft.entity.EquipmentSlot.CHEST,
+                    net.minecraft.entity.EquipmentSlot.LEGS,
+                    net.minecraft.entity.EquipmentSlot.FEET}) {
+                var stack = targetPlayer.getEquippedStack(slot);
+                if (!stack.isEmpty()) context.drawItem(stack, itemX, itemY);
+                itemX += 13;
+            }
+        }
     }
 
     private static void tickPearls(MinecraftClient client) {
