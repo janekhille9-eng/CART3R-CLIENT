@@ -17,8 +17,6 @@ import net.minecraft.util.math.Vec3d;
 public final class KillAuraModule {
     public static boolean enabled = false;
     public static boolean hostileMobs = true;
-    /** Disables the client-side visibility filter; the server may still reject attacks through blocks. */
-    public static boolean throughWalls = false;
     public static float reach = 3.0F;
     public static float rotationSmoothing = 0.18F;
     public enum RotationMode {
@@ -96,7 +94,7 @@ public final class KillAuraModule {
 
     private static boolean isEligibleTarget(PlayerEntity self, LivingEntity candidate) {
         if (candidate == null || !candidate.isAlive() || candidate.isSpectator()
-                || (!throughWalls && !self.canSee(candidate))) return false;
+                || !self.canSee(candidate)) return false;
         boolean isPlayer = candidate instanceof PlayerEntity;
         boolean isHostileMob = hostileMobs && candidate instanceof HostileEntity;
         if (!isPlayer && !isHostileMob) return false;
