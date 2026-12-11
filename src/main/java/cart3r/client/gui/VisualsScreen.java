@@ -192,7 +192,7 @@ public final class VisualsScreen extends Screen {
                     && mouseY >= detailY + 96 && mouseY <= detailY + 126) { cycleSetting(); return true; }
             if (selected == 2 && mouseY >= detailY + 132 && mouseY <= detailY + 164) { draggingSlider = 0; changeSlider(0, mouseX); return true; }
             if ((selected == 2 || selected == 6) && mouseY >= detailY + 180 && mouseY <= detailY + 210) {
-                draggingSlider = selected == 2 ? 3 : 2; changeSlider(draggingSlider, mouseX); return true;
+                draggingSlider = 3; changeSlider(draggingSlider, mouseX); return true;
             }
             if (selected == 5 && mouseY >= detailY + 112 && mouseY <= detailY + 140) { draggingSlider = 1; changeSlider(1, mouseX); return true; }
             if (selected == 6 && mouseY >= detailY + 112 && mouseY <= detailY + 140) { draggingSlider = 2; changeSlider(2, mouseX); return true; }
