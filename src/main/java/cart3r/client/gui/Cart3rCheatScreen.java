@@ -366,11 +366,10 @@ public final class Cart3rCheatScreen extends Screen {
         context.drawTextWithShadow(textRenderer, Text.literal(TargetStrafeModule.reverseDirection ? "✓" : "×"), left + 20, reverseY + 2, TEXT);
         context.drawTextWithShadow(textRenderer, Text.literal("REVERSE STRAFE DIRECTION"), left + 40, reverseY + 2, TargetStrafeModule.reverseDirection ? TEXT : MUTED);
 
-        // Keybinds are shown near the module list so they stay visible.
         int spinModuleSpeedY = top + 327;
-        context.drawTextWithShadow(textRenderer, Text.literal("CONTINUOUS SPIN SPEED"), left + 18, spinModuleSpeedY, PURPLE);
-        context.drawTextWithShadow(textRenderer, Text.literal(String.format(java.util.Locale.ROOT, "%.1f° / tick", SpinModule.speed)), left + panelW - 112, spinModuleSpeedY, TEXT);
-        drawSlider(context, left + 170, left + panelW - 32, spinModuleSpeedY + 14, (SpinModule.speed - 0.5F) / 29.5F);
+        context.drawTextWithShadow(textRenderer, Text.literal("AUTO TRAP DELAY"), left + 18, spinModuleSpeedY, PURPLE);
+        context.drawTextWithShadow(textRenderer, Text.literal(AutoTrapModule.delayTicks + " ticks"), left + panelW - 72, spinModuleSpeedY, TEXT);
+        drawSlider(context, left + 170, left + panelW - 32, spinModuleSpeedY + 14, AutoTrapModule.delayTicks / 20.0F);
 
         int buttonY = top + panelH - 34;
         context.fill(left + 18, buttonY - 5, left + 112, buttonY - 4, 0x55FFFFFF);
