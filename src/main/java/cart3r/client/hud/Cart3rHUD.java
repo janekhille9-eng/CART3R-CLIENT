@@ -1,6 +1,12 @@
 package cart3r.client.hud;
 
 import cart3r.client.Cart3rClient;
+import cart3r.client.combat.KillAuraModule;
+import cart3r.client.combat.AutoTrapModule;
+import cart3r.client.combat.AutoWebModule;
+import cart3r.client.combat.AutoTotemModule;
+import cart3r.client.combat.CombatAssistModule;
+import cart3r.client.visuals.FakeLagSimulator;
 import cart3r.client.gui.Cart3rClickScreen;
 import net.fabricmc.fabric.api.client.rendering.v1.HudRenderCallback;
 import net.minecraft.client.MinecraftClient;
@@ -21,6 +27,8 @@ public final class Cart3rHUD {
     public static boolean showArmor = true;
     public static boolean showKeybinds = true;
     public static boolean showPotions = true;
+    public static boolean showActiveModules = true;
+    public static int activeModulesX = -1, activeModulesY = 92;
     public static int mainX = 10, mainY = 10;
     public static int keysX = 190, keysY = 10;
     public static int armorX = -1, armorY = -1;
@@ -112,6 +120,7 @@ public final class Cart3rHUD {
         if (showArmor) drawArmor(context, client);
         if (showKeybinds) drawKeybinds(context, client);
         if (showPotions) drawPotions(context, client);
+        if (showActiveModules) drawActiveModules(context, client);
     }
 
     /** Compact left-side list of configured CART3R combat binds. */
@@ -169,6 +178,36 @@ public final class Cart3rHUD {
             context.drawTextWithShadow(client.textRenderer, Text.literal(time), x + width - tw - 7,
                     rowY, MUTED);
             rowY += rowHeight;
+        }
+    }
+
+    /** Live list of enabled CART3R modules; empty modules are omitted. */
+    private static void drawActiveModules(DrawContext context, MinecraftClient client) {
+        List<String> active = new ArrayList<>();
+        if (KillAuraModule.enabled) active.add("KILL AURA");
+        if (CombatAssistModule.aimAssistEnabled) active.add("AIM ASSIST");
+        if (CombatAssistModule.triggerBotEnabled) active.add("TRIGGER BOT");
+        if (AutoTrapModule.enabled) active.add("AUTO TRAP");
+        if (AutoWebModule.enabled) active.add("AUTO WEB");
+        if (AutoTotemModule.enabled) active.add("AUTO TOTEM");
+        if (FakeLagSimulator.enabled) active.add("FAKE LAG SIM");
+        if (active.isEmpty()) return;
+
+        int width = 126;
+        for (String name : active) width = Math.max(width, client.textRenderer.getWidth(name) + 22);
+        int height = 20 + active.size() * 13;
+        int sw = client.getWindow().getScaledWidth();
+        int sh = client.getWindow().getScaledHeight();
+        int x = activeModulesX < 0 ? Math.max(2, sw - width - 10)
+                : Math.max(2, Math.min(activeModulesX, sw - width - 2));
+        int y = Math.max(2, Math.min(activeModulesY, sh - height - 2));
+        drawPanel(context, x, y, width, height);
+        context.drawTextWithShadow(client.textRenderer, Text.literal("ACTIVE MODULES"), x + 7, y + 5, 0xFFFF72B6);
+        int rowY = y + 18;
+        for (String name : active) {
+            context.fill(x + 7, rowY + 3, x + 10, rowY + 10, 0xFFFF72B6);
+            context.drawTextWithShadow(client.textRenderer, Text.literal(name), x + 15, rowY, TEXT);
+            rowY += 13;
         }
     }
 
