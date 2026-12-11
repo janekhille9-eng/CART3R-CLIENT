@@ -60,7 +60,6 @@ public final class Cart3rCheatScreen extends Screen {
                 KillAuraModule.setReach(parseFloat(properties.getProperty("killaura.reach"), 3.0F, 3.0F, 6.0F));
                 KillAuraModule.hostileMobs = Boolean.parseBoolean(properties.getProperty("killaura.hostile_mobs", "true"));
                 CombatAssistModule.setAimStrength(parseFloat(properties.getProperty("aimassist.strength"), 0.22F, 0.05F, 0.5F));
-                KillAuraModule.throughWalls = Boolean.parseBoolean(properties.getProperty("killaura.through_walls", "false"));
                 try {
                     KillAuraModule.rotationMode = KillAuraModule.RotationMode.valueOf(
                             properties.getProperty("killaura.rotation_mode", "STANDARD"));
@@ -96,7 +95,6 @@ public final class Cart3rCheatScreen extends Screen {
         properties.setProperty("autotrap.block_mode", Integer.toString(AutoTrapModule.blockMode));
         properties.setProperty("killaura.reach", Float.toString(KillAuraModule.reach));
         properties.setProperty("killaura.hostile_mobs", Boolean.toString(KillAuraModule.hostileMobs));
-        properties.setProperty("killaura.through_walls", Boolean.toString(KillAuraModule.throughWalls));
         properties.setProperty("killaura.rotation_mode", KillAuraModule.rotationMode.name());
         properties.setProperty("aimassist.strength", Float.toString(CombatAssistModule.aimStrength));
         try {
@@ -200,12 +198,10 @@ public final class Cart3rCheatScreen extends Screen {
                         (KillAuraModule.reach - 3.0F) / 3.0F);
                 context.drawTextWithShadow(textRenderer, Text.literal(KillAuraModule.hostileMobs ? "✓  HOSTILE MOBS" : "×  HOSTILE MOBS"),
                         left + 18, detailY + 96, MUTED);
-                context.drawTextWithShadow(textRenderer, Text.literal(KillAuraModule.throughWalls ? "✓  THROUGH WALLS" : "×  THROUGH WALLS"),
-                        left + 18, detailY + 120, MUTED);
                 context.drawTextWithShadow(textRenderer, Text.literal("ROTATION MODE: " + KillAuraModule.rotationMode.displayName() + "  >"),
-                        left + 18, detailY + 146, TEXT);
-                context.drawTextWithShadow(textRenderer, Text.literal("MoveFix remapping and packet bypass are not provided."),
-                        left + 18, detailY + 168, MUTED);
+                        left + 18, detailY + 120, TEXT);
+                context.drawTextWithShadow(textRenderer, Text.literal("Visible camera rotation only; normal server-validated attacks."),
+                        left + 18, detailY + 144, MUTED);
             } else if (selectedModule == 1) {
                 context.drawTextWithShadow(textRenderer, Text.literal("AIM STRENGTH"), left + 18, detailY + 55, MUTED);
                 context.drawTextWithShadow(textRenderer, Text.literal(String.format(java.util.Locale.ROOT, "%.0f%%", CombatAssistModule.aimStrength * 200.0F)),
@@ -272,10 +268,7 @@ public final class Cart3rCheatScreen extends Screen {
                 if (mouseY >= detailY + 91 && mouseY <= detailY + 114) {
                     KillAuraModule.hostileMobs = !KillAuraModule.hostileMobs; save(); return true;
                 }
-                if (mouseY >= detailY + 115 && mouseY <= detailY + 138) {
-                    KillAuraModule.throughWalls = !KillAuraModule.throughWalls; save(); return true;
-                }
-                if (mouseY >= detailY + 140 && mouseY <= detailY + 164) {
+                if (mouseY >= detailY + 115 && mouseY <= detailY + 140) {
                     KillAuraModule.cycleRotationMode(); save(); return true;
                 }
                 int x0 = left + 18, x1 = left + panelW - 24;
