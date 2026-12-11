@@ -30,6 +30,7 @@ public final class Cart3rCheatScreen extends Screen {
 
     private final boolean[] enabled = new boolean[MODULES.length];
     private boolean draggingReach;
+    private int selectedModule = -1;
     private boolean draggingStrength;
 
     public Cart3rCheatScreen() {
@@ -159,54 +160,51 @@ public final class Cart3rCheatScreen extends Screen {
         for (int i = 0; i < MODULES.length; i++) {
             int x = left + 18;
             int y = top + 68 + i * 26;
+            boolean selected = selectedModule == i;
             boolean hovered = mouseX >= x && mouseX <= left + panelW - 18
                     && mouseY >= y - 4 && mouseY <= y + 20;
-            if (hovered) context.fill(x - 5, y - 5, left + panelW - 13, y + 22, 0x55FF5FAF);
-            context.fill(x, y, x + 14, y + 14, enabled[i] ? 0xFF9B285E : 0xFF29242F);
-            context.drawTextWithShadow(textRenderer, Text.literal(enabled[i] ? "✓" : "×"),
-                    x + 2, y + 2, TEXT);
+            if (selected || hovered) context.fill(x - 5, y - 5, left + panelW - 13, y + 22,
+                    selected ? 0x77FF5FAF : 0x33FF5FAF);
             context.drawTextWithShadow(textRenderer, Text.literal(MODULES[i]),
-                    x + 24, y, enabled[i] ? TEXT : MUTED);
-            context.drawTextWithShadow(textRenderer, Text.literal(enabled[i] ? "ON" : "OFF"),
-                    left + panelW - 48, y + 2, enabled[i] ? 0xFFB98AE8 : MUTED);
+                    x + 2, y + 2, selected ? TEXT : MUTED);
+            context.fill(left + panelW - 31, y + 5, left + panelW - 23, y + 13,
+                    enabled[i] ? PURPLE : 0xFF514653);
         }
 
-        int reachY = top + 280;
-        context.drawTextWithShadow(textRenderer, Text.literal("KILL AURA REACH"),
-                left + 18, reachY, PURPLE);
-        context.drawTextWithShadow(textRenderer,
-                Text.literal(String.format(java.util.Locale.ROOT, "%.1f blocks", KillAuraModule.reach)),
-                left + panelW - 112, reachY, TEXT);
-        drawSlider(context, left + 170, left + panelW - 32, reachY + 22,
-                (KillAuraModule.reach - 3.0F) / 3.0F);
-
-        int mobToggleY = top + 232;
-        context.fill(left + 18, mobToggleY, left + 32, mobToggleY + 14,
-                KillAuraModule.hostileMobs ? 0xFF603C7F : 0xFF29242F);
-        context.drawTextWithShadow(textRenderer, Text.literal(KillAuraModule.hostileMobs ? "✓" : "×"),
-                left + 20, mobToggleY + 2, TEXT);
-        context.drawTextWithShadow(textRenderer, Text.literal("TARGET HOSTILE MOBS"),
-                left + 40, mobToggleY + 2, KillAuraModule.hostileMobs ? TEXT : MUTED);
-
-        int wallToggleY = top + 256;
-        context.fill(left + 18, wallToggleY, left + 32, wallToggleY + 14,
-                KillAuraModule.throughWalls ? 0xFF603C7F : 0xFF29242F);
-        context.drawTextWithShadow(textRenderer, Text.literal(KillAuraModule.throughWalls ? "✓" : "×"),
-                left + 20, wallToggleY + 2, TEXT);
-        context.drawTextWithShadow(textRenderer, Text.literal("ATTACK THROUGH WALLS (SERVER MAY BLOCK IT)"),
-                left + 40, wallToggleY + 2, KillAuraModule.throughWalls ? TEXT : MUTED);
-
-        context.drawTextWithShadow(textRenderer, Text.literal("AUTO TRAP BLOCK: " + AutoTrapModule.getBlockModeName() + "  >"),
-                left + 18, top + 320, PURPLE);
-
-        int strengthY = top + 342;
-        context.drawTextWithShadow(textRenderer, Text.literal("AIM ASSIST STRENGTH"),
-                left + 18, strengthY, PURPLE);
-        context.drawTextWithShadow(textRenderer,
-                Text.literal(String.format(java.util.Locale.ROOT, "%.0f%%", CombatAssistModule.aimStrength * 200.0F)),
-                left + panelW - 72, strengthY, TEXT);
-        drawSlider(context, left + 170, left + panelW - 32, strengthY + 22,
-                (CombatAssistModule.aimStrength - 0.05F) / 0.45F);
+        int detailY = top + 238;
+        context.fill(left + 14, detailY - 8, left + panelW - 14, detailY - 7, 0x66FF5FAF);
+        if (selectedModule < 0) {
+            context.drawTextWithShadow(textRenderer, Text.literal("SELECT A MODULE"),
+                    left + 18, detailY + 5, PURPLE);
+        } else {
+            context.drawTextWithShadow(textRenderer, Text.literal(MODULES[selectedModule].toUpperCase(java.util.Locale.ROOT)),
+                    left + 18, detailY + 3, PURPLE);
+            context.drawTextWithShadow(textRenderer, Text.literal(enabled[selectedModule] ? "ENABLED  •  CLICK TO DISABLE" : "DISABLED  •  CLICK TO ENABLE"),
+                    left + 18, detailY + 25, enabled[selectedModule] ? TEXT : MUTED);
+            if (selectedModule == 0) {
+                context.drawTextWithShadow(textRenderer, Text.literal("REACH"), left + 18, detailY + 55, MUTED);
+                context.drawTextWithShadow(textRenderer, Text.literal(String.format(java.util.Locale.ROOT, "%.1f blocks", KillAuraModule.reach)),
+                        left + panelW - 112, detailY + 55, TEXT);
+                drawSlider(context, left + 18, left + panelW - 24, detailY + 78,
+                        (KillAuraModule.reach - 3.0F) / 3.0F);
+                context.drawTextWithShadow(textRenderer, Text.literal(KillAuraModule.hostileMobs ? "✓  HOSTILE MOBS" : "×  HOSTILE MOBS"),
+                        left + 18, detailY + 96, MUTED);
+                context.drawTextWithShadow(textRenderer, Text.literal(KillAuraModule.throughWalls ? "✓  THROUGH WALLS" : "×  THROUGH WALLS"),
+                        left + 18, detailY + 120, MUTED);
+            } else if (selectedModule == 1) {
+                context.drawTextWithShadow(textRenderer, Text.literal("AIM STRENGTH"), left + 18, detailY + 55, MUTED);
+                context.drawTextWithShadow(textRenderer, Text.literal(String.format(java.util.Locale.ROOT, "%.0f%%", CombatAssistModule.aimStrength * 200.0F)),
+                        left + panelW - 72, detailY + 55, TEXT);
+                drawSlider(context, left + 18, left + panelW - 24, detailY + 78,
+                        (CombatAssistModule.aimStrength - 0.05F) / 0.45F);
+            } else if (selectedModule == 3) {
+                context.drawTextWithShadow(textRenderer, Text.literal("BLOCK MODE: " + AutoTrapModule.getBlockModeName() + "  >"),
+                        left + 18, detailY + 58, TEXT);
+            } else {
+                context.drawTextWithShadow(textRenderer, Text.literal("NO ADDITIONAL SETTINGS"),
+                        left + 18, detailY + 58, MUTED);
+            }
+        }
 
         int buttonY = top + panelH - 34;
         context.fill(left + 18, buttonY - 5, left + 112, buttonY + 17, 0xFF392747);
@@ -238,54 +236,41 @@ public final class Cart3rCheatScreen extends Screen {
             return true;
         }
 
-        int mobToggleY = top + 344;
-        if (mouseX >= left + 16 && mouseX <= left + panelWidth() - 16
-                && mouseY >= mobToggleY - 2 && mouseY <= mobToggleY + 18) {
-            KillAuraModule.hostileMobs = !KillAuraModule.hostileMobs;
-            save();
-            return true;
-        }
-        int wallToggleY = top + 368;
-        if (mouseX >= left + 16 && mouseX <= left + panelWidth() - 16
-                && mouseY >= wallToggleY - 2 && mouseY <= wallToggleY + 18) {
-            KillAuraModule.throughWalls = !KillAuraModule.throughWalls;
-            save();
-            return true;
-        }
-
-        int reachY = top + 392;
-        int strengthY = top + 454;
-        int blockModeY = top + 320;
-        if (mouseX >= left + 16 && mouseX <= left + panelWidth() - 16
-                && mouseY >= blockModeY - 4 && mouseY <= blockModeY + 18) {
-            AutoTrapModule.cycleBlockMode();
-            save();
-            return true;
-        }
-
-        int x0 = left + 170;
-        int x1 = left + panelW - 32;
-        if (mouseY >= reachY - 7 && mouseY <= reachY + 12 && mouseX >= x0 - 8 && mouseX <= x1 + 8) {
-            draggingReach = true;
-            updateReach(mouseX, x0, x1);
-            save();
-            return true;
-        }
-        if (mouseY >= strengthY - 7 && mouseY <= strengthY + 12 && mouseX >= x0 - 8 && mouseX <= x1 + 8) {
-            draggingStrength = true;
-            updateStrength(mouseX, x0, x1);
-            save();
-            return true;
-        }
-
         for (int i = 0; i < MODULES.length; i++) {
             int y = top + 68 + i * 26;
             if (mouseX >= left + 13 && mouseX <= left + panelW - 13
                     && mouseY >= y - 4 && mouseY <= y + 22) {
-                enabled[i] = !enabled[i];
+                selectedModule = i;
+                return true;
+            }
+        }
+
+        int detailY = top + 238;
+        if (selectedModule >= 0 && mouseX >= left + 14 && mouseX <= left + panelW - 14) {
+            if (mouseY >= detailY + 18 && mouseY <= detailY + 43) {
+                enabled[selectedModule] = !enabled[selectedModule];
                 applyStates();
                 save();
                 return true;
+            }
+            if (selectedModule == 0) {
+                if (mouseY >= detailY + 91 && mouseY <= detailY + 114) {
+                    KillAuraModule.hostileMobs = !KillAuraModule.hostileMobs; save(); return true;
+                }
+                if (mouseY >= detailY + 115 && mouseY <= detailY + 138) {
+                    KillAuraModule.throughWalls = !KillAuraModule.throughWalls; save(); return true;
+                }
+                int x0 = left + 18, x1 = left + panelW - 24;
+                if (mouseY >= detailY + 70 && mouseY <= detailY + 88 && mouseX >= x0 - 8 && mouseX <= x1 + 8) {
+                    draggingReach = true; updateReach(mouseX, x0, x1); save(); return true;
+                }
+            } else if (selectedModule == 1) {
+                int x0 = left + 18, x1 = left + panelW - 24;
+                if (mouseY >= detailY + 70 && mouseY <= detailY + 88 && mouseX >= x0 - 8 && mouseX <= x1 + 8) {
+                    draggingStrength = true; updateStrength(mouseX, x0, x1); save(); return true;
+                }
+            } else if (selectedModule == 3 && mouseY >= detailY + 48 && mouseY <= detailY + 76) {
+                AutoTrapModule.cycleBlockMode(); save(); return true;
             }
         }
         return super.mouseClicked(mouseX, mouseY, button);
@@ -305,8 +290,8 @@ public final class Cart3rCheatScreen extends Screen {
     public boolean mouseDragged(double mouseX, double mouseY, int button, double deltaX, double deltaY) {
         if (button == 0 && (draggingReach || draggingStrength)) {
             int left = panelLeft();
-            int x0 = left + 170;
-            int x1 = left + panelWidth() - 32;
+            int x0 = left + 18;
+            int x1 = left + panelWidth() - 24;
             if (draggingReach) updateReach(mouseX, x0, x1);
             if (draggingStrength) updateStrength(mouseX, x0, x1);
             return true;
