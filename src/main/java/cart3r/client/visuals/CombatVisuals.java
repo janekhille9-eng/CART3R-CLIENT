@@ -13,7 +13,8 @@ import net.minecraft.client.render.VertexConsumer;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.projectile.thrown.EnderPearlEntity;
 import net.minecraft.entity.LivingEntity;
-import net.minecraft.entity.player.PlayerEntity;\nimport net.minecraft.item.ItemStack;
+import net.minecraft.entity.player.PlayerEntity;
+import net.minecraft.item.ItemStack;
 import net.minecraft.text.Text;
 import net.minecraft.util.Identifier;
 import net.minecraft.util.hit.EntityHitResult;
@@ -84,7 +85,25 @@ public final class CombatVisuals {
         context.drawTextWithShadow(client.textRenderer, Text.literal(hp), x + 9, y + 34, 0xFFFFB8D8);
         context.drawTextWithShadow(client.textRenderer,
                 Text.literal(String.format(java.util.Locale.ROOT, "%.1fm", Math.sqrt(entity.squaredDistanceTo(client.player)))),
-                x + width - 45, y + 34, 0xFFB9AFC5);
+                x + width - 45, y + 34, 0xFFE7B7CE);
+        if (living instanceof PlayerEntity target) {
+            ItemStack[] equipment = {
+                    target.getMainHandStack(),
+                    target.getInventory().getArmorStack(3),
+                    target.getInventory().getArmorStack(2),
+                    target.getInventory().getArmorStack(1),
+                    target.getInventory().getArmorStack(0),
+                    target.getOffHandStack()
+            };
+            int itemX = x + 8;
+            for (ItemStack stack : equipment) {
+                if (!stack.isEmpty()) {
+                    context.drawItem(stack, itemX, y + 46);
+                    context.drawStackOverlay(client.textRenderer, stack, itemX, y + 46);
+                }
+                itemX += 25;
+            }
+        }
     }
 
     private static void tickPearls(MinecraftClient client) {
