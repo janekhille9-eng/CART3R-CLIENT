@@ -95,8 +95,8 @@ public final class ChinaHatRenderer {
             float outerY = 0.025f;
             float innerY = 0.045f;
             int shade = (i % 4 == 0) ? 177 : 145;
-            int brimRed = style == 2 ? 125 : style == 3 ? 70 : style == 4 ? 42 : style == 5 ? 170 : 91;
-            int brimGreen = style == 2 ? 76 : style == 3 ? 190 : style == 4 ? 115 : style == 5 ? 70 : 48;
+            int brimRed = style == 2 ? 255 : style == 3 ? 245 : style == 4 ? 230 : style == 5 ? 255 : 255;
+            int brimGreen = style == 2 ? 115 : style == 3 ? 175 : style == 4 ? 105 : style == 5 ? 120 : 105;
 
             vertex(out, matrix, brimRadius * Math.cos(a0), outerY, brimRadius * Math.sin(a0), brimRed, brimGreen, shade, 220);
             vertex(out, matrix, brimRadius * Math.cos(a1), outerY, brimRadius * Math.sin(a1), brimRed, brimGreen, shade, 220);
@@ -109,8 +109,8 @@ public final class ChinaHatRenderer {
             double a1 = Math.PI * 2.0 * (i + 1) / SEGMENTS;
             int side = (i % 2 == 0) ? 202 : 157;
 
-            int coneRed = style == 3 ? 95 : style == 4 ? 82 : style == 5 ? 238 : style == 2 ? 226 : 211;
-            int coneGreen = style == 3 ? 220 : style == 4 ? 190 : style == 5 ? 155 : style == 1 ? 151 : 176;
+            int coneRed = style == 3 ? 255 : style == 4 ? 255 : style == 5 ? 255 : style == 2 ? 255 : 255;
+            int coneGreen = style == 3 ? 170 : style == 4 ? 145 : style == 5 ? 180 : style == 1 ? 145 : 155;
             vertex(out, matrix, innerRadius * Math.cos(a0), 0.035, innerRadius * Math.sin(a0), 105, 61, side, 225);
             vertex(out, matrix, innerRadius * Math.cos(a1), 0.035, innerRadius * Math.sin(a1), 105, 61, side, 225);
             vertex(out, matrix, 0.0, coneHeight, 0.0, coneRed, coneGreen, 255, 235);
@@ -142,8 +142,8 @@ public final class ChinaHatRenderer {
                 double tipY = 0.58 + Math.sin(t * Math.PI) * 0.22 + flap * (1.0 - t);
                 double rootZ = -0.015 - t * 0.018;
                 double tipZ = -0.24 - t * 0.055;
-                int r = wingStyle == 2 ? 100 : wingStyle == 1 ? 165 : 221;
-                int g = wingStyle == 2 ? 195 : wingStyle == 1 ? 130 : 211;
+                int r = wingStyle == 2 ? 220 : wingStyle == 1 ? 225 : 235;
+                int g = wingStyle == 2 ? 105 : wingStyle == 1 ? 170 : 205;
                 int b = wingStyle == 2 ? 255 : wingStyle == 1 ? 255 : 255;
                 int alpha = 205 - feather * 13;
                 vertex(out, matrix, rootX, rootY, rootZ, r, g, b, alpha);
@@ -188,8 +188,8 @@ public final class ChinaHatRenderer {
                 int alpha0 = (int) (185 * (1.0 - t0) * intensity * pulse);
                 int alpha1 = (int) (185 * (1.0 - t1) * intensity * pulse);
 
-                vertex(out, matrix, x0 - px * width0, y0, z0 - pz * width0, 190, 133, 255, alpha0);
-                vertex(out, matrix, x0 + px * width0, y0, z0 + pz * width0, 116, 65, 220, alpha0);
+                vertex(out, matrix, x0 - px * width0, y0, z0 - pz * width0, 255, 150, 205, alpha0);
+                vertex(out, matrix, x0 + px * width0, y0, z0 + pz * width0, 225, 80, 155, alpha0);
                 vertex(out, matrix, x1 + px * width1, y1, z1 + pz * width1, 190, 133, 255, alpha1);
                 vertex(out, matrix, x1 - px * width1, y1, z1 - pz * width1, 116, 65, 220, alpha1);
             }
