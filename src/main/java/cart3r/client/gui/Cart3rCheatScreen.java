@@ -508,8 +508,13 @@ public final class Cart3rCheatScreen extends Screen {
 
         for (int i = 0; i < MODULES.length; i++) {
             int y = top + 68 + i * 22;
+            if (mouseX >= left + panelW - 118 && mouseX <= left + panelW - 58
+                    && mouseY >= y - 4 && mouseY <= y + 18) {
+                pendingKeybind = i;
+                return true;
+            }
             if (mouseX >= left + 13 && mouseX <= left + panelW - 13
-                    && mouseY >= y - 4 && mouseY <= y + 29) {
+                    && mouseY >= y - 4 && mouseY <= y + 18) {
                 enabled[i] = !enabled[i];
                 applyStates();
                 save();
@@ -611,6 +616,22 @@ public final class Cart3rCheatScreen extends Screen {
             return true;
         }
         return super.mouseReleased(mouseX, mouseY, button);
+    }
+
+    @Override
+    public boolean keyPressed(int keyCode, int scanCode, int modifiers) {
+        if (pendingKeybind >= 0) {
+            if (keyCode == 256) { pendingKeybind = -1; return true; }
+            var binding = Cart3rClient.getCombatKeyBinding(pendingKeybind);
+            if (binding != null) {
+                binding.setBoundKey(InputUtil.fromKeyCode(keyCode, scanCode));
+                net.minecraft.client.option.KeyBinding.updateKeysByCode();
+                if (client != null) client.options.write();
+            }
+            pendingKeybind = -1;
+            return true;
+        }
+        return super.keyPressed(keyCode, scanCode, modifiers);
     }
 
     @Override
