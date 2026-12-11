@@ -140,7 +140,7 @@ public final class VisualsScreen extends Screen {
         ctx.fill(l + pw - 3, t + 3, l + pw, t + ph - 3, PANEL);
         ctx.fill(l + 4, t, l + pw - 4, t + 2, PINK);
         ctx.drawTextWithShadow(textRenderer, Text.literal("CART3R CLIENT  /  VISUALS"), l + 18, t + 14, TEXT);
-        int listX = l + 12, listY = t + 42, listW = Math.min(190, pw / 3), rowH = Math.max(19, Math.min(25, (ph - 94) / MODULES.length));
+        int listX = l + 12, listY = t + 42, listW = Math.min(190, pw / 3), rowH = Math.max(12, Math.min(25, (ph - 94) / MODULES.length));
         ctx.fill(listX, listY, listX + listW, t + ph - 42, 0xA50D0913);
         for (int i = 0; i < MODULES.length; i++) {
             int yy = listY + i * rowH;
