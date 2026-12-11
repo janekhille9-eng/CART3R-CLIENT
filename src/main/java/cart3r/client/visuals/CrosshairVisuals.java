@@ -25,12 +25,13 @@ public final class CrosshairVisuals {
         return switch (style) {
             case 1 -> "DOT";
             case 2 -> "CORNERS";
+            case 3 -> "RING";
             default -> "PLUS";
         };
     }
 
     public static void nextStyle() {
-        style = (style + 1) % 3;
+        style = (style + 1) % 4;
     }
 
     private static void render(DrawContext context, net.minecraft.client.render.RenderTickCounter tickCounter) {
@@ -41,6 +42,22 @@ public final class CrosshairVisuals {
         int cx = client.getWindow().getScaledWidth() / 2;
         int cy = client.getWindow().getScaledHeight() / 2;
         if (style == 1) {
+            fill(context, cx - 1, cy - 1, cx + 2, cy + 2);
+            return;
+        }
+        if (style == 3) {
+            int radius = 7;
+            for (int i = 0; i < 32; i++) {
+                double a0 = Math.PI * 2.0 * i / 32.0;
+                double a1 = Math.PI * 2.0 * (i + 1) / 32.0;
+                int x0 = cx + (int)Math.round(Math.cos(a0) * radius);
+                int y0 = cy + (int)Math.round(Math.sin(a0) * radius);
+                int x1 = cx + (int)Math.round(Math.cos(a1) * radius);
+                int y1 = cy + (int)Math.round(Math.sin(a1) * radius);
+                int xMin = Math.min(x0, x1), xMax = Math.max(x0, x1);
+                int yMin = Math.min(y0, y1), yMax = Math.max(y0, y1);
+                fill(context, xMin, yMin, Math.max(xMin + 1, xMax + 1), Math.max(yMin + 1, yMax + 1));
+            }
             fill(context, cx - 1, cy - 1, cx + 2, cy + 2);
             return;
         }

@@ -23,6 +23,9 @@ public final class ChinaHatRenderer {
     public static int style = 0;
     public static boolean wingsEnabled = true;
     public static int wingStyle = 0;
+    public static boolean headAccessoryEnabled = false;
+    /** 0 halo, 1 cat ears, 2 devil horns, 3 floating star crown, 4 headphones. */
+    public static int headAccessoryStyle = 0;
 
     private static final int SEGMENTS = 48;
     private static final double BRIM_RADIUS = 0.62;
@@ -36,7 +39,8 @@ public final class ChinaHatRenderer {
 
     private static void render(WorldRenderContext context) {
         MinecraftClient client = MinecraftClient.getInstance();
-        if ((!enabled && !wingsEnabled) || client.world == null || client.player == null) return;
+        if ((!enabled && !wingsEnabled && !headAccessoryEnabled) || client.world == null || client.player == null
+                || client.options.getPerspective().isFirstPerson()) return;
 
         MatrixStack matrices = context.matrixStack();
         VertexConsumerProvider consumers = context.consumers();
@@ -60,9 +64,11 @@ public final class ChinaHatRenderer {
                     renderPos.z - camera.z
             );
             if (enabled) drawHat(vertices, matrices);
+            if (headAccessoryEnabled) drawHeadAccessory(vertices, matrices, animationPhase + player.getId() * 0.31);
             if (wingsEnabled) {
                 matrices.push();
-                matrices.translate(0.0, -player.getHeight() + 0.78, -0.48);
+                matrices.translate(0.0, -player.getHeight() * 0.34, -0.10);
+                matrices.scale(1.34f, 1.22f, 1.0f);
                 matrices.multiply(RotationAxis.POSITIVE_Y.rotationDegrees(-player.getBodyYaw()));
                 drawWings(vertices, matrices, animationPhase + player.getId() * 0.41);
                 matrices.pop();
@@ -80,6 +86,97 @@ public final class ChinaHatRenderer {
             }
             matrices.pop();
         }
+    }
+
+    /** Lightweight animated head cosmetics, independent from the China Hat. */
+    private static void drawHeadAccessory(VertexConsumer out, MatrixStack matrices, double phase) {
+        Matrix4f m = matrices.peek().getPositionMatrix();
+        double pulse = 0.5 + 0.5 * Math.sin(phase * 1.7);
+        switch (headAccessoryStyle) {
+            case 0 -> { // Floating luminous halo
+                drawHalo(out, m, 0.0, 0.24 + pulse * 0.025, 0.0, 0.39, 255, 145, 205, 190);
+                drawHalo(out, m, 0.0, 0.27 + pulse * 0.025, 0.0, 0.34, 255, 225, 245, 110);
+            }
+            case 1 -> { // Full, layered cat ears with bright pink inner panels
+                for (int side : new int[]{-1, 1}) {
+                    double x = side * 0.235;
+                    double tipX = x + side * 0.025;
+                    // Outer ear: two overlapping triangles create a rounded, filled silhouette.
+                    vertex(out, m, x - 0.155, 0.025, -0.015, 255, 105, 180, 245);
+                    vertex(out, m, x + 0.155, 0.025, -0.015, 255, 155, 210, 245);
+                    vertex(out, m, tipX, 0.425, -0.035, 255, 225, 242, 250);
+                    vertex(out, m, x - 0.13, 0.035, 0.018, 225, 75, 155, 220);
+                    vertex(out, m, tipX, 0.36, 0.018, 255, 190, 225, 240);
+                    vertex(out, m, x + 0.13, 0.035, 0.018, 245, 105, 185, 220);
+                    // Inner ear inset, visibly smaller and brighter.
+                    vertex(out, m, x - 0.083, 0.075, -0.045, 255, 105, 175, 250);
+                    vertex(out, m, x + 0.083, 0.075, -0.045, 255, 130, 195, 250);
+                    vertex(out, m, tipX, 0.315, -0.052, 255, 225, 240, 250);
+                    // Fine luminous rim.
+                    vertex(out, m, x - 0.155, 0.025, -0.018, 255, 225, 245, 210);
+                    vertex(out, m, tipX, 0.425, -0.038, 255, 245, 250, 235);
+                    vertex(out, m, x + 0.155, 0.025, -0.018, 255, 225, 245, 210);
+                }
+            }
+            case 2 -> { // Curved demon horns
+                for (int side : new int[]{-1, 1}) {
+                    for (int i = 0; i < 9; i++) {
+                        double t0 = i / 9.0, t1 = (i + 1) / 9.0;
+                        double x0 = side * (0.25 + 0.22 * t0 + 0.04 * Math.sin(t0 * Math.PI));
+                        double x1 = side * (0.25 + 0.22 * t1 + 0.04 * Math.sin(t1 * Math.PI));
+                        double y0 = 0.03 + 0.36 * t0, y1 = 0.03 + 0.36 * t1;
+                        double w0 = 0.075 * (1.0 - t0), w1 = 0.075 * (1.0 - t1);
+                        vertex(out, m, x0 - w0, y0, 0.0, 255, 92, 155, 225);
+                        vertex(out, m, x0 + w0, y0, 0.0, 255, 170, 205, 220);
+                        vertex(out, m, x1 + w1, y1, 0.0, 255, 170, 205, 190);
+                        vertex(out, m, x1 - w1, y1, 0.0, 255, 92, 155, 190);
+                    }
+                }
+            }
+            case 3 -> { // Floating star crown
+                drawHalo(out, m, 0.0, 0.22, 0.0, 0.34, 255, 170, 215, 150);
+                for (int i = 0; i < 5; i++) {
+                    double a = phase * 0.35 + i * Math.PI * 2.0 / 5.0;
+                    double x = Math.cos(a) * 0.38, z = Math.sin(a) * 0.38;
+                    double y = 0.28 + 0.06 * Math.sin(phase + i * 1.4);
+                    vertex(out, m, x - 0.045, y + 0.045, z, 255, 215, 235, 220);
+                    vertex(out, m, x, y - 0.025, z, 255, 170, 215, 220);
+                    vertex(out, m, x + 0.045, y + 0.045, z, 255, 215, 235, 220);
+                    vertex(out, m, x, y + 0.13, z, 255, 255, 255, 245);
+                }
+            }
+            default -> { // Floating cyber headphones / ear cups
+                for (int side : new int[]{-1, 1}) {
+                    drawHalo(out, m, side * 0.43, 0.08, 0.0, 0.13, 255, 130, 195, 220);
+                    drawHalo(out, m, side * 0.43, 0.08, 0.0, 0.075, 255, 220, 240, 170);
+                }
+                drawHalo(out, m, 0.0, 0.30, 0.0, 0.40, 255, 130, 195, 180);
+            }
+        }
+    }
+
+    private static void drawHalo(VertexConsumer out, Matrix4f m, double cx, double y, double cz,
+                                 double radius, int red, int green, int blue, int alpha) {
+        for (int i = 0; i < 40; i++) {
+            double a0 = Math.PI * 2.0 * i / 40.0, a1 = Math.PI * 2.0 * (i + 1) / 40.0;
+            double x0 = cx + Math.cos(a0) * radius, z0 = cz + Math.sin(a0) * radius;
+            double x1 = cx + Math.cos(a1) * radius, z1 = cz + Math.sin(a1) * radius;
+            vertex(out, m, x0, y, z0, red, green, blue, alpha);
+            vertex(out, m, x1, y, z1, red, green, blue, alpha);
+            vertex(out, m, x1, y + 0.018, z1, 255, 230, 245, alpha / 2);
+            vertex(out, m, x0, y + 0.018, z0, 255, 230, 245, alpha / 2);
+        }
+    }
+
+    public static String getHeadAccessoryName() {
+        return switch (headAccessoryStyle) {
+            case 1 -> "CAT EARS"; case 2 -> "DEVIL HORNS"; case 3 -> "STAR CROWN";
+            case 4 -> "CYBER HEADPHONES"; default -> "FLOATING HALO";
+        };
+    }
+    public static void nextHeadAccessory() {
+        headAccessoryStyle = (headAccessoryStyle + 1) % 5;
+        headAccessoryEnabled = true;
     }
 
     private static void drawHat(VertexConsumer out, MatrixStack matrices) {
@@ -132,24 +229,43 @@ public final class ChinaHatRenderer {
 
     private static void drawWings(VertexConsumer out, MatrixStack matrices, double phase) {
         Matrix4f matrix = matrices.peek().getPositionMatrix();
-        double flap = Math.sin(phase * 1.35) * 0.10;
+        double flap = Math.sin(phase * 1.15) * 0.14;
+        int red = wingStyle == 2 ? 150 : wingStyle == 1 ? 220 : 255;
+        int green = wingStyle == 2 ? 205 : wingStyle == 1 ? 155 : 190;
+        int blue = 255;
+
+        // Broad layered feathers begin behind the shoulder line and fan outward,
+        // keeping the geometry clear of the torso instead of clipping into it.
         for (int side : new int[]{-1, 1}) {
-            for (int feather = 0; feather < 7; feather++) {
-                double t = feather / 6.0;
-                double rootX = side * (0.14 + t * 0.07);
-                double tipX = side * (0.42 + t * 0.58);
-                double rootY = 0.19 - t * 0.035;
-                double tipY = 0.58 + Math.sin(t * Math.PI) * 0.22 + flap * (1.0 - t);
-                double rootZ = -0.015 - t * 0.018;
-                double tipZ = -0.24 - t * 0.055;
-                int r = wingStyle == 2 ? 100 : wingStyle == 1 ? 165 : 221;
-                int g = wingStyle == 2 ? 195 : wingStyle == 1 ? 130 : 211;
-                int b = wingStyle == 2 ? 255 : wingStyle == 1 ? 255 : 255;
-                int alpha = 205 - feather * 13;
-                vertex(out, matrix, rootX, rootY, rootZ, r, g, b, alpha);
-                vertex(out, matrix, tipX, tipY, tipZ, r, g, b, alpha);
-                vertex(out, matrix, side * (0.20 + t * 0.12), rootY - 0.13, rootZ + 0.025, r / 2 + 90, g / 2 + 80, b, alpha);
-                vertex(out, matrix, side * (0.18 + t * 0.12), rootY - 0.13, rootZ + 0.025, r, g, b, alpha / 2);
+            for (int feather = 0; feather < 9; feather++) {
+                double t = feather / 8.0;
+                double rootX = side * (0.17 + t * 0.045);
+                double tipX = side * (0.48 + t * 0.78);
+                double rootY = 0.02 - t * 0.025;
+                double tipY = 0.43 + Math.sin(t * Math.PI) * 0.27 + flap * (1.0 - t);
+                double rootZ = 0.035 - t * 0.012;
+                double tipZ = -0.16 - t * 0.10;
+                double midX = side * (0.28 + t * 0.39);
+                double midY = rootY - 0.13 + Math.sin(t * Math.PI) * 0.06;
+                int alpha = 232 - feather * 5;
+                int featherRed = Math.min(255, red + (feather % 3) * 10);
+                int featherGreen = Math.min(255, green + (feather % 4) * 13);
+                int featherBlue = Math.min(255, blue - (feather % 3) * 7);
+                vertex(out, matrix, rootX, rootY, rootZ, featherRed, featherGreen, featherBlue, alpha);
+                vertex(out, matrix, tipX, tipY, tipZ, featherRed, featherGreen, featherBlue, alpha);
+                vertex(out, matrix, midX, midY, rootZ + 0.055, 255, Math.min(255, featherGreen + 28), 255, alpha * 3 / 4);
+                vertex(out, matrix, side * (0.21 + t * 0.08), rootY - 0.16, rootZ + 0.06, featherRed, featherGreen, featherBlue, alpha * 3 / 4);
+            }
+            // Fine luminous edge follows the outer wing silhouette.
+            for (int segment = 0; segment < 8; segment++) {
+                double t0 = segment / 8.0, t1 = (segment + 1) / 8.0;
+                double x0 = side * (0.48 + t0 * 0.78), x1 = side * (0.48 + t1 * 0.78);
+                double y0 = 0.43 + Math.sin(t0 * Math.PI) * 0.27 + flap * (1.0 - t0);
+                double y1 = 0.43 + Math.sin(t1 * Math.PI) * 0.27 + flap * (1.0 - t1);
+                vertex(out, matrix, x0, y0, -0.16 - t0 * 0.10, 255, 205, 235, 165);
+                vertex(out, matrix, x1, y1, -0.16 - t1 * 0.10, 255, 205, 235, 165);
+                vertex(out, matrix, x1, y1 + 0.018, -0.16 - t1 * 0.10, 255, 225, 245, 90);
+                vertex(out, matrix, x0, y0 + 0.018, -0.16 - t0 * 0.10, 255, 225, 245, 90);
             }
         }
     }

@@ -65,25 +65,26 @@ public final class CombatVisuals {
         int width = 154;
         int x = (client.getWindow().getScaledWidth() - width) / 2;
         int y = client.getWindow().getScaledHeight() - 76;
-        context.fill(x + 3, y, x + width - 3, y + 48, PANEL);
-        context.fill(x, y + 3, x + 3, y + 45, PANEL);
-        context.fill(x + width - 3, y + 3, x + width, y + 45, PANEL);
-        context.fill(x + 3, y, x + width - 3, y + 2, PURPLE);
-        context.fill(x + 3, y + 46, x + width - 3, y + 48, 0xFF49305F);
+        // Liquid-glass target card: fully clear surface, only a delicate pink rim.
+        context.fill(x + 4, y, x + width - 4, y + 1, 0x55FFD0E6);
+        context.fill(x + 4, y + 47, x + width - 4, y + 48, 0x33FFD0E6);
+        context.fill(x, y + 4, x + 1, y + 44, 0x33FFD0E6);
+        context.fill(x + width - 1, y + 4, x + width, y + 44, 0x33FFD0E6);
+        context.fill(x + 6, y + 2, x + width - 6, y + 3, 0x18FFFFFF);
 
         String name = living.getDisplayName().getString();
         context.drawTextWithShadow(client.textRenderer,
-                Text.literal(client.textRenderer.trimToWidth(name, width - 18)), x + 9, y + 7, 0xFFF5F0FF);
+                Text.literal(client.textRenderer.trimToWidth(name, width - 18)), x + 9, y + 7, 0xFFFF8FCB);
         float max = Math.max(1.0f, living.getMaxHealth());
         float health = Math.max(0.0f, Math.min(max, living.getHealth()));
         int barX = x + 9, barY = y + 24, barW = width - 18;
-        context.fill(barX, barY, barX + barW, barY + 6, 0xFF302638);
-        context.fill(barX, barY, barX + Math.round(barW * health / max), barY + 6, PURPLE);
+        context.fill(barX, barY, barX + barW, barY + 1, 0x33FFFFFF);
+        context.fill(barX, barY, barX + Math.round(barW * health / max), barY + 2, 0xDFFF8FCB);
         String hp = String.format(java.util.Locale.ROOT, "%.1f / %.1f HP", health, max);
-        context.drawTextWithShadow(client.textRenderer, Text.literal(hp), x + 9, y + 34, 0xFFD8B8FF);
+        context.drawTextWithShadow(client.textRenderer, Text.literal(hp), x + 9, y + 34, 0xFFFFB5DA);
         context.drawTextWithShadow(client.textRenderer,
                 Text.literal(String.format(java.util.Locale.ROOT, "%.1fm", Math.sqrt(entity.squaredDistanceTo(client.player)))),
-                x + width - 45, y + 34, 0xFFB9AFC5);
+                x + width - 45, y + 34, 0xFFFF8FCB);
     }
 
     private static void tickPearls(MinecraftClient client) {
@@ -138,7 +139,40 @@ public final class CombatVisuals {
         Vec3d camera = context.camera().getPos();
         Box box = entity.getBoundingBox().expand(0.055).offset(-camera.x, -camera.y, -camera.z);
         VertexConsumer lines = context.consumers().getBuffer(RenderLayer.getLines());
-        VertexRendering.drawBox(context.matrixStack(), lines, box, 0.72f, 0.43f, 1.0f, 0.95f);
+        VertexRendering.drawBox(context.matrixStack(), lines, box, 1.0f, 0.42f, 0.72f, 0.88f);
+        drawTargetSpirals(context, entity, camera);
+    }
+
+    /** Two translucent pink scanner helices sweep vertically around the focused entity. */
+    private static void drawTargetSpirals(WorldRenderContext context, Entity entity, Vec3d camera) {
+        VertexConsumer out = context.consumers().getBuffer(RenderLayer.getDebugQuads());
+        Matrix4f matrix = context.matrixStack().peek().getPositionMatrix();
+        Box bounds = entity.getBoundingBox();
+        double centerX = (bounds.minX + bounds.maxX) * 0.5 - camera.x;
+        double centerZ = (bounds.minZ + bounds.maxZ) * 0.5 - camera.z;
+        double baseY = bounds.minY - camera.y;
+        double height = Math.max(0.5, bounds.maxY - bounds.minY);
+        double radius = Math.max(0.34, Math.max(bounds.maxX - bounds.minX, bounds.maxZ - bounds.minZ) * 0.72);
+        double phase = System.nanoTime() / 1_000_000_000.0 * 2.2;
+        for (int strand = 0; strand < 2; strand++) {
+            for (int i = 0; i < 48; i++) {
+                double t0 = i / 48.0, t1 = (i + 1) / 48.0;
+                double a0 = phase + t0 * Math.PI * 4.0 + strand * Math.PI;
+                double a1 = phase + t1 * Math.PI * 4.0 + strand * Math.PI;
+                double y0 = baseY + (strand == 0 ? t0 : 1.0 - t0) * height;
+                double y1 = baseY + (strand == 0 ? t1 : 1.0 - t1) * height;
+                float x0 = (float)(centerX + Math.cos(a0) * radius);
+                float z0 = (float)(centerZ + Math.sin(a0) * radius);
+                float x1 = (float)(centerX + Math.cos(a1) * radius);
+                float z1 = (float)(centerZ + Math.sin(a1) * radius);
+                float w = 0.012f;
+                int alpha = 150 + (int)(55.0 * (0.5 + 0.5 * Math.sin(phase * 2.0 + i * 0.18)));
+                quad(out, matrix,
+                        x0 - w, (float)y0, z0, x0 + w, (float)y0, z0,
+                        x1 + w, (float)y1, z1, x1 - w, (float)y1, z1,
+                        255, strand == 0 ? 105 : 145, strand == 0 ? 190 : 215, alpha);
+            }
+        }
     }
 
     private static void renderBlockHighlight(WorldRenderContext context) {
