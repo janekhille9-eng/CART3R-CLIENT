@@ -46,7 +46,12 @@ public final class CrystalAuraModule {
             breakCooldown = Math.max(0, breakDelay);
             return;
         }
-        if (placeCooldown > 0 || !self.getMainHandStack().isOf(Items.END_CRYSTAL)) return;
+        if (placeCooldown > 0) return;
+        int crystalSlot = -1;
+        for (int i = 0; i < 9; i++) {
+            if (self.getInventory().getStack(i).isOf(Items.END_CRYSTAL)) { crystalSlot = i; break; }
+        }
+        if (crystalSlot < 0 && !self.getOffHandStack().isOf(Items.END_CRYSTAL)) return;
 
         PlayerEntity target = client.world.getPlayers().stream()
                 .filter(p -> p != self && p.isAlive() && !p.isSpectator() && !p.isCreative()
@@ -65,11 +70,18 @@ public final class CrystalAuraModule {
             if (self.squaredDistanceTo(Vec3d.ofCenter(pos)) > range * range) continue;
             Vec3d hit = Vec3d.ofCenter(pos).add(0.0, 0.5, 0.0);
             BlockHitResult result = new BlockHitResult(hit, Direction.UP, pos, false);
-            var response = client.interactionManager.interactBlock(self, Hand.MAIN_HAND, result);
-            if (response.isAccepted()) {
-                self.swingHand(Hand.MAIN_HAND);
-                placeCooldown = Math.max(0, placeDelay);
-                return;
+            int previousSlot = self.getInventory().selectedSlot;
+            boolean offhand = crystalSlot < 0;
+            if (!offhand) self.getInventory().selectedSlot = crystalSlot;
+            try {
+                var response = client.interactionManager.interactBlock(self, offhand ? Hand.OFF_HAND : Hand.MAIN_HAND, result);
+                if (response.isAccepted()) {
+                    self.swingHand(offhand ? Hand.OFF_HAND : Hand.MAIN_HAND);
+                    placeCooldown = Math.max(0, placeDelay);
+                    return;
+                }
+            } finally {
+                self.getInventory().selectedSlot = previousSlot;
             }
         }
     }
