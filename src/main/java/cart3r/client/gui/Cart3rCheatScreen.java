@@ -201,14 +201,6 @@ public final class Cart3rCheatScreen extends Screen {
                 Text.literal("KILL AURA MODE: " + KillAuraModule.getRotationModeName() + "  >"),
                 left + 18, top + 326, PURPLE);
 
-        int modeY = top + 326;
-        if (mouseX >= left + 16 && mouseX <= left + panelWidth() - 16
-                && mouseY >= modeY - 3 && mouseY <= modeY + 17) {
-            KillAuraModule.cycleRotationMode();
-            save();
-            return true;
-        }
-
         int mobToggleY = top + 344;
         context.fill(left + 18, mobToggleY, left + 32, mobToggleY + 14,
                 KillAuraModule.hostileMobs ? 0xFF603C7F : 0xFF29242F);
@@ -264,6 +256,14 @@ public final class Cart3rCheatScreen extends Screen {
         if (mouseX >= left + 18 && mouseX <= left + 112
                 && mouseY >= buttonY - 5 && mouseY <= buttonY + 17) {
             client.setScreen(new Cart3rClickScreen());
+            return true;
+        }
+
+        int modeY = top + 326;
+        if (mouseX >= left + 16 && mouseX <= left + panelWidth() - 16
+                && mouseY >= modeY - 3 && mouseY <= modeY + 17) {
+            KillAuraModule.cycleRotationMode();
+            save();
             return true;
         }
 
