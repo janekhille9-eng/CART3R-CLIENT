@@ -199,11 +199,9 @@ public final class Cart3rCheatScreen extends Screen {
 
         context.drawTextWithShadow(textRenderer,
                 Text.literal("KILL AURA MODE: " + KillAuraModule.getRotationModeName() + "  >"),
-                left + 18, top + 320, PURPLE);
-        context.drawTextWithShadow(textRenderer, Text.literal("*Uses normal vanilla attack interaction."),
-                left + 18, top + 332, MUTED);
+                left + 18, top + 326, PURPLE);
 
-        int modeY = top + 320;
+        int modeY = top + 326;
         if (mouseX >= left + 16 && mouseX <= left + panelWidth() - 16
                 && mouseY >= modeY - 3 && mouseY <= modeY + 17) {
             KillAuraModule.cycleRotationMode();
