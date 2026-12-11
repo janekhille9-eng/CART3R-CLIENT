@@ -16,5 +16,6 @@
   "key.cart3r.auto_totem": "Toggle Auto Totem",
   "key.cart3r.auto_armor": "Toggle Auto Armor",
   "key.cart3r.target_strafe": "Toggle Target Strafe",
-  "key.cart3r.backtrack": "Toggle Backtrack"
+  "key.cart3r.backtrack": "Toggle Backtrack",
+  "key.cart3r.crystal_aura": "Toggle Crystal Aura"
 }
