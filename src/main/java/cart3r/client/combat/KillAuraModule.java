@@ -9,6 +9,7 @@ import net.minecraft.util.Hand;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.Box;
 import net.minecraft.util.math.Vec3d;
+import java.util.concurrent.ThreadLocalRandom;
 
 /**
  * Basic Kill Aura for private/test environments where automated attacks are permitted.
@@ -21,6 +22,23 @@ public final class KillAuraModule {
     public static boolean throughWalls = false;
     public static float reach = 3.0F;
     public static float rotationSmoothing = 0.18F;
+    public enum RotationMode { NONE, SNAP, STRAFE_MOVEFIX, RANDOM_NOISE, PACKET_BLATANT }
+    public static RotationMode rotationMode = RotationMode.SNAP;
+
+    public static void cycleRotationMode() {
+        RotationMode[] modes = RotationMode.values();
+        rotationMode = modes[(rotationMode.ordinal() + 1) % modes.length];
+    }
+
+    public static String getRotationModeName() {
+        return switch (rotationMode) {
+            case NONE -> "None";
+            case SNAP -> "Snap";
+            case STRAFE_MOVEFIX -> "Strafe / MoveFix";
+            case RANDOM_NOISE -> "Random / Noise";
+            case PACKET_BLATANT -> "Packet / Blatant*";
+        };
+    }
     private static LivingEntity cachedTarget;
     private static int targetScanCooldown;
 
@@ -62,13 +80,36 @@ public final class KillAuraModule {
         double horizontal = Math.sqrt(dx * dx + dz * dz);
         float yaw = (float) (MathHelper.atan2(dz, dx) * (180.0 / Math.PI)) - 90.0F;
         float pitch = (float) (-(MathHelper.atan2(dy, horizontal) * (180.0 / Math.PI)));
+        float oldYaw = self.getYaw();
+        float oldPitch = self.getPitch();
         float smooth = Math.max(0.08F, Math.min(0.45F, rotationSmoothing));
-        self.setYaw(MathHelper.lerpAngleDegrees(smooth, self.getYaw(), yaw));
-        self.setPitch(MathHelper.lerp(smooth, self.getPitch(), pitch));
+        switch (rotationMode) {
+            case NONE, PACKET_BLATANT -> { /* Keep camera rotation unchanged. */ }
+            case SNAP -> {
+                self.setYaw(yaw);
+                self.setPitch(pitch);
+            }
+            case STRAFE_MOVEFIX -> {
+                self.setYaw(MathHelper.lerpAngleDegrees(smooth, oldYaw, yaw));
+                self.setPitch(MathHelper.lerp(smooth, oldPitch, pitch));
+                // Version-specific input hooks are required for true movement correction.
+            }
+            case RANDOM_NOISE -> {
+                double noiseYaw = ThreadLocalRandom.current().nextDouble(-2.0, 2.0);
+                double noisePitch = ThreadLocalRandom.current().nextDouble(-1.5, 1.5);
+                self.setYaw(MathHelper.lerpAngleDegrees(smooth, oldYaw, yaw) + (float) noiseYaw);
+                self.setPitch(MathHelper.clamp(MathHelper.lerp(smooth, oldPitch, pitch)
+                        + (float) noisePitch, -90.0F, 90.0F));
+            }
+        }
 
         if (self.getAttackCooldownProgress(0.5F) >= 1.0F) {
             client.interactionManager.attackEntity(self, target);
             self.swingHand(Hand.MAIN_HAND);
+        }
+        if (rotationMode == RotationMode.SNAP) {
+            self.setYaw(oldYaw);
+            self.setPitch(oldPitch);
         }
     }
 
