@@ -248,9 +248,9 @@ public final class Cart3rCheatScreen extends Screen {
         }
 
         for (int i = 0; i < MODULES.length; i++) {
-            int y = top + 68 + i * 26;
+            int y = top + 68 + i * 23;
             if (mouseX >= left + 13 && mouseX <= left + panelW - 13
-                    && mouseY >= y - 4 && mouseY <= y + 22) {
+                    && mouseY >= y - 4 && mouseY <= y + 19) {
                 selectedModule = i;
                 return true;
             }
