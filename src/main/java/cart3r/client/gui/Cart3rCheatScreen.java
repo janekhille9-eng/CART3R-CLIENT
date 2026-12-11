@@ -275,8 +275,6 @@ public final class Cart3rCheatScreen extends Screen {
                     left + panelW - 48, y + 2, enabled[i] ? 0xFFB98AE8 : MUTED);
         }
 
-        context.drawTextWithShadow(textRenderer, Text.literal("KEYBINDS  •  J Aura  •  U Aim  •  M Trigger  •  L Trap  •  N Web"), left + 18, top + 300, MUTED);
-        context.drawTextWithShadow(textRenderer, Text.literal("F9 Totem  •  F10 Armor  •  G Strafe  •  T Backtrack  •  R Spin"), left + 18, top + 315, MUTED);
 
         int reachY = top + 399;
         context.drawTextWithShadow(textRenderer, Text.literal("KILL AURA REACH"),
