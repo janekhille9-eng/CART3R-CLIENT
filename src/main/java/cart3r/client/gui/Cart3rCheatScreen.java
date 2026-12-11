@@ -357,9 +357,9 @@ public final class Cart3rCheatScreen extends Screen {
         drawSlider(context, left + 170, left + panelW - 32, fovY + 20, CrystalAuraModule.breakDelay / 20.0F);
 
         int strafeRadiusY = top + 635;
-        context.drawTextWithShadow(textRenderer, Text.literal("STRAFE ORBIT RADIUS"), left + 18, strafeRadiusY, PURPLE);
-        context.drawTextWithShadow(textRenderer, Text.literal(String.format(java.util.Locale.ROOT, "%.1f blocks", TargetStrafeModule.radius)), left + panelW - 112, strafeRadiusY, TEXT);
-        drawSlider(context, left + 170, left + panelW - 32, strafeRadiusY + 20, (float)((TargetStrafeModule.radius - 1.2) / 3.3));
+        context.drawTextWithShadow(textRenderer, Text.literal("CRYSTAL AURA RANGE"), left + 18, strafeRadiusY, PURPLE);
+        context.drawTextWithShadow(textRenderer, Text.literal(String.format(java.util.Locale.ROOT, "%.1f blocks", CrystalAuraModule.range)), left + panelW - 112, strafeRadiusY, TEXT);
+        drawSlider(context, left + 170, left + panelW - 32, strafeRadiusY + 20, (float)((CrystalAuraModule.range - 3.0) / 3.0));
 
         int strafeSpeedY = top + 670;
         context.drawTextWithShadow(textRenderer, Text.literal("STRAFE ORBIT SPEED"), left + 18, strafeSpeedY, PURPLE);
@@ -543,7 +543,7 @@ public final class Cart3rCheatScreen extends Screen {
     }
     private void updateStrafeRadius(double mouseX, int x0, int x1) {
         float amount = (float)((mouseX - x0) / (double)(x1 - x0));
-        TargetStrafeModule.radius = 1.2 + Math.max(0.0F, Math.min(1.0F, amount)) * 3.3;
+        CrystalAuraModule.range = 3.0 + Math.max(0.0F, Math.min(1.0F, amount)) * 3.0;
     }
     private void updateStrafeSpeed(double mouseX, int x0, int x1) {
         float amount = (float)((mouseX - x0) / (double)(x1 - x0));
