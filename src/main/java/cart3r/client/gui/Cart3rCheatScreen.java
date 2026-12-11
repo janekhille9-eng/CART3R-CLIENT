@@ -11,6 +11,7 @@ import cart3r.client.combat.AutoArmorModule;
 import cart3r.client.combat.TargetStrafeModule;
 import cart3r.client.combat.BacktrackModule;
 import cart3r.client.combat.SpinModule;
+import cart3r.client.combat.NoSlowModule;
 import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.client.gui.DrawContext;
 import net.minecraft.client.gui.screen.Screen;
@@ -33,7 +34,7 @@ public final class Cart3rCheatScreen extends Screen {
     private static final int TEXT = 0xFFFF72B6;
     private static final int MUTED = 0xFFFFB6D7;
     private static final int PANEL = 0x00000000;
-    private static final String[] MODULES = {"Kill Aura", "Aim Assist", "Trigger Bot", "Auto Trap", "Auto Web", "Auto Totem", "Auto Armor", "Target Strafe", "Backtrack", "Spin", "Crystal Aura"};
+    private static final String[] MODULES = {"Kill Aura", "Aim Assist", "Trigger Bot", "Auto Trap", "Auto Web", "Auto Totem", "Auto Armor", "Target Strafe", "Backtrack", "Spin", "Crystal Aura", "No Slow"};
 
     private final boolean[] enabled = new boolean[MODULES.length];
     private boolean draggingReach;
@@ -71,6 +72,7 @@ public final class Cart3rCheatScreen extends Screen {
                 enabled[8] = Boolean.parseBoolean(properties.getProperty("module.backtrack", "false"));
                 enabled[9] = Boolean.parseBoolean(properties.getProperty("module.spin", "false"));
                 enabled[10] = Boolean.parseBoolean(properties.getProperty("module.crystal_aura", "false"));
+                enabled[11] = Boolean.parseBoolean(properties.getProperty("module.no_slow", "false"));
                 CrystalAuraModule.range = parseFloat(properties.getProperty("crystal.range"), 4.5F, 3.0F, 6.0F);
                 CrystalAuraModule.placeDelay = parseInt(properties.getProperty("crystal.place_delay"), 4, 0, 20);
                 CrystalAuraModule.breakDelay = parseInt(properties.getProperty("crystal.break_delay"), 2, 0, 20);
@@ -111,6 +113,7 @@ public final class Cart3rCheatScreen extends Screen {
         BacktrackModule.enabled = enabled[8];
         SpinModule.enabled = enabled[9];
         CrystalAuraModule.enabled = enabled[10];
+        NoSlowModule.enabled = enabled[11];
     }
 
     /** Persist the live module states after a keybind toggles a module. */
@@ -135,6 +138,7 @@ public final class Cart3rCheatScreen extends Screen {
         properties.setProperty("module.backtrack", Boolean.toString(BacktrackModule.enabled));
         properties.setProperty("module.spin", Boolean.toString(SpinModule.enabled));
         properties.setProperty("module.crystal_aura", Boolean.toString(CrystalAuraModule.enabled));
+        properties.setProperty("module.no_slow", Boolean.toString(NoSlowModule.enabled));
         try {
             Files.createDirectories(path.getParent());
             Path temp = path.resolveSibling("cart3r-cheat.properties.tmp");
@@ -165,6 +169,7 @@ public final class Cart3rCheatScreen extends Screen {
         properties.setProperty("module.backtrack", Boolean.toString(enabled[8]));
         properties.setProperty("module.spin", Boolean.toString(enabled[9]));
         properties.setProperty("module.crystal_aura", Boolean.toString(enabled[10]));
+        properties.setProperty("module.no_slow", Boolean.toString(enabled[11]));
         properties.setProperty("spin.speed", Float.toString(SpinModule.speed));
         properties.setProperty("autotrap.block_mode", Integer.toString(AutoTrapModule.blockMode));
         properties.setProperty("autotrap.range", Double.toString(AutoTrapModule.range));
