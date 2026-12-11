@@ -2,6 +2,7 @@ package cart3r.client.combat;
 
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.minecraft.client.MinecraftClient;
+import net.minecraft.client.network.ClientPlayerEntity;
 import net.minecraft.entity.decoration.EndCrystalEntity;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.item.Items;
@@ -35,7 +36,7 @@ public final class CrystalAuraModule {
         if (placeCooldown > 0) placeCooldown--;
         if (breakCooldown > 0) breakCooldown--;
 
-        PlayerEntity self = client.player;
+        ClientPlayerEntity self = client.player;
         var crystal = client.world.getEntitiesByClass(EndCrystalEntity.class,
                 self.getBoundingBox().expand(Math.min(6.0, range)),
                 e -> e.isAlive() && self.squaredDistanceTo(e) <= range * range)
