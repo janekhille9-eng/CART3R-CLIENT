@@ -5,6 +5,9 @@ import cart3r.client.combat.KillAuraModule;
 import cart3r.client.combat.AutoTrapModule;
 import cart3r.client.combat.AutoWebModule;
 import cart3r.client.combat.AutoTotemModule;
+import cart3r.client.Cart3rClient;
+import net.minecraft.client.util.InputUtil;
+import org.lwjgl.glfw.GLFW;
 import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.client.gui.DrawContext;
 import net.minecraft.client.gui.screen.Screen;
@@ -39,6 +42,7 @@ public final class Cart3rCheatScreen extends Screen {
     private final boolean[] enabled = new boolean[MODULES.length];
     private boolean draggingReach;
     private boolean draggingStrength;
+    private int listeningForBind = -1;
 
     public Cart3rCheatScreen() {
         super(Text.literal("CART3R CLIENT - CHEAT"));
@@ -186,6 +190,13 @@ public final class Cart3rCheatScreen extends Screen {
                     x + 24, y + 16, MUTED);
             context.drawTextWithShadow(textRenderer, Text.literal(enabled[i] ? "ON" : "OFF"),
                     left + panelW - 48, y + 2, enabled[i] ? 0xFFB98AE8 : MUTED);
+            var moduleKey = Cart3rClient.getCombatModuleKey(i);
+            String bindLabel = listeningForBind == i ? "[ PRESS KEY ]"
+                    : "[" + (moduleKey == null ? "UNBOUND" : moduleKey.getBoundKeyLocalizedText().getString()) + "]";
+            context.fill(left + panelW - 116, y - 3, left + panelW - 16, y + 17,
+                    listeningForBind == i ? 0xFF754B8F : 0xAA29212F);
+            context.drawCenteredTextWithShadow(textRenderer, Text.literal(bindLabel),
+                    left + panelW - 66, y + 1, listeningForBind == i ? 0xFFFFFFFF : 0xFFFFB8E8);
         }
 
         int reachY = top + 392;
@@ -309,7 +320,12 @@ public final class Cart3rCheatScreen extends Screen {
 
         for (int i = 0; i < MODULES.length; i++) {
             int y = top + 68 + i * 44;
-            if (mouseX >= left + 13 && mouseX <= left + panelW - 13
+            if (mouseX >= left + panelW - 120 && mouseX <= left + panelW - 12
+                    && mouseY >= y - 5 && mouseY <= y + 20) {
+                listeningForBind = i;
+                return true;
+            }
+            if (mouseX >= left + 13 && mouseX < left + panelW - 124
                     && mouseY >= y - 5 && mouseY <= y + 35) {
                 enabled[i] = !enabled[i];
                 applyStates();
@@ -318,6 +334,23 @@ public final class Cart3rCheatScreen extends Screen {
             }
         }
         return super.mouseClicked(mouseX, mouseY, button);
+    }
+
+
+    @Override
+    public boolean keyPressed(int keyCode, int scanCode, int modifiers) {
+        if (listeningForBind >= 0) {
+            if (keyCode == GLFW.GLFW_KEY_ESCAPE) {
+                listeningForBind = -1;
+                return true;
+            }
+            InputUtil.Key key = keyCode == GLFW.GLFW_KEY_BACKSPACE
+                    ? InputUtil.UNKNOWN_KEY : InputUtil.fromKeyCode(keyCode, scanCode);
+            Cart3rClient.setCombatModuleKey(listeningForBind, key);
+            listeningForBind = -1;
+            return true;
+        }
+        return super.keyPressed(keyCode, scanCode, modifiers);
     }
 
     private void updateReach(double mouseX, int x0, int x1) {
