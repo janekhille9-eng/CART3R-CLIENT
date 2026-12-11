@@ -31,18 +31,6 @@ public final class Cart3rCheatScreen extends Screen {
     private static final int MUTED = 0xFFFFB6D7;
     private static final int PANEL = 0x00000000;
     private static final String[] MODULES = {"Kill Aura", "Aim Assist", "Trigger Bot", "Auto Trap", "Auto Web", "Auto Totem", "Auto Armor", "Target Strafe", "Backtrack", "Spin"};
-    private static final String[] DESCRIPTIONS = {
-            "Attacks visible players and hostile mobs in the selected range.",
-            "Gently adjusts your view toward a nearby visible target.",
-            "Attacks a living target already under your crosshair.",
-            "Builds an enclosure using the selected solid block material.",
-            "Places cobwebs around a nearby player.",
-            "Moves a hotbar totem into your offhand when available.",
-            "Equips better armor pieces from your inventory.",
-            "Circles the nearest visible player while you move.",
-            "Delays nearby target position updates for a short local rewind.",
-            "Continuously rotates your local view at the selected speed."
-    };
 
     private final boolean[] enabled = new boolean[MODULES.length];
     private boolean draggingReach;
@@ -265,8 +253,6 @@ public final class Cart3rCheatScreen extends Screen {
                     x + 2, y + 2, TEXT);
             context.drawTextWithShadow(textRenderer, Text.literal(MODULES[i]),
                     x + 24, y, enabled[i] ? TEXT : MUTED);
-            context.drawTextWithShadow(textRenderer, Text.literal(DESCRIPTIONS[i]),
-                    x + 24, y + 11, MUTED);
             context.drawTextWithShadow(textRenderer, Text.literal(enabled[i] ? "ON" : "OFF"),
                     left + panelW - 48, y + 2, enabled[i] ? 0xFFB98AE8 : MUTED);
         }
