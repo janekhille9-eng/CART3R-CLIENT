@@ -266,7 +266,6 @@ public final class Cart3rClickScreen extends Screen {
         // Layered glass cards visually separate the module groups without changing click coordinates.
         drawGlassCard(context, left + 12, top + 60, panelW - 24, 190, 0xD91A101C);
         drawGlassCard(context, left + 12, top + 252, panelW - 24, 378, 0xD9160D19);
-        drawGlassCard(context, left + 12, top + 632, panelW - 24, 258, 0xC9100912);
 
         context.drawTextWithShadow(textRenderer, menuText(tr("HUD MODULES", "MODUŁY HUD")), left + 18, top + 66, PURPLE);
         drawOption(context, left + 18, top + 88, tr("Main HUD", "Główny HUD"), Cart3rHUD.enabled);
