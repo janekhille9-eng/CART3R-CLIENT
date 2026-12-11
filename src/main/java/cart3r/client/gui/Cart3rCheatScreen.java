@@ -27,14 +27,6 @@ public final class Cart3rCheatScreen extends Screen {
     private static final int MUTED = 0xFFE7B7CF;
     private static final int PANEL = 0xE90A0712;
     private static final String[] MODULES = {"Kill Aura", "Aim Assist", "Trigger Bot", "Auto Trap", "Auto Web", "Auto Totem"};
-    private static final String[] DESCRIPTIONS = {
-            "Attacks visible players and hostile mobs in the selected range.",
-            "Gently adjusts your view toward a nearby visible target.",
-            "Attacks a living target already under your crosshair.",
-            "Builds an enclosure using the selected solid block material.",
-            "Places cobwebs around a nearby player.",
-            "Moves a hotbar totem into your offhand when available."
-    };
 
     private final boolean[] enabled = new boolean[MODULES.length];
     private boolean draggingReach;
@@ -175,8 +167,6 @@ public final class Cart3rCheatScreen extends Screen {
                     x + 2, y + 2, TEXT);
             context.drawTextWithShadow(textRenderer, Text.literal(MODULES[i]),
                     x + 24, y, enabled[i] ? TEXT : MUTED);
-            context.drawTextWithShadow(textRenderer, Text.literal(DESCRIPTIONS[i]),
-                    x + 24, y + 16, MUTED);
             context.drawTextWithShadow(textRenderer, Text.literal(enabled[i] ? "ON" : "OFF"),
                     left + panelW - 48, y + 2, enabled[i] ? 0xFFB98AE8 : MUTED);
         }
@@ -289,9 +279,9 @@ public final class Cart3rCheatScreen extends Screen {
         }
 
         for (int i = 0; i < MODULES.length; i++) {
-            int y = top + 68 + i * 44;
+            int y = top + 68 + i * 30;
             if (mouseX >= left + 13 && mouseX <= left + panelW - 13
-                    && mouseY >= y - 5 && mouseY <= y + 35) {
+                    && mouseY >= y - 4 && mouseY <= y + 22) {
                 enabled[i] = !enabled[i];
                 applyStates();
                 save();
