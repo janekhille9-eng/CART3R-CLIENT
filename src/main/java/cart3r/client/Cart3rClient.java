@@ -42,6 +42,29 @@ public class Cart3rClient implements ClientModInitializer {
     private static KeyBinding fakeLagSimKey;
     private static KeyBinding autoTotemKey;
 
+    /** Returns the registered key binding for a CHEAT menu module. */
+    public static KeyBinding getCombatModuleKey(int index) {
+        return switch (index) {
+            case 0 -> killAuraKey;
+            case 1 -> aimAssistKey;
+            case 2 -> triggerBotKey;
+            case 3 -> autoTrapKey;
+            case 4 -> autoWebKey;
+            case 5 -> autoTotemKey;
+            default -> null;
+        };
+    }
+
+    /** Updates a module bind and persists it in the normal Minecraft controls config. */
+    public static void setCombatModuleKey(int index, InputUtil.Key key) {
+        KeyBinding binding = getCombatModuleKey(index);
+        if (binding == null || key == null) return;
+        binding.setBoundKey(key);
+        net.minecraft.client.util.Window window = net.minecraft.client.MinecraftClient.getInstance().getWindow();
+        KeyBinding.updateKeysByCode();
+        net.minecraft.client.MinecraftClient.getInstance().options.write();
+    }
+
     @Override
     public void onInitializeClient() {
         Cart3rClickScreen.loadSettings();
