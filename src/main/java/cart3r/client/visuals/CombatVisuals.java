@@ -6,6 +6,7 @@ import net.fabricmc.fabric.api.client.rendering.v1.IdentifiedLayer;
 import net.fabricmc.fabric.api.client.rendering.v1.WorldRenderContext;
 import net.fabricmc.fabric.api.client.rendering.v1.WorldRenderEvents;
 import net.minecraft.client.MinecraftClient;
+import net.minecraft.client.network.AbstractClientPlayerEntity;
 import net.minecraft.client.gui.DrawContext;
 import net.minecraft.client.render.RenderLayer;
 import net.minecraft.client.render.VertexRendering;
@@ -74,7 +75,7 @@ public final class CombatVisuals {
 
         String name = living.getDisplayName().getString();
         int textX = x + 34;
-        if (living instanceof PlayerEntity targetPlayer) {
+        if (living instanceof AbstractClientPlayerEntity targetPlayer) {
             Identifier skin = targetPlayer.getSkinTextures().texture();
             context.drawTexture(RenderLayer::getGuiTextured, skin, x + 9, y + 7,
                     8.0F, 8.0F, 16, 16, 64, 64);
