@@ -66,6 +66,12 @@ public final class Cart3rCheatScreen extends Screen {
                 KillAuraModule.hostileMobs = Boolean.parseBoolean(properties.getProperty("killaura.hostile_mobs", "true"));
                 CombatAssistModule.setAimStrength(parseFloat(properties.getProperty("aimassist.strength"), 0.22F, 0.05F, 0.5F));
                 KillAuraModule.throughWalls = Boolean.parseBoolean(properties.getProperty("killaura.through_walls", "false"));
+                try {
+                    KillAuraModule.rotationMode = KillAuraModule.RotationMode.valueOf(
+                            properties.getProperty("killaura.rotation_mode", "SNAP"));
+                } catch (IllegalArgumentException ignored) {
+                    KillAuraModule.rotationMode = KillAuraModule.RotationMode.SNAP;
+                }
             } catch (IOException exception) {
                 System.err.println("[CART3R CLIENT] Could not load CHEAT settings: " + exception.getMessage());
             }
@@ -94,6 +100,7 @@ public final class Cart3rCheatScreen extends Screen {
         properties.setProperty("killaura.reach", Float.toString(KillAuraModule.reach));
         properties.setProperty("killaura.hostile_mobs", Boolean.toString(KillAuraModule.hostileMobs));
         properties.setProperty("killaura.through_walls", Boolean.toString(KillAuraModule.throughWalls));
+        properties.setProperty("killaura.rotation_mode", KillAuraModule.rotationMode.name());
         properties.setProperty("aimassist.strength", Float.toString(CombatAssistModule.aimStrength));
         try {
             Files.createDirectories(configPath().getParent());
@@ -189,6 +196,20 @@ public final class Cart3rCheatScreen extends Screen {
                 left + panelW - 112, reachY, TEXT);
         drawSlider(context, left + 170, left + panelW - 32, reachY + 22,
                 (KillAuraModule.reach - 3.0F) / 3.0F);
+
+        context.drawTextWithShadow(textRenderer,
+                Text.literal("KILL AURA MODE: " + KillAuraModule.getRotationModeName() + "  >"),
+                left + 18, top + 320, PURPLE);
+        context.drawTextWithShadow(textRenderer, Text.literal("*Uses normal vanilla attack interaction."),
+                left + 18, top + 332, MUTED);
+
+        int modeY = top + 320;
+        if (mouseX >= left + 16 && mouseX <= left + panelWidth() - 16
+                && mouseY >= modeY - 3 && mouseY <= modeY + 17) {
+            KillAuraModule.cycleRotationMode();
+            save();
+            return true;
+        }
 
         int mobToggleY = top + 344;
         context.fill(left + 18, mobToggleY, left + 32, mobToggleY + 14,
