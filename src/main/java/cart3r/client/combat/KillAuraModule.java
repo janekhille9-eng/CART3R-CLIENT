@@ -98,7 +98,6 @@ public final class KillAuraModule {
         boolean isPlayer = candidate instanceof PlayerEntity;
         boolean isHostileMob = hostileMobs && candidate instanceof HostileEntity;
         if (!isPlayer && !isHostileMob) return false;
-        if (!self.canSee(candidate)) return false;
         return !(candidate instanceof PlayerEntity player
                 && (player.isSpectator() || player.isCreative() || player.isTeammate(self)));
     }
