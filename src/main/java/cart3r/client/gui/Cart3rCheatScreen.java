@@ -237,6 +237,7 @@ public final class Cart3rCheatScreen extends Screen {
                 left + 18, top + 432, PURPLE);
         context.drawTextWithShadow(textRenderer, Text.literal("AUTO TRAP MODE: " + AutoTrapModule.getBuildModeName() + "  >"),
                 left + 18, top + 480, PURPLE);
+        int trapSpeedY = top + 502;
         context.drawTextWithShadow(textRenderer, Text.literal("BUILD SPEED"),
                 left + 18, trapSpeedY, PURPLE);
         context.drawTextWithShadow(textRenderer,
