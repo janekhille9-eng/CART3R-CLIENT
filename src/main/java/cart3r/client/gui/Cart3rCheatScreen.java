@@ -260,7 +260,7 @@ public final class Cart3rCheatScreen extends Screen {
         context.fill(left + 3, top + 2, left + panelW - 3, top + 4, PURPLE);
         context.drawTextWithShadow(textRenderer, Text.literal("CART3R CLIENT  /  CHEAT"),
                 left + 18, top + 15, 0xFFD4B2FF);
-        context.drawTextWithShadow(textRenderer, Text.literal("ACTIVE MODULES"),
+        context.drawTextWithShadow(textRenderer, Text.literal(pendingKeybind >= 0 ? "PRESS A KEY TO BIND  •  ESC TO CANCEL" : "ACTIVE MODULES  •  CLICK [KEY] TO REBIND"),
                 left + 18, top + 43, PURPLE);
 
         for (int i = 0; i < MODULES.length; i++) {
