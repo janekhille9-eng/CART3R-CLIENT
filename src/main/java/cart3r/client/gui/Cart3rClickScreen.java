@@ -81,6 +81,12 @@ public final class Cart3rClickScreen extends Screen {
         Cart3rHUD.showPing = readBoolean(properties, "hud.ping", Cart3rHUD.showPing);
         Cart3rHUD.showCPS = readBoolean(properties, "hud.cps", Cart3rHUD.showCPS);
         Cart3rHUD.showArmor = readBoolean(properties, "hud.armor", Cart3rHUD.showArmor);
+        Cart3rHUD.showKeybinds = readBoolean(properties, "hud.keybinds", Cart3rHUD.showKeybinds);
+        Cart3rHUD.showPotions = readBoolean(properties, "hud.potions", Cart3rHUD.showPotions);
+        Cart3rHUD.keybindsX = readInt(properties, "hud.keybindsX", Cart3rHUD.keybindsX);
+        Cart3rHUD.keybindsY = readInt(properties, "hud.keybindsY", Cart3rHUD.keybindsY);
+        Cart3rHUD.potionsX = readInt(properties, "hud.potionsX", Cart3rHUD.potionsX);
+        Cart3rHUD.potionsY = readInt(properties, "hud.potionsY", Cart3rHUD.potionsY);
         Cart3rHUD.mainX = readInt(properties, "hud.mainX", Cart3rHUD.mainX);
         Cart3rHUD.mainY = readInt(properties, "hud.mainY", Cart3rHUD.mainY);
         Cart3rHUD.keysX = readInt(properties, "hud.keysX", Cart3rHUD.keysX);
@@ -152,6 +158,12 @@ public final class Cart3rClickScreen extends Screen {
         properties.setProperty("hud.ping", Boolean.toString(Cart3rHUD.showPing));
         properties.setProperty("hud.cps", Boolean.toString(Cart3rHUD.showCPS));
         properties.setProperty("hud.armor", Boolean.toString(Cart3rHUD.showArmor));
+        properties.setProperty("hud.keybinds", Boolean.toString(Cart3rHUD.showKeybinds));
+        properties.setProperty("hud.potions", Boolean.toString(Cart3rHUD.showPotions));
+        properties.setProperty("hud.keybindsX", Integer.toString(Cart3rHUD.keybindsX));
+        properties.setProperty("hud.keybindsY", Integer.toString(Cart3rHUD.keybindsY));
+        properties.setProperty("hud.potionsX", Integer.toString(Cart3rHUD.potionsX));
+        properties.setProperty("hud.potionsY", Integer.toString(Cart3rHUD.potionsY));
         properties.setProperty("hud.mainX", Integer.toString(Cart3rHUD.mainX));
         properties.setProperty("hud.mainY", Integer.toString(Cart3rHUD.mainY));
         properties.setProperty("hud.keysX", Integer.toString(Cart3rHUD.keysX));
@@ -271,10 +283,10 @@ public final class Cart3rClickScreen extends Screen {
         context.drawTextWithShadow(textRenderer, menuText(tr("HUD MODULES", "MODUŁY HUD")), left + 18, top + 66, PURPLE);
         drawOption(context, left + 18, top + 88, tr("Main HUD", "Główny HUD"), Cart3rHUD.enabled);
         drawOption(context, left + 18, top + 116, tr("Coordinates", "Koordynaty"), Cart3rHUD.showCoordinates);
-        drawOption(context, left + 18, top + 144, tr("Keystrokes", "Klawisze"), Cart3rHUD.showKeystrokes);
+        drawOption(context, left + 18, top + 144, tr("Keystrokes  (R: Keybinds)", "Klawisze  (P: bindy)"), Cart3rHUD.showKeystrokes);
         drawOption(context, left + 18, top + 172, tr("Ping", "Ping"), Cart3rHUD.showPing);
         drawOption(context, left + 18, top + 200, tr("CPS Counter", "Licznik CPS"), Cart3rHUD.showCPS);
-        drawOption(context, left + 18, top + 228, tr("Armor HUD", "HUD zbroi"), Cart3rHUD.showArmor);
+        drawOption(context, left + 18, top + 228, tr("Armor HUD  (R: Potions)", "Zbroja HUD  (P: mikstury)"), Cart3rHUD.showArmor);
 
         context.drawTextWithShadow(textRenderer, menuText(tr("VISUALS", "WIZUALNE")), left + 18, top + 256, PURPLE);
         drawOption(context, left + 18, top + 276, tr("China Hat", "Chiński kapelusz"), ChinaHatRenderer.enabled);
@@ -467,6 +479,12 @@ public final class Cart3rClickScreen extends Screen {
             double rx = menuMouse[0], ry = menuMouse[1];
             if (ry >= 282 && ry <= 304 && rx >= 325 && rx <= 382) {
                 ChinaHatRenderer.nextWingStyle(); saveSettings(); return true;
+            }
+            if (rx >= 18 && rx <= 372 && ry >= 140 && ry <= 162) {
+                Cart3rHUD.showKeybinds = !Cart3rHUD.showKeybinds; saveSettings(); return true;
+            }
+            if (rx >= 18 && rx <= 372 && ry >= 224 && ry <= 246) {
+                Cart3rHUD.showPotions = !Cart3rHUD.showPotions; saveSettings(); return true;
             }
             return super.mouseClicked(mouseX, mouseY, button);
         }
