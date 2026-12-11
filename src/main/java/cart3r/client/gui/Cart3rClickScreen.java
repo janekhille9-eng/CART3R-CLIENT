@@ -440,13 +440,6 @@ public final class Cart3rClickScreen extends Screen {
     @Override
     public boolean mouseClicked(double mouseX, double mouseY, int button) {
         double[] menuMouse = toMenuCoordinates(mouseX, mouseY);
-        if (button == 1) {
-            double rx = menuMouse[0], ry = menuMouse[1];
-            if (ry >= 282 && ry <= 304 && rx >= 325 && rx <= 382) {
-                ChinaHatRenderer.nextWingStyle(); saveSettings(); return true;
-            }
-            return super.mouseClicked(mouseX, mouseY, button);
-        }
         if (button != 0) return super.mouseClicked(mouseX, mouseY, button);
         double scaledMouseX = menuMouse[0];
         double scaledMouseY = menuMouse[1];
