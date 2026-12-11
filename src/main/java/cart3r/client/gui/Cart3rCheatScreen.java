@@ -237,7 +237,6 @@ public final class Cart3rCheatScreen extends Screen {
                 left + 18, top + 432, PURPLE);
         context.drawTextWithShadow(textRenderer, Text.literal("AUTO TRAP MODE: " + AutoTrapModule.getBuildModeName() + "  >"),
                 left + 18, top + 480, PURPLE);
-        int trapSpeedY = top + 502;
         context.drawTextWithShadow(textRenderer, Text.literal("BUILD SPEED"),
                 left + 18, trapSpeedY, PURPLE);
         context.drawTextWithShadow(textRenderer,
@@ -247,7 +246,6 @@ public final class Cart3rCheatScreen extends Screen {
                 (10.0F - AutoTrapModule.buildDelayTicks) / 9.0F);
 
         int strengthY = top + 454;
-        int trapSpeedY = top + 502;
         context.drawTextWithShadow(textRenderer, Text.literal("AIM ASSIST STRENGTH"),
                 left + 18, strengthY, PURPLE);
         context.drawTextWithShadow(textRenderer,
@@ -311,6 +309,7 @@ public final class Cart3rCheatScreen extends Screen {
 
         int reachY = top + 392;
         int strengthY = top + 454;
+        int trapSpeedY = top + 502;
         int blockModeY = top + 432;
         if (mouseX >= left + 16 && mouseX <= left + panelWidth() - 16
                 && mouseY >= blockModeY - 4 && mouseY <= blockModeY + 18) {
