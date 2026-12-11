@@ -30,6 +30,15 @@ public final class HudEditorScreen extends Screen {
             int ay = Cart3rHUD.armorY < 0 ? Math.max(4, height - 84) : Cart3rHUD.armorY;
             drawWidget(context, ax, ay, 140, 50, "ARMOR", "▣   ▣   ▣   ▣", 0xB91C1428);
         }
+        if (Cart3rHUD.showKeybinds) {
+            drawWidget(context, Cart3rHUD.keybindsX, Cart3rHUD.keybindsY, 112, 100,
+                    "KEYBINDS", "KILLAURA  J  •  AUTO TRAP  L", 0xB91C1428);
+        }
+        if (Cart3rHUD.showPotions) {
+            int px = Cart3rHUD.potionsX < 0 ? Math.max(4, width - 150) : Cart3rHUD.potionsX;
+            int py = Cart3rHUD.potionsY < 0 ? 10 : Cart3rHUD.potionsY;
+            drawWidget(context, px, py, 142, 72, "POTIONS", "SPEED II  1:24", 0xB91C1428);
+        }
         context.drawCenteredTextWithShadow(textRenderer, Text.literal("LIQUID GLASS  •  CUSTOM POSITIONS"),
                 width / 2, height - 34, 0xFFD6B9FF);
         super.render(context, mouseX, mouseY, delta);
@@ -56,11 +65,25 @@ public final class HudEditorScreen extends Screen {
         else if (Cart3rHUD.showArmor && inside(x, y,
                 Cart3rHUD.armorX < 0 ? Math.max(4, (width - 140) / 2) : Cart3rHUD.armorX,
                 Cart3rHUD.armorY < 0 ? Math.max(4, height - 84) : Cart3rHUD.armorY, 140, 50)) dragging = 2;
+        else if (Cart3rHUD.showKeybinds && inside(x, y, Cart3rHUD.keybindsX, Cart3rHUD.keybindsY, 112, 100)) dragging = 3;
+        else if (Cart3rHUD.showPotions && inside(x, y,
+                Cart3rHUD.potionsX < 0 ? Math.max(4, width - 150) : Cart3rHUD.potionsX,
+                Cart3rHUD.potionsY < 0 ? 10 : Cart3rHUD.potionsY, 142, 72)) dragging = 4;
         else return super.mouseClicked(mouseX, mouseY, button);
-        int wx = dragging == 0 ? Cart3rHUD.mainX : dragging == 1 ? Cart3rHUD.keysX
-                : Cart3rHUD.armorX < 0 ? Math.max(4, (width - 140) / 2) : Cart3rHUD.armorX;
-        int wy = dragging == 0 ? Cart3rHUD.mainY : dragging == 1 ? Cart3rHUD.keysY
-                : Cart3rHUD.armorY < 0 ? Math.max(4, height - 84) : Cart3rHUD.armorY;
+        int wx = switch (dragging) {
+            case 0 -> Cart3rHUD.mainX;
+            case 1 -> Cart3rHUD.keysX;
+            case 2 -> Cart3rHUD.armorX < 0 ? Math.max(4, (width - 140) / 2) : Cart3rHUD.armorX;
+            case 3 -> Cart3rHUD.keybindsX;
+            default -> Cart3rHUD.potionsX < 0 ? Math.max(4, width - 150) : Cart3rHUD.potionsX;
+        };
+        int wy = switch (dragging) {
+            case 0 -> Cart3rHUD.mainY;
+            case 1 -> Cart3rHUD.keysY;
+            case 2 -> Cart3rHUD.armorY < 0 ? Math.max(4, height - 84) : Cart3rHUD.armorY;
+            case 3 -> Cart3rHUD.keybindsY;
+            default -> Cart3rHUD.potionsY < 0 ? 10 : Cart3rHUD.potionsY;
+        };
         dragOffsetX = x - wx; dragOffsetY = y - wy;
         return true;
     }
@@ -72,11 +95,15 @@ public final class HudEditorScreen extends Screen {
     @Override
     public boolean mouseDragged(double mouseX, double mouseY, int button, double deltaX, double deltaY) {
         if (dragging < 0 || button != 0) return super.mouseDragged(mouseX, mouseY, button, deltaX, deltaY);
-        int x = Math.max(0, Math.min((int) mouseX - dragOffsetX, width - (dragging == 0 ? 176 : dragging == 1 ? 64 : 140)));
-        int y = Math.max(0, Math.min((int) mouseY - dragOffsetY, height - (dragging == 0 ? 112 : dragging == 1 ? 54 : 50)));
+        int widgetWidth = switch (dragging) { case 0 -> 176; case 1 -> 64; case 2 -> 140; case 3 -> 112; default -> 142; };
+        int widgetHeight = switch (dragging) { case 0 -> 112; case 1 -> 54; case 2 -> 50; case 3 -> 100; default -> 72; };
+        int x = Math.max(0, Math.min((int) mouseX - dragOffsetX, width - widgetWidth));
+        int y = Math.max(0, Math.min((int) mouseY - dragOffsetY, height - widgetHeight));
         if (dragging == 0) { Cart3rHUD.mainX = x; Cart3rHUD.mainY = y; }
         else if (dragging == 1) { Cart3rHUD.keysX = x; Cart3rHUD.keysY = y; }
-        else { Cart3rHUD.armorX = x; Cart3rHUD.armorY = y; }
+        else if (dragging == 2) { Cart3rHUD.armorX = x; Cart3rHUD.armorY = y; }
+        else if (dragging == 3) { Cart3rHUD.keybindsX = x; Cart3rHUD.keybindsY = y; }
+        else { Cart3rHUD.potionsX = x; Cart3rHUD.potionsY = y; }
         return true;
     }
 
