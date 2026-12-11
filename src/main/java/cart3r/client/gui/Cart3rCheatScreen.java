@@ -22,10 +22,10 @@ import java.util.Properties;
  * These options are intended for private worlds or servers that permit them.
  */
 public final class Cart3rCheatScreen extends Screen {
-    private static final int PURPLE = 0xFF9B62D5;
+    private static final int PURPLE = 0xFFFF5FAF;
     private static final int TEXT = 0xFFF5F0FF;
-    private static final int MUTED = 0xFFB9AFC5;
-    private static final int PANEL = 0xF20D0A18;
+    private static final int MUTED = 0xFFE7B7CF;
+    private static final int PANEL = 0xE90A0712;
     private static final String[] MODULES = {"Kill Aura", "Aim Assist", "Trigger Bot", "Auto Trap", "Auto Web", "Auto Totem"};
     private static final String[] DESCRIPTIONS = {
             "Attacks visible players and hostile mobs in the selected range.",
@@ -166,11 +166,11 @@ public final class Cart3rCheatScreen extends Screen {
 
         for (int i = 0; i < MODULES.length; i++) {
             int x = left + 18;
-            int y = top + 68 + i * 44;
+            int y = top + 68 + i * 30;
             boolean hovered = mouseX >= x && mouseX <= left + panelW - 18
-                    && mouseY >= y - 5 && mouseY <= y + 34;
-            if (hovered) context.fill(x - 5, y - 5, left + panelW - 13, y + 35, 0x559B62D5);
-            context.fill(x, y, x + 14, y + 14, enabled[i] ? 0xFF603C7F : 0xFF29242F);
+                    && mouseY >= y - 4 && mouseY <= y + 20;
+            if (hovered) context.fill(x - 5, y - 5, left + panelW - 13, y + 22, 0x55FF5FAF);
+            context.fill(x, y, x + 14, y + 14, enabled[i] ? 0xFF9B285E : 0xFF29242F);
             context.drawTextWithShadow(textRenderer, Text.literal(enabled[i] ? "✓" : "×"),
                     x + 2, y + 2, TEXT);
             context.drawTextWithShadow(textRenderer, Text.literal(MODULES[i]),
@@ -181,7 +181,7 @@ public final class Cart3rCheatScreen extends Screen {
                     left + panelW - 48, y + 2, enabled[i] ? 0xFFB98AE8 : MUTED);
         }
 
-        int reachY = top + 392;
+        int reachY = top + 280;
         context.drawTextWithShadow(textRenderer, Text.literal("KILL AURA REACH"),
                 left + 18, reachY, PURPLE);
         context.drawTextWithShadow(textRenderer,
@@ -190,7 +190,7 @@ public final class Cart3rCheatScreen extends Screen {
         drawSlider(context, left + 170, left + panelW - 32, reachY + 22,
                 (KillAuraModule.reach - 3.0F) / 3.0F);
 
-        int mobToggleY = top + 344;
+        int mobToggleY = top + 232;
         context.fill(left + 18, mobToggleY, left + 32, mobToggleY + 14,
                 KillAuraModule.hostileMobs ? 0xFF603C7F : 0xFF29242F);
         context.drawTextWithShadow(textRenderer, Text.literal(KillAuraModule.hostileMobs ? "✓" : "×"),
@@ -198,7 +198,7 @@ public final class Cart3rCheatScreen extends Screen {
         context.drawTextWithShadow(textRenderer, Text.literal("TARGET HOSTILE MOBS"),
                 left + 40, mobToggleY + 2, KillAuraModule.hostileMobs ? TEXT : MUTED);
 
-        int wallToggleY = top + 368;
+        int wallToggleY = top + 256;
         context.fill(left + 18, wallToggleY, left + 32, wallToggleY + 14,
                 KillAuraModule.throughWalls ? 0xFF603C7F : 0xFF29242F);
         context.drawTextWithShadow(textRenderer, Text.literal(KillAuraModule.throughWalls ? "✓" : "×"),
@@ -207,9 +207,9 @@ public final class Cart3rCheatScreen extends Screen {
                 left + 40, wallToggleY + 2, KillAuraModule.throughWalls ? TEXT : MUTED);
 
         context.drawTextWithShadow(textRenderer, Text.literal("AUTO TRAP BLOCK: " + AutoTrapModule.getBlockModeName() + "  >"),
-                left + 18, top + 432, PURPLE);
+                left + 18, top + 320, PURPLE);
 
-        int strengthY = top + 454;
+        int strengthY = top + 342;
         context.drawTextWithShadow(textRenderer, Text.literal("AIM ASSIST STRENGTH"),
                 left + 18, strengthY, PURPLE);
         context.drawTextWithShadow(textRenderer,
@@ -265,7 +265,7 @@ public final class Cart3rCheatScreen extends Screen {
 
         int reachY = top + 392;
         int strengthY = top + 454;
-        int blockModeY = top + 432;
+        int blockModeY = top + 320;
         if (mouseX >= left + 16 && mouseX <= left + panelWidth() - 16
                 && mouseY >= blockModeY - 4 && mouseY <= blockModeY + 18) {
             AutoTrapModule.cycleBlockMode();
