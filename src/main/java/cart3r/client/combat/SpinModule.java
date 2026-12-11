@@ -22,7 +22,5 @@ public final class SpinModule {
         float bodyYaw = MathHelper.wrapDegrees(client.player.getBodyYaw() + step);
         client.player.setBodyYaw(bodyYaw);
         client.player.setHeadYaw(bodyYaw);
-        client.player.setPrevBodyYaw(bodyYaw);
-        client.player.setPrevHeadYaw(bodyYaw);
     }
 }
