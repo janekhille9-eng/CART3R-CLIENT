@@ -74,7 +74,7 @@ public final class Cart3rCheatScreen extends Screen {
                 CrystalAuraModule.range = parseFloat(properties.getProperty("crystal.range"), 4.5F, 3.0F, 6.0F);
                 CrystalAuraModule.placeDelay = parseInt(properties.getProperty("crystal.place_delay"), 4, 0, 20);
                 CrystalAuraModule.breakDelay = parseInt(properties.getProperty("crystal.break_delay"), 2, 0, 20);
-                AutoTrapModule.range = parseFloat(properties.getProperty("autotrap.range"), 4.5F, 3.0F, 6.0F);
+                AutoTrapModule.range = parseFloat(properties.getProperty("autotrap.range"), 4.5F, 3.0F, 4.5F);
                 AutoTrapModule.delayTicks = parseInt(properties.getProperty("autotrap.delay"), 1, 0, 20);
                 try { AutoTrapModule.buildMode = AutoTrapModule.BuildMode.valueOf(properties.getProperty("autotrap.build_mode", "STRICT")); }
                 catch (IllegalArgumentException ignored) { AutoTrapModule.buildMode = AutoTrapModule.BuildMode.STRICT; }
@@ -340,7 +340,7 @@ public final class Cart3rCheatScreen extends Screen {
         int spinY = top + 542;
         context.drawTextWithShadow(textRenderer, Text.literal("AUTO TRAP RANGE"), left + 18, spinY, PURPLE);
         context.drawTextWithShadow(textRenderer, Text.literal(String.format(java.util.Locale.ROOT, "%.1f blocks", AutoTrapModule.range)), left + panelW - 112, spinY, TEXT);
-        drawSlider(context, left + 170, left + panelW - 32, spinY + 20, (float)((AutoTrapModule.range - 3.0) / 3.0));
+        drawSlider(context, left + 170, left + panelW - 32, spinY + 20, (float)((AutoTrapModule.range - 3.0) / 1.5));
 
         int spinSpeedY = top + 570;
         context.drawTextWithShadow(textRenderer, Text.literal("CRYSTAL PLACE DELAY"),
@@ -534,7 +534,7 @@ public final class Cart3rCheatScreen extends Screen {
 
     private void updateTrapRange(double mouseX, int x0, int x1) {
         float amount = (float)((mouseX - x0) / (double)(x1 - x0));
-        AutoTrapModule.range = 3.0 + Math.max(0.0F, Math.min(1.0F, amount)) * 3.0;
+        AutoTrapModule.range = 3.0 + Math.max(0.0F, Math.min(1.0F, amount)) * 1.5;
     }
 
     private void updateFov(double mouseX, int x0, int x1) {
