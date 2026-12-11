@@ -6,6 +6,7 @@ import cart3r.client.gui.HudEditorScreen;
 import cart3r.client.combat.KillAuraModule;
 import cart3r.client.combat.CrystalAuraModule;
 import cart3r.client.combat.SpinModule;
+import cart3r.client.combat.NoSlowModule;
 import cart3r.client.combat.TargetStrafeModule;
 import cart3r.client.combat.BacktrackModule;
 import cart3r.client.combat.AutoTrapModule;
@@ -52,6 +53,7 @@ public class Cart3rClient implements ClientModInitializer {
     private static KeyBinding targetStrafeKey;
     private static KeyBinding backtrackKey;
     private static KeyBinding spinKey;
+    private static KeyBinding noSlowKey;
 
     public static KeyBinding getCombatKeyBinding(int index) {
         return switch (index) {
@@ -66,6 +68,7 @@ public class Cart3rClient implements ClientModInitializer {
             case 8 -> backtrackKey;
             case 9 -> spinKey;
             case 10 -> crystalAuraKey;
+            case 11 -> noSlowKey;
             default -> null;
         };
     }
@@ -195,6 +198,7 @@ public class Cart3rClient implements ClientModInitializer {
             if (combatBindChanged) Cart3rCheatScreen.syncAndSaveModuleStates();
             while (fakeLagSimKey.wasPressed()) cart3r.client.visuals.FakeLagSimulator.enabled = !cart3r.client.visuals.FakeLagSimulator.enabled;
             while (spinKey.wasPressed()) { SpinModule.enabled = !SpinModule.enabled; Cart3rCheatScreen.syncAndSaveModuleStates(); }
+            while (noSlowKey.wasPressed()) { NoSlowModule.enabled = !NoSlowModule.enabled; Cart3rCheatScreen.syncAndSaveModuleStates(); }
         });
 
         System.out.println("================================");
