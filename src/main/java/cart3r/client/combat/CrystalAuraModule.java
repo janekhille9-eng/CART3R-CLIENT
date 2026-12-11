@@ -5,6 +5,7 @@ import net.minecraft.client.MinecraftClient;
 import net.minecraft.entity.decoration.EndCrystalEntity;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.item.Items;
+import net.minecraft.block.Blocks;
 import net.minecraft.util.Hand;
 import net.minecraft.util.hit.BlockHitResult;
 import net.minecraft.util.math.BlockPos;
@@ -58,7 +59,7 @@ public final class CrystalAuraModule {
         BlockPos[] candidates = {base, base.north(), base.south(), base.east(), base.west()};
         for (BlockPos pos : candidates) {
             var state = client.world.getBlockState(pos);
-            if (!(state.isOf(Items.OBSIDIAN.getBlock()) || state.isOf(Items.BEDROCK.getBlock()))) continue;
+            if (!(state.isOf(Blocks.OBSIDIAN) || state.isOf(Blocks.BEDROCK))) continue;
             if (!client.world.getBlockState(pos.up()).isAir()
                     || !client.world.getBlockState(pos.up(2)).isAir()) continue;
             if (self.squaredDistanceTo(Vec3d.ofCenter(pos)) > range * range) continue;
