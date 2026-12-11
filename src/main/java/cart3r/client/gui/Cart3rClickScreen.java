@@ -277,32 +277,10 @@ public final class Cart3rClickScreen extends Screen {
         drawOption(context, left + 18, top + 228, tr("Armor HUD", "HUD zbroi"), Cart3rHUD.showArmor);
 
         context.drawTextWithShadow(textRenderer, menuText(tr("VISUALS", "WIZUALNE")), left + 18, top + 256, PURPLE);
-        drawOption(context, left + 18, top + 276, tr("China Hat", "Chiński kapelusz"), ChinaHatRenderer.enabled);
-        context.drawTextWithShadow(textRenderer, menuText(ChinaHatRenderer.getStyleName() + "  •  " + ChinaHatRenderer.getWingStyleName()), left + 222, top + 278, 0xFFE45A9D);
-        drawOption(context, left + 18, top + 302, tr("Player Trails", "Smugi gracza"), VisualEffectsRenderer.trailsEnabled);
-        context.drawTextWithShadow(textRenderer, menuText(VisualEffectsRenderer.getTrailStyleName()), left + 222, top + 304, 0xFFFFA9D0);
-        drawOption(context, left + 18, top + 328, tr("Speed Effect", "Efekt prędkości"), VisualEffectsRenderer.speedEnabled);
-        drawOption(context, left + 18, top + 354, tr("Damage Effect", "Efekt obrażeń"), VisualEffectsRenderer.damageEnabled);
-        drawOption(context, left + 18, top + 380, tr("Circle Effect", "Okrąg pod graczem"), VisualEffectsRenderer.circleEnabled);
-        drawOption(context, left + 18, top + 406, tr("Jump Effect", "Efekt skoku"), VisualEffectsRenderer.jumpEnabled);
-        drawOption(context, left + 18, top + 432, tr("Landing Effect", "Efekt lądowania"), VisualEffectsRenderer.landingEnabled);
-        drawVisualSlider(context, left, top + 466, tr("PARTICLE AMOUNT", "ILOŚĆ CZĄSTECZEK"), VisualEffectsRenderer.particleAmount);
-        drawVisualSlider(context, left, top + 502, tr("TRAIL LENGTH", "DŁUGOŚĆ SMUGI"), VisualEffectsRenderer.trailLength);
-        drawVisualSlider(context, left, top + 538, tr("CIRCLE SIZE", "ROZMIAR OKRĘGU"), VisualEffectsRenderer.circleSize);
-        drawVisualSlider(context, left, top + 574, tr("ANIMATION SPEED", "SZYBKOŚĆ ANIMACJI"), VisualEffectsRenderer.animationSpeed);
-        drawVisualSlider(context, left, top + 610, tr("EFFECT INTENSITY", "INTENSYWNOŚĆ EFEKTÓW"), VisualEffectsRenderer.effectIntensity);
-        context.drawTextWithShadow(textRenderer, menuText(tr("COMBAT & CUSTOMIZATION", "WALKA I PERSONALIZACJA")), left + 18, top + 632, PURPLE);
-        drawOption(context, left + 18, top + 644, tr("Target Render", "Podgląd celu"), CombatVisuals.targetRenderEnabled);
-        drawOption(context, left + 18, top + 672, tr("Ender Pearl Trail", "Smuga perły kresu"), CombatVisuals.pearlTrailEnabled);
-        drawOption(context, left + 18, top + 700, tr("Block Highlight", "Podświetlenie bloku"), CombatVisuals.blockHighlightEnabled);
-        drawOption(context, left + 18, top + 728, tr("Hit Sound", "Dźwięk trafienia"), HitSoundEffects.enabled);
-        drawOption(context, left + 18, top + 784, tr("Custom Crosshair", "Własny celownik"), CrosshairVisuals.enabled);
-        drawOption(context, left + 18, top + 812, tr("Player List", "Lista graczy"), PlayerListVisuals.enabled);
-        drawOption(context, left + 18, top + 840, tr("Target Highlight", "Podświetlenie celu"), CombatVisuals.targetHighlightEnabled);
-        drawOption(context, left + 18, top + 868, tr("Hand Shader", "Shader dłoni"), HandShader.enabled);
-        context.drawTextWithShadow(textRenderer, menuText(CrosshairVisuals.getStyleName()), left + 285, top + 786, TEXT);
-        context.drawTextWithShadow(textRenderer, menuText(tr("SOUND STYLE", "RODZAJ DŹWIĘKU")), left + 18, top + 756, PURPLE);
-        context.drawTextWithShadow(textRenderer, menuText(HitSoundEffects.getStyleName()), left + 285, top + 756, TEXT);
+        drawGlassCard(context, left + 18, top + 276, panelW - 36, 44, 0xD91A101C);
+        context.drawCenteredTextWithShadow(textRenderer, menuText(tr("OPEN VISUALS  ↗", "OTWÓRZ WIZUALNE  ↗")),
+                left + panelW / 2, top + 292, 0xFFFF72B6);
+
         context.drawTextWithShadow(textRenderer, menuText(tr("ASPECT RATIO", "PROPORCJE EKRANU")), left + 18, top + 894, PURPLE);
         context.drawTextWithShadow(textRenderer, menuText(String.format(java.util.Locale.ROOT, "%.2f:1", aspectRatio)),
                 left + panelW - 72, top + 894, TEXT);
@@ -539,54 +517,9 @@ public final class Cart3rClickScreen extends Screen {
             saveSettings();
             return true;
         }
-        if (scaledMouseY >= top + 272 && scaledMouseY <= top + 294) {
-            if (scaledMouseX >= left + 315) ChinaHatRenderer.wingsEnabled = !ChinaHatRenderer.wingsEnabled;
-            else if (scaledMouseX >= left + 210) ChinaHatRenderer.nextStyle();
-            else ChinaHatRenderer.enabled = !ChinaHatRenderer.enabled;
-            saveSettings();
-            return true;
-        }
-        if (scaledMouseY >= top + 298 && scaledMouseY <= top + 320) {
-            if (scaledMouseX >= left + 210) VisualEffectsRenderer.nextTrailStyle();
-            else VisualEffectsRenderer.trailsEnabled = !VisualEffectsRenderer.trailsEnabled;
-            saveSettings();
-            return true;
-        }
-        if (scaledMouseY >= top + 324 && scaledMouseY <= top + 346) { VisualEffectsRenderer.speedEnabled = !VisualEffectsRenderer.speedEnabled; saveSettings(); return true; }
-        if (scaledMouseY >= top + 350 && scaledMouseY <= top + 372) { VisualEffectsRenderer.damageEnabled = !VisualEffectsRenderer.damageEnabled; saveSettings(); return true; }
-        if (scaledMouseY >= top + 376 && scaledMouseY <= top + 398) { VisualEffectsRenderer.circleEnabled = !VisualEffectsRenderer.circleEnabled; saveSettings(); return true; }
-        if (scaledMouseY >= top + 402 && scaledMouseY <= top + 424) { VisualEffectsRenderer.jumpEnabled = !VisualEffectsRenderer.jumpEnabled; saveSettings(); return true; }
-        if (scaledMouseY >= top + 428 && scaledMouseY <= top + 450) { VisualEffectsRenderer.landingEnabled = !VisualEffectsRenderer.landingEnabled; saveSettings(); return true; }
-        int slider = visualSliderAt(scaledMouseX, scaledMouseY, left, top);
-        if (slider >= 0) { draggingVisualSlider = slider; updateVisualSlider(scaledMouseX, slider, left); saveSettings(); return true; }
-        if (scaledMouseY >= top + 640 && scaledMouseY <= top + 666) { CombatVisuals.targetRenderEnabled = !CombatVisuals.targetRenderEnabled; saveSettings(); return true; }
-        if (scaledMouseY >= top + 668 && scaledMouseY <= top + 694) { CombatVisuals.pearlTrailEnabled = !CombatVisuals.pearlTrailEnabled; saveSettings(); return true; }
-        if (scaledMouseY >= top + 696 && scaledMouseY <= top + 722) { CombatVisuals.blockHighlightEnabled = !CombatVisuals.blockHighlightEnabled; saveSettings(); return true; }
-        if (scaledMouseY >= top + 724 && scaledMouseY <= top + 750) { HitSoundEffects.enabled = !HitSoundEffects.enabled; saveSettings(); return true; }
-        if (scaledMouseY >= top + 752 && scaledMouseY <= top + 776) {
-            HitSoundEffects.nextStyle();
-            saveSettings();
-            return true;
-        }
-        if (scaledMouseY >= top + 780 && scaledMouseY <= top + 806) {
-            if (scaledMouseX >= left + 260) CrosshairVisuals.nextStyle();
-            else CrosshairVisuals.enabled = !CrosshairVisuals.enabled;
-            saveSettings();
-            return true;
-        }
-        if (scaledMouseY >= top + 808 && scaledMouseY <= top + 834) {
-            PlayerListVisuals.enabled = !PlayerListVisuals.enabled;
-            saveSettings();
-            return true;
-        }
-        if (scaledMouseY >= top + 836 && scaledMouseY <= top + 862) {
-            CombatVisuals.targetHighlightEnabled = !CombatVisuals.targetHighlightEnabled;
-            saveSettings();
-            return true;
-        }
-        if (scaledMouseY >= top + 864 && scaledMouseY <= top + 890) {
-            HandShader.enabled = !HandShader.enabled;
-            saveSettings();
+        if (scaledMouseY >= top + 276 && scaledMouseY <= top + 320
+                && scaledMouseX >= left + 18 && scaledMouseX <= left + 372) {
+            MinecraftClient.getInstance().setScreen(new VisualsScreen());
             return true;
         }
         return super.mouseClicked(mouseX, mouseY, button);
