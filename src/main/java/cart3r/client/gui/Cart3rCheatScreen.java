@@ -325,7 +325,7 @@ public final class Cart3rCheatScreen extends Screen {
         context.drawTextWithShadow(textRenderer, Text.literal("KILL AURA MODE  >  " + KillAuraModule.getModeName()
                 + "   (RIGHT-CLICK TO OPEN)"), left + 18, modeY, PURPLE);
         if (killAuraModesExpanded) {
-            String[] modeLabels = {"SINGLE", "SWITCH", "MULTI", "SILENT / LEGIT", "TICK / SNAP"};
+            String[] modeLabels = {"SINGLE", "SWITCH", "MULTI", "SILENT / LEGIT", "TICK / SNAP", "SILENT (LOCAL)", "LOCK VIEW", "SMOOTH"};
             for (int i = 0; i < KillAuraModule.Mode.values().length; i++) {
                 int rowY = modeY + 17 + i * 21;
                 boolean selected = KillAuraModule.mode == KillAuraModule.Mode.values()[i];
@@ -447,7 +447,7 @@ public final class Cart3rCheatScreen extends Screen {
         int strengthY = top + 459;
         int blockModeY = top + 437;
         int modeY = top + 500;
-        if (killAuraModesExpanded && mouseY >= modeY + 17 && mouseY < modeY + 17 + 5 * 21
+        if (killAuraModesExpanded && mouseY >= modeY + 17 && mouseY < modeY + 17 + KillAuraModule.Mode.values().length * 21
                 && mouseX >= left + 18 && mouseX <= left + panelW - 18) {
             int selectedIndex = (int)((mouseY - (modeY + 17)) / 21);
             if (selectedIndex >= 0 && selectedIndex < KillAuraModule.Mode.values().length) {
