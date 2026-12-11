@@ -391,7 +391,7 @@ public final class Cart3rClickScreen extends Screen {
     private double[] toMenuCoordinates(double mouseX, double mouseY) {
         float scale = uiScale();
         float offsetX = (width - 410.0f * scale) * 0.5f;
-        float offsetY = (height - 992.0f * scale) * 0.5f;
+        float offsetY = (height - 440.0f * scale) * 0.5f;
         return new double[]{(mouseX - offsetX) / scale, (mouseY - offsetY) / scale};
     }
 
