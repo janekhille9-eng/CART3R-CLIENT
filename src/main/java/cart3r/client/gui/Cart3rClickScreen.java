@@ -83,6 +83,9 @@ public final class Cart3rClickScreen extends Screen {
         Cart3rHUD.showArmor = readBoolean(properties, "hud.armor", Cart3rHUD.showArmor);
         Cart3rHUD.showKeybinds = readBoolean(properties, "hud.keybinds", Cart3rHUD.showKeybinds);
         Cart3rHUD.showPotions = readBoolean(properties, "hud.potions", Cart3rHUD.showPotions);
+        Cart3rHUD.showActiveModules = readBoolean(properties, "hud.activeModules", Cart3rHUD.showActiveModules);
+        Cart3rHUD.activeModulesX = readInt(properties, "hud.activeModulesX", Cart3rHUD.activeModulesX);
+        Cart3rHUD.activeModulesY = readInt(properties, "hud.activeModulesY", Cart3rHUD.activeModulesY);
         Cart3rHUD.keybindsX = readInt(properties, "hud.keybindsX", Cart3rHUD.keybindsX);
         Cart3rHUD.keybindsY = readInt(properties, "hud.keybindsY", Cart3rHUD.keybindsY);
         Cart3rHUD.potionsX = readInt(properties, "hud.potionsX", Cart3rHUD.potionsX);
@@ -160,6 +163,9 @@ public final class Cart3rClickScreen extends Screen {
         properties.setProperty("hud.armor", Boolean.toString(Cart3rHUD.showArmor));
         properties.setProperty("hud.keybinds", Boolean.toString(Cart3rHUD.showKeybinds));
         properties.setProperty("hud.potions", Boolean.toString(Cart3rHUD.showPotions));
+        properties.setProperty("hud.activeModules", Boolean.toString(Cart3rHUD.showActiveModules));
+        properties.setProperty("hud.activeModulesX", Integer.toString(Cart3rHUD.activeModulesX));
+        properties.setProperty("hud.activeModulesY", Integer.toString(Cart3rHUD.activeModulesY));
         properties.setProperty("hud.keybindsX", Integer.toString(Cart3rHUD.keybindsX));
         properties.setProperty("hud.keybindsY", Integer.toString(Cart3rHUD.keybindsY));
         properties.setProperty("hud.potionsX", Integer.toString(Cart3rHUD.potionsX));
