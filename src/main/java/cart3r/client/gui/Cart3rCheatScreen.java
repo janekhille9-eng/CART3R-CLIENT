@@ -260,7 +260,7 @@ public final class Cart3rCheatScreen extends Screen {
             }
         }
 
-        int detailY = top + 238;
+        int detailY = top + 250;
         if (selectedModule >= 0 && mouseX >= left + 14 && mouseX <= left + panelW - 14) {
             if (mouseY >= detailY + 18 && mouseY <= detailY + 43) {
                 enabled[selectedModule] = !enabled[selectedModule];
