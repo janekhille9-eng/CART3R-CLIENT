@@ -158,7 +158,7 @@ public final class Cart3rCheatScreen extends Screen {
 
         for (int i = 0; i < MODULES.length; i++) {
             int x = left + 18;
-            int y = top + 68 + i * 30;
+            int y = top + 68 + i * 26;
             boolean hovered = mouseX >= x && mouseX <= left + panelW - 18
                     && mouseY >= y - 4 && mouseY <= y + 20;
             if (hovered) context.fill(x - 5, y - 5, left + panelW - 13, y + 22, 0x55FF5FAF);
@@ -279,7 +279,7 @@ public final class Cart3rCheatScreen extends Screen {
         }
 
         for (int i = 0; i < MODULES.length; i++) {
-            int y = top + 68 + i * 30;
+            int y = top + 68 + i * 26;
             if (mouseX >= left + 13 && mouseX <= left + panelW - 13
                     && mouseY >= y - 4 && mouseY <= y + 22) {
                 enabled[i] = !enabled[i];
