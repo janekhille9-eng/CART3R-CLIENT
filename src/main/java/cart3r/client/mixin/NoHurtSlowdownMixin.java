@@ -1,5 +1,6 @@
 package cart3r.client.mixin;
 
+import cart3r.client.combat.NoHurtSlowdownModule;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.network.ClientPlayerEntity;
 import org.spongepowered.asm.mixin.Mixin;
@@ -18,7 +19,7 @@ public abstract class NoHurtSlowdownMixin {
         MinecraftClient client = MinecraftClient.getInstance();
         ClientPlayerEntity player = (ClientPlayerEntity) (Object) this;
 
-        if (client.player != player || player.hurtTime <= 0) {
+        if (!NoHurtSlowdownModule.enabled || client.player != player || player.hurtTime <= 0) {
             return;
         }
 
