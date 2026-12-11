@@ -2,7 +2,9 @@ package cart3r.client.hud;
 
 import cart3r.client.Cart3rClient;
 import cart3r.client.gui.Cart3rClickScreen;
-import net.fabricmc.fabric.api.client.rendering.v1.HudRenderCallback;
+import net.fabricmc.fabric.api.client.rendering.v1.HudLayerRegistrationCallback;
+import net.fabricmc.fabric.api.client.rendering.v1.IdentifiedLayer;
+import net.minecraft.util.Identifier;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.gui.DrawContext;
 import net.minecraft.client.network.PlayerListEntry;
@@ -23,6 +25,7 @@ public final class Cart3rHUD {
     public static int keysX = 190, keysY = 10;
     public static int armorX = -1, armorY = -1;
 
+    private static final Identifier HUD_LAYER = Identifier.of("cart3r", "cart3r_hud");
     private static final int TEXT = 0xFFF4F0FF;
     private static final int MUTED = 0xFFB7A9C9;
     private static final int PURPLE = 0xFFFF5FAF;
@@ -32,9 +35,9 @@ public final class Cart3rHUD {
     private Cart3rHUD() {}
 
     public static void register() {
-        // Render after the complete vanilla HUD so the CART3R overlay remains visible
-        // above status bars, chat and other vanilla HUD layers on 1.21.4.
-        HudRenderCallback.EVENT.register(Cart3rHUD::render);
+        // Register on the modern 1.21.4 HUD layer API, after vanilla chat.
+        HudLayerRegistrationCallback.EVENT.register(
+                drawer -> drawer.attachLayerAfter(IdentifiedLayer.CHAT, HUD_LAYER, Cart3rHUD::render));
     }
 
     private static void render(DrawContext context, net.minecraft.client.render.RenderTickCounter tickCounter) {
