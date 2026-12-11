@@ -5,6 +5,7 @@ import cart3r.client.combat.KillAuraModule;
 import cart3r.client.combat.AutoTrapModule;
 import cart3r.client.combat.AutoWebModule;
 import cart3r.client.combat.AutoTotemModule;
+import cart3r.client.combat.NoHurtSlowdownModule;
 import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.client.gui.DrawContext;
 import net.minecraft.client.gui.screen.Screen;
@@ -26,7 +27,7 @@ public final class Cart3rCheatScreen extends Screen {
     private static final int TEXT = 0xFFF5F0FF;
     private static final int MUTED = 0xFFE7B7CF;
     private static final int PANEL = 0xE90A0712;
-    private static final String[] MODULES = {"Kill Aura", "Aim Assist", "Trigger Bot", "Auto Trap", "Auto Web", "Auto Totem"};
+    private static final String[] MODULES = {"Kill Aura", "Aim Assist", "Trigger Bot", "Auto Trap", "Auto Web", "Auto Totem", "No Hurt Slowdown"};
 
     private final boolean[] enabled = new boolean[MODULES.length];
     private boolean draggingReach;
@@ -54,6 +55,7 @@ public final class Cart3rCheatScreen extends Screen {
                 enabled[3] = Boolean.parseBoolean(properties.getProperty("module.auto_trap", "false"));
                 enabled[4] = Boolean.parseBoolean(properties.getProperty("module.auto_web", "false"));
                 enabled[5] = Boolean.parseBoolean(properties.getProperty("module.auto_totem", "false"));
+                enabled[6] = Boolean.parseBoolean(properties.getProperty("module.no_hurt_slowdown", "false"));
                 AutoTrapModule.blockMode = parseInt(properties.getProperty("autotrap.block_mode"), 0, 0, 3);
                 KillAuraModule.setReach(parseFloat(properties.getProperty("killaura.reach"), 3.0F, 3.0F, 6.0F));
                 KillAuraModule.hostileMobs = Boolean.parseBoolean(properties.getProperty("killaura.hostile_mobs", "true"));
@@ -73,6 +75,7 @@ public final class Cart3rCheatScreen extends Screen {
         AutoTrapModule.enabled = enabled[3];
         AutoWebModule.enabled = enabled[4];
         AutoTotemModule.enabled = enabled[5];
+        NoHurtSlowdownModule.enabled = enabled[6];
     }
 
     private void save() {
@@ -83,6 +86,7 @@ public final class Cart3rCheatScreen extends Screen {
         properties.setProperty("module.auto_trap", Boolean.toString(enabled[3]));
         properties.setProperty("module.auto_web", Boolean.toString(enabled[4]));
         properties.setProperty("module.auto_totem", Boolean.toString(enabled[5]));
+        properties.setProperty("module.no_hurt_slowdown", Boolean.toString(enabled[6]));
         properties.setProperty("autotrap.block_mode", Integer.toString(AutoTrapModule.blockMode));
         properties.setProperty("killaura.reach", Float.toString(KillAuraModule.reach));
         properties.setProperty("killaura.hostile_mobs", Boolean.toString(KillAuraModule.hostileMobs));
@@ -159,11 +163,11 @@ public final class Cart3rCheatScreen extends Screen {
 
         for (int i = 0; i < MODULES.length; i++) {
             int x = left + 18;
-            int y = top + 68 + i * 26;
+            int y = top + 68 + i * 23;
             boolean selected = selectedModule == i;
             boolean hovered = mouseX >= x && mouseX <= left + panelW - 18
-                    && mouseY >= y - 4 && mouseY <= y + 20;
-            if (selected || hovered) context.fill(x - 5, y - 5, left + panelW - 13, y + 22,
+                    && mouseY >= y - 4 && mouseY <= y + 19;
+            if (selected || hovered) context.fill(x - 5, y - 5, left + panelW - 13, y + 20,
                     selected ? 0x77FF5FAF : 0x33FF5FAF);
             context.drawTextWithShadow(textRenderer, Text.literal(MODULES[i]),
                     x + 2, y + 2, selected ? TEXT : MUTED);
@@ -171,7 +175,7 @@ public final class Cart3rCheatScreen extends Screen {
                     enabled[i] ? PURPLE : 0xFF514653);
         }
 
-        int detailY = top + 238;
+        int detailY = top + 250;
         context.fill(left + 14, detailY - 8, left + panelW - 14, detailY - 7, 0x66FF5FAF);
         if (selectedModule < 0) {
             context.drawTextWithShadow(textRenderer, Text.literal("SELECT A MODULE"),
