@@ -39,6 +39,7 @@ public final class Cart3rCheatScreen extends Screen {
     private boolean draggingSpinSpeed;
     private boolean draggingFov, draggingStrafeRadius, draggingStrafeSpeed;
     private boolean draggingSpinModuleSpeed;
+    private boolean draggingTrapRange;
     private boolean killAuraModesExpanded;
 
     public Cart3rCheatScreen() {
@@ -459,11 +460,9 @@ public final class Cart3rCheatScreen extends Screen {
             TargetStrafeModule.reverseDirection = !TargetStrafeModule.reverseDirection; save(); return true;
         }
         int spinY = top + 542;
-        if (mouseX >= left + 16 && mouseX <= left + panelWidth() - 16
-                && mouseY >= spinY - 3 && mouseY <= spinY + 18) {
-            KillAuraModule.ultraSpinFocus = !KillAuraModule.ultraSpinFocus;
-            save();
-            return true;
+        if (mouseY >= spinY - 6 && mouseY <= spinY + 26
+                && mouseX >= sliderX0 - 8 && mouseX <= sliderX1 + 8) {
+            draggingTrapRange = true; updateTrapRange(mouseX, sliderX0, sliderX1); save(); return true;
         }
         int spinSpeedY = top + 570;
         if (mouseY >= spinSpeedY - 7 && mouseY <= spinSpeedY + 28
@@ -513,12 +512,17 @@ public final class Cart3rCheatScreen extends Screen {
 
     private void updateSpinModuleSpeed(double mouseX, int x0, int x1) {
         float amount = (float)((mouseX - x0) / (double)(x1 - x0));
-        SpinModule.speed = 0.5F + Math.max(0.0F, Math.min(1.0F, amount)) * 29.5F;
+        AutoTrapModule.delayTicks = Math.round(Math.max(0.0F, Math.min(1.0F, amount)) * 20.0F);
+    }
+
+    private void updateTrapRange(double mouseX, int x0, int x1) {
+        float amount = (float)((mouseX - x0) / (double)(x1 - x0));
+        AutoTrapModule.range = 3.0 + Math.max(0.0F, Math.min(1.0F, amount)) * 3.0;
     }
 
     private void updateFov(double mouseX, int x0, int x1) {
         float amount = (float)((mouseX - x0) / (double)(x1 - x0));
-        KillAuraModule.maxFov = 15.0F + Math.max(0.0F, Math.min(1.0F, amount)) * 345.0F;
+        CrystalAuraModule.breakDelay = Math.round(Math.max(0.0F, Math.min(1.0F, amount)) * 20.0F);
     }
     private void updateStrafeRadius(double mouseX, int x0, int x1) {
         float amount = (float)((mouseX - x0) / (double)(x1 - x0));
@@ -536,7 +540,7 @@ public final class Cart3rCheatScreen extends Screen {
 
     private void updateSpinSpeed(double mouseX, int x0, int x1) {
         float amount = (float) ((mouseX - x0) / (double) (x1 - x0));
-        KillAuraModule.spinSpeed = 0.1F + Math.max(0.0F, Math.min(1.0F, amount)) * 4.9F;
+        CrystalAuraModule.placeDelay = Math.round(Math.max(0.0F, Math.min(1.0F, amount)) * 20.0F);
     }
 
     private void updateStrength(double mouseX, int x0, int x1) {
@@ -548,6 +552,9 @@ public final class Cart3rCheatScreen extends Screen {
     public boolean mouseDragged(double mouseX, double mouseY, int button, double deltaX, double deltaY) {
         if (button == 0 && draggingSpinModuleSpeed) {
             int left = panelLeft(); updateSpinModuleSpeed(mouseX, left + 170, left + panelWidth() - 32); return true;
+        }
+        if (button == 0 && draggingTrapRange) {
+            int left = panelLeft(); updateTrapRange(mouseX, left + 170, left + panelWidth() - 32); return true;
         }
         if (button == 0 && (draggingFov || draggingStrafeRadius || draggingStrafeSpeed)) {
             int left = panelLeft(), x0 = left + 170, x1 = left + panelWidth() - 32;
@@ -575,6 +582,7 @@ public final class Cart3rCheatScreen extends Screen {
     @Override
     public boolean mouseReleased(double mouseX, double mouseY, int button) {
         if (button == 0 && draggingSpinModuleSpeed) { draggingSpinModuleSpeed = false; save(); return true; }
+        if (button == 0 && draggingTrapRange) { draggingTrapRange = false; save(); return true; }
         if (button == 0 && (draggingFov || draggingStrafeRadius || draggingStrafeSpeed)) {
             draggingFov = draggingStrafeRadius = draggingStrafeSpeed = false;
             save(); return true;
