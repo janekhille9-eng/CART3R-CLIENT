@@ -37,7 +37,7 @@ public final class CombatVisuals {
     public static boolean blockHighlightEnabled = true;
     public static boolean targetHighlightEnabled = true;
     private static final Identifier HUD_LAYER = Identifier.of("cart3r", "combat_visuals");
-    private static final int PURPLE = 0xFFB98AE8;
+    private static final int PURPLE = 0xFFFF5FAF;
     private static final int PANEL = 0xE90A0712;
     private static final Map<Integer, Deque<Vec3d>> PEARL_PATHS = new HashMap<>();
     private static final Map<Integer, Integer> PEARL_FADE_TICKS = new HashMap<>();
@@ -69,7 +69,7 @@ public final class CombatVisuals {
         context.fill(x, y + 3, x + 3, y + 45, PANEL);
         context.fill(x + width - 3, y + 3, x + width, y + 45, PANEL);
         context.fill(x + 3, y, x + width - 3, y + 2, PURPLE);
-        context.fill(x + 3, y + 46, x + width - 3, y + 48, 0xFF49305F);
+        context.fill(x + 3, y + 46, x + width - 3, y + 48, 0xFF7A234F);
 
         String name = living.getDisplayName().getString();
         context.drawTextWithShadow(client.textRenderer,
@@ -80,10 +80,10 @@ public final class CombatVisuals {
         context.fill(barX, barY, barX + barW, barY + 6, 0xFF302638);
         context.fill(barX, barY, barX + Math.round(barW * health / max), barY + 6, PURPLE);
         String hp = String.format(java.util.Locale.ROOT, "%.1f / %.1f HP", health, max);
-        context.drawTextWithShadow(client.textRenderer, Text.literal(hp), x + 9, y + 34, 0xFFD8B8FF);
+        context.drawTextWithShadow(client.textRenderer, Text.literal(hp), x + 9, y + 34, 0xFFFFB8D9);
         context.drawTextWithShadow(client.textRenderer,
                 Text.literal(String.format(java.util.Locale.ROOT, "%.1fm", Math.sqrt(entity.squaredDistanceTo(client.player)))),
-                x + width - 45, y + 34, 0xFFB9AFC5);
+                x + width - 45, y + 34, 0xFFE7B7CF);
     }
 
     private static void tickPearls(MinecraftClient client) {
@@ -138,7 +138,7 @@ public final class CombatVisuals {
         Vec3d camera = context.camera().getPos();
         Box box = entity.getBoundingBox().expand(0.055).offset(-camera.x, -camera.y, -camera.z);
         VertexConsumer lines = context.consumers().getBuffer(RenderLayer.getLines());
-        VertexRendering.drawBox(context.matrixStack(), lines, box, 0.72f, 0.43f, 1.0f, 0.95f);
+        VertexRendering.drawBox(context.matrixStack(), lines, box, 1.0f, 0.30f, 0.68f, 0.95f);
     }
 
     private static void renderBlockHighlight(WorldRenderContext context) {
@@ -155,7 +155,7 @@ public final class CombatVisuals {
         Vec3d camera = context.camera().getPos();
         Box box = shape.getBoundingBox().offset(pos).offset(-camera.x, -camera.y, -camera.z);
         VertexConsumer lines = context.consumers().getBuffer(RenderLayer.getLines());
-        VertexRendering.drawBox(context.matrixStack(), lines, box, 0.72f, 0.43f, 1.0f, 0.92f);
+        VertexRendering.drawBox(context.matrixStack(), lines, box, 1.0f, 0.30f, 0.68f, 0.92f);
     }
 
     private static void renderPearls(WorldRenderContext context) {
@@ -187,7 +187,7 @@ public final class CombatVisuals {
                                 previous.x - sideX, previous.y, previous.z - sideZ,
                                 point.x - sideX, point.y, point.z - sideZ,
                                 point.x + sideX, point.y, point.z + sideZ,
-                                184, 112, 255, alpha);
+                                255, 90, 175, alpha);
                     }
                 }
                 previous = point;
