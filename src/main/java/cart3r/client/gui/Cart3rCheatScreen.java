@@ -1,5 +1,6 @@
 package cart3r.client.gui;
 
+import cart3r.client.Cart3rClient;
 import cart3r.client.combat.CombatAssistModule;
 import cart3r.client.combat.KillAuraModule;
 import cart3r.client.combat.CrystalAuraModule;
@@ -13,6 +14,7 @@ import cart3r.client.combat.SpinModule;
 import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.client.gui.DrawContext;
 import net.minecraft.client.gui.screen.Screen;
+import net.minecraft.client.util.InputUtil;
 import net.minecraft.text.Text;
 
 import java.io.IOException;
@@ -41,6 +43,7 @@ public final class Cart3rCheatScreen extends Screen {
     private boolean draggingSpinModuleSpeed;
     private boolean draggingTrapRange;
     private boolean killAuraModesExpanded;
+    private int pendingKeybind = -1;
 
     public Cart3rCheatScreen() {
         super(Text.literal("CART3R CLIENT - CHEAT"));
@@ -272,6 +275,10 @@ public final class Cart3rCheatScreen extends Screen {
                     x + 2, y + 2, TEXT);
             context.drawTextWithShadow(textRenderer, Text.literal(MODULES[i]),
                     x + 24, y, enabled[i] ? TEXT : MUTED);
+            var keyBinding = Cart3rClient.getCombatKeyBinding(i);
+            String keyName = keyBinding == null ? "?" : keyBinding.getBoundKeyLocalizedText().getString();
+            context.drawTextWithShadow(textRenderer, Text.literal(pendingKeybind == i ? "[PRESS]" : "[" + keyName + "]"),
+                    left + panelW - 112, y + 2, pendingKeybind == i ? TEXT : MUTED);
             context.drawTextWithShadow(textRenderer, Text.literal(enabled[i] ? "ON" : "OFF"),
                     left + panelW - 48, y + 2, enabled[i] ? 0xFFB98AE8 : MUTED);
         }
