@@ -103,6 +103,6 @@ CART3R uses Authorization Code with PKCE and does not ask for or store a Spotify
 - Target ESP: pink outlines for visible, non-spectator players within 64 blocks. It does not render through walls.
 - Visuals menu: searchable compact module list, ON/OFF status indicators, scrolling, animated selection accents and per-module controls.
 - Combat menu: Kill Aura reach, hostile-mob toggle and visible rotation mode; Aim Assist strength; Auto Trap block mode; Auto Web and Auto Totem toggles. No Hurt Slowdown is implemented through the included client mixin.
-- Player Trails includes RIBBON, PULSE, DASH, AURORA and SILVER MIRROR styling. SILVER MIRROR currently uses animated chrome-like highlights and does not capture the live world into a reflection texture.
+- Player Trails includes RIBBON, PULSE, DASH, AURORA and SILVER MIRROR styling. SILVER MIRROR uses a dedicated framebuffer capture of the rendered world and samples that scene texture across the trail ribbon, with animated chrome highlights. The reflection is screen-space and reflects the captured view rather than a physically correct ray-traced surface.
 
 Pink visual settings are stored in `config/cart3r-pink-visuals.properties`; combat settings are stored in `config/cart3r-cheat.properties`.
