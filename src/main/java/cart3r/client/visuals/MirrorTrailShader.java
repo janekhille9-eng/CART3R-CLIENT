@@ -84,7 +84,7 @@ public final class MirrorTrailShader {
         RenderSystem.enableBlend();
         RenderSystem.defaultBlendFunc();
         RenderSystem.disableCull();
-        RenderSystem.setShader(() -> shader);
+        RenderSystem.setShader(shader);
         RenderSystem.setShaderTexture(0, sceneCapture.getColorAttachment());
         BufferRenderer.drawWithGlobalProgram(built);
         RenderSystem.enableCull();
