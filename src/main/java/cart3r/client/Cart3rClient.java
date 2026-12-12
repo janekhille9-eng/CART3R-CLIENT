@@ -3,6 +3,7 @@ package cart3r.client;
 import cart3r.client.gui.Cart3rClickScreen;
 import cart3r.client.gui.HudEditorScreen;
 import cart3r.client.combat.KillAuraModule;
+import cart3r.client.combat.SpinModule;
 import cart3r.client.combat.AutoTrapModule;
 import cart3r.client.combat.AutoWebModule;
 import cart3r.client.combat.AutoTotemModule;
@@ -69,6 +70,7 @@ public class Cart3rClient implements ClientModInitializer {
     public void onInitializeClient() {
         Cart3rClickScreen.loadSettings();
         KillAuraModule.register();
+        SpinModule.register();
         AutoTrapModule.register();
         AutoWebModule.register();
         AutoTotemModule.register();
