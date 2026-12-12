@@ -1,6 +1,7 @@
 package cart3r.client;
 
 import cart3r.client.gui.Cart3rClickScreen;
+import cart3r.client.gui.Cart3rCheatScreen;
 import cart3r.client.gui.HudEditorScreen;
 import cart3r.client.combat.KillAuraModule;
 import cart3r.client.combat.SpinModule;
@@ -117,6 +118,7 @@ public class Cart3rClient implements ClientModInitializer {
 
         ClientTickEvents.END_CLIENT_TICK.register(client -> {
             SpotifyManager.tick();
+            boolean combatKeyToggled = false;
             while (openMenuKey.wasPressed()) {
                 if (client.currentScreen == null) {
                     client.setScreen(new Cart3rClickScreen());
@@ -146,13 +148,14 @@ public class Cart3rClient implements ClientModInitializer {
                 Cart3rHUD.showKeystrokes = !Cart3rHUD.showKeystrokes;
                 Cart3rClickScreen.saveSettings();
             }
-            while (killAuraKey.wasPressed()) KillAuraModule.enabled = !KillAuraModule.enabled;
-            while (autoTrapKey.wasPressed()) AutoTrapModule.enabled = !AutoTrapModule.enabled;
-            while (autoWebKey.wasPressed()) AutoWebModule.enabled = !AutoWebModule.enabled;
-            while (aimAssistKey.wasPressed()) CombatAssistModule.aimAssistEnabled = !CombatAssistModule.aimAssistEnabled;
-            while (triggerBotKey.wasPressed()) CombatAssistModule.triggerBotEnabled = !CombatAssistModule.triggerBotEnabled;
-            while (autoTotemKey.wasPressed()) AutoTotemModule.enabled = !AutoTotemModule.enabled;
+            while (killAuraKey.wasPressed()) { KillAuraModule.enabled = !KillAuraModule.enabled; combatKeyToggled = true; }
+            while (autoTrapKey.wasPressed()) { AutoTrapModule.enabled = !AutoTrapModule.enabled; combatKeyToggled = true; }
+            while (autoWebKey.wasPressed()) { AutoWebModule.enabled = !AutoWebModule.enabled; combatKeyToggled = true; }
+            while (aimAssistKey.wasPressed()) { CombatAssistModule.aimAssistEnabled = !CombatAssistModule.aimAssistEnabled; combatKeyToggled = true; }
+            while (triggerBotKey.wasPressed()) { CombatAssistModule.triggerBotEnabled = !CombatAssistModule.triggerBotEnabled; combatKeyToggled = true; }
+            while (autoTotemKey.wasPressed()) { AutoTotemModule.enabled = !AutoTotemModule.enabled; combatKeyToggled = true; }
             while (fakeLagSimKey.wasPressed()) cart3r.client.visuals.FakeLagSimulator.enabled = !cart3r.client.visuals.FakeLagSimulator.enabled;
+            if (combatKeyToggled) Cart3rCheatScreen.saveRuntimeModuleStates();
         });
 
         System.out.println("================================");
