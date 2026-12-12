@@ -4,24 +4,21 @@ import cart3r.client.mixin.GameRendererAccessor;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.util.Identifier;
 
-/** Client-side selector for the bundled 1.21.4 post-processing chains. */
+/** Keeps the complete CART3R post-processing chain enabled while in a world. */
 public final class ShaderEffects {
-    private static final String[] EFFECTS = { "purple_grade", "bloom", "chromatic" };
-    private static int active = -1;
+    private static boolean applied;
 
     private ShaderEffects() {}
 
-    public static void cycle() {
-        MinecraftClient client = MinecraftClient.getInstance();
-        if (client.world == null) return;
-        active = (active + 1) % EFFECTS.length;
-        ((GameRendererAccessor) (Object) client.gameRenderer)
-                .cart3r$setPostProcessor(Identifier.of("cart3r", EFFECTS[active]));
-    }
+    public static void tick(MinecraftClient client) {
+        if (client.world == null) {
+            applied = false;
+            return;
+        }
+        if (applied) return;
 
-    public static void disable() {
-        MinecraftClient client = MinecraftClient.getInstance();
-        client.gameRenderer.clearPostProcessor();
-        active = -1;
+        ((GameRendererAccessor) (Object) client.gameRenderer)
+                .cart3r$setPostProcessor(Identifier.of("cart3r", "cart3r_visuals"));
+        applied = true;
     }
 }
