@@ -148,7 +148,10 @@ public class Cart3rClient implements ClientModInitializer {
             while (triggerBotKey.wasPressed()) CombatAssistModule.triggerBotEnabled = !CombatAssistModule.triggerBotEnabled;
             while (autoTotemKey.wasPressed()) AutoTotemModule.enabled = !AutoTotemModule.enabled;
             while (fakeLagSimKey.wasPressed()) cart3r.client.visuals.FakeLagSimulator.enabled = !cart3r.client.visuals.FakeLagSimulator.enabled;
-            while (togglePurpleFogKey.wasPressed()) cart3r.client.visuals.PurpleFog.enabled = !cart3r.client.visuals.PurpleFog.enabled;
+            while (togglePurpleFogKey.wasPressed()) {
+                cart3r.client.visuals.PurpleFog.enabled = !cart3r.client.visuals.PurpleFog.enabled;
+                Cart3rClickScreen.saveSettings();
+            }
             cart3r.client.visuals.ShaderEffects.tick(client);
         });
 
