@@ -92,30 +92,30 @@ public final class Cart3rClickScreen extends Screen {
         Cart3rHUD.keysY = readInt(properties, "hud.keysY", Cart3rHUD.keysY);
         Cart3rHUD.armorX = readInt(properties, "hud.armorX", Cart3rHUD.armorX);
         Cart3rHUD.armorY = readInt(properties, "hud.armorY", Cart3rHUD.armorY);
-        PurpleFog.enabled = readBoolean(properties, "visual.purpleFog", true);
+        PurpleFog.enabled = true;
         PurpleFog.strength = Math.max(0.0f, Math.min(1.0f, readFloat(properties, "visual.purpleFogStrength", PurpleFog.strength)));
-        ChinaHatRenderer.enabled = readBoolean(properties, "visual.chinaHat", ChinaHatRenderer.enabled);
+        ChinaHatRenderer.enabled = true;
         ChinaHatRenderer.style = Math.max(0, Math.min(5, readInt(properties, "visual.chinaHatStyle", ChinaHatRenderer.style)));
-        ChinaHatRenderer.wingsEnabled = readBoolean(properties, "visual.wings", ChinaHatRenderer.wingsEnabled);
+        ChinaHatRenderer.wingsEnabled = true;
         ChinaHatRenderer.wingStyle = Math.max(0, Math.min(2, readInt(properties, "visual.wingStyle", ChinaHatRenderer.wingStyle)));
         VisualEffectsRenderer.trailStyle = Math.max(0, Math.min(3, readInt(properties, "visual.trailStyle", VisualEffectsRenderer.trailStyle)));
-        CombatVisuals.targetRenderEnabled = readBoolean(properties, "visual.targetRender", CombatVisuals.targetRenderEnabled);
-        CombatVisuals.pearlTrailEnabled = readBoolean(properties, "visual.pearlTrail", CombatVisuals.pearlTrailEnabled);
-        CombatVisuals.blockHighlightEnabled = readBoolean(properties, "visual.blockHighlight", CombatVisuals.blockHighlightEnabled);
-        CombatVisuals.targetHighlightEnabled = readBoolean(properties, "visual.targetHighlight", CombatVisuals.targetHighlightEnabled);
-        HandShader.enabled = readBoolean(properties, "visual.handShader", HandShader.enabled);
-        CrosshairVisuals.enabled = readBoolean(properties, "visual.customCrosshair", CrosshairVisuals.enabled);
+        CombatVisuals.targetRenderEnabled = true;
+        CombatVisuals.pearlTrailEnabled = true;
+        CombatVisuals.blockHighlightEnabled = true;
+        CombatVisuals.targetHighlightEnabled = true;
+        HandShader.enabled = true;
+        CrosshairVisuals.enabled = true;
         CrosshairVisuals.style = Math.max(0, Math.min(2, readInt(properties, "visual.crosshairStyle", CrosshairVisuals.style)));
-        PlayerListVisuals.enabled = readBoolean(properties, "visual.playerList", PlayerListVisuals.enabled);
+        PlayerListVisuals.enabled = true;
         HitSoundEffects.enabled = readBoolean(properties, "sound.hit.enabled", HitSoundEffects.enabled);
         HitSoundEffects.soundStyle = Math.max(0, Math.min(HitSoundEffects.STYLES.length - 1,
                 readInt(properties, "sound.hit.style", HitSoundEffects.soundStyle)));
-        VisualEffectsRenderer.trailsEnabled = readBoolean(properties, "visual.trails", VisualEffectsRenderer.trailsEnabled);
-        VisualEffectsRenderer.speedEnabled = readBoolean(properties, "visual.speed", VisualEffectsRenderer.speedEnabled);
-        VisualEffectsRenderer.damageEnabled = readBoolean(properties, "visual.damage", VisualEffectsRenderer.damageEnabled);
-        VisualEffectsRenderer.circleEnabled = readBoolean(properties, "visual.circle", VisualEffectsRenderer.circleEnabled);
-        VisualEffectsRenderer.jumpEnabled = readBoolean(properties, "visual.jump", VisualEffectsRenderer.jumpEnabled);
-        VisualEffectsRenderer.landingEnabled = readBoolean(properties, "visual.landing", VisualEffectsRenderer.landingEnabled);
+        VisualEffectsRenderer.trailsEnabled = true;
+        VisualEffectsRenderer.speedEnabled = true;
+        VisualEffectsRenderer.damageEnabled = true;
+        VisualEffectsRenderer.circleEnabled = true;
+        VisualEffectsRenderer.jumpEnabled = true;
+        VisualEffectsRenderer.landingEnabled = true;
         VisualEffectsRenderer.particleAmount = Math.max(0, Math.min(100, readInt(properties, "visual.particles", VisualEffectsRenderer.particleAmount)));
         VisualEffectsRenderer.trailLength = Math.max(0, Math.min(100, readInt(properties, "visual.trailLength", VisualEffectsRenderer.trailLength)));
         VisualEffectsRenderer.circleSize = Math.max(0, Math.min(100, readInt(properties, "visual.circleSize", VisualEffectsRenderer.circleSize)));
@@ -553,28 +553,28 @@ public final class Cart3rClickScreen extends Screen {
             return true;
         }
         if (scaledMouseY >= top + 272 && scaledMouseY <= top + 294) {
-            if (scaledMouseX >= left + 315) ChinaHatRenderer.wingsEnabled = !ChinaHatRenderer.wingsEnabled;
+            if (scaledMouseX >= left + 315) ChinaHatRenderer.wingsEnabled = ChinaHatRenderer.wingsEnabled;
             else if (scaledMouseX >= left + 210) ChinaHatRenderer.nextStyle();
-            else ChinaHatRenderer.enabled = !ChinaHatRenderer.enabled;
+            else ChinaHatRenderer.enabled = ChinaHatRenderer.enabled;
             saveSettings();
             return true;
         }
         if (scaledMouseY >= top + 298 && scaledMouseY <= top + 320) {
             if (scaledMouseX >= left + 210) VisualEffectsRenderer.nextTrailStyle();
-            else VisualEffectsRenderer.trailsEnabled = !VisualEffectsRenderer.trailsEnabled;
+            else VisualEffectsRenderer.trailsEnabled = VisualEffectsRenderer.trailsEnabled;
             saveSettings();
             return true;
         }
-        if (scaledMouseY >= top + 324 && scaledMouseY <= top + 346) { VisualEffectsRenderer.speedEnabled = !VisualEffectsRenderer.speedEnabled; saveSettings(); return true; }
-        if (scaledMouseY >= top + 350 && scaledMouseY <= top + 372) { VisualEffectsRenderer.damageEnabled = !VisualEffectsRenderer.damageEnabled; saveSettings(); return true; }
-        if (scaledMouseY >= top + 376 && scaledMouseY <= top + 398) { VisualEffectsRenderer.circleEnabled = !VisualEffectsRenderer.circleEnabled; saveSettings(); return true; }
-        if (scaledMouseY >= top + 402 && scaledMouseY <= top + 424) { VisualEffectsRenderer.jumpEnabled = !VisualEffectsRenderer.jumpEnabled; saveSettings(); return true; }
-        if (scaledMouseY >= top + 428 && scaledMouseY <= top + 450) { VisualEffectsRenderer.landingEnabled = !VisualEffectsRenderer.landingEnabled; saveSettings(); return true; }
+        if (scaledMouseY >= top + 324 && scaledMouseY <= top + 346) { VisualEffectsRenderer.speedEnabled = VisualEffectsRenderer.speedEnabled; saveSettings(); return true; }
+        if (scaledMouseY >= top + 350 && scaledMouseY <= top + 372) { VisualEffectsRenderer.damageEnabled = VisualEffectsRenderer.damageEnabled; saveSettings(); return true; }
+        if (scaledMouseY >= top + 376 && scaledMouseY <= top + 398) { VisualEffectsRenderer.circleEnabled = VisualEffectsRenderer.circleEnabled; saveSettings(); return true; }
+        if (scaledMouseY >= top + 402 && scaledMouseY <= top + 424) { VisualEffectsRenderer.jumpEnabled = VisualEffectsRenderer.jumpEnabled; saveSettings(); return true; }
+        if (scaledMouseY >= top + 428 && scaledMouseY <= top + 450) { VisualEffectsRenderer.landingEnabled = VisualEffectsRenderer.landingEnabled; saveSettings(); return true; }
         int slider = visualSliderAt(scaledMouseX, scaledMouseY, left, top);
         if (slider >= 0) { draggingVisualSlider = slider; updateVisualSlider(scaledMouseX, slider, left); saveSettings(); return true; }
-        if (scaledMouseY >= top + 640 && scaledMouseY <= top + 666) { CombatVisuals.targetRenderEnabled = !CombatVisuals.targetRenderEnabled; saveSettings(); return true; }
-        if (scaledMouseY >= top + 668 && scaledMouseY <= top + 694) { CombatVisuals.pearlTrailEnabled = !CombatVisuals.pearlTrailEnabled; saveSettings(); return true; }
-        if (scaledMouseY >= top + 696 && scaledMouseY <= top + 722) { CombatVisuals.blockHighlightEnabled = !CombatVisuals.blockHighlightEnabled; saveSettings(); return true; }
+        if (scaledMouseY >= top + 640 && scaledMouseY <= top + 666) { CombatVisuals.targetRenderEnabled = CombatVisuals.targetRenderEnabled; saveSettings(); return true; }
+        if (scaledMouseY >= top + 668 && scaledMouseY <= top + 694) { CombatVisuals.pearlTrailEnabled = CombatVisuals.pearlTrailEnabled; saveSettings(); return true; }
+        if (scaledMouseY >= top + 696 && scaledMouseY <= top + 722) { CombatVisuals.blockHighlightEnabled = CombatVisuals.blockHighlightEnabled; saveSettings(); return true; }
         if (scaledMouseY >= top + 724 && scaledMouseY <= top + 750) { HitSoundEffects.enabled = !HitSoundEffects.enabled; saveSettings(); return true; }
         if (scaledMouseY >= top + 752 && scaledMouseY <= top + 776) {
             HitSoundEffects.nextStyle();
@@ -583,22 +583,22 @@ public final class Cart3rClickScreen extends Screen {
         }
         if (scaledMouseY >= top + 780 && scaledMouseY <= top + 806) {
             if (scaledMouseX >= left + 260) CrosshairVisuals.nextStyle();
-            else CrosshairVisuals.enabled = !CrosshairVisuals.enabled;
+            else CrosshairVisuals.enabled = CrosshairVisuals.enabled;
             saveSettings();
             return true;
         }
         if (scaledMouseY >= top + 808 && scaledMouseY <= top + 834) {
-            PlayerListVisuals.enabled = !PlayerListVisuals.enabled;
+            PlayerListVisuals.enabled = PlayerListVisuals.enabled;
             saveSettings();
             return true;
         }
         if (scaledMouseY >= top + 836 && scaledMouseY <= top + 862) {
-            CombatVisuals.targetHighlightEnabled = !CombatVisuals.targetHighlightEnabled;
+            CombatVisuals.targetHighlightEnabled = CombatVisuals.targetHighlightEnabled;
             saveSettings();
             return true;
         }
         if (scaledMouseY >= top + 864 && scaledMouseY <= top + 890) {
-            HandShader.enabled = !HandShader.enabled;
+            HandShader.enabled = HandShader.enabled;
             saveSettings();
             return true;
         }
