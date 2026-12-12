@@ -6,11 +6,13 @@ import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.gl.Framebuffer;
 import net.minecraft.client.gl.ShaderProgram;
 import net.minecraft.client.gl.ShaderProgramKey;
+import net.minecraft.client.gl.Defines;
 import net.minecraft.client.gl.SimpleFramebuffer;
 import net.minecraft.client.render.BufferBuilder;
 import net.minecraft.client.render.BufferRenderer;
 import net.minecraft.client.render.BuiltBuffer;
 import net.minecraft.client.render.VertexFormats;
+import cart3r.client.mixin.ShaderProgramKeysAccessor;
 import net.minecraft.util.Identifier;
 import org.lwjgl.opengl.GL11;
 import org.lwjgl.opengl.GL30;
@@ -28,8 +30,13 @@ public final class MirrorTrailShader {
         // Minecraft 1.21.4 moved custom core shaders to ShaderProgramKeys/ShaderLoader.
         // The invoker calls the same private registry method used by vanilla.
         if (shaderKey == null) {
-            shaderKey = ShaderProgramKeysAccessor.cart3r$register(
-                    "cart3r:mirror_trail", VertexFormats.POSITION_COLOR);
+            shaderKey = new ShaderProgramKey(
+                    Identifier.of("cart3r", "mirror_trail"),
+                    VertexFormats.POSITION_COLOR,
+                    Defines.EMPTY);
+            if (!ShaderProgramKeysAccessor.cart3r$getAll().contains(shaderKey)) {
+                ShaderProgramKeysAccessor.cart3r$getAll().add(shaderKey);
+            }
         }
     }
 
