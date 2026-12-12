@@ -5,7 +5,7 @@
   "client": [
     "InGameHudMixin",
     "HeldItemRendererMixin",
-    "PurpleFogMixin"
+    "PurpleFogMixin",\n    "GameRendererAccessor"
   ],
   "injectors": {
     "defaultRequire": 1
