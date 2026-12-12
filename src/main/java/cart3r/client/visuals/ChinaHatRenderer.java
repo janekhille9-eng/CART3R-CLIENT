@@ -65,7 +65,7 @@ public final class ChinaHatRenderer {
                 // Anchor at the shoulder blades (the player's model origin is at the feet).
                 // Negative local Z is behind a player facing south; body yaw keeps
                 // the wings aligned while turning, rather than floating beside them.
-                matrices.translate(0.0, -player.getHeight() + 1.34, -0.43);
+                matrices.translate(0.0, -player.getHeight() + 1.16, -0.20);
                 matrices.multiply(RotationAxis.POSITIVE_Y.rotationDegrees(-player.getBodyYaw()));
                 drawWings(vertices, matrices, animationPhase + player.getId() * 0.41);
                 matrices.pop();
