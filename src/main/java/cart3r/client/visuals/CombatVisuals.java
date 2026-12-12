@@ -6,6 +6,7 @@ import net.fabricmc.fabric.api.client.rendering.v1.IdentifiedLayer;
 import net.fabricmc.fabric.api.client.rendering.v1.WorldRenderContext;
 import net.fabricmc.fabric.api.client.rendering.v1.WorldRenderEvents;
 import net.minecraft.client.MinecraftClient;
+import net.minecraft.client.network.PlayerListEntry;
 import net.minecraft.client.gui.DrawContext;
 import net.minecraft.client.render.RenderLayer;
 import net.minecraft.client.render.VertexRendering;
@@ -62,28 +63,56 @@ public final class CombatVisuals {
         Entity entity = hit.getEntity();
         if (!(entity instanceof LivingEntity living) || entity == client.player || !entity.isAlive()) return;
 
-        int width = 154;
-        int x = (client.getWindow().getScaledWidth() - width) / 2;
-        int y = client.getWindow().getScaledHeight() - 76;
-        context.fill(x + 3, y, x + width - 3, y + 48, PANEL);
-        context.fill(x, y + 3, x + 3, y + 45, PANEL);
-        context.fill(x + width - 3, y + 3, x + width, y + 45, PANEL);
-        context.fill(x + 3, y, x + width - 3, y + 2, PURPLE);
-        context.fill(x + 3, y + 46, x + width - 3, y + 48, 0xFF49305F);
+        // Keep the compact target card beside the crosshair rather than at the bottom
+        // of the screen, and clamp it so it remains visible at small GUI scales.
+        int width = 178;
+        int height = 56;
+        int screenW = client.getWindow().getScaledWidth();
+        int screenH = client.getWindow().getScaledHeight();
+        int x = Math.min(screenW - width - 6, screenW / 2 + 20);
+        int y = Math.max(6, Math.min(screenH - height - 6, screenH / 2 - height / 2));
 
+        context.fill(x + 3, y, x + width - 3, y + height, 0xD90B0D13);
+        context.fill(x, y + 3, x + 3, y + height - 3, 0xD90B0D13);
+        context.fill(x + width - 3, y + 3, x + width, y + height - 3, 0xD90B0D13);
+        context.fill(x + 5, y, x + width - 5, y + 1, 0xAFFFFFFF);
+        context.fill(x + 5, y + height - 1, x + width - 5, y + height, 0x667F8794);
+
+        int headX = x + 8;
+        int headY = y + 8;
+        context.fill(headX - 1, headY - 1, headX + 17, headY + 17, 0xFF353943);
+        PlayerListEntry playerEntry = entity instanceof PlayerEntity player && client.getNetworkHandler() != null
+                ? client.getNetworkHandler().getPlayerListEntry(player.getUuid()) : null;
+        if (playerEntry != null) {
+            Identifier skin = playerEntry.getSkinTextures().texture();
+            context.drawTexture(RenderLayer::getGuiTextured, skin,
+                    headX, headY, 8.0f, 8.0f, 16, 16, 64, 64);
+            context.drawTexture(RenderLayer::getGuiTextured, skin,
+                    headX, headY, 40.0f, 8.0f, 16, 16, 64, 64);
+        } else {
+            context.fill(headX + 4, headY + 4, headX + 12, headY + 12, 0xFFE6EAF0);
+        }
+
+        int textX = x + 32;
         String name = living.getDisplayName().getString();
         context.drawTextWithShadow(client.textRenderer,
-                Text.literal(client.textRenderer.trimToWidth(name, width - 18)), x + 9, y + 7, 0xFFF5F0FF);
+                Text.literal(client.textRenderer.trimToWidth(name, width - 43)), textX, y + 7, 0xFFF4F4F7);
+
         float max = Math.max(1.0f, living.getMaxHealth());
         float health = Math.max(0.0f, Math.min(max, living.getHealth()));
-        int barX = x + 9, barY = y + 24, barW = width - 18;
-        context.fill(barX, barY, barX + barW, barY + 6, 0xFF302638);
-        context.fill(barX, barY, barX + Math.round(barW * health / max), barY + 6, PURPLE);
-        String hp = String.format(java.util.Locale.ROOT, "%.1f / %.1f HP", health, max);
-        context.drawTextWithShadow(client.textRenderer, Text.literal(hp), x + 9, y + 34, 0xFFD8B8FF);
+        int barX = textX, barY = y + 23, barW = width - 42;
+        context.fill(barX, barY, barX + barW, barY + 5, 0xFF30343D);
+        int healthColor = health / max > 0.6f ? 0xFF83D6A4 : health / max > 0.3f ? 0xFFFFC875 : 0xFFFF718A;
+        context.fill(barX, barY, barX + Math.round(barW * health / max), barY + 5, healthColor);
+
+        double distance = Math.sqrt(entity.squaredDistanceTo(client.player));
+        String ping = playerEntry == null ? "--" : playerEntry.getLatency() + " ms";
         context.drawTextWithShadow(client.textRenderer,
-                Text.literal(String.format(java.util.Locale.ROOT, "%.1fm", Math.sqrt(entity.squaredDistanceTo(client.player)))),
-                x + width - 45, y + 34, 0xFFB9AFC5);
+                Text.literal(String.format(java.util.Locale.ROOT, "%.1f HP", health)), textX, y + 34, 0xFFD9DDE5);
+        context.drawTextWithShadow(client.textRenderer,
+                Text.literal(String.format(java.util.Locale.ROOT, "%.1fm", distance)), x + 8, y + 43, 0xFFB8C0CC);
+        context.drawTextWithShadow(client.textRenderer,
+                Text.literal("PING " + ping), x + 88, y + 43, 0xFFB8C0CC);
     }
 
     private static void tickPearls(MinecraftClient client) {
