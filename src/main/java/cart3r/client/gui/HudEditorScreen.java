@@ -23,7 +23,7 @@ public final class HudEditorScreen extends Screen {
 
         drawWidget(context, Cart3rHUD.mainX, Cart3rHUD.mainY, 176, 112, "MAIN HUD", "FPS  240   •   PING  32 ms", 0xB91C1428);
         if (Cart3rHUD.showKeystrokes) {
-            drawWidget(context, Cart3rHUD.keysX, Cart3rHUD.keysY, 64, 54, "W", "A  S  D", 0xB91C1428);
+            drawWidget(context, Cart3rHUD.keysX, Cart3rHUD.keysY, 84, 72, "KEYSTROKES", "W  A  S  D", 0xB91C1428);
         }
         if (Cart3rHUD.showArmor) {
             int ax = Cart3rHUD.armorX < 0 ? Math.max(4, (width - 140) / 2) : Cart3rHUD.armorX;
@@ -52,7 +52,7 @@ public final class HudEditorScreen extends Screen {
         if (button != 0) return super.mouseClicked(mouseX, mouseY, button);
         int x = (int) mouseX, y = (int) mouseY;
         if (inside(x, y, Cart3rHUD.mainX, Cart3rHUD.mainY, 176, 112)) dragging = 0;
-        else if (Cart3rHUD.showKeystrokes && inside(x, y, Cart3rHUD.keysX, Cart3rHUD.keysY, 64, 54)) dragging = 1;
+        else if (Cart3rHUD.showKeystrokes && inside(x, y, Cart3rHUD.keysX, Cart3rHUD.keysY, 84, 72)) dragging = 1;
         else if (Cart3rHUD.showArmor && inside(x, y,
                 Cart3rHUD.armorX < 0 ? Math.max(4, (width - 140) / 2) : Cart3rHUD.armorX,
                 Cart3rHUD.armorY < 0 ? Math.max(4, height - 84) : Cart3rHUD.armorY, 140, 50)) dragging = 2;
@@ -72,8 +72,8 @@ public final class HudEditorScreen extends Screen {
     @Override
     public boolean mouseDragged(double mouseX, double mouseY, int button, double deltaX, double deltaY) {
         if (dragging < 0 || button != 0) return super.mouseDragged(mouseX, mouseY, button, deltaX, deltaY);
-        int x = Math.max(0, Math.min((int) mouseX - dragOffsetX, width - (dragging == 0 ? 176 : dragging == 1 ? 64 : 140)));
-        int y = Math.max(0, Math.min((int) mouseY - dragOffsetY, height - (dragging == 0 ? 112 : dragging == 1 ? 54 : 50)));
+        int x = Math.max(0, Math.min((int) mouseX - dragOffsetX, width - (dragging == 0 ? 176 : dragging == 1 ? 84 : 140)));
+        int y = Math.max(0, Math.min((int) mouseY - dragOffsetY, height - (dragging == 0 ? 112 : dragging == 1 ? 72 : 50)));
         if (dragging == 0) { Cart3rHUD.mainX = x; Cart3rHUD.mainY = y; }
         else if (dragging == 1) { Cart3rHUD.keysX = x; Cart3rHUD.keysY = y; }
         else { Cart3rHUD.armorX = x; Cart3rHUD.armorY = y; }
