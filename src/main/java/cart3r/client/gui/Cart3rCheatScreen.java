@@ -44,6 +44,7 @@ public final class Cart3rCheatScreen extends Screen {
     private boolean draggingStrength;
     private boolean draggingSmoothing;
     private boolean draggingTrapSpeed;
+    private boolean rotationModeDropdownOpen;
     private int listeningForBind = -1;
 
     public Cart3rCheatScreen() {
@@ -229,6 +230,22 @@ public final class Cart3rCheatScreen extends Screen {
                 Text.literal("KILL AURA MODE: " + KillAuraModule.getRotationModeName() + "  >"),
                 left + 18, top + 326, PURPLE);
 
+        if (rotationModeDropdownOpen) {
+            String[] modes = {"NONE", "SNAP", "STRAFE / MOVEFIX", "RANDOM / NOISE", "PACKET / BLATANT (UNAVAILABLE)"};
+            int menuX = left + panelW - 206;
+            int menuY = top + 350;
+            context.fill(menuX, menuY, menuX + 188, menuY + modes.length * 20 + 4, 0xF20D0A18);
+            context.fill(menuX, menuY, menuX + 188, menuY + 2, PURPLE);
+            for (int i = 0; i < modes.length; i++) {
+                boolean selected = i == KillAuraModule.rotationMode.ordinal();
+                boolean unavailable = i == KillAuraModule.RotationMode.PACKET_BLATANT.ordinal();
+                int rowY = menuY + 4 + i * 20;
+                if (selected) context.fill(menuX + 2, rowY, menuX + 186, rowY + 19, 0x775F3978);
+                context.drawTextWithShadow(textRenderer, Text.literal(modes[i]),
+                        menuX + 8, rowY + 5, unavailable ? MUTED : (selected ? 0xFFFFB8E8 : TEXT));
+            }
+        }
+
         int mobToggleY = top + 344;
         context.fill(left + 18, mobToggleY, left + 32, mobToggleY + 14,
                 KillAuraModule.hostileMobs ? 0xFF603C7F : 0xFF29242F);
@@ -298,10 +315,24 @@ public final class Cart3rCheatScreen extends Screen {
         }
 
         int modeY = top + 326;
+        int modeMenuX = left + panelWidth() - 206;
+        int modeMenuY = top + 350;
+        if (rotationModeDropdownOpen) {
+            if (mouseX >= modeMenuX && mouseX <= modeMenuX + 188
+                    && mouseY >= modeMenuY + 4 && mouseY < modeMenuY + 4 + 5 * 20) {
+                int selected = (int) ((mouseY - modeMenuY - 4) / 20);
+                if (selected >= 0 && selected < KillAuraModule.RotationMode.PACKET_BLATANT.ordinal()) {
+                    KillAuraModule.rotationMode = KillAuraModule.RotationMode.values()[selected];
+                    save();
+                }
+                rotationModeDropdownOpen = false;
+                return true;
+            }
+            rotationModeDropdownOpen = false;
+        }
         if (mouseX >= left + 16 && mouseX <= left + panelWidth() - 16
                 && mouseY >= modeY - 3 && mouseY <= modeY + 17) {
-            KillAuraModule.cycleRotationMode();
-            save();
+            rotationModeDropdownOpen = true;
             return true;
         }
 
@@ -440,7 +471,7 @@ public final class Cart3rCheatScreen extends Screen {
 
     @Override
     public boolean mouseReleased(double mouseX, double mouseY, int button) {
-        if (button == 0 && (draggingReach || draggingStrength || draggingTrapSpeed)) {
+        if (button == 0 && (draggingReach || draggingStrength || draggingSmoothing || draggingTrapSpeed)) {
             draggingReach = false;
             draggingStrength = false;
             draggingSmoothing = false;
