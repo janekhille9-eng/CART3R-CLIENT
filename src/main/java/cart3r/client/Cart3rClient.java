@@ -153,6 +153,7 @@ public class Cart3rClient implements ClientModInitializer {
                 Cart3rClickScreen.saveSettings();
             }
             cart3r.client.visuals.ShaderEffects.tick(client);
+            cart3r.client.visuals.AlwaysOnVisuals.enforce();
         });
 
         System.out.println("================================");
