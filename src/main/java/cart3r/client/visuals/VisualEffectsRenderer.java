@@ -224,7 +224,7 @@ public final class VisualEffectsRenderer {
             matrices.pop();
         }
 
-        if (mirrorBuffer != null) MirrorTrailShader.draw(mirrorBuffer);
+        if (mirrorBuffer != null) MirrorTrailShader.draw(mirrorBuffer, client);
 
         for (Particle p : PARTICLES) {
             if (p.position.squaredDistanceTo(camera) > 48 * 48) continue;
