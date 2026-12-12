@@ -113,7 +113,7 @@ public final class ChinaHatRenderer {
             int coneGreen = style == 3 ? 170 : style == 4 ? 145 : style == 5 ? 180 : style == 1 ? 145 : 155;
             vertex(out, matrix, innerRadius * Math.cos(a0), 0.035, innerRadius * Math.sin(a0), 105, 61, side, 225);
             vertex(out, matrix, innerRadius * Math.cos(a1), 0.035, innerRadius * Math.sin(a1), 105, 61, side, 225);
-            vertex(out, matrix, 0.0, coneHeight, 0.0, coneRed, coneGreen, 255, 235);
+            vertex(out, matrix, 0.0, coneHeight, 0.0, coneRed, coneGreen, 190, 235);
             vertex(out, matrix, 0.0, coneHeight, 0.0, coneRed, coneGreen, 255, 235);
         }
     }
@@ -190,8 +190,8 @@ public final class ChinaHatRenderer {
 
                 vertex(out, matrix, x0 - px * width0, y0, z0 - pz * width0, 255, 150, 205, alpha0);
                 vertex(out, matrix, x0 + px * width0, y0, z0 + pz * width0, 225, 80, 155, alpha0);
-                vertex(out, matrix, x1 + px * width1, y1, z1 + pz * width1, 190, 133, 255, alpha1);
-                vertex(out, matrix, x1 - px * width1, y1, z1 - pz * width1, 116, 65, 220, alpha1);
+                vertex(out, matrix, x1 + px * width1, y1, z1 + pz * width1, 255, 105, 185, alpha1);
+                vertex(out, matrix, x1 - px * width1, y1, z1 - pz * width1, 205, 55, 130, alpha1);
             }
         }
     }
