@@ -64,8 +64,8 @@ public final class CombatVisuals {
         if (!(entity instanceof LivingEntity living) || entity == client.player || !entity.isAlive()) return;
 
         // Compact target info sits just beside the crosshair, not at the bottom of the screen.
-        int width = 132;
-        int height = 42;
+        int width = 158;
+        int height = 46;
         int screenWidth = client.getWindow().getScaledWidth();
         int screenHeight = client.getWindow().getScaledHeight();
         int x = Math.min(screenWidth - width - 6, screenWidth / 2 + 14);
@@ -74,12 +74,25 @@ public final class CombatVisuals {
         y = Math.max(6, y);
 
         drawRoundedGlass(context, x, y, width, height);
-        String name = client.textRenderer.trimToWidth(living.getDisplayName().getString(), width - 18);
-        context.drawText(client.textRenderer, Text.literal(name), x + 9, y + 6, TEXT, true);
+        int contentX = x + 9;
+        if (living instanceof PlayerEntity targetPlayer) {
+            // Render the actual player's skin face, including the hat layer.
+            Identifier skin = targetPlayer.getSkinTextures().texture();
+            int headX = x + 8;
+            int headY = y + 9;
+            context.drawTexture(RenderLayer::getGuiTextured, skin,
+                    headX, headY, 8.0f, 8.0f, 24, 24, 8, 8, 64, 64);
+            context.drawTexture(RenderLayer::getGuiTextured, skin,
+                    headX, headY, 40.0f, 8.0f, 24, 24, 8, 8, 64, 64);
+            contentX = x + 39;
+        }
+
+        String name = client.textRenderer.trimToWidth(living.getDisplayName().getString(), x + width - 9 - contentX);
+        context.drawText(client.textRenderer, Text.literal(name), contentX, y + 7, TEXT, true);
 
         float max = Math.max(1.0f, living.getMaxHealth());
         float health = Math.max(0.0f, Math.min(max, living.getHealth()));
-        int barX = x + 9, barY = y + 22, barW = width - 18;
+        int barX = contentX, barY = y + 24, barW = x + width - 9 - contentX;
         context.fill(barX, barY, barX + barW, barY + 4, 0x55777777);
         int fillWidth = Math.round(barW * health / max);
         if (fillWidth > 0) context.fill(barX, barY, barX + fillWidth, barY + 4, 0xDDE5E5E5);
@@ -87,10 +100,10 @@ public final class CombatVisuals {
         String hp = String.format(java.util.Locale.ROOT, "%.1f HP", health);
         String distance = String.format(java.util.Locale.ROOT, "%.1fm",
                 Math.sqrt(entity.squaredDistanceTo(client.player)));
-        context.drawText(client.textRenderer, Text.literal(hp), x + 9, y + 30, MUTED, true);
+        context.drawText(client.textRenderer, Text.literal(hp), contentX, y + 33, MUTED, true);
         int distanceWidth = client.textRenderer.getWidth(distance);
         context.drawText(client.textRenderer, Text.literal(distance),
-                x + width - 9 - distanceWidth, y + 30, MUTED, true);
+                x + width - 9 - distanceWidth, y + 33, MUTED, true);
     }
 
 
