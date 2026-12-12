@@ -172,6 +172,8 @@ public final class VisualEffectsRenderer {
             if (trailsEnabled) {
                 if (mirrorBuffer != null) drawTrail(mirrorBuffer, matrix, track.positions, renderPos, intensity, trailStyle, phase);
                 else drawTrail(out, matrix, track.positions, renderPos, intensity, trailStyle, phase);
+                if (trailStyle == 4) drawFullBodyMirrorTrail(out, matrix, track.positions, renderPos,
+                        player.getHeight(), intensity, phase);
             }
             if (circleEnabled) {
                 double radius = 0.42 + circleSize / 100.0 * 0.55;
@@ -321,6 +323,59 @@ public final class VisualEffectsRenderer {
                                 (float)(point.x+ox-nx*highlight),(float)(point.y+0.006),(float)(point.z+oz-nz*highlight),
                                 (float)(point.x+ox+nx*highlight),(float)(point.y+0.006),(float)(point.z+oz+nz*highlight),
                                 250,253,255,(int)(alpha * (0.34 + shimmer * 0.42)));
+                    }
+                }
+            }
+            previous = point;
+            index++;
+        }
+    }
+
+    /** Broad vertical mirror ribbon spanning the player's full height, not just the ground line. */
+    private static void drawFullBodyMirrorTrail(VertexConsumer out, Matrix4f m, Deque<Vec3d> points,
+                                                 Vec3d origin, float playerHeight, double intensity, double phase) {
+        if (points.size() < 2) return;
+        Vec3d previous = null;
+        int index = 0;
+        int count = points.size();
+        double height = Math.max(1.0, Math.min(2.5, playerHeight));
+        for (Vec3d worldPoint : points) {
+            Vec3d point = worldPoint.subtract(origin);
+            if (previous != null) {
+                Vec3d delta = point.subtract(previous);
+                double len = Math.sqrt(delta.x * delta.x + delta.z * delta.z);
+                if (len > 0.0001) {
+                    double fade = 1.0 - index / (double) count;
+                    double width = (0.18 + trailLength / 100.0 * 0.13) * fade;
+                    double nx = -delta.z / len, nz = delta.x / len;
+                    double bottom = -height * 0.48, top = height * 0.52;
+                    int alpha = (int)(150 * fade * intensity);
+                    // Translucent wide glass body, extending from ankle level to above the head.
+                    quad(out, m,
+                            (float)(previous.x + nx * width), (float)(previous.y + bottom), (float)(previous.z + nz * width),
+                            (float)(previous.x - nx * width), (float)(previous.y + bottom), (float)(previous.z - nz * width),
+                            (float)(point.x - nx * width), (float)(point.y + bottom), (float)(point.z - nz * width),
+                            (float)(point.x + nx * width), (float)(point.y + bottom), (float)(point.z + nz * width),
+                            118, 130, 151, Math.max(1, alpha / 3));
+                    quad(out, m,
+                            (float)(previous.x + nx * width), (float)(previous.y + top), (float)(previous.z + nz * width),
+                            (float)(previous.x - nx * width), (float)(previous.y + top), (float)(previous.z - nz * width),
+                            (float)(point.x - nx * width), (float)(point.y + top), (float)(point.z - nz * width),
+                            (float)(point.x + nx * width), (float)(point.y + top), (float)(point.z + nz * width),
+                            225, 232, 245, Math.max(1, alpha / 3));
+                    // Two vertical chrome reflections make the whole ribbon read as a mirror.
+                    for (int band = 0; band < 2; band++) {
+                        double offset = (band == 0 ? -0.42 : 0.42) * width;
+                        double bx = nx * offset, bz = nz * offset;
+                        double shimmer = 0.5 + 0.5 * Math.sin(phase * 2.2 - index * 0.31 + band);
+                        double bw = width * (0.035 + shimmer * 0.055);
+                        double lx = nx * bw, lz = nz * bw;
+                        quad(out, m,
+                                (float)(previous.x + bx + lx), (float)(previous.y + bottom), (float)(previous.z + bz + lz),
+                                (float)(previous.x + bx - lx), (float)(previous.y + bottom), (float)(previous.z + bz - lz),
+                                (float)(point.x + bx - lx), (float)(point.y + top), (float)(point.z + bz - lz),
+                                (float)(point.x + bx + lx), (float)(point.y + top), (float)(point.z + bz + lz),
+                                245, 249, 255, (int)(alpha * (0.42 + shimmer * 0.5)));
                     }
                 }
             }
