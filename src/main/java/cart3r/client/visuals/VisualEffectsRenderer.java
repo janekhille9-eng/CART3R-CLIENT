@@ -271,9 +271,21 @@ public final class VisualEffectsRenderer {
                     int red = Math.min(255, chrome + (style == 4 ? 12 : 28));
                     int green = Math.min(255, chrome + (style == 4 ? 17 : 31));
                     int blue = Math.min(255, chrome + (style == 4 ? 24 : 38));
+                    if (style == 5) {
+                        // Pink Neon: saturated rose core with a brighter travelling pulse.
+                        red = 255;
+                        green = (int)(48 + 62 * pulse);
+                        blue = (int)(166 + 78 * shimmer);
+                    } else if (style == 6) {
+                        // Galaxy: cycle between violet, electric blue and magenta along the trail.
+                        double hue = phase * 0.42 - index * 0.085;
+                        red = (int)(145 + 105 * (0.5 + 0.5 * Math.sin(hue)));
+                        green = (int)(72 + 115 * (0.5 + 0.5 * Math.sin(hue + 2.1)));
+                        blue = (int)(185 + 70 * (0.5 + 0.5 * Math.sin(hue + 4.2)));
+                    }
                     // Broad low-alpha underglow plus a sharper colored core:
                     // this gives the ribbon a glass/neon edge without changing its path.
-                    double glow = width * 3.4;
+                    double glow = width * (style == 5 ? 4.8 : style == 6 ? 4.1 : 3.4);
                     quad(out,m,(float)(previous.x+(-delta.z/len)*glow),(float)previous.y,
                             (float)(previous.z+(delta.x/len)*glow),
                             (float)(previous.x-(-delta.z/len)*glow),(float)previous.y,
@@ -357,10 +369,14 @@ public final class VisualEffectsRenderer {
     }
 
     public static String getTrailStyleName() {
-        return switch (trailStyle) { case 1 -> "PULSE"; case 2 -> "DASH"; case 3 -> "AURORA"; case 4 -> "SILVER MIRROR"; default -> "RIBBON"; };
+        return switch (trailStyle) {
+            case 1 -> "PULSE"; case 2 -> "DASH"; case 3 -> "AURORA";
+            case 4 -> "SILVER MIRROR"; case 5 -> "PINK NEON";
+            case 6 -> "GALAXY"; default -> "RIBBON";
+        };
     }
 
-    public static void nextTrailStyle() { trailStyle = (trailStyle + 1) % 5; }
+    public static void nextTrailStyle() { trailStyle = (trailStyle + 1) % 7; }
 
     private static final class Track {
         final Deque<Vec3d> positions = new ArrayDeque<>();
