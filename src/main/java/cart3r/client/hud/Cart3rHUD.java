@@ -68,7 +68,7 @@ public final class Cart3rHUD {
         }
 
         if (showPing) {
-n            PlayerListEntry entry = client.getNetworkHandler() == null ? null
+            PlayerListEntry entry = client.getNetworkHandler() == null ? null
                     : client.getNetworkHandler().getPlayerListEntry(client.player.getUuid());
             int latency = entry == null ? -1 : entry.getLatency();
             lines.add(latency < 0 ? "PING  --" : "PING  " + latency + " ms");
