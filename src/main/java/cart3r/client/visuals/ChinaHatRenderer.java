@@ -23,6 +23,8 @@ public final class ChinaHatRenderer {
     public static int style = 0;
     public static boolean wingsEnabled = true;
     public static int wingStyle = 0;
+    /** 0 = none, 1 = halo, 2 = cat ears, 3 = bunny ears, 4 = demon horns, 5 = antlers. */
+    public static int accessoryStyle = 0;
 
     private static final int SEGMENTS = 48;
     private static final double BRIM_RADIUS = 0.62;
@@ -36,7 +38,7 @@ public final class ChinaHatRenderer {
 
     private static void render(WorldRenderContext context) {
         MinecraftClient client = MinecraftClient.getInstance();
-        if ((!enabled && !wingsEnabled) || client.world == null || client.player == null) return;
+        if ((!enabled && !wingsEnabled && accessoryStyle == 0) || client.world == null || client.player == null) return;
 
         MatrixStack matrices = context.matrixStack();
         VertexConsumerProvider consumers = context.consumers();
@@ -60,6 +62,7 @@ public final class ChinaHatRenderer {
                     renderPos.z - camera.z
             );
             if (enabled) drawHat(vertices, matrices);
+            if (accessoryStyle != 0) drawHeadAccessory(vertices, matrices, accessoryStyle, animationPhase + player.getId() * 0.31);
             if (wingsEnabled) {
                 matrices.push();
                 matrices.translate(0.0, -player.getHeight() + 0.78, -0.48);
@@ -95,8 +98,8 @@ public final class ChinaHatRenderer {
             float outerY = 0.025f;
             float innerY = 0.045f;
             int shade = (i % 4 == 0) ? 177 : 145;
-            int brimRed = style == 2 ? 125 : style == 3 ? 70 : style == 4 ? 42 : style == 5 ? 170 : 91;
-            int brimGreen = style == 2 ? 76 : style == 3 ? 190 : style == 4 ? 115 : style == 5 ? 70 : 48;
+            int brimRed = style == 2 ? 255 : style == 3 ? 245 : style == 4 ? 230 : style == 5 ? 255 : 255;
+            int brimGreen = style == 2 ? 115 : style == 3 ? 175 : style == 4 ? 105 : style == 5 ? 120 : 105;
 
             vertex(out, matrix, brimRadius * Math.cos(a0), outerY, brimRadius * Math.sin(a0), brimRed, brimGreen, shade, 220);
             vertex(out, matrix, brimRadius * Math.cos(a1), outerY, brimRadius * Math.sin(a1), brimRed, brimGreen, shade, 220);
@@ -109,11 +112,11 @@ public final class ChinaHatRenderer {
             double a1 = Math.PI * 2.0 * (i + 1) / SEGMENTS;
             int side = (i % 2 == 0) ? 202 : 157;
 
-            int coneRed = style == 3 ? 95 : style == 4 ? 82 : style == 5 ? 238 : style == 2 ? 226 : 211;
-            int coneGreen = style == 3 ? 220 : style == 4 ? 190 : style == 5 ? 155 : style == 1 ? 151 : 176;
+            int coneRed = style == 3 ? 255 : style == 4 ? 255 : style == 5 ? 255 : style == 2 ? 255 : 255;
+            int coneGreen = style == 3 ? 170 : style == 4 ? 145 : style == 5 ? 180 : style == 1 ? 145 : 155;
             vertex(out, matrix, innerRadius * Math.cos(a0), 0.035, innerRadius * Math.sin(a0), 105, 61, side, 225);
             vertex(out, matrix, innerRadius * Math.cos(a1), 0.035, innerRadius * Math.sin(a1), 105, 61, side, 225);
-            vertex(out, matrix, 0.0, coneHeight, 0.0, coneRed, coneGreen, 255, 235);
+            vertex(out, matrix, 0.0, coneHeight, 0.0, coneRed, coneGreen, 190, 235);
             vertex(out, matrix, 0.0, coneHeight, 0.0, coneRed, coneGreen, 255, 235);
         }
     }
@@ -128,6 +131,63 @@ public final class ChinaHatRenderer {
 
     public static void nextStyle() { style = (style + 1) % 6; }
     public static void nextWingStyle() { wingStyle = (wingStyle + 1) % 3; }
+    public static void nextAccessoryStyle() { accessoryStyle = (accessoryStyle + 1) % 6; }
+    public static String getAccessoryStyleName() { return switch (accessoryStyle) { case 1 -> "HALO"; case 2 -> "CAT EARS"; case 3 -> "BUNNY EARS"; case 4 -> "DEMON HORNS"; case 5 -> "ANTLERS"; default -> "NONE"; }; }
+
+    private static void drawHeadAccessory(VertexConsumer out, MatrixStack matrices, int type, double phase) {
+        Matrix4f m = matrices.peek().getPositionMatrix();
+        if (type == 1) {
+            double y = 0.22 + Math.sin(phase * 1.4) * 0.025;
+            drawAccessoryRing(out, m, 0.34, y, 255, 190, 225, 225);
+            drawAccessoryRing(out, m, 0.29, y + 0.018, 255, 245, 255, 150);
+            return;
+        }
+        for (int side : new int[]{-1, 1}) {
+            double x = side * 0.22;
+            if (type == 2 || type == 3) { // pointed cat ears / tall bunny ears
+                double h = type == 2 ? 0.43 : 0.62;
+                double spread = type == 2 ? 0.19 : 0.12;
+                accessoryTriangle(out, m, x - spread, 0.02, -0.02, x + spread, 0.02, -0.02,
+                        x + side * 0.015, h, 0.0, 255, 115, 185, 225);
+                accessoryTriangle(out, m, x - spread * 0.48, 0.055, -0.035, x + spread * 0.48, 0.055, -0.035,
+                        x + side * 0.015, h * 0.78, -0.018, 255, 220, 240, 235);
+            } else if (type == 4) { // curved demon horns
+                for (int i = 0; i < 7; i++) {
+                    double t0 = i / 7.0, t1 = (i + 1) / 7.0;
+                    double x0 = side * (0.20 + 0.22 * t0), x1 = side * (0.20 + 0.22 * t1);
+                    double y0 = 0.02 + 0.38 * t0 - 0.07 * t0 * t0, y1 = 0.02 + 0.38 * t1 - 0.07 * t1 * t1;
+                    double w0 = 0.065 * (1 - t0), w1 = 0.065 * (1 - t1);
+                    quadAccessory(out, m, x0-w0,y0,-0.01,x0+w0,y0,-0.01,x1+w1,y1,-0.01,x1-w1,y1,-0.01, 95,35,65,235);
+                }
+            } else if (type == 5) { // branching antlers
+                for (int branch = 0; branch < 3; branch++) {
+                    double bx = side * (0.18 + branch * 0.10), by = 0.06 + branch * 0.10;
+                    accessoryLine(out, m, bx, by, 0, bx + side * 0.08, by + 0.20, 0, 255, 205, 230, 225);
+                    accessoryLine(out, m, bx + side * 0.04, by + 0.10, 0, bx + side * 0.15, by + 0.16, 0, 255, 175, 215, 210);
+                }
+            }
+        }
+    }
+
+    private static void drawAccessoryRing(VertexConsumer out, Matrix4f m, double radius, double y, int r, int g, int b, int a) {
+        for (int i = 0; i < SEGMENTS; i++) {
+            double a0 = Math.PI * 2 * i / SEGMENTS, a1 = Math.PI * 2 * (i + 1) / SEGMENTS;
+            accessoryLine(out, m, radius*Math.cos(a0), y, radius*Math.sin(a0), radius*Math.cos(a1), y, radius*Math.sin(a1), r,g,b,a);
+        }
+    }
+    private static void accessoryLine(VertexConsumer out, Matrix4f m, double x0,double y0,double z0,double x1,double y1,double z1,int r,int g,int b,int a) {
+        double dx=x1-x0, dy=y1-y0, dz=z1-z0, len=Math.sqrt(dx*dx+dy*dy+dz*dz);
+        if (len < 1e-6) return;
+        double w=0.018, ox=-dz/len*w, oz=dx/len*w;
+        vertex(out,m,x0+ox,y0,z0+oz,r,g,b,a); vertex(out,m,x0-ox,y0,z0-oz,r,g,b,a);
+        vertex(out,m,x1-ox,y1,z1-oz,r,g,b,a); vertex(out,m,x1+ox,y1,z1+oz,r,g,b,a);
+    }
+    private static void accessoryTriangle(VertexConsumer out, Matrix4f m,double x0,double y0,double z0,double x1,double y1,double z1,double x2,double y2,double z2,int r,int g,int b,int a) {
+        vertex(out,m,x0,y0,z0,r,g,b,a); vertex(out,m,x1,y1,z1,r,g,b,a); vertex(out,m,x2,y2,z2,r,g,b,a); vertex(out,m,x2,y2,z2,r,g,b,a);
+    }
+    private static void quadAccessory(VertexConsumer out, Matrix4f m,double x0,double y0,double z0,double x1,double y1,double z1,double x2,double y2,double z2,double x3,double y3,double z3,int r,int g,int b,int a) {
+        vertex(out,m,x0,y0,z0,r,g,b,a); vertex(out,m,x1,y1,z1,r,g,b,a); vertex(out,m,x2,y2,z2,r,g,b,a); vertex(out,m,x3,y3,z3,r,g,b,a);
+    }
     public static String getWingStyleName() { return switch (wingStyle) { case 1 -> "ETHEREAL"; case 2 -> "CYBER"; default -> "ANGEL"; }; }
 
     private static void drawWings(VertexConsumer out, MatrixStack matrices, double phase) {
@@ -142,8 +202,8 @@ public final class ChinaHatRenderer {
                 double tipY = 0.58 + Math.sin(t * Math.PI) * 0.22 + flap * (1.0 - t);
                 double rootZ = -0.015 - t * 0.018;
                 double tipZ = -0.24 - t * 0.055;
-                int r = wingStyle == 2 ? 100 : wingStyle == 1 ? 165 : 221;
-                int g = wingStyle == 2 ? 195 : wingStyle == 1 ? 130 : 211;
+                int r = wingStyle == 2 ? 220 : wingStyle == 1 ? 225 : 235;
+                int g = wingStyle == 2 ? 105 : wingStyle == 1 ? 170 : 205;
                 int b = wingStyle == 2 ? 255 : wingStyle == 1 ? 255 : 255;
                 int alpha = 205 - feather * 13;
                 vertex(out, matrix, rootX, rootY, rootZ, r, g, b, alpha);
@@ -188,10 +248,10 @@ public final class ChinaHatRenderer {
                 int alpha0 = (int) (185 * (1.0 - t0) * intensity * pulse);
                 int alpha1 = (int) (185 * (1.0 - t1) * intensity * pulse);
 
-                vertex(out, matrix, x0 - px * width0, y0, z0 - pz * width0, 190, 133, 255, alpha0);
-                vertex(out, matrix, x0 + px * width0, y0, z0 + pz * width0, 116, 65, 220, alpha0);
-                vertex(out, matrix, x1 + px * width1, y1, z1 + pz * width1, 190, 133, 255, alpha1);
-                vertex(out, matrix, x1 - px * width1, y1, z1 - pz * width1, 116, 65, 220, alpha1);
+                vertex(out, matrix, x0 - px * width0, y0, z0 - pz * width0, 255, 150, 205, alpha0);
+                vertex(out, matrix, x0 + px * width0, y0, z0 + pz * width0, 225, 80, 155, alpha0);
+                vertex(out, matrix, x1 + px * width1, y1, z1 + pz * width1, 255, 105, 185, alpha1);
+                vertex(out, matrix, x1 - px * width1, y1, z1 - pz * width1, 205, 55, 130, alpha1);
             }
         }
     }

@@ -4,7 +4,9 @@
   "compatibilityLevel": "JAVA_21",
   "client": [
     "InGameHudMixin",
-    "HeldItemRendererMixin"
+    "HeldItemRendererMixin",
+    "InputMoveFixMixin",
+    "NoSlowdownMixin"
   ],
   "injectors": {
     "defaultRequire": 1

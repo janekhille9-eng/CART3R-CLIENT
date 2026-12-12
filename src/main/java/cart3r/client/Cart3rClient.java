@@ -3,6 +3,8 @@ package cart3r.client;
 import cart3r.client.gui.Cart3rClickScreen;
 import cart3r.client.gui.HudEditorScreen;
 import cart3r.client.combat.KillAuraModule;
+import cart3r.client.combat.SpinModule;
+import cart3r.client.combat.NoSlowdownModule;
 import cart3r.client.combat.AutoTrapModule;
 import cart3r.client.combat.AutoWebModule;
 import cart3r.client.combat.AutoTotemModule;
@@ -42,10 +44,35 @@ public class Cart3rClient implements ClientModInitializer {
     private static KeyBinding fakeLagSimKey;
     private static KeyBinding autoTotemKey;
 
+    /** Returns the registered key binding for a CHEAT menu module. */
+    public static KeyBinding getCombatModuleKey(int index) {
+        return switch (index) {
+            case 0 -> killAuraKey;
+            case 1 -> aimAssistKey;
+            case 2 -> triggerBotKey;
+            case 3 -> autoTrapKey;
+            case 4 -> autoWebKey;
+            case 5 -> autoTotemKey;
+            default -> null;
+        };
+    }
+
+    /** Updates a module bind and persists it in the normal Minecraft controls config. */
+    public static void setCombatModuleKey(int index, InputUtil.Key key) {
+        KeyBinding binding = getCombatModuleKey(index);
+        if (binding == null || key == null) return;
+        binding.setBoundKey(key);
+        net.minecraft.client.util.Window window = net.minecraft.client.MinecraftClient.getInstance().getWindow();
+        KeyBinding.updateKeysByCode();
+        net.minecraft.client.MinecraftClient.getInstance().options.write();
+    }
+
     @Override
     public void onInitializeClient() {
         Cart3rClickScreen.loadSettings();
         KillAuraModule.register();
+        SpinModule.register();
+        NoSlowdownModule.register();
         AutoTrapModule.register();
         AutoWebModule.register();
         AutoTotemModule.register();

@@ -30,7 +30,7 @@ public final class Cart3rClickScreen extends Screen {
     private static final int PURPLE = 0xFFFF72B6;
     private static final int TEXT = 0xFFFF72B6;
     private static final int MUTED = 0xFFE45A9D;
-    private static final int PANEL = 0xF5FFFFFF;
+    private static final int PANEL = 0xE60B0912;
     private static final int EDGE = 0xFFFFC5DF;
     private static final float MIN_ASPECT = 4.0f / 3.0f;
     private static final float MAX_ASPECT = 21.0f / 9.0f;
@@ -81,6 +81,15 @@ public final class Cart3rClickScreen extends Screen {
         Cart3rHUD.showPing = readBoolean(properties, "hud.ping", Cart3rHUD.showPing);
         Cart3rHUD.showCPS = readBoolean(properties, "hud.cps", Cart3rHUD.showCPS);
         Cart3rHUD.showArmor = readBoolean(properties, "hud.armor", Cart3rHUD.showArmor);
+        Cart3rHUD.showKeybinds = readBoolean(properties, "hud.keybinds", Cart3rHUD.showKeybinds);
+        Cart3rHUD.showPotions = readBoolean(properties, "hud.potions", Cart3rHUD.showPotions);
+        Cart3rHUD.showActiveModules = readBoolean(properties, "hud.activeModules", Cart3rHUD.showActiveModules);
+        Cart3rHUD.activeModulesX = readInt(properties, "hud.activeModulesX", Cart3rHUD.activeModulesX);
+        Cart3rHUD.activeModulesY = readInt(properties, "hud.activeModulesY", Cart3rHUD.activeModulesY);
+        Cart3rHUD.keybindsX = readInt(properties, "hud.keybindsX", Cart3rHUD.keybindsX);
+        Cart3rHUD.keybindsY = readInt(properties, "hud.keybindsY", Cart3rHUD.keybindsY);
+        Cart3rHUD.potionsX = readInt(properties, "hud.potionsX", Cart3rHUD.potionsX);
+        Cart3rHUD.potionsY = readInt(properties, "hud.potionsY", Cart3rHUD.potionsY);
         Cart3rHUD.mainX = readInt(properties, "hud.mainX", Cart3rHUD.mainX);
         Cart3rHUD.mainY = readInt(properties, "hud.mainY", Cart3rHUD.mainY);
         Cart3rHUD.keysX = readInt(properties, "hud.keysX", Cart3rHUD.keysX);
@@ -91,6 +100,7 @@ public final class Cart3rClickScreen extends Screen {
         ChinaHatRenderer.style = Math.max(0, Math.min(5, readInt(properties, "visual.chinaHatStyle", ChinaHatRenderer.style)));
         ChinaHatRenderer.wingsEnabled = readBoolean(properties, "visual.wings", ChinaHatRenderer.wingsEnabled);
         ChinaHatRenderer.wingStyle = Math.max(0, Math.min(2, readInt(properties, "visual.wingStyle", ChinaHatRenderer.wingStyle)));
+        ChinaHatRenderer.accessoryStyle = Math.max(0, Math.min(5, readInt(properties, "visual.accessoryStyle", ChinaHatRenderer.accessoryStyle)));
         VisualEffectsRenderer.trailStyle = Math.max(0, Math.min(3, readInt(properties, "visual.trailStyle", VisualEffectsRenderer.trailStyle)));
         CombatVisuals.targetRenderEnabled = readBoolean(properties, "visual.targetRender", CombatVisuals.targetRenderEnabled);
         CombatVisuals.pearlTrailEnabled = readBoolean(properties, "visual.pearlTrail", CombatVisuals.pearlTrailEnabled);
@@ -111,6 +121,10 @@ public final class Cart3rClickScreen extends Screen {
         VisualEffectsRenderer.landingEnabled = readBoolean(properties, "visual.landing", VisualEffectsRenderer.landingEnabled);
         VisualEffectsRenderer.particleAmount = Math.max(0, Math.min(100, readInt(properties, "visual.particles", VisualEffectsRenderer.particleAmount)));
         VisualEffectsRenderer.trailLength = Math.max(0, Math.min(100, readInt(properties, "visual.trailLength", VisualEffectsRenderer.trailLength)));
+        VisualEffectsRenderer.trailWidth = Math.max(0, Math.min(100, readInt(properties, "visual.trailWidth", VisualEffectsRenderer.trailWidth)));
+        VisualEffectsRenderer.trailHeight = Math.max(0, Math.min(100, readInt(properties, "visual.trailHeight", VisualEffectsRenderer.trailHeight)));
+        VisualEffectsRenderer.trailGlow = Math.max(0, Math.min(100, readInt(properties, "visual.trailGlow", VisualEffectsRenderer.trailGlow)));
+        VisualEffectsRenderer.trailOpacity = Math.max(0, Math.min(100, readInt(properties, "visual.trailOpacity", VisualEffectsRenderer.trailOpacity)));
         VisualEffectsRenderer.circleSize = Math.max(0, Math.min(100, readInt(properties, "visual.circleSize", VisualEffectsRenderer.circleSize)));
         VisualEffectsRenderer.animationSpeed = Math.max(0, Math.min(100, readInt(properties, "visual.animationSpeed", VisualEffectsRenderer.animationSpeed)));
         VisualEffectsRenderer.effectIntensity = Math.max(0, Math.min(100, readInt(properties, "visual.intensity", VisualEffectsRenderer.effectIntensity)));
@@ -152,6 +166,15 @@ public final class Cart3rClickScreen extends Screen {
         properties.setProperty("hud.ping", Boolean.toString(Cart3rHUD.showPing));
         properties.setProperty("hud.cps", Boolean.toString(Cart3rHUD.showCPS));
         properties.setProperty("hud.armor", Boolean.toString(Cart3rHUD.showArmor));
+        properties.setProperty("hud.keybinds", Boolean.toString(Cart3rHUD.showKeybinds));
+        properties.setProperty("hud.potions", Boolean.toString(Cart3rHUD.showPotions));
+        properties.setProperty("hud.activeModules", Boolean.toString(Cart3rHUD.showActiveModules));
+        properties.setProperty("hud.activeModulesX", Integer.toString(Cart3rHUD.activeModulesX));
+        properties.setProperty("hud.activeModulesY", Integer.toString(Cart3rHUD.activeModulesY));
+        properties.setProperty("hud.keybindsX", Integer.toString(Cart3rHUD.keybindsX));
+        properties.setProperty("hud.keybindsY", Integer.toString(Cart3rHUD.keybindsY));
+        properties.setProperty("hud.potionsX", Integer.toString(Cart3rHUD.potionsX));
+        properties.setProperty("hud.potionsY", Integer.toString(Cart3rHUD.potionsY));
         properties.setProperty("hud.mainX", Integer.toString(Cart3rHUD.mainX));
         properties.setProperty("hud.mainY", Integer.toString(Cart3rHUD.mainY));
         properties.setProperty("hud.keysX", Integer.toString(Cart3rHUD.keysX));
@@ -162,6 +185,7 @@ public final class Cart3rClickScreen extends Screen {
         properties.setProperty("visual.chinaHatStyle", Integer.toString(ChinaHatRenderer.style));
         properties.setProperty("visual.wings", Boolean.toString(ChinaHatRenderer.wingsEnabled));
         properties.setProperty("visual.wingStyle", Integer.toString(ChinaHatRenderer.wingStyle));
+        properties.setProperty("visual.accessoryStyle", Integer.toString(ChinaHatRenderer.accessoryStyle));
         properties.setProperty("visual.trailStyle", Integer.toString(VisualEffectsRenderer.trailStyle));
         properties.setProperty("visual.targetRender", Boolean.toString(CombatVisuals.targetRenderEnabled));
         properties.setProperty("visual.pearlTrail", Boolean.toString(CombatVisuals.pearlTrailEnabled));
@@ -181,6 +205,10 @@ public final class Cart3rClickScreen extends Screen {
         properties.setProperty("visual.landing", Boolean.toString(VisualEffectsRenderer.landingEnabled));
         properties.setProperty("visual.particles", Integer.toString(VisualEffectsRenderer.particleAmount));
         properties.setProperty("visual.trailLength", Integer.toString(VisualEffectsRenderer.trailLength));
+        properties.setProperty("visual.trailWidth", Integer.toString(VisualEffectsRenderer.trailWidth));
+        properties.setProperty("visual.trailHeight", Integer.toString(VisualEffectsRenderer.trailHeight));
+        properties.setProperty("visual.trailGlow", Integer.toString(VisualEffectsRenderer.trailGlow));
+        properties.setProperty("visual.trailOpacity", Integer.toString(VisualEffectsRenderer.trailOpacity));
         properties.setProperty("visual.circleSize", Integer.toString(VisualEffectsRenderer.circleSize));
         properties.setProperty("visual.animationSpeed", Integer.toString(VisualEffectsRenderer.animationSpeed));
         properties.setProperty("visual.intensity", Integer.toString(VisualEffectsRenderer.effectIntensity));
@@ -216,7 +244,7 @@ public final class Cart3rClickScreen extends Screen {
         double[] menuMouse = toMenuCoordinates(mouseX, mouseY);
         renderMouseX = (int) menuMouse[0];
         renderMouseY = (int) menuMouse[1];
-        context.fill(0, 0, width, height, 0xDDEEF1F5);
+        context.fill(0, 0, width, height, 0xD9060710);
         drawSakuraBackdrop(context, System.currentTimeMillis());
 
         // Subtle animated starfield: deterministic positions avoid per-frame
@@ -253,32 +281,32 @@ public final class Cart3rClickScreen extends Screen {
         context.fill(left + panelW - 1, top + 5, left + panelW, top + panelH - 5, EDGE);
 
         context.drawTextWithShadow(textRenderer, menuText("CART3R CLIENT"), left + 18, top + 17, 0xFFFF72B6);
-        drawGlassCard(context, left + 252, top + 39, 58, 17, 0xFFE9EDF2);
-        drawGlassCard(context, left + 314, top + 39, 58, 17, 0x4A7D58A8);
-        context.drawCenteredTextWithShadow(textRenderer, menuText("HUD ↗"), left + 281, top + 44, 0xFF414B56);
+        drawGlassCard(context, left + 252, top + 39, 58, 17, 0xC21A1420);
+        drawGlassCard(context, left + 314, top + 39, 58, 17, 0xC21A1020);
+        context.drawCenteredTextWithShadow(textRenderer, menuText("HUD ↗"), left + 281, top + 44, 0xFFFFB8D8);
         context.drawCenteredTextWithShadow(textRenderer, menuText("CHEAT ↗"), left + 343, top + 44, 0xFFFF72B6);
         context.drawTextWithShadow(textRenderer, menuText("COSMIC GLASS  •  1.21.4"), left + 18, top + 32, MUTED);
         context.drawTextWithShadow(textRenderer, menuText(polishLanguage ? "JĘZYK: PL" : "LANG: EN"),
                 left + panelW - 88, top + 17, 0xFFFF72B6);
-        context.drawTextWithShadow(textRenderer, menuText("PROFILE: " + ProfileManager.getActiveName()), left + 218, top + 32, 0xFFD4B2FF);
+        context.drawTextWithShadow(textRenderer, menuText("PROFILE: " + ProfileManager.getActiveName()), left + 218, top + 32, 0xFFFFB8D8);
         context.fill(left + 18, top + 51, left + panelW - 18, top + 52, EDGE);
 
         // Layered glass cards visually separate the module groups without changing click coordinates.
-        drawGlassCard(context, left + 12, top + 60, panelW - 24, 190, 0xF5FFFFFF);
-        drawGlassCard(context, left + 12, top + 252, panelW - 24, 378, 0xF3FFFFFF);
-        drawGlassCard(context, left + 12, top + 632, panelW - 24, 258, 0x321C1428);
+        drawGlassCard(context, left + 12, top + 60, panelW - 24, 190, 0xC70B0914);
+        drawGlassCard(context, left + 12, top + 252, panelW - 24, 378, 0xC20D0A18);
+        drawGlassCard(context, left + 12, top + 632, panelW - 24, 258, 0xA50B0812);
 
         context.drawTextWithShadow(textRenderer, menuText(tr("HUD MODULES", "MODUŁY HUD")), left + 18, top + 66, PURPLE);
         drawOption(context, left + 18, top + 88, tr("Main HUD", "Główny HUD"), Cart3rHUD.enabled);
         drawOption(context, left + 18, top + 116, tr("Coordinates", "Koordynaty"), Cart3rHUD.showCoordinates);
-        drawOption(context, left + 18, top + 144, tr("Keystrokes", "Klawisze"), Cart3rHUD.showKeystrokes);
+        drawOption(context, left + 18, top + 144, tr("Keystrokes  (R: Keybinds)", "Klawisze  (P: bindy)"), Cart3rHUD.showKeystrokes);
         drawOption(context, left + 18, top + 172, tr("Ping", "Ping"), Cart3rHUD.showPing);
         drawOption(context, left + 18, top + 200, tr("CPS Counter", "Licznik CPS"), Cart3rHUD.showCPS);
-        drawOption(context, left + 18, top + 228, tr("Armor HUD", "HUD zbroi"), Cart3rHUD.showArmor);
+        drawOption(context, left + 18, top + 228, tr("Armor HUD  (R: Potions)", "Zbroja HUD  (P: mikstury)"), Cart3rHUD.showArmor);
 
         context.drawTextWithShadow(textRenderer, menuText(tr("VISUALS", "WIZUALNE")), left + 18, top + 256, PURPLE);
         drawOption(context, left + 18, top + 276, tr("China Hat", "Chiński kapelusz"), ChinaHatRenderer.enabled);
-        context.drawTextWithShadow(textRenderer, menuText(ChinaHatRenderer.getStyleName() + "  •  " + ChinaHatRenderer.getWingStyleName()), left + 222, top + 278, 0xFFE45A9D);
+        context.drawTextWithShadow(textRenderer, menuText(ChinaHatRenderer.getStyleName() + "  •  " + ChinaHatRenderer.getWingStyleName() + "  •  " + ChinaHatRenderer.getAccessoryStyleName()), left + 222, top + 278, 0xFFE45A9D);
         drawOption(context, left + 18, top + 302, tr("Player Trails", "Smugi gracza"), VisualEffectsRenderer.trailsEnabled);
         context.drawTextWithShadow(textRenderer, menuText(VisualEffectsRenderer.getTrailStyleName()), left + 222, top + 304, 0xFFFFA9D0);
         drawOption(context, left + 18, top + 328, tr("Speed Effect", "Efekt prędkości"), VisualEffectsRenderer.speedEnabled);
@@ -286,11 +314,11 @@ public final class Cart3rClickScreen extends Screen {
         drawOption(context, left + 18, top + 380, tr("Circle Effect", "Okrąg pod graczem"), VisualEffectsRenderer.circleEnabled);
         drawOption(context, left + 18, top + 406, tr("Jump Effect", "Efekt skoku"), VisualEffectsRenderer.jumpEnabled);
         drawOption(context, left + 18, top + 432, tr("Landing Effect", "Efekt lądowania"), VisualEffectsRenderer.landingEnabled);
-        drawVisualSlider(context, left, top + 466, tr("PARTICLE AMOUNT", "ILOŚĆ CZĄSTECZEK"), VisualEffectsRenderer.particleAmount);
-        drawVisualSlider(context, left, top + 502, tr("TRAIL LENGTH", "DŁUGOŚĆ SMUGI"), VisualEffectsRenderer.trailLength);
-        drawVisualSlider(context, left, top + 538, tr("CIRCLE SIZE", "ROZMIAR OKRĘGU"), VisualEffectsRenderer.circleSize);
-        drawVisualSlider(context, left, top + 574, tr("ANIMATION SPEED", "SZYBKOŚĆ ANIMACJI"), VisualEffectsRenderer.animationSpeed);
-        drawVisualSlider(context, left, top + 610, tr("EFFECT INTENSITY", "INTENSYWNOŚĆ EFEKTÓW"), VisualEffectsRenderer.effectIntensity);
+        drawVisualSlider(context, left, top + 466, tr("TRAIL LENGTH", "DŁUGOŚĆ SMUGI"), VisualEffectsRenderer.trailLength);
+        drawVisualSlider(context, left, top + 502, tr("TRAIL WIDTH", "SZEROKOŚĆ SMUGI"), VisualEffectsRenderer.trailWidth);
+        drawVisualSlider(context, left, top + 538, tr("TRAIL HEIGHT", "WYSOKOŚĆ SMUGI"), VisualEffectsRenderer.trailHeight);
+        drawVisualSlider(context, left, top + 574, tr("TRAIL GLOW", "POŚWIATA SMUGI"), VisualEffectsRenderer.trailGlow);
+        drawVisualSlider(context, left, top + 610, tr("TRAIL OPACITY", "KRYCIE SMUGI"), VisualEffectsRenderer.trailOpacity);
         context.drawTextWithShadow(textRenderer, menuText(tr("COMBAT & CUSTOMIZATION", "WALKA I PERSONALIZACJA")), left + 18, top + 632, PURPLE);
         drawOption(context, left + 18, top + 644, tr("Target Render", "Podgląd celu"), CombatVisuals.targetRenderEnabled);
         drawOption(context, left + 18, top + 672, tr("Ender Pearl Trail", "Smuga perły kresu"), CombatVisuals.pearlTrailEnabled);
@@ -314,7 +342,7 @@ public final class Cart3rClickScreen extends Screen {
         int sliderColor = fullscreen ? 0xFF51475A : PURPLE;
         context.fill(trackLeft, trackY, trackRight, trackY + 4, 0xFFE3E7EC);
         context.fill(trackLeft, trackY, knobX, trackY + 4, sliderColor);
-        context.fill(knobX - 4, trackY - 4, knobX + 5, trackY + 8, fullscreen ? 0xFF81758B : 0xFFD8B8FF);
+        context.fill(knobX - 4, trackY - 4, knobX + 5, trackY + 8, fullscreen ? 0xFF81758B : 0xFFFFB8D8);
         context.drawTextWithShadow(textRenderer, menuText("21:9"), trackLeft, top + 926, MUTED);
         context.drawTextWithShadow(textRenderer, menuText("4:3"), trackRight - 20, top + 926, MUTED);
 
@@ -359,7 +387,7 @@ public final class Cart3rClickScreen extends Screen {
         context.drawTextWithShadow(textRenderer, menuText(value + "%"), left + 340, y, TEXT);
         int x0 = left + 170, x1 = left + 330, yy = y + 15;
         int knob = x0 + Math.round((x1 - x0) * value / 100.0f);
-        context.fill(x0, yy, x1, yy + 3, 0xFF302638);
+        context.fill(x0, yy, x1, yy + 3, 0xFF3A1B2B);
         context.fill(x0, yy, knob, yy + 3, PURPLE);
         context.fill(knob - 3, yy - 3, knob + 4, yy + 6, 0xFFD8B8FF);
     }
@@ -372,11 +400,11 @@ public final class Cart3rClickScreen extends Screen {
     private void updateVisualSlider(double x, int slider, int left) {
         int value = Math.max(0, Math.min(100, Math.round((float)((x - (left + 170)) / 160.0) * 100)));
         switch (slider) {
-            case 0 -> VisualEffectsRenderer.particleAmount = value;
-            case 1 -> VisualEffectsRenderer.trailLength = value;
-            case 2 -> VisualEffectsRenderer.circleSize = value;
-            case 3 -> VisualEffectsRenderer.animationSpeed = value;
-            case 4 -> VisualEffectsRenderer.effectIntensity = value;
+            case 0 -> VisualEffectsRenderer.trailLength = value;
+            case 1 -> VisualEffectsRenderer.trailWidth = value;
+            case 2 -> VisualEffectsRenderer.trailHeight = value;
+            case 3 -> VisualEffectsRenderer.trailGlow = value;
+            case 4 -> VisualEffectsRenderer.trailOpacity = value;
         }
     }
 
@@ -387,8 +415,8 @@ public final class Cart3rClickScreen extends Screen {
             context.fill(x - 6, y - 4, x + 360, y + 17, 0x22D68AA6);
             context.fill(x - 6, y - 4, x - 4, y + 17, 0xFFD8B8FF);
         }
-        int color = enabled ? 0xFF46515C : 0xFF9AA4AE;
-        context.fill(x, y, x + 12, y + 12, enabled ? 0xFFB7C0CA : 0xFFE8EBEF);
+        int color = enabled ? 0xFFFFB8D8 : 0xFFB65A88;
+        context.fill(x, y, x + 12, y + 12, enabled ? 0xFFFF72B6 : 0xFF33212C);
         context.drawTextWithShadow(textRenderer, menuText(enabled ? "✓" : "×"), x + 2, y + 2, TEXT);
         context.drawTextWithShadow(textRenderer, menuText(label), x + 22, y + 2, enabled ? TEXT : MUTED);
         context.drawTextWithShadow(textRenderer, menuText(enabled ? tr("ON", "WŁ.") : tr("OFF", "WYŁ.")), x + 285, y + 2, color);
@@ -399,10 +427,10 @@ public final class Cart3rClickScreen extends Screen {
         context.fill(x, y + 3, x + 3, y + cardHeight - 3, fill);
         context.fill(x + cardWidth - 3, y + 3, x + cardWidth, y + cardHeight - 3, fill);
         // Glass specular highlight, soft inner reflection and a crisp lavender rim.
-        context.fill(x + 4, y + 1, x + cardWidth - 4, y + 2, 0x66FFFFFF);
+        context.fill(x + 4, y + 1, x + cardWidth - 4, y + 2, 0x55FFFFFF);
         context.fill(x + 4, y + 2, x + cardWidth - 4, y + 5, 0x1A000000);
         context.fill(x + 4, y + 6, x + cardWidth - 4, y + 7, 0x14000000);
-        context.fill(x + 3, y + cardHeight - 2, x + cardWidth - 3, y + cardHeight - 1, 0x223A4652);
+        context.fill(x + 3, y + cardHeight - 2, x + cardWidth - 3, y + cardHeight - 1, 0x445A2442);
         context.fill(x + 1, y + 4, x + 2, y + cardHeight - 4, 0x223A4652);
         context.fill(x + cardWidth - 2, y + 4, x + cardWidth - 1, y + cardHeight - 4, 0x223A4652);
     }
@@ -467,6 +495,12 @@ public final class Cart3rClickScreen extends Screen {
             double rx = menuMouse[0], ry = menuMouse[1];
             if (ry >= 282 && ry <= 304 && rx >= 325 && rx <= 382) {
                 ChinaHatRenderer.nextWingStyle(); saveSettings(); return true;
+            }
+            if (rx >= 18 && rx <= 372 && ry >= 140 && ry <= 162) {
+                Cart3rHUD.showKeybinds = !Cart3rHUD.showKeybinds; saveSettings(); return true;
+            }
+            if (rx >= 18 && rx <= 372 && ry >= 224 && ry <= 246) {
+                Cart3rHUD.showPotions = !Cart3rHUD.showPotions; saveSettings(); return true;
             }
             return super.mouseClicked(mouseX, mouseY, button);
         }
@@ -540,8 +574,10 @@ public final class Cart3rClickScreen extends Screen {
             return true;
         }
         if (scaledMouseY >= top + 272 && scaledMouseY <= top + 294) {
-            if (scaledMouseX >= left + 315) ChinaHatRenderer.wingsEnabled = !ChinaHatRenderer.wingsEnabled;
-            else if (scaledMouseX >= left + 210) ChinaHatRenderer.nextStyle();
+            if (scaledMouseX >= left + 315) {
+                if (button == 1) ChinaHatRenderer.nextAccessoryStyle();
+                else ChinaHatRenderer.wingsEnabled = !ChinaHatRenderer.wingsEnabled;
+            } else if (scaledMouseX >= left + 210) ChinaHatRenderer.nextStyle();
             else ChinaHatRenderer.enabled = !ChinaHatRenderer.enabled;
             saveSettings();
             return true;

@@ -14,6 +14,7 @@ import net.minecraft.entity.Entity;
 import net.minecraft.entity.projectile.thrown.EnderPearlEntity;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.player.PlayerEntity;
+import net.minecraft.item.ItemStack;
 import net.minecraft.text.Text;
 import net.minecraft.util.Identifier;
 import net.minecraft.util.hit.EntityHitResult;
@@ -37,7 +38,7 @@ public final class CombatVisuals {
     public static boolean blockHighlightEnabled = true;
     public static boolean targetHighlightEnabled = true;
     private static final Identifier HUD_LAYER = Identifier.of("cart3r", "combat_visuals");
-    private static final int PURPLE = 0xFFB98AE8;
+    private static final int PURPLE = 0xFFFF72B6;
     private static final int PANEL = 0xE90A0712;
     private static final Map<Integer, Deque<Vec3d>> PEARL_PATHS = new HashMap<>();
     private static final Map<Integer, Integer> PEARL_FADE_TICKS = new HashMap<>();
@@ -62,28 +63,47 @@ public final class CombatVisuals {
         Entity entity = hit.getEntity();
         if (!(entity instanceof LivingEntity living) || entity == client.player || !entity.isAlive()) return;
 
-        int width = 154;
+        int width = 190;
+        int height = living instanceof PlayerEntity ? 68 : 48;
         int x = (client.getWindow().getScaledWidth() - width) / 2;
-        int y = client.getWindow().getScaledHeight() - 76;
-        context.fill(x + 3, y, x + width - 3, y + 48, PANEL);
-        context.fill(x, y + 3, x + 3, y + 45, PANEL);
-        context.fill(x + width - 3, y + 3, x + width, y + 45, PANEL);
+        int y = client.getWindow().getScaledHeight() - height - 24;
+        context.fill(x + 3, y, x + width - 3, y + height, PANEL);
+        context.fill(x, y + 3, x + 3, y + height - 3, PANEL);
+        context.fill(x + width - 3, y + 3, x + width, y + height - 3, PANEL);
         context.fill(x + 3, y, x + width - 3, y + 2, PURPLE);
-        context.fill(x + 3, y + 46, x + width - 3, y + 48, 0xFF49305F);
+        context.fill(x + 3, y + height - 2, x + width - 3, y + height, 0xFFB83D7E);
 
         String name = living.getDisplayName().getString();
         context.drawTextWithShadow(client.textRenderer,
-                Text.literal(client.textRenderer.trimToWidth(name, width - 18)), x + 9, y + 7, 0xFFF5F0FF);
+                Text.literal(client.textRenderer.trimToWidth(name, width - 18)), x + 9, y + 7, 0xFFFFF5FA);
         float max = Math.max(1.0f, living.getMaxHealth());
         float health = Math.max(0.0f, Math.min(max, living.getHealth()));
         int barX = x + 9, barY = y + 24, barW = width - 18;
         context.fill(barX, barY, barX + barW, barY + 6, 0xFF302638);
         context.fill(barX, barY, barX + Math.round(barW * health / max), barY + 6, PURPLE);
         String hp = String.format(java.util.Locale.ROOT, "%.1f / %.1f HP", health, max);
-        context.drawTextWithShadow(client.textRenderer, Text.literal(hp), x + 9, y + 34, 0xFFD8B8FF);
+        context.drawTextWithShadow(client.textRenderer, Text.literal(hp), x + 9, y + 34, 0xFFFFB8D8);
         context.drawTextWithShadow(client.textRenderer,
                 Text.literal(String.format(java.util.Locale.ROOT, "%.1fm", Math.sqrt(entity.squaredDistanceTo(client.player)))),
-                x + width - 45, y + 34, 0xFFB9AFC5);
+                x + width - 45, y + 34, 0xFFFF9BCB);
+        if (living instanceof PlayerEntity target) {
+            ItemStack[] equipment = {
+                    target.getMainHandStack(),
+                    target.getInventory().getArmorStack(3),
+                    target.getInventory().getArmorStack(2),
+                    target.getInventory().getArmorStack(1),
+                    target.getInventory().getArmorStack(0),
+                    target.getOffHandStack()
+            };
+            int itemX = x + 8;
+            for (ItemStack stack : equipment) {
+                if (!stack.isEmpty()) {
+                    context.drawItem(stack, itemX, y + 46);
+                    context.drawStackOverlay(client.textRenderer, stack, itemX, y + 46);
+                }
+                itemX += 25;
+            }
+        }
     }
 
     private static void tickPearls(MinecraftClient client) {

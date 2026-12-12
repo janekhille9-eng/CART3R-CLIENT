@@ -23,6 +23,10 @@ public final class AutoTrapModule {
     public static double range = 4.5;
     /** 0 = any solid block, 1 = obsidian, 2 = crying obsidian, 3 = end stone. */
     public static int blockMode = 0;
+    /** 0 = NORMAL, 1 = STRICT (tracks the target's current full body height). */
+    public static int buildMode = 0;
+    /** Delay between successful block placements, in client ticks. */
+    public static int buildDelayTicks = 3;
     private static int tickDelay;
 
     private AutoTrapModule() {}
@@ -53,24 +57,24 @@ public final class AutoTrapModule {
 
         BlockPos feet = target.getBlockPos();
         java.util.List<BlockPos> placements = new java.util.ArrayList<>();
-        // Two full side layers and a 3x3 roof, leaving the target's occupied space clear.
-        for (int y = 0; y <= 1; y++) {
+        // NORMAL builds a compact cage. STRICT tracks the live bounding-box height,
+        // so when the target jumps the side walls and roof extend upward with them.
+        int topLayer = buildMode == 0 ? 2
+                : Math.max(2, (int) Math.ceil(target.getBoundingBox().maxY - feet.getY()) + 1);
+        for (int y = 0; y <= topLayer; y++) {
             for (int x = -1; x <= 1; x++) {
                 for (int z = -1; z <= 1; z++) {
-                    if (Math.abs(x) == 1 || Math.abs(z) == 1) {
+                    if (Math.abs(x) == 1 || Math.abs(z) == 1 || y == topLayer) {
                         placements.add(feet.add(x, y, z));
                     }
                 }
             }
         }
-        for (int x = -1; x <= 1; x++) {
-            for (int z = -1; z <= 1; z++) placements.add(feet.add(x, 2, z));
-        }
 
         for (BlockPos placement : placements) {
             if (!client.world.getBlockState(placement).isReplaceable()) continue;
             if (placeAgainstSupport(client, placement, blockSlot)) {
-                tickDelay = 3;
+                tickDelay = Math.max(1, Math.min(10, buildDelayTicks));
                 return;
             }
         }
@@ -111,6 +115,9 @@ public final class AutoTrapModule {
     }
 
     public static void cycleBlockMode() { blockMode = (blockMode + 1) % 4; }
+
+    public static String getBuildModeName() { return buildMode == 1 ? "STRICT" : "NORMAL"; }
+    public static void cycleBuildMode() { buildMode = (buildMode + 1) % 2; }
 
     private static boolean placeAgainstSupport(MinecraftClient client, BlockPos placement, int slot) {
         World world = client.world;

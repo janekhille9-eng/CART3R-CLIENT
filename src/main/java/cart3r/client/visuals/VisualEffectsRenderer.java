@@ -33,6 +33,10 @@ public final class VisualEffectsRenderer {
     public static boolean landingEnabled = true;
     public static int particleAmount = 55;
     public static int trailLength = 65;
+    public static int trailWidth = 82;
+    public static int trailHeight = 90;
+    public static int trailGlow = 78;
+    public static int trailOpacity = 92;
     public static int circleSize = 50;
     public static int animationSpeed = 55;
     public static int effectIntensity = 70;
@@ -158,25 +162,25 @@ public final class VisualEffectsRenderer {
             double phase = renderSeconds * (animationSpeed / 55.0) + player.getId() * 0.53;
             double intensity = effectIntensity / 100.0;
 
-            if (trailsEnabled) drawTrail(out, matrix, track.positions, renderPos, intensity, trailStyle, phase);
+            if (trailsEnabled) drawTrail(out, matrix, track.positions, renderPos, player.getHeight(), intensity, trailStyle, phase);
             if (circleEnabled) {
                 double radius = 0.42 + circleSize / 100.0 * 0.55;
                 // Layered halos give the ground marker depth without filling it as a disc.
                 drawRing(out, matrix, radius * 1.10, 0.042, -phase * 0.55,
-                        111, 73, 176, (int)(72 * intensity), 1.35);
+                        255, 105, 175, (int)(72 * intensity), 1.35);
                 drawRing(out, matrix, radius, 0.045, phase,
-                        178, 126, 255, (int)(225 * intensity), 1.25);
+                        255, 135, 195, (int)(225 * intensity), 1.25);
                 drawRing(out, matrix, radius * 0.72, 0.048, -phase * 0.72,
-                        218, 183, 255, (int)(95 * intensity), 0.85);
+                        255, 225, 240, (int)(95 * intensity), 0.85);
             }
             double speed = player.getVelocity().horizontalLength();
             if (speedEnabled && speed > 0.035) {
                 double pulse = 0.85 + Math.sin(phase * 2.2) * 0.12;
                 int speedAlpha = (int)(155 * Math.min(1.0, speed * 5.0) * intensity);
-                drawRing(out, matrix, 0.48 * pulse, 0.20, -phase, 190, 125, 255,
+                drawRing(out, matrix, 0.48 * pulse, 0.20, -phase, 255, 125, 190,
                         speedAlpha, 0.75);
                 drawRing(out, matrix, 0.61 * pulse, 0.13, phase * 0.7,
-                        130, 91, 220, speedAlpha / 2, 0.55);
+                        210, 85, 150, speedAlpha / 2, 0.55);
                 drawSpeedStreaks(out, matrix, phase, speed, intensity);
             }
             if (jumpEnabled && track.jumpTicks > 0) {
@@ -184,11 +188,11 @@ public final class VisualEffectsRenderer {
                 double expansion = 0.28 + progress * 1.15;
                 int alpha = (int)(235 * (1.0 - progress) * intensity);
                 drawRing(out, matrix, expansion, 0.12, phase * 0.7,
-                        205, 158, 255, alpha, 1.7);
+                        255, 170, 210, alpha, 1.7);
                 drawRing(out, matrix, expansion * 0.72, 0.145, -phase * 0.9,
-                        130, 88, 225, alpha * 3 / 4, 1.0);
+                        220, 95, 160, alpha * 3 / 4, 1.0);
                 drawRing(out, matrix, expansion * 0.48, 0.17, phase * 1.25,
-                        238, 210, 255, alpha / 2, 0.7);
+                        255, 230, 245, alpha / 2, 0.7);
                 for (int ray = 0; ray < 8; ray++) {
                     double angle = phase + ray * Math.PI / 4.0;
                     double radius = 0.35 + progress * 0.65;
@@ -203,7 +207,7 @@ public final class VisualEffectsRenderer {
             if (landingEnabled && track.landTicks > 0) {
                 double progress = 1.0 - track.landTicks / 12.0;
                 drawRing(out, matrix, 0.35 + progress * 0.95, 0.025, 0,
-                        164, 103, 235, (int)(210 * (1.0 - progress) * intensity), 1.0);
+                        255, 110, 180, (int)(210 * (1.0 - progress) * intensity), 1.0);
             }
             if (damageEnabled && track.damageTicks > 0) {
                 drawRing(out, matrix, 0.43, player.getHeight() * 0.58, phase,
@@ -220,16 +224,20 @@ public final class VisualEffectsRenderer {
             int alpha = (int)(230 * (1.0 - p.age / (double)p.life) * effectIntensity / 100.0);
             float size = 0.018f + 0.018f * (1.0f - p.age / (float)p.life);
             quad(out, context.matrixStack().peek().getPositionMatrix(), x-size,y-size,z, x+size,y-size,z,
-                    x+size,y+size,z, x-size,y+size,z, 190,135,255,alpha);
+                    x+size,y+size,z, x-size,y+size,z, 255,145,205,alpha);
         }
     }
 
+    /** Draws a tall, thick neon wall ribbon following the player's full silhouette. */
     private static void drawTrail(VertexConsumer out, Matrix4f m, Deque<Vec3d> points, Vec3d origin,
-                                  double intensity, int style, double phase) {
+                                  double playerHeight, double intensity, int style, double phase) {
         if (points.size() < 2) return;
         Vec3d previous = null;
-        int index = 0;
-        int count = points.size();
+        int index = 0, count = points.size();
+        double width = 0.10 + trailWidth / 100.0 * 0.95;
+        double height = playerHeight * (0.65 + trailHeight / 100.0 * 1.55);
+        double glow = 1.0 + trailGlow / 100.0 * 5.0;
+        double opacity = trailOpacity / 100.0;
         for (Vec3d worldPoint : points) {
             Vec3d point = worldPoint.subtract(origin);
             if (previous != null) {
@@ -238,37 +246,34 @@ public final class VisualEffectsRenderer {
                 Vec3d delta = point.subtract(previous);
                 double len = Math.sqrt(delta.x * delta.x + delta.z * delta.z);
                 if (len > 0.0001) {
-                    double fade = 1.0 - index / (double)count;
+                    double fade = 1.0 - index / (double) count;
                     double pulse = 0.58 + 0.42 * (0.5 + 0.5 * Math.sin(phase * 2.0 - index * 0.42));
-                    double width = (0.052 + trailLength / 100.0 * 0.060) * fade;
-                    if (style == 1 || style == 3) width *= pulse;
-                    if (style == 2) width *= 0.62;
-                    if (style == 3) width *= 1.45;
-                    double sx = -delta.z / len * width;
-                    double sz = delta.x / len * width;
-                    int alpha = (int)(215 * fade * intensity * (style == 1 || style == 3 ? pulse : 1.0));
-                    int red = style == 2 ? 145 : style == 1 ? 207 : style == 3 ? (int)(125 + 80 * fade) : 180;
-                    int green = style == 2 ? 92 : style == 1 ? 157 : style == 3 ? (int)(95 + 130 * (1.0 - fade)) : 115;
-                    int blue = 255;
-                    // Broad low-alpha underglow plus a sharper colored core:
-                    // this gives the ribbon a glass/neon edge without changing its path.
-                    double glow = width * 3.4;
-                    quad(out,m,(float)(previous.x+(-delta.z/len)*glow),(float)previous.y,
-                            (float)(previous.z+(delta.x/len)*glow),
-                            (float)(previous.x-(-delta.z/len)*glow),(float)previous.y,
-                            (float)(previous.z-(delta.x/len)*glow),
-                            (float)(point.x-(-delta.z/len)*glow),(float)point.y,
-                            (float)(point.z-(delta.x/len)*glow),
-                            (float)(point.x+(-delta.z/len)*glow),(float)point.y,
-                            (float)(point.z+(delta.x/len)*glow),red,green,blue,Math.max(1, alpha / 4));
-                    quad(out,m,(float)(previous.x+sx),(float)previous.y,(float)(previous.z+sz),
-                            (float)(previous.x-sx),(float)previous.y,(float)(previous.z-sz),
-                            (float)(point.x-sx),(float)point.y,(float)(point.z-sz),
-                            (float)(point.x+sx),(float)point.y,(float)(point.z+sz),
-                            Math.min(255, red + 22),Math.min(255, green + 22),blue,alpha);
+                    double halfWidth = width * fade * (style == 1 || style == 3 ? pulse : 1.0);
+                    if (style == 2) halfWidth *= 0.72;
+                    double nx = -delta.z / len, nz = delta.x / len;
+                    float x0=(float)(previous.x+nx*halfWidth), z0=(float)(previous.z+nz*halfWidth);
+                    float x1=(float)(previous.x-nx*halfWidth), z1=(float)(previous.z-nz*halfWidth);
+                    float x2=(float)(point.x-nx*halfWidth), z2=(float)(point.z-nz*halfWidth);
+                    float x3=(float)(point.x+nx*halfWidth), z3=(float)(point.z+nz*halfWidth);
+                    int alpha=(int)(255*fade*intensity*opacity*(style==1||style==3?pulse:1.0));
+                    int red=255, green=style==2?80:105, blue=220;
+                    double glowWidth=halfWidth*(1.0+glow*0.34);
+                    float gx0=(float)(previous.x+nx*glowWidth), gz0=(float)(previous.z+nz*glowWidth);
+                    float gx1=(float)(previous.x-nx*glowWidth), gz1=(float)(previous.z-nz*glowWidth);
+                    float gx2=(float)(point.x-nx*glowWidth), gz2=(float)(point.z-nz*glowWidth);
+                    float gx3=(float)(point.x+nx*glowWidth), gz3=(float)(point.z+nz*glowWidth);
+                    quad(out,m,gx0,0,gz0,gx1,0,gz1,gx2,(float)height,gz2,gx3,(float)height,gz3,
+                            red,65,155,Math.max(1,alpha/(int)Math.max(2,glow)));
+                    quad(out,m,x0,0,z0,x1,0,z1,x2,(float)height,z2,x3,(float)height,z3,
+                            red,green,blue,alpha);
+                    quad(out,m,(x0+x1)*0.5f,0.02f,(z0+z1)*0.5f,
+                            (x0+x1)*0.5f,0.02f,(z0+z1)*0.5f,
+                            (x2+x3)*0.5f,(float)height,(z2+z3)*0.5f,
+                            (x2+x3)*0.5f,(float)height,(z2+z3)*0.5f,
+                            255,190,225,Math.max(1,alpha*3/4));
                 }
             }
-            previous = point;
+            previous=point;
             index++;
         }
     }
