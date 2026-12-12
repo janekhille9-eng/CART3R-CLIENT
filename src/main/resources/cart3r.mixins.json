@@ -4,7 +4,7 @@
   "compatibilityLevel": "JAVA_21",
   "client": [
     "InGameHudMixin",
-    "HeldItemRendererMixin"
+    "HeldItemRendererMixin",\n    "PurpleFogMixin"
   ],
   "injectors": {
     "defaultRequire": 1
