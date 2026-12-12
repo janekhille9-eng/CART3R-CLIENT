@@ -237,11 +237,6 @@ public final class Cart3rCheatScreen extends Screen {
                         left + 18, detailY + 238, MUTED);
                 drawSlider(context, left + 18, left + panelW - 24, detailY + 259,
                         (KillAuraModule.attackCooldownThreshold - 0.1F) / 0.9F);
-            } else if (selectedModule == 7) {
-                int x0 = left + 18, x1 = left + panelW - 24;
-                if (mouseY >= detailY + 70 && mouseY <= detailY + 88 && mouseX >= x0 - 8 && mouseX <= x1 + 8) {
-                    draggingSpinSpeed = true; updateSpinSpeed(mouseX, x0, x1); save(); return true;
-                }
             } else if (selectedModule == 1) {
                 context.drawTextWithShadow(textRenderer, Text.literal("AIM STRENGTH"), left + 18, detailY + 55, MUTED);
                 context.drawTextWithShadow(textRenderer, Text.literal(String.format(java.util.Locale.ROOT, "%.0f%%", CombatAssistModule.aimStrength * 200.0F)),
@@ -332,6 +327,14 @@ public final class Cart3rCheatScreen extends Screen {
                 }
                 if (mouseY >= detailY + 70 && mouseY <= detailY + 88 && mouseX >= x0 - 8 && mouseX <= x1 + 8) {
                     draggingReach = true; updateReach(mouseX, x0, x1); save(); return true;
+                }
+            } else if (selectedModule == 7) {
+                int x0 = left + 18, x1 = left + panelW - 24;
+                if (mouseY >= detailY + 70 && mouseY <= detailY + 88 && mouseX >= x0 - 8 && mouseX <= x1 + 8) {
+                    draggingSpinSpeed = true;
+                    updateSpinSpeed(mouseX, x0, x1);
+                    save();
+                    return true;
                 }
             } else if (selectedModule == 1) {
                 int x0 = left + 18, x1 = left + panelW - 24;
