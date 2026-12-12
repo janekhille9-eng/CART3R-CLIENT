@@ -103,11 +103,11 @@ public final class Cart3rCheatScreen extends Screen {
                 KillAuraModule.setReach(parseFloat(properties.getProperty("killaura.reach"), 3.0F, 3.0F, 6.0F));
                 KillAuraModule.hostileMobs = Boolean.parseBoolean(properties.getProperty("killaura.hostile_mobs", "true"));
                 KillAuraModule.setFov(parseFloat(properties.getProperty("killaura.fov"), 180.0F, 10.0F, 360.0F));
-                KillAuraModule.setRotationSmoothing(parseFloat(properties.getProperty("killaura.rotation_smoothing"), 0.18F, 0.05F, 0.45F));
+                KillAuraModule.setRotationSmoothing(parseFloat(properties.getProperty("killaura.rotation_smoothing"), 0.35F, 0.05F, 0.45F));
                 KillAuraModule.setAttackCooldownThreshold(parseFloat(properties.getProperty("killaura.attack_cooldown"), 1.0F, 0.1F, 1.0F));
                 try {
                     KillAuraModule.targetPriority = KillAuraModule.TargetPriority.valueOf(
-                            properties.getProperty("killaura.target_priority", "NEAREST"));
+                            properties.getProperty("killaura.target_priority", "SMALLEST_ANGLE"));
                 } catch (IllegalArgumentException ignored) {
                     KillAuraModule.targetPriority = KillAuraModule.TargetPriority.NEAREST;
                 }
