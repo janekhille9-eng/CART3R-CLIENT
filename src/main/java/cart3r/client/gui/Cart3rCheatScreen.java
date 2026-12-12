@@ -359,6 +359,11 @@ public final class Cart3rCheatScreen extends Screen {
                     draggingReach = true; updateReach(mouseX, x0, x1); save(); return true;
                 }
             } else if (selectedModule == 7) {
+                if (mouseY >= detailY + 91 && mouseY <= detailY + 114) {
+                    SpinModule.reverse = !SpinModule.reverse;
+                    save();
+                    return true;
+                }
                 int x0 = left + 18, x1 = left + panelW - 24;
                 if (mouseY >= detailY + 70 && mouseY <= detailY + 88 && mouseX >= x0 - 8 && mouseX <= x1 + 8) {
                     draggingSpinSpeed = true;
@@ -366,8 +371,6 @@ public final class Cart3rCheatScreen extends Screen {
                     save();
                     return true;
                 }
-            } else if (selectedModule == 7 && mouseY >= detailY + 91 && mouseY <= detailY + 114) {
-                SpinModule.reverse = !SpinModule.reverse; save(); return true;
             } else if (selectedModule == 1) {
                 int x0 = left + 18, x1 = left + panelW - 24;
                 if (mouseY >= detailY + 70 && mouseY <= detailY + 88 && mouseX >= x0 - 8 && mouseX <= x1 + 8) {
