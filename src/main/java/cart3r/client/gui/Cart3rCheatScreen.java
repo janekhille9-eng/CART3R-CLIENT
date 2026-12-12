@@ -50,6 +50,35 @@ public final class Cart3rCheatScreen extends Screen {
         return FabricLoader.getInstance().getConfigDir().resolve("cart3r-cheat.properties");
     }
 
+    /** Persist runtime toggles changed through Minecraft key bindings as well as this screen. */
+    public static void saveRuntimeModuleStates() {
+        Path path = FabricLoader.getInstance().getConfigDir().resolve("cart3r-cheat.properties");
+        Properties properties = new Properties();
+        if (Files.isRegularFile(path)) {
+            try (InputStream input = Files.newInputStream(path)) {
+                properties.load(input);
+            } catch (IOException exception) {
+                System.err.println("[CART3R CLIENT] Could not read CHEAT settings before keybind save: " + exception.getMessage());
+            }
+        }
+        properties.setProperty("module.kill_aura", Boolean.toString(KillAuraModule.enabled));
+        properties.setProperty("module.aim_assist", Boolean.toString(CombatAssistModule.aimAssistEnabled));
+        properties.setProperty("module.trigger_bot", Boolean.toString(CombatAssistModule.triggerBotEnabled));
+        properties.setProperty("module.auto_trap", Boolean.toString(AutoTrapModule.enabled));
+        properties.setProperty("module.auto_web", Boolean.toString(AutoWebModule.enabled));
+        properties.setProperty("module.auto_totem", Boolean.toString(AutoTotemModule.enabled));
+        properties.setProperty("module.no_hurt_slowdown", Boolean.toString(NoHurtSlowdownModule.enabled));
+        properties.setProperty("module.auto_spin", Boolean.toString(SpinModule.enabled));
+        try {
+            Files.createDirectories(path.getParent());
+            try (OutputStream output = Files.newOutputStream(path)) {
+                properties.store(output, "CART3R CLIENT combat settings");
+            }
+        } catch (IOException exception) {
+            System.err.println("[CART3R CLIENT] Could not save keybind CHEAT states: " + exception.getMessage());
+        }
+    }
+
     private void load() {
         Path path = configPath();
         if (Files.isRegularFile(path)) {
