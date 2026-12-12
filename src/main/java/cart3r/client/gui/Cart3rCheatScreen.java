@@ -248,8 +248,8 @@ public final class Cart3rCheatScreen extends Screen {
         context.drawTextWithShadow(textRenderer, Text.literal("AUTO TRAP BLOCK: " + AutoTrapModule.getBlockModeName() + "  >"),
                 left + 18, top + 448, PURPLE);
         context.drawTextWithShadow(textRenderer, Text.literal("AUTO TRAP MODE: " + AutoTrapModule.getBuildModeName() + "  >"),
-                left + 18, top + 506, PURPLE);
-        int trapSpeedY = top + 532;
+                left + 18, top + 514, PURPLE);
+        int trapSpeedY = top + 540;
         context.drawTextWithShadow(textRenderer, Text.literal("BUILD SPEED"),
                 left + 18, trapSpeedY, PURPLE);
         context.drawTextWithShadow(textRenderer,
@@ -331,7 +331,7 @@ public final class Cart3rCheatScreen extends Screen {
             save();
             return true;
         }
-        int trapModeY = top + 506;
+        int trapModeY = top + 514;
         if (mouseX >= left + 16 && mouseX <= left + panelWidth() - 16
                 && mouseY >= trapModeY - 4 && mouseY <= trapModeY + 18) {
             AutoTrapModule.cycleBuildMode();
