@@ -19,6 +19,8 @@ public final class KillAuraModule {
     public static boolean hostileMobs = true;
     public static float reach = 3.0F;
     public static float rotationSmoothing = 0.18F;
+    /** Minimum vanilla attack cooldown progress required before an attack is sent. */
+    public static float attackCooldownThreshold = 1.0F;
     public static float fovDegrees = 180.0F;
     public enum TargetPriority { NEAREST, LOWEST_HEALTH, SMALLEST_ANGLE }
     public static TargetPriority targetPriority = TargetPriority.NEAREST;
@@ -70,7 +72,7 @@ public final class KillAuraModule {
         double horizontal = Math.sqrt(dx * dx + dz * dz);
         float yaw = (float) (MathHelper.atan2(dz, dx) * (180.0 / Math.PI)) - 90.0F;
         float pitch = (float) (-(MathHelper.atan2(dy, horizontal) * (180.0 / Math.PI)));
-        boolean attackReady = self.getAttackCooldownProgress(0.5F) >= 1.0F;
+        boolean attackReady = self.getAttackCooldownProgress(0.5F) >= Math.max(0.1F, Math.min(1.0F, attackCooldownThreshold));
         RotationMode mode = rotationMode == null ? RotationMode.STANDARD : rotationMode;
         // Standard mode visibly turns the player's view toward the target.
         // None leaves camera rotation untouched; no hidden or packet-level rotation modes exist.
@@ -147,6 +149,11 @@ public final class KillAuraModule {
         fovDegrees = Math.max(10.0F, Math.min(360.0F, value));
         cachedTarget = null;
         targetScanCooldown = 0;
+    }
+
+    public static void setAttackCooldownThreshold(float value) {
+        if (!Float.isFinite(value)) return;
+        attackCooldownThreshold = Math.max(0.1F, Math.min(1.0F, value));
     }
 
     public static void setRotationSmoothing(float value) {
