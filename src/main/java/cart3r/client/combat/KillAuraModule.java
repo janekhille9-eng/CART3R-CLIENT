@@ -19,12 +19,12 @@ public final class KillAuraModule {
     public static boolean targetPlayers = true;
     public static boolean hostileMobs = true;
     public static float reach = 3.0F;
-    public static float rotationSmoothing = 0.18F;
+    public static float rotationSmoothing = 0.35F;
     /** Minimum vanilla attack cooldown progress required before an attack is sent. */
     public static float attackCooldownThreshold = 1.0F;
     public static float fovDegrees = 180.0F;
     public enum TargetPriority { NEAREST, LOWEST_HEALTH, SMALLEST_ANGLE }
-    public static TargetPriority targetPriority = TargetPriority.NEAREST;
+    public static TargetPriority targetPriority = TargetPriority.SMALLEST_ANGLE;
     public enum RotationMode {
         STANDARD("Smooth"), INSTANT("Instant"), NONE("None");
         private final String displayName;
@@ -51,7 +51,7 @@ public final class KillAuraModule {
         LivingEntity target = cachedTarget;
         boolean rescan = targetScanCooldown-- <= 0 || !isValidTarget(client, self, target, range);
         if (rescan) {
-            targetScanCooldown = 2; // Refresh target selection every third tick to reduce entity scans.
+            targetScanCooldown = 1; // Refresh target selection every other tick for more responsive switching.
             cachedTarget = null;
             double bestScore = Double.POSITIVE_INFINITY;
             for (LivingEntity candidate : client.world.getEntitiesByClass(
