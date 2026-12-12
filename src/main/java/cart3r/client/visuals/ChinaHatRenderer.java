@@ -83,6 +83,10 @@ public final class ChinaHatRenderer {
     }
 
     private static void drawHat(VertexConsumer out, MatrixStack matrices) {
+        if (style >= 6) {
+            drawHeadAccessory(out, matrices);
+            return;
+        }
         MatrixStack.Entry entry = matrices.peek();
         Matrix4f matrix = entry.getPositionMatrix();
         double brimRadius = switch (style) { case 1 -> 0.78; case 2 -> 0.54; case 3 -> 0.66; case 4 -> 0.48; case 5 -> 0.72; default -> BRIM_RADIUS; };
@@ -123,10 +127,84 @@ public final class ChinaHatRenderer {
      * opposite direction of travel, creating a soft motion-streak effect.
      */
     public static String getStyleName() {
-        return switch (style) { case 1 -> "WIDE"; case 2 -> "PRISM"; case 3 -> "HALO"; case 4 -> "BEANIE"; case 5 -> "CROWN"; default -> "CLASSIC"; };
+        return switch (style) {
+            case 1 -> "WIDE"; case 2 -> "PRISM"; case 3 -> "HALO";
+            case 4 -> "BEANIE"; case 5 -> "CROWN"; case 6 -> "CAT EARS";
+            case 7 -> "DEMON HORNS"; case 8 -> "DOUBLE HALO";
+            case 9 -> "ROYAL CROWN"; default -> "CLASSIC";
+        };
     }
 
-    public static void nextStyle() { style = (style + 1) % 6; }
+    public static void nextStyle() { style = (style + 1) % 10; }
+
+    /** Lightweight cosmetic head accessories, rendered in interpolated player space. */
+    private static void drawHeadAccessory(VertexConsumer out, MatrixStack matrices) {
+        Matrix4f m = matrices.peek().getPositionMatrix();
+        double time = System.nanoTime() / 1_000_000_000.0;
+        if (style == 6 || style == 7) {
+            for (int side : new int[]{-1, 1}) {
+                double x = side * (style == 6 ? 0.30 : 0.27);
+                double baseY = style == 6 ? 0.02 : 0.04;
+                double tipY = style == 6 ? 0.48 : 0.58;
+                double lean = style == 6 ? side * 0.08 : -side * 0.12;
+                int red = style == 6 ? 255 : 164;
+                int green = style == 6 ? 155 : 55;
+                int blue = style == 6 ? 218 : 255;
+                quad(out, m, x - 0.16, baseY, -0.02, x + 0.16, baseY, -0.02,
+                        x + lean, tipY, -0.07, x - 0.035 + lean, tipY - 0.025, -0.07,
+                        red, green, blue, 235);
+                quad(out, m, x - 0.10, baseY + 0.035, -0.075, x + 0.10, baseY + 0.035, -0.075,
+                        x + lean * 0.72, tipY * 0.78, -0.085, x - 0.025 + lean * 0.72, tipY * 0.78, -0.085,
+                        255, 225, 246, 220);
+            }
+            return;
+        }
+        if (style == 8) {
+            for (int ring = 0; ring < 2; ring++) {
+                double radius = ring == 0 ? 0.38 : 0.48;
+                double y = 0.22 + ring * 0.18 + Math.sin(time * 1.4 + ring) * 0.025;
+                double tilt = time * (ring == 0 ? 0.42 : -0.31) + ring * 0.8;
+                for (int i = 0; i < 48; i++) {
+                    double a0 = Math.PI * 2.0 * i / 48.0 + tilt;
+                    double a1 = Math.PI * 2.0 * (i + 1) / 48.0 + tilt;
+                    double x0 = Math.cos(a0) * radius, z0 = Math.sin(a0) * radius * 0.62;
+                    double x1 = Math.cos(a1) * radius, z1 = Math.sin(a1) * radius * 0.62;
+                    quad(out, m, x0, y, z0, x1, y, z1,
+                            x1, y + 0.025, z1, x0, y + 0.025, z0,
+                            255, ring == 0 ? 175 : 225, ring == 0 ? 225 : 245, 220);
+                }
+            }
+            return;
+        }
+        double radius = 0.56;
+        for (int i = 0; i < 40; i++) {
+            double a0 = Math.PI * 2.0 * i / 40.0;
+            double a1 = Math.PI * 2.0 * (i + 1) / 40.0;
+            quad(out, m, Math.cos(a0) * radius, 0.015, Math.sin(a0) * radius,
+                    Math.cos(a1) * radius, 0.015, Math.sin(a1) * radius,
+                    Math.cos(a1) * radius * 0.94, 0.10, Math.sin(a1) * radius * 0.94,
+                    Math.cos(a0) * radius * 0.94, 0.10, Math.sin(a0) * radius * 0.94,
+                    255, 190, 225, 230);
+        }
+        for (int point = 0; point < 10; point++) {
+            double a = Math.PI * 2.0 * point / 10.0;
+            double x = Math.cos(a) * radius, z = Math.sin(a) * radius;
+            double peak = point % 2 == 0 ? 0.38 : 0.25;
+            quad(out, m, x - 0.045, 0.075, z, x + 0.045, 0.075, z,
+                    x + 0.012, peak, z - 0.018, x - 0.012, peak, z - 0.018,
+                    255, 115 + point * 8, 205, 235);
+        }
+    }
+
+    private static void quad(VertexConsumer out, Matrix4f m,
+                             double x0, double y0, double z0, double x1, double y1, double z1,
+                             double x2, double y2, double z2, double x3, double y3, double z3,
+                             int r, int g, int b, int a) {
+        vertex(out, m, x0, y0, z0, r, g, b, a);
+        vertex(out, m, x1, y1, z1, r, g, b, a);
+        vertex(out, m, x2, y2, z2, r, g, b, a);
+        vertex(out, m, x3, y3, z3, r, g, b, a);
+    }
     public static void nextWingStyle() { wingStyle = (wingStyle + 1) % 3; }
     public static String getWingStyleName() { return switch (wingStyle) { case 1 -> "ETHEREAL"; case 2 -> "CYBER"; default -> "ANGEL"; }; }
 
