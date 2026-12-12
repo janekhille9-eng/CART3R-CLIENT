@@ -73,6 +73,7 @@ public final class VisualsScreen extends Screen {
             case 17 -> TargetESP.enabled = !TargetESP.enabled;
         }
         Cart3rClickScreen.saveSettings();
+        PinkVisualSettings.save();
     }
 
     private int sliderValue(int i) {
@@ -176,6 +177,7 @@ public final class VisualsScreen extends Screen {
         int value = (int)Math.round((mouseX - x0) * 100.0 / Math.max(1, x1 - x0));
         setSlider(slider, value);
         Cart3rClickScreen.saveSettings();
+        PinkVisualSettings.save();
     }
 
     @Override public boolean mouseClicked(double mouseX, double mouseY, int button) {
