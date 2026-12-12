@@ -53,7 +53,7 @@ public final class CombatVisuals {
         WorldRenderEvents.AFTER_ENTITIES.register(CombatVisuals::renderPearls);
         ClientTickEvents.END_CLIENT_TICK.register(CombatVisuals::tickPearls);
         WorldRenderEvents.BEFORE_DEBUG_RENDER.register(CombatVisuals::renderBlockHighlight);
-        WorldRenderEvents.BEFORE_DEBUG_RENDER.register(CombatVisuals::renderTargetHighlight);
+        WorldRenderEvents.AFTER_ENTITIES.register(CombatVisuals::renderTargetHighlight);
     }
 
     private static void renderHud(DrawContext context, net.minecraft.client.render.RenderTickCounter tickCounter) {
