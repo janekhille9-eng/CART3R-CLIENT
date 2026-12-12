@@ -6,6 +6,10 @@ import net.fabricmc.fabric.api.client.rendering.v1.WorldRenderEvents;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.render.RenderLayer;
 import net.minecraft.client.render.VertexConsumer;
+import net.minecraft.client.render.BufferBuilder;
+import net.minecraft.client.render.BufferRenderer;
+import net.minecraft.client.render.Tessellator;
+import net.minecraft.client.render.VertexFormats;
 import net.minecraft.client.render.VertexConsumerProvider;
 import net.minecraft.client.util.math.MatrixStack;
 import net.minecraft.entity.player.PlayerEntity;
@@ -49,6 +53,7 @@ public final class VisualEffectsRenderer {
 
     public static void register() {
         ClientTickEvents.END_CLIENT_TICK.register(client -> tick(client));
+        MirrorTrailShader.register();
         WorldRenderEvents.AFTER_ENTITIES.register(VisualEffectsRenderer::render);
     }
 
@@ -144,6 +149,10 @@ public final class VisualEffectsRenderer {
         float tickDelta = context.tickCounter().getTickDelta(false);
         MatrixStack matrices = context.matrixStack();
         VertexConsumer out = context.consumers().getBuffer(RenderLayer.getDebugQuads());
+        boolean mirrorReady = trailsEnabled && trailStyle == 4 && MirrorTrailShader.capture(client);
+        BufferBuilder mirrorBuffer = mirrorReady
+                ? Tessellator.getInstance().begin(net.minecraft.client.render.VertexFormat.DrawMode.QUADS, VertexFormats.POSITION_COLOR)
+                : null;
         // Drive cosmetic rotations from frame time rather than the 20 TPS world clock.
         double renderSeconds = System.nanoTime() / 1_000_000_000.0;
 
@@ -158,7 +167,10 @@ public final class VisualEffectsRenderer {
             double phase = renderSeconds * (animationSpeed / 55.0) + player.getId() * 0.53;
             double intensity = effectIntensity / 100.0;
 
-            if (trailsEnabled) drawTrail(out, matrix, track.positions, renderPos, intensity, trailStyle, phase);
+            if (trailsEnabled) {
+                if (mirrorBuffer != null) drawTrail(mirrorBuffer, matrix, track.positions, renderPos, intensity, trailStyle, phase);
+                else drawTrail(out, matrix, track.positions, renderPos, intensity, trailStyle, phase);
+            }
             if (circleEnabled) {
                 double radius = 0.42 + circleSize / 100.0 * 0.55;
                 // Layered halos give the ground marker depth without filling it as a disc.
@@ -211,6 +223,8 @@ public final class VisualEffectsRenderer {
             }
             matrices.pop();
         }
+
+        if (mirrorBuffer != null) MirrorTrailShader.draw(mirrorBuffer);
 
         for (Particle p : PARTICLES) {
             if (p.position.squaredDistanceTo(camera) > 48 * 48) continue;
