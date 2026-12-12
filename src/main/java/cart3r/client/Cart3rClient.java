@@ -42,8 +42,6 @@ public class Cart3rClient implements ClientModInitializer {
     private static KeyBinding fakeLagSimKey;
     private static KeyBinding autoTotemKey;
     private static KeyBinding togglePurpleFogKey;
-    private static KeyBinding cycleShaderKey;
-    private static KeyBinding disableShaderKey;
 
     @Override
     public void onInitializeClient() {
@@ -108,10 +106,6 @@ public class Cart3rClient implements ClientModInitializer {
                 "key.cart3r.auto_totem", InputUtil.Type.KEYSYM, GLFW.GLFW_KEY_F9, "category.cart3r"));
         togglePurpleFogKey = KeyBindingHelper.registerKeyBinding(new KeyBinding(
                 "key.cart3r.purple_fog", InputUtil.Type.KEYSYM, GLFW.GLFW_KEY_F10, "category.cart3r"));
-        cycleShaderKey = KeyBindingHelper.registerKeyBinding(new KeyBinding(
-                "key.cart3r.cycle_shaders", InputUtil.Type.KEYSYM, GLFW.GLFW_KEY_KP_1, "category.cart3r"));
-        disableShaderKey = KeyBindingHelper.registerKeyBinding(new KeyBinding(
-                "key.cart3r.disable_shaders", InputUtil.Type.KEYSYM, GLFW.GLFW_KEY_KP_2, "category.cart3r"));
         fakeLagSimKey = KeyBindingHelper.registerKeyBinding(new KeyBinding(
                 "key.cart3r.fake_lag_sim", InputUtil.Type.KEYSYM, GLFW.GLFW_KEY_F7, "category.cart3r"));
         cart3r.client.visuals.FakeLagSimulator.register();
@@ -155,8 +149,7 @@ public class Cart3rClient implements ClientModInitializer {
             while (autoTotemKey.wasPressed()) AutoTotemModule.enabled = !AutoTotemModule.enabled;
             while (fakeLagSimKey.wasPressed()) cart3r.client.visuals.FakeLagSimulator.enabled = !cart3r.client.visuals.FakeLagSimulator.enabled;
             while (togglePurpleFogKey.wasPressed()) cart3r.client.visuals.PurpleFog.enabled = !cart3r.client.visuals.PurpleFog.enabled;
-            while (cycleShaderKey.wasPressed()) cart3r.client.visuals.ShaderEffects.cycle();
-            while (disableShaderKey.wasPressed()) cart3r.client.visuals.ShaderEffects.disable();
+            cart3r.client.visuals.ShaderEffects.tick(client);
         });
 
         System.out.println("================================");
