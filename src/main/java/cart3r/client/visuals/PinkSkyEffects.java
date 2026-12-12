@@ -61,14 +61,14 @@ public final class PinkSkyEffects {
                 int alpha = (int)((5 + (i % 4) * 2) * strength);
                 // Several depth-separated, low-opacity sprites form a soft 3D
                 // density field while retaining ordinary world depth testing.
-                quad(out,matrix,px-size-camera.x,py-size-camera.y,pz-camera.z,
-                        px+size-camera.x,py-size-camera.y,pz-camera.z,
-                        px+size-camera.x,py+size-camera.y,pz-camera.z,
-                        px-size-camera.x,py+size-camera.y,pz-camera.z,255,104,181,alpha);
-                quad(out,matrix,px-camera.x,py-size-camera.y,pz-size-camera.z,
-                        px-camera.x,py-size-camera.y,pz+size-camera.z,
-                        px-camera.x,py+size-camera.y,pz+size-camera.z,
-                        px-camera.x,py+size-camera.y,pz-size-camera.z,255,133,197,alpha / 2);
+                quad(out,matrix,px-size,py-size,pz,
+                        px+size,py-size,pz,
+                        px+size,py+size,pz,
+                        px-size,py+size,pz,255,104,181,alpha);
+                quad(out,matrix,px,py-size,pz-size,
+                        px,py-size,pz+size,
+                        px,py+size,pz+size,
+                        px,py+size,pz-size,255,133,197,alpha / 2);
             }
         }
 
