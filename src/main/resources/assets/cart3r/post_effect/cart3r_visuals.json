@@ -9,7 +9,7 @@
       "program": "cart3r:post/purple_grade",
       "inputs": [
         {
-          "sampler_name": "InSampler",
+          "sampler_name": "In",
           "target": "minecraft:main"
         }
       ],
@@ -33,7 +33,7 @@
       "program": "cart3r:post/bloom",
       "inputs": [
         {
-          "sampler_name": "InSampler",
+          "sampler_name": "In",
           "target": "purple"
         }
       ],
@@ -57,7 +57,7 @@
       "program": "cart3r:post/chromatic",
       "inputs": [
         {
-          "sampler_name": "InSampler",
+          "sampler_name": "In",
           "target": "bloom"
         }
       ],
