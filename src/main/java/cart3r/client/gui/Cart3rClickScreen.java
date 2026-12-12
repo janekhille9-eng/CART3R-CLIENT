@@ -30,7 +30,7 @@ public final class Cart3rClickScreen extends Screen {
     private static final int PURPLE = 0xFFFF72B6;
     private static final int TEXT = 0xFFFF72B6;
     private static final int MUTED = 0xFFE45A9D;
-    private static final int PANEL = 0xF5FFFFFF;
+    private static final int PANEL = 0xE60B0912;
     private static final int EDGE = 0xFFFFC5DF;
     private static final float MIN_ASPECT = 4.0f / 3.0f;
     private static final float MAX_ASPECT = 21.0f / 9.0f;
@@ -234,7 +234,7 @@ public final class Cart3rClickScreen extends Screen {
         double[] menuMouse = toMenuCoordinates(mouseX, mouseY);
         renderMouseX = (int) menuMouse[0];
         renderMouseY = (int) menuMouse[1];
-        context.fill(0, 0, width, height, 0xDDEEF1F5);
+        context.fill(0, 0, width, height, 0xD9060710);
         drawSakuraBackdrop(context, System.currentTimeMillis());
 
         // Subtle animated starfield: deterministic positions avoid per-frame
@@ -271,20 +271,20 @@ public final class Cart3rClickScreen extends Screen {
         context.fill(left + panelW - 1, top + 5, left + panelW, top + panelH - 5, EDGE);
 
         context.drawTextWithShadow(textRenderer, menuText("CART3R CLIENT"), left + 18, top + 17, 0xFFFF72B6);
-        drawGlassCard(context, left + 252, top + 39, 58, 17, 0xFFE9EDF2);
-        drawGlassCard(context, left + 314, top + 39, 58, 17, 0x4A7D58A8);
-        context.drawCenteredTextWithShadow(textRenderer, menuText("HUD ↗"), left + 281, top + 44, 0xFF414B56);
+        drawGlassCard(context, left + 252, top + 39, 58, 17, 0xC21A1420);
+        drawGlassCard(context, left + 314, top + 39, 58, 17, 0xC21A1020);
+        context.drawCenteredTextWithShadow(textRenderer, menuText("HUD ↗"), left + 281, top + 44, 0xFFFFB8D8);
         context.drawCenteredTextWithShadow(textRenderer, menuText("CHEAT ↗"), left + 343, top + 44, 0xFFFF72B6);
         context.drawTextWithShadow(textRenderer, menuText("COSMIC GLASS  •  1.21.4"), left + 18, top + 32, MUTED);
         context.drawTextWithShadow(textRenderer, menuText(polishLanguage ? "JĘZYK: PL" : "LANG: EN"),
                 left + panelW - 88, top + 17, 0xFFFF72B6);
-        context.drawTextWithShadow(textRenderer, menuText("PROFILE: " + ProfileManager.getActiveName()), left + 218, top + 32, 0xFFD4B2FF);
+        context.drawTextWithShadow(textRenderer, menuText("PROFILE: " + ProfileManager.getActiveName()), left + 218, top + 32, 0xFFFFB8D8);
         context.fill(left + 18, top + 51, left + panelW - 18, top + 52, EDGE);
 
         // Layered glass cards visually separate the module groups without changing click coordinates.
-        drawGlassCard(context, left + 12, top + 60, panelW - 24, 190, 0xF5FFFFFF);
-        drawGlassCard(context, left + 12, top + 252, panelW - 24, 378, 0xF3FFFFFF);
-        drawGlassCard(context, left + 12, top + 632, panelW - 24, 258, 0x321C1428);
+        drawGlassCard(context, left + 12, top + 60, panelW - 24, 190, 0xC70B0914);
+        drawGlassCard(context, left + 12, top + 252, panelW - 24, 378, 0xC20D0A18);
+        drawGlassCard(context, left + 12, top + 632, panelW - 24, 258, 0xA50B0812);
 
         context.drawTextWithShadow(textRenderer, menuText(tr("HUD MODULES", "MODUŁY HUD")), left + 18, top + 66, PURPLE);
         drawOption(context, left + 18, top + 88, tr("Main HUD", "Główny HUD"), Cart3rHUD.enabled);
@@ -332,7 +332,7 @@ public final class Cart3rClickScreen extends Screen {
         int sliderColor = fullscreen ? 0xFF51475A : PURPLE;
         context.fill(trackLeft, trackY, trackRight, trackY + 4, 0xFFE3E7EC);
         context.fill(trackLeft, trackY, knobX, trackY + 4, sliderColor);
-        context.fill(knobX - 4, trackY - 4, knobX + 5, trackY + 8, fullscreen ? 0xFF81758B : 0xFFD8B8FF);
+        context.fill(knobX - 4, trackY - 4, knobX + 5, trackY + 8, fullscreen ? 0xFF81758B : 0xFFFFB8D8);
         context.drawTextWithShadow(textRenderer, menuText("21:9"), trackLeft, top + 926, MUTED);
         context.drawTextWithShadow(textRenderer, menuText("4:3"), trackRight - 20, top + 926, MUTED);
 
@@ -377,7 +377,7 @@ public final class Cart3rClickScreen extends Screen {
         context.drawTextWithShadow(textRenderer, menuText(value + "%"), left + 340, y, TEXT);
         int x0 = left + 170, x1 = left + 330, yy = y + 15;
         int knob = x0 + Math.round((x1 - x0) * value / 100.0f);
-        context.fill(x0, yy, x1, yy + 3, 0xFF302638);
+        context.fill(x0, yy, x1, yy + 3, 0xFF3A1B2B);
         context.fill(x0, yy, knob, yy + 3, PURPLE);
         context.fill(knob - 3, yy - 3, knob + 4, yy + 6, 0xFFD8B8FF);
     }
@@ -405,8 +405,8 @@ public final class Cart3rClickScreen extends Screen {
             context.fill(x - 6, y - 4, x + 360, y + 17, 0x22D68AA6);
             context.fill(x - 6, y - 4, x - 4, y + 17, 0xFFD8B8FF);
         }
-        int color = enabled ? 0xFF46515C : 0xFF9AA4AE;
-        context.fill(x, y, x + 12, y + 12, enabled ? 0xFFB7C0CA : 0xFFE8EBEF);
+        int color = enabled ? 0xFFFFB8D8 : 0xFFB65A88;
+        context.fill(x, y, x + 12, y + 12, enabled ? 0xFFFF72B6 : 0xFF33212C);
         context.drawTextWithShadow(textRenderer, menuText(enabled ? "✓" : "×"), x + 2, y + 2, TEXT);
         context.drawTextWithShadow(textRenderer, menuText(label), x + 22, y + 2, enabled ? TEXT : MUTED);
         context.drawTextWithShadow(textRenderer, menuText(enabled ? tr("ON", "WŁ.") : tr("OFF", "WYŁ.")), x + 285, y + 2, color);
@@ -417,10 +417,10 @@ public final class Cart3rClickScreen extends Screen {
         context.fill(x, y + 3, x + 3, y + cardHeight - 3, fill);
         context.fill(x + cardWidth - 3, y + 3, x + cardWidth, y + cardHeight - 3, fill);
         // Glass specular highlight, soft inner reflection and a crisp lavender rim.
-        context.fill(x + 4, y + 1, x + cardWidth - 4, y + 2, 0x66FFFFFF);
+        context.fill(x + 4, y + 1, x + cardWidth - 4, y + 2, 0x55FFFFFF);
         context.fill(x + 4, y + 2, x + cardWidth - 4, y + 5, 0x1A000000);
         context.fill(x + 4, y + 6, x + cardWidth - 4, y + 7, 0x14000000);
-        context.fill(x + 3, y + cardHeight - 2, x + cardWidth - 3, y + cardHeight - 1, 0x223A4652);
+        context.fill(x + 3, y + cardHeight - 2, x + cardWidth - 3, y + cardHeight - 1, 0x445A2442);
         context.fill(x + 1, y + 4, x + 2, y + cardHeight - 4, 0x223A4652);
         context.fill(x + cardWidth - 2, y + 4, x + cardWidth - 1, y + cardHeight - 4, 0x223A4652);
     }
