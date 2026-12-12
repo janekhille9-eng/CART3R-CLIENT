@@ -28,6 +28,8 @@ required_entries = {
     "cart3r/client/visuals/ChinaHatRenderer.class",
     "cart3r/client/visuals/HitSoundEffects.class",
     "cart3r/client/visuals/VisualEffectsRenderer.class",
+    "cart3r/client/visuals/PinkSkyEffects.class",
+    "cart3r/client/visuals/MirrorTrailShader.class",
     "cart3r/client/visuals/CombatVisuals.class",
     "cart3r/client/visuals/CrosshairVisuals.class",
     "cart3r/client/visuals/PlayerListVisuals.class",
@@ -37,6 +39,9 @@ required_entries = {
     "cart3r/client/mixin/HeldItemRendererMixin.class",
     "cart3r/client/mixin/InGameHudMixin.class",
     "cart3r.mixins.json",
+    "assets/cart3r/shaders/core/mirror_trail.json",
+    "assets/cart3r/shaders/core/mirror_trail.fsh",
+    "assets/cart3r/shaders/core/mirror_trail.vsh",
     "assets/cart3r/lang/en_us.json",
     "assets/cart3r/lang/pl_pl.json",
 }
