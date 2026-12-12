@@ -65,6 +65,7 @@ public final class Cart3rCheatScreen extends Screen {
                 enabled[6] = Boolean.parseBoolean(properties.getProperty("module.no_hurt_slowdown", "false"));
                 enabled[7] = Boolean.parseBoolean(properties.getProperty("module.auto_spin", "false"));
                 SpinModule.setSpeed(parseFloat(properties.getProperty("spin.speed"), 12.0F, 1.0F, 45.0F));
+                SpinModule.reverse = Boolean.parseBoolean(properties.getProperty("spin.reverse", "false"));
                 AutoTrapModule.blockMode = parseInt(properties.getProperty("autotrap.block_mode"), 0, 0, 3);
                 AutoTrapModule.trapStyle = parseInt(properties.getProperty("autotrap.style"), 0, 0, 2);
                 AutoTrapModule.setRange(parseFloat(properties.getProperty("autotrap.range"), 4.5F, 2.0F, 6.0F));
@@ -117,6 +118,7 @@ public final class Cart3rCheatScreen extends Screen {
         properties.setProperty("module.no_hurt_slowdown", Boolean.toString(enabled[6]));
         properties.setProperty("module.auto_spin", Boolean.toString(enabled[7]));
         properties.setProperty("spin.speed", Float.toString(SpinModule.speed));
+        properties.setProperty("spin.reverse", Boolean.toString(SpinModule.reverse));
         properties.setProperty("autotrap.block_mode", Integer.toString(AutoTrapModule.blockMode));
         properties.setProperty("autotrap.style", Integer.toString(AutoTrapModule.trapStyle));
         properties.setProperty("autotrap.range", Double.toString(AutoTrapModule.range));
@@ -261,6 +263,9 @@ public final class Cart3rCheatScreen extends Screen {
                         left + panelW - 88, detailY + 55, TEXT);
                 drawSlider(context, left + 18, left + panelW - 24, detailY + 78,
                         (SpinModule.speed - 1.0F) / 44.0F);
+                context.drawTextWithShadow(textRenderer, Text.literal("DIRECTION: " +
+                        (SpinModule.reverse ? "COUNTER-CLOCKWISE" : "CLOCKWISE") + "  >"),
+                        left + 18, detailY + 96, TEXT);
             } else if (selectedModule == 3) {
                 context.drawTextWithShadow(textRenderer, Text.literal("TARGET RANGE"), left + 18, detailY + 55, MUTED);
                 context.drawTextWithShadow(textRenderer, Text.literal(String.format(java.util.Locale.ROOT, "%.1f blocks", AutoTrapModule.range)),
@@ -361,6 +366,8 @@ public final class Cart3rCheatScreen extends Screen {
                     save();
                     return true;
                 }
+            } else if (selectedModule == 7 && mouseY >= detailY + 91 && mouseY <= detailY + 114) {
+                SpinModule.reverse = !SpinModule.reverse; save(); return true;
             } else if (selectedModule == 1) {
                 int x0 = left + 18, x1 = left + panelW - 24;
                 if (mouseY >= detailY + 70 && mouseY <= detailY + 88 && mouseX >= x0 - 8 && mouseX <= x1 + 8) {
