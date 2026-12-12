@@ -2,6 +2,8 @@ package cart3r.client.hud;
 
 import cart3r.client.Cart3rClient;
 import cart3r.client.combat.KillAuraModule;
+import cart3r.client.combat.SpinModule;
+import cart3r.client.combat.NoSlowdownModule;
 import cart3r.client.combat.AutoTrapModule;
 import cart3r.client.combat.AutoWebModule;
 import cart3r.client.combat.AutoTotemModule;
@@ -190,6 +192,8 @@ public final class Cart3rHUD {
         if (AutoTrapModule.enabled) active.add("AUTO TRAP");
         if (AutoWebModule.enabled) active.add("AUTO WEB");
         if (AutoTotemModule.enabled) active.add("AUTO TOTEM");
+        if (SpinModule.enabled) active.add("SPIN");
+        if (NoSlowdownModule.enabled) active.add("NO SLOWDOWN");
         if (FakeLagSimulator.enabled) active.add("FAKE LAG SIM");
         if (active.isEmpty()) return;
 
