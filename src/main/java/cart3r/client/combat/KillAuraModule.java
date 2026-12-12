@@ -2,6 +2,8 @@ package cart3r.client.combat;
 
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.minecraft.client.MinecraftClient;
+import net.minecraft.client.input.Input;
+import net.minecraft.network.packet.c2s.play.PlayerMoveC2SPacket;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.mob.HostileEntity;
 import net.minecraft.entity.player.PlayerEntity;
@@ -34,13 +36,14 @@ public final class KillAuraModule {
         return switch (rotationMode) {
             case NONE -> "None";
             case SNAP -> "Snap";
-            case STRAFE_MOVEFIX -> "Smooth (MoveFix pending)";
+            case STRAFE_MOVEFIX -> "Strafe / MoveFix";
             case RANDOM_NOISE -> "Random / Noise";
             case PACKET_BLATANT -> "Packet / Blatant (Unavailable)";
         };
     }
     private static LivingEntity cachedTarget;
     private static int targetScanCooldown;
+    private static volatile float movementFixYawDelta;
 
     private KillAuraModule() {}
 
@@ -53,6 +56,7 @@ public final class KillAuraModule {
                 || client.interactionManager == null || client.currentScreen != null) {
             cachedTarget = null;
             targetScanCooldown = 0;
+            movementFixYawDelta = 0.0F;
             return;
         }
 
@@ -84,7 +88,8 @@ public final class KillAuraModule {
                 return;
             }
         }
-        if (target == null) return;
+        if (target == null) { movementFixYawDelta = 0.0F; return; }
+        movementFixYawDelta = 0.0F;
 
         Vec3d aimPoint = target.getBoundingBox().getCenter();
         double dx = aimPoint.x - self.getX();
@@ -105,8 +110,10 @@ public final class KillAuraModule {
                 self.setPitch(pitch);
             }
             case STRAFE_MOVEFIX -> {
-                self.setYaw(MathHelper.lerpAngleDegrees(smooth, oldYaw, yaw));
+                float nextYaw = MathHelper.lerpAngleDegrees(smooth, oldYaw, yaw);
+                self.setYaw(nextYaw);
                 self.setPitch(MathHelper.clamp(MathHelper.lerp(smooth, oldPitch, pitch), -90.0F, 90.0F));
+                movementFixYawDelta = MathHelper.wrapDegrees(nextYaw - oldYaw);
             }
             case RANDOM_NOISE -> {
                 double noiseYaw = ThreadLocalRandom.current().nextDouble(-1.0, 1.0);
@@ -116,8 +123,7 @@ public final class KillAuraModule {
                         + (float) noisePitch, -90.0F, 90.0F));
             }
             case PACKET_BLATANT -> {
-                // Reserved until a version-specific, server-side rotation packet hook is implemented.
-                return;
+                // Keep the camera untouched; the server rotation is sent immediately before the attack.
             }
         }
 
@@ -125,6 +131,8 @@ public final class KillAuraModule {
         if (rotationMode == RotationMode.NONE) {
             aligned = client.crosshairTarget instanceof net.minecraft.util.hit.EntityHitResult hit
                     && hit.getEntity() == target;
+        } else if (rotationMode == RotationMode.PACKET_BLATANT) {
+            aligned = true;
         } else {
             float yawError = Math.abs(MathHelper.wrapDegrees(yaw - self.getYaw()));
             float pitchError = Math.abs(pitch - self.getPitch());
@@ -132,6 +140,10 @@ public final class KillAuraModule {
         }
 
         if (aligned && self.getAttackCooldownProgress(0.5F) >= 1.0F) {
+            if (rotationMode == RotationMode.PACKET_BLATANT && client.getNetworkHandler() != null) {
+                client.getNetworkHandler().sendPacket(new PlayerMoveC2SPacket.LookAndOnGround(
+                        yaw, pitch, self.isOnGround(), false));
+            }
             client.interactionManager.attackEntity(self, target);
             self.swingHand(Hand.MAIN_HAND);
         }
@@ -153,6 +165,19 @@ public final class KillAuraModule {
         if (!isPlayer && !isHostileMob) return false;
         return !(candidate instanceof PlayerEntity player
                 && (player.isSpectator() || player.isCreative() || player.isTeammate(self)));
+    }
+
+    /** Applies the yaw delta from the previous aura rotation to preserve the original world-space movement. */
+    public static void applyMovementFix(Input input) {
+        if (!enabled || rotationMode != RotationMode.STRAFE_MOVEFIX || input == null
+                || Math.abs(movementFixYawDelta) < 0.001F) return;
+        double radians = Math.toRadians(movementFixYawDelta);
+        float sideways = input.movementSideways;
+        float forward = input.movementForward;
+        float cos = (float) Math.cos(radians);
+        float sin = (float) Math.sin(radians);
+        input.movementSideways = sideways * cos + forward * sin;
+        input.movementForward = -sideways * sin + forward * cos;
     }
 
     public static void setReach(float value) {
