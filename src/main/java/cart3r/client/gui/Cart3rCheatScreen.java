@@ -446,7 +446,7 @@ public final class Cart3rCheatScreen extends Screen {
 
     @Override
     public boolean mouseReleased(double mouseX, double mouseY, int button) {
-        if (button == 0 && (draggingReach || draggingStrength || draggingFov || draggingSmoothing || draggingAttackSpeed || draggingSpinSpeed)) {
+        if (button == 0 && (draggingReach || draggingStrength || draggingFov || draggingSmoothing || draggingAttackSpeed || draggingSpinSpeed || draggingTrapRange || draggingTrapDelay)) {
             draggingReach = false;
             draggingStrength = false;
             draggingFov = false;
