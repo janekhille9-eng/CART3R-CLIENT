@@ -24,10 +24,10 @@ public final class Cart3rHUD {
     public static int armorX = -1, armorY = -1;
 
     private static final int TEXT = 0xFFF4F0FF;
-    private static final int MUTED = 0xFFB7A9C9;
-    private static final int PURPLE = 0xFF8D55C7;
-    private static final int DEEP = 0xE9090810;
-    private static final int EDGE = 0xFF39234F;
+    private static final int MUTED = 0xFFB8BEC8;
+    private static final int PURPLE = 0xFFE6EAF0;
+    private static final int DEEP = 0x66101820;
+    private static final int EDGE = 0x66FFFFFF;
 
     private Cart3rHUD() {}
 
@@ -94,9 +94,9 @@ public final class Cart3rHUD {
         if (showKeystrokes) {
             int kx = Math.max(0, Math.min(keysX, screenWidth - 64));
             int ky = Math.max(0, Math.min(keysY, client.getWindow().getScaledHeight() - 54));
-            context.fill(kx - 3, ky - 3, kx + 63, ky + 53, 0x990B0814);
-            context.fill(kx, ky - 2, kx + 60, ky, 0x66D9B7FF);
-            context.fill(kx + 2, ky + 2, kx + 58, ky + 4, 0x20FFFFFF);
+            context.fill(kx - 3, ky - 3, kx + 63, ky + 53, 0x44101820);
+            context.fill(kx, ky - 2, kx + 60, ky, 0x55FFFFFF);
+            context.fill(kx + 2, ky + 2, kx + 58, ky + 4, 0x18FFFFFF);
             drawKey(context, client, kx + 18, ky, 24, 16, "W", client.options.forwardKey.isPressed());
             drawKey(context, client, kx, ky + 18, 24, 16, "A", client.options.leftKey.isPressed());
             drawKey(context, client, kx + 18, ky + 18, 24, 16, "S", client.options.backKey.isPressed());
@@ -109,9 +109,9 @@ public final class Cart3rHUD {
     }
 
     private static void drawPanel(DrawContext context, int x, int y, int width, int height) {
-        context.fill(x + 3, y, x + width - 3, y + height, 0xB90D0A16);
-        context.fill(x + 5, y + 2, x + width - 5, y + 5, 0x247F6AB0);
-        context.fill(x + 5, y + 5, x + width - 5, y + 6, 0x16FFFFFF);
+        context.fill(x + 3, y, x + width - 3, y + height, 0x48101820);
+        context.fill(x + 5, y + 2, x + width - 5, y + 5, 0x18FFFFFF);
+        context.fill(x + 5, y + 5, x + width - 5, y + 6, 0x22FFFFFF);
         context.fill(x + 1, y + 2, x + 3, y + height - 2, DEEP);
         context.fill(x + width - 3, y + 2, x + width - 1, y + height - 2, DEEP);
         context.fill(x + 3, y, x + width - 3, y + 1, PURPLE);
@@ -141,9 +141,9 @@ public final class Cart3rHUD {
         context.fill(panelX + 3, panelY, panelX + panelWidth - 3, panelY + panelHeight, 0xB90D0A16);
         context.fill(panelX + 6, panelY + 2, panelX + panelWidth - 6, panelY + 5, 0x2EFFFFFF);
         context.fill(panelX + 6, panelY + 5, panelX + panelWidth - 6, panelY + 6, 0x247F6AB0);
-        context.fill(panelX, panelY + 3, panelX + 3, panelY + panelHeight - 3, 0xE9090810);
+        context.fill(panelX, panelY + 3, panelX + 3, panelY + panelHeight - 3, 0x44101820);
         context.fill(panelX + panelWidth - 3, panelY + 3, panelX + panelWidth, panelY + panelHeight - 3, 0xE9090810);
-        context.fill(panelX + 3, panelY, panelX + panelWidth - 3, panelY + 1, 0xFF8D55C7);
+        context.fill(panelX + 3, panelY, panelX + panelWidth - 3, panelY + 1, 0x88FFFFFF);
         context.fill(panelX + 3, panelY + panelHeight - 1, panelX + panelWidth - 3, panelY + panelHeight, EDGE);
 
         // Inventory armor order is boots, leggings, chestplate, helmet; display helmet first.
@@ -153,8 +153,8 @@ public final class Cart3rHUD {
             int slotX = panelX + 6 + visualSlot * (slotWidth + gap);
             int slotY = panelY + 4;
 
-            context.fill(slotX, slotY, slotX + slotWidth, slotY + slotHeight, 0xB51C1426);
-            context.fill(slotX, slotY, slotX + slotWidth, slotY + 1, (glowAlpha << 24) | 0x00A978D8);
+            context.fill(slotX, slotY, slotX + slotWidth, slotY + slotHeight, 0x40101820);
+            context.fill(slotX, slotY, slotX + slotWidth, slotY + 1, (glowAlpha << 24) | 0x00FFFFFF);
 
             if (!stack.isEmpty()) {
                 context.drawItem(stack, slotX + 5, slotY + 2);
@@ -193,9 +193,9 @@ public final class Cart3rHUD {
 
     private static void drawKey(DrawContext context, MinecraftClient client, int x, int y,
                                 int width, int height, String label, boolean pressed) {
-        context.fill(x, y, x + width, y + height, pressed ? 0xC95A347B : 0xA90B0912);
+        context.fill(x, y, x + width, y + height, pressed ? 0x887F8995 : 0x40101820);
         context.fill(x + 1, y + 1, x + width - 1, y + 3, pressed ? 0x55F0D8FF : 0x25FFFFFF);
-        context.fill(x, y, x + width, y + 1, pressed ? 0xFFD8B5FF : EDGE);
+        context.fill(x, y, x + width, y + 1, pressed ? 0xFFFFFFFF : EDGE);
         context.fill(x, y + height - 1, x + width, y + height, 0x557E62A7);
         context.drawCenteredTextWithShadow(client.textRenderer, Text.literal(label),
                 x + width / 2, y + (height - 8) / 2, TEXT);
