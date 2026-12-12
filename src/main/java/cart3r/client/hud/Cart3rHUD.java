@@ -15,6 +15,8 @@ import java.util.List;
 public final class Cart3rHUD {
     public static boolean enabled = true;
     public static boolean showCoordinates = true;
+    public static boolean showDirection = true;
+    public static boolean showDimension = true;
     public static boolean showKeystrokes = true;
     public static boolean showPing = true;
     public static boolean showCPS = true;
@@ -53,8 +55,20 @@ public final class Cart3rHUD {
             colors.add(MUTED);
         }
 
+        if (showDirection) {
+            String facing = client.player.getHorizontalFacing().asString().toUpperCase(java.util.Locale.ROOT);
+            lines.add("FACING  " + facing);
+            colors.add(0xFFD4B2FF);
+        }
+
+        if (showDimension && client.world != null) {
+            String dimension = client.world.getRegistryKey().getValue().getPath().toUpperCase(java.util.Locale.ROOT);
+            lines.add("WORLD  " + dimension.replace('_', ' '));
+            colors.add(MUTED);
+        }
+
         if (showPing) {
-            PlayerListEntry entry = client.getNetworkHandler() == null ? null
+n            PlayerListEntry entry = client.getNetworkHandler() == null ? null
                     : client.getNetworkHandler().getPlayerListEntry(client.player.getUuid());
             int latency = entry == null ? -1 : entry.getLatency();
             lines.add(latency < 0 ? "PING  --" : "PING  " + latency + " ms");
