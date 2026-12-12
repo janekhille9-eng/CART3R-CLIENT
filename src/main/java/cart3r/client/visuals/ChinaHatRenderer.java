@@ -38,7 +38,7 @@ public final class ChinaHatRenderer {
 
     private static void render(WorldRenderContext context) {
         MinecraftClient client = MinecraftClient.getInstance();
-        if ((!enabled && !wingsEnabled) || client.world == null || client.player == null) return;
+        if ((!enabled && !wingsEnabled && accessoryStyle == 0) || client.world == null || client.player == null) return;
 
         MatrixStack matrices = context.matrixStack();
         VertexConsumerProvider consumers = context.consumers();
@@ -179,7 +179,7 @@ public final class ChinaHatRenderer {
         double dx=x1-x0, dy=y1-y0, dz=z1-z0, len=Math.sqrt(dx*dx+dy*dy+dz*dz);
         if (len < 1e-6) return;
         double w=0.018, ox=-dz/len*w, oz=dx/len*w;
-        vertex(out,m,x0+ox,y0,x0==x0?z0+oz:z0,r,g,b,a); vertex(out,m,x0-ox,y0,z0-oz,r,g,b,a);
+        vertex(out,m,x0+ox,y0,z0+oz,r,g,b,a); vertex(out,m,x0-ox,y0,z0-oz,r,g,b,a);
         vertex(out,m,x1-ox,y1,z1-oz,r,g,b,a); vertex(out,m,x1+ox,y1,z1+oz,r,g,b,a);
     }
     private static void accessoryTriangle(VertexConsumer out, Matrix4f m,double x0,double y0,double z0,double x1,double y1,double z1,double x2,double y2,double z2,int r,int g,int b,int a) {
