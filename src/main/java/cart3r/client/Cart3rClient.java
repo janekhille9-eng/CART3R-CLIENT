@@ -130,11 +130,11 @@ public class Cart3rClient implements ClientModInitializer {
                 Cart3rClickScreen.saveSettings();
             }
             while (toggleChinaHatKey.wasPressed()) {
-                ChinaHatRenderer.enabled = !ChinaHatRenderer.enabled;
+                ChinaHatRenderer.enabled = true;
                 Cart3rClickScreen.saveSettings();
             }
             while (toggleWingsKey.wasPressed()) {
-                ChinaHatRenderer.wingsEnabled = !ChinaHatRenderer.wingsEnabled;
+                ChinaHatRenderer.wingsEnabled = true;
                 Cart3rClickScreen.saveSettings();
             }
             while (toggleKeystrokesKey.wasPressed()) {
@@ -149,7 +149,7 @@ public class Cart3rClient implements ClientModInitializer {
             while (autoTotemKey.wasPressed()) AutoTotemModule.enabled = !AutoTotemModule.enabled;
             while (fakeLagSimKey.wasPressed()) cart3r.client.visuals.FakeLagSimulator.enabled = !cart3r.client.visuals.FakeLagSimulator.enabled;
             while (togglePurpleFogKey.wasPressed()) {
-                cart3r.client.visuals.PurpleFog.enabled = !cart3r.client.visuals.PurpleFog.enabled;
+                cart3r.client.visuals.PurpleFog.enabled = true;
                 Cart3rClickScreen.saveSettings();
             }
             cart3r.client.visuals.ShaderEffects.tick(client);
