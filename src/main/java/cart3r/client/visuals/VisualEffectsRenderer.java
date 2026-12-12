@@ -297,10 +297,11 @@ public final class VisualEffectsRenderer {
                     // A translucent full-height sheet follows the same path. The
                     // mirrored pair makes the trail readable from either side, not
                     // just as a thin strip glued to the player's feet.
-                    double sheetWidth = Math.max(0.14, width * 2.0);
-                    // Lift the mirrored sheets above the faint ground ribbon so
-                    // the full-height trail remains visible against bright terrain.
-                    double sheetAlpha = Math.max(2, alpha / 4.0);
+                    // Broad vertical glass panels make the trail read as a reflective
+                    // mirror ribbon from the player's feet to the full head height.
+                    double sheetWidth = Math.max(0.34, width * 3.8);
+                    // Keep the sheet translucent so terrain remains visible through it.
+                    double sheetAlpha = Math.max(5, alpha * 0.38);
                     quad(out, m,
                             (float)(previous.x + (-delta.z / len) * sheetWidth), (float)previous.y,
                             (float)(previous.z + (delta.x / len) * sheetWidth),
@@ -321,6 +322,21 @@ public final class VisualEffectsRenderer {
                             (float)(point.x - (-delta.z / len) * sheetWidth), (float)(point.y),
                             (float)(point.z - (delta.x / len) * sheetWidth),
                             red, green, blue, (int)sheetAlpha);
+
+                    // A narrow pearlescent reflection runs through the centre of
+                    // both faces, giving the wide panel a glass/mirror highlight.
+                    double reflectionWidth = sheetWidth * 0.22;
+                    int reflectionAlpha = Math.max(2, (int)(sheetAlpha * 0.62));
+                    quad(out, m,
+                            (float)(previous.x + (-delta.z / len) * reflectionWidth), (float)previous.y,
+                            (float)(previous.z + (delta.x / len) * reflectionWidth),
+                            (float)(previous.x - (-delta.z / len) * reflectionWidth), (float)previous.y,
+                            (float)(previous.z - (delta.x / len) * reflectionWidth),
+                            (float)(point.x - (-delta.z / len) * reflectionWidth), (float)(point.y + playerHeight),
+                            (float)(point.z - (delta.x / len) * reflectionWidth),
+                            (float)(point.x + (-delta.z / len) * reflectionWidth), (float)(point.y + playerHeight),
+                            (float)(point.z + (delta.x / len) * reflectionWidth),
+                            238, 220, 255, reflectionAlpha);
 
                     // Broad low-alpha underglow plus a sharper colored core:
                     // this gives the ribbon a glass/neon edge without changing its path.
