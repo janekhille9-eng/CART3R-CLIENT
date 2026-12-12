@@ -44,6 +44,7 @@ public final class VisualEffectsRenderer {
     private static final List<Particle> PARTICLES = new ArrayList<>();
     private static final int SEGMENTS = 40;
     private static final int MAX_PARTICLES = 900;
+    private static int ambientTick;
 
     private VisualEffectsRenderer() {}
 
@@ -110,6 +111,22 @@ public final class VisualEffectsRenderer {
         // Drop departed players immediately; otherwise UUID tracks accumulate
         // across dimension changes and long sessions.
         TRACKS.keySet().removeIf(id -> !activePlayers.contains(id));
+
+        // Soft ambient motes around the local player add a subtle magical
+        // atmosphere even when no jump/damage burst is happening.
+        if (client.player != null && effectIntensity > 0 && particleAmount > 0
+                && (++ambientTick % 4 == 0) && PARTICLES.size() < MAX_PARTICLES - 2) {
+            Vec3d center = client.player.getPos().add(0, 0.65 + Math.random() * 1.15, 0);
+            for (int n = 0; n < 2; n++) {
+                double angle = Math.random() * Math.PI * 2.0;
+                double radius = 0.35 + Math.random() * 0.8;
+                Vec3d pos = center.add(Math.cos(angle) * radius, (Math.random() - 0.5) * 0.35,
+                        Math.sin(angle) * radius);
+                Vec3d velocity = new Vec3d(-Math.sin(angle) * 0.003, 0.006 + Math.random() * 0.004,
+                        Math.cos(angle) * 0.003);
+                PARTICLES.add(new Particle(pos, velocity, 35 + (int)(Math.random() * 25)));
+            }
+        }
 
         Iterator<Particle> iterator = PARTICLES.iterator();
         while (iterator.hasNext()) {
@@ -224,8 +241,13 @@ public final class VisualEffectsRenderer {
             float z = (float)(p.position.z - camera.z);
             int alpha = (int)(230 * (1.0 - p.age / (double)p.life) * effectIntensity / 100.0);
             float size = 0.018f + 0.018f * (1.0f - p.age / (float)p.life);
-            quad(out, context.matrixStack().peek().getPositionMatrix(), x-size,y-size,z, x+size,y-size,z,
-                    x+size,y+size,z, x-size,y+size,z, 190,135,255,alpha);
+            Matrix4f particleMatrix = context.matrixStack().peek().getPositionMatrix();
+            // Soft outer halo and a bright inner mote create a small bloom-like
+            // impression without pretending to be a full-screen post-process.
+            quad(out, particleMatrix, x-size*2.2f,y-size*2.2f,z, x+size*2.2f,y-size*2.2f,z,
+                    x+size*2.2f,y+size*2.2f,z, x-size*2.2f,y+size*2.2f,z, 174,115,255,alpha/5);
+            quad(out, particleMatrix, x-size,y-size,z, x+size,y-size,z,
+                    x+size,y+size,z, x-size,y+size,z, 225,190,255,alpha);
         }
     }
 
