@@ -71,7 +71,7 @@ public final class CombatVisuals {
         context.fill(x, y + 3, x + 3, y + height - 3, PANEL);
         context.fill(x + width - 3, y + 3, x + width, y + height - 3, PANEL);
         context.fill(x + 3, y, x + width - 3, y + 2, PURPLE);
-        context.fill(x + 3, y + height - 2, x + width - 3, y + height, 0xFF9A3F70);
+        context.fill(x + 3, y + height - 2, x + width - 3, y + height, 0xFFB83D7E);
 
         String name = living.getDisplayName().getString();
         context.drawTextWithShadow(client.textRenderer,
@@ -85,7 +85,7 @@ public final class CombatVisuals {
         context.drawTextWithShadow(client.textRenderer, Text.literal(hp), x + 9, y + 34, 0xFFFFB8D8);
         context.drawTextWithShadow(client.textRenderer,
                 Text.literal(String.format(java.util.Locale.ROOT, "%.1fm", Math.sqrt(entity.squaredDistanceTo(client.player)))),
-                x + width - 45, y + 34, 0xFFE7B7CE);
+                x + width - 45, y + 34, 0xFFFF9BCB);
         if (living instanceof PlayerEntity target) {
             ItemStack[] equipment = {
                     target.getMainHandStack(),
