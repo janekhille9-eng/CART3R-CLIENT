@@ -140,6 +140,17 @@ public final class Cart3rClickScreen extends Screen {
         catch (NumberFormatException ignored) { return fallback; }
     }
 
+    private static float readFloat(Properties properties, String key, float fallback) {
+        String value = properties.getProperty(key);
+        if (value == null) return fallback;
+        try {
+            float parsed = Float.parseFloat(value.trim());
+            return Float.isFinite(parsed) ? parsed : fallback;
+        } catch (NumberFormatException ignored) {
+            return fallback;
+        }
+    }
+
     private static boolean readBoolean(Properties properties, String key, boolean fallback) {
         String value = properties.getProperty(key);
         if (value == null) return fallback;
