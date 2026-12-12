@@ -46,7 +46,33 @@ public final class PinkSkyEffects {
         }
 
 
-        // Additional rose-nebula layers; translucent and depth-tested to preserve player visibility.
+        // 3D rose-mist volume: particles occupy a depth-spanning cloud around
+        // the camera instead of a handful of flat screen-facing fog strips.
+        if (volumetricFog) {
+            int volumeParticles = quality == 0 ? 36 : quality == 1 ? 72 : 120;
+            for (int i = 0; i < volumeParticles; i++) {
+                double seed = i * 2.399963229728653;
+                double orbit = 2.2 + (i % 11) * 0.72;
+                double drift = time * (0.035 + (i % 5) * 0.009);
+                double px = Math.cos(seed + drift) * orbit;
+                double pz = Math.sin(seed * 0.73 + drift * 0.8) * (2.5 + (i % 9) * 0.68);
+                double py = -2.4 + (i % 13) * 0.39 + Math.sin(seed + drift * 1.4) * 0.48;
+                double size = 0.22 + (i % 4) * 0.075;
+                int alpha = (int)((5 + (i % 4) * 2) * strength);
+                // Several depth-separated, low-opacity sprites form a soft 3D
+                // density field while retaining ordinary world depth testing.
+                quad(out,matrix,px-size-camera.x,py-size-camera.y,pz-camera.z,
+                        px+size-camera.x,py-size-camera.y,pz-camera.z,
+                        px+size-camera.x,py+size-camera.y,pz-camera.z,
+                        px-size-camera.x,py+size-camera.y,pz-camera.z,255,104,181,alpha);
+                quad(out,matrix,px-camera.x,py-size-camera.y,pz-size-camera.z,
+                        px-camera.x,py-size-camera.y,pz+size-camera.z,
+                        px-camera.x,py+size-camera.y,pz+size-camera.z,
+                        px-camera.x,py+size-camera.y,pz-size-camera.z,255,133,197,alpha / 2);
+            }
+        }
+
+        // Supplemental drifting ribbons keep the cloud's outer edge gently visible.
         int layers = quality == 0 ? 2 : quality == 1 ? 4 : 7;
         if (volumetricFog) for (int i=0;i<layers;i++) {
             double p=time*0.09+i*1.37, x=Math.cos(p)* (4+i), z=Math.sin(p*0.8)*(5+i), y=-2+i*0.7+Math.sin(p)*0.25, w=6+i*0.5;
