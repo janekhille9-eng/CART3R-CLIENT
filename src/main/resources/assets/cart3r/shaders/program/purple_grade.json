@@ -1,0 +1,21 @@
+{
+  "vertex": "minecraft:post/blit",
+  "fragment": "cart3r:program/purple_grade",
+  "samplers": [
+    { "name": "DiffuseSampler" }
+  ],
+  "uniforms": [
+    {
+      "name": "Intensity",
+      "type": "float",
+      "count": 1,
+      "values": [ 0.32 ]
+    },
+    {
+      "name": "Vignette",
+      "type": "float",
+      "count": 1,
+      "values": [ 0.12 ]
+    }
+  ]
+}
