@@ -167,6 +167,7 @@ public final class VisualsScreen extends Screen {
                 ctx.drawTextWithShadow(textRenderer, Text.literal("VISIBLE PLAYER OUTLINES • 64 BLOCK RANGE"), x + 16, y + 104, MUTED);
                 ctx.drawTextWithShadow(textRenderer, Text.literal("Invisible and spectator players are excluded."), x + 16, y + 124, MUTED);
                 ctx.drawTextWithShadow(textRenderer, Text.literal("No through-wall rendering."), x + 16, y + 144, MUTED);
+                ctx.drawTextWithShadow(textRenderer, Text.literal("HEALTH BAR: " + (TargetESP.showHealth ? "ON" : "OFF")), x + 16, y + 168, MUTED);
             }
             default -> ctx.drawTextWithShadow(textRenderer, Text.literal("NO EXTRA SETTINGS"), x + 16, y + 104, MUTED);
         }
@@ -260,6 +261,11 @@ public final class VisualsScreen extends Screen {
             if (mouseY >= detailY + 44 && mouseY <= detailY + 88) { toggle(selected); return true; }
             if ((selected == 0 || selected == 1 || selected == 2 || selected == 11 || selected == 12 || selected == 16)
                     && mouseY >= detailY + 96 && mouseY <= detailY + 126) { cycleSetting(); return true; }
+            if (selected == 17 && mouseY >= detailY + 156 && mouseY <= detailY + 184) {
+                TargetESP.showHealth = !TargetESP.showHealth;
+                PinkVisualSettings.save();
+                return true;
+            }
             if (selected == 16 && mouseY >= detailY + 130 && mouseY <= detailY + 222) {
                 int row = (int)((mouseY - (detailY + 130)) / 20);
                 switch (row) {
