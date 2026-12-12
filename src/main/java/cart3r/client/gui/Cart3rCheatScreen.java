@@ -43,6 +43,7 @@ public final class Cart3rCheatScreen extends Screen {
     private boolean draggingReach;
     private boolean draggingStrength;
     private boolean draggingSmoothing;
+    private boolean draggingSpinSpeed;
     private boolean draggingTrapSpeed;
     private boolean rotationModeDropdownOpen;
     private int listeningForBind = -1;
@@ -76,6 +77,7 @@ public final class Cart3rCheatScreen extends Screen {
                 CombatAssistModule.setAimStrength(parseFloat(properties.getProperty("aimassist.strength"), 0.22F, 0.05F, 0.5F));
                 KillAuraModule.throughWalls = Boolean.parseBoolean(properties.getProperty("killaura.through_walls", "false"));
                 KillAuraModule.setRotationSmoothing(parseFloat(properties.getProperty("killaura.rotation_smoothing"), 0.18F, 0.02F, 1.0F));
+                KillAuraModule.setSpinSpeed(parseFloat(properties.getProperty("killaura.spin_speed"), 12.0F, 1.0F, 45.0F));
                 try {
                     KillAuraModule.rotationMode = KillAuraModule.RotationMode.valueOf(
                             properties.getProperty("killaura.rotation_mode", "SNAP"));
@@ -114,6 +116,7 @@ public final class Cart3rCheatScreen extends Screen {
         properties.setProperty("killaura.through_walls", Boolean.toString(KillAuraModule.throughWalls));
         properties.setProperty("killaura.rotation_mode", KillAuraModule.rotationMode.name());
         properties.setProperty("killaura.rotation_smoothing", Float.toString(KillAuraModule.rotationSmoothing));
+        properties.setProperty("killaura.spin_speed", Float.toString(KillAuraModule.spinSpeed));
         properties.setProperty("aimassist.strength", Float.toString(CombatAssistModule.aimStrength));
         try {
             Files.createDirectories(configPath().getParent());
@@ -226,6 +229,15 @@ public final class Cart3rCheatScreen extends Screen {
         drawSlider(context, left + 170, left + panelW - 32, smoothingY + 22,
                 (KillAuraModule.rotationSmoothing - 0.02F) / 0.98F);
 
+        int spinSpeedY = top + 440;
+        context.drawTextWithShadow(textRenderer, Text.literal("SPIN SPEED"),
+                left + 18, spinSpeedY, PURPLE);
+        context.drawTextWithShadow(textRenderer,
+                Text.literal(String.format(java.util.Locale.ROOT, "%.0f°/tick", KillAuraModule.spinSpeed)),
+                left + panelW - 88, spinSpeedY, TEXT);
+        drawSlider(context, left + 170, left + panelW - 32, spinSpeedY + 22,
+                (KillAuraModule.spinSpeed - 1.0F) / 44.0F);
+
         context.drawTextWithShadow(textRenderer,
                 Text.literal("KILL AURA MODE: " + KillAuraModule.getRotationModeName() + "  >"),
                 left + 18, top + 326, PURPLE);
@@ -247,10 +259,10 @@ public final class Cart3rCheatScreen extends Screen {
                 left + 40, wallToggleY + 2, KillAuraModule.throughWalls ? TEXT : MUTED);
 
         context.drawTextWithShadow(textRenderer, Text.literal("AUTO TRAP BLOCK: " + AutoTrapModule.getBlockModeName() + "  >"),
-                left + 18, top + 448, PURPLE);
+                left + 18, top + 464, PURPLE);
         context.drawTextWithShadow(textRenderer, Text.literal("AUTO TRAP MODE: " + AutoTrapModule.getBuildModeName() + "  >"),
-                left + 18, top + 514, PURPLE);
-        int trapSpeedY = top + 540;
+                left + 18, top + 530, PURPLE);
+        int trapSpeedY = top + 556;
         context.drawTextWithShadow(textRenderer, Text.literal("BUILD SPEED"),
                 left + 18, trapSpeedY, PURPLE);
         context.drawTextWithShadow(textRenderer,
@@ -259,7 +271,7 @@ public final class Cart3rCheatScreen extends Screen {
         drawSlider(context, left + 170, left + panelW - 32, trapSpeedY + 22,
                 (10.0F - AutoTrapModule.buildDelayTicks) / 9.0F);
 
-        int strengthY = top + 472;
+        int strengthY = top + 488;
         context.drawTextWithShadow(textRenderer, Text.literal("AIM ASSIST STRENGTH"),
                 left + 18, strengthY, PURPLE);
         context.drawTextWithShadow(textRenderer,
@@ -269,7 +281,7 @@ public final class Cart3rCheatScreen extends Screen {
                 (CombatAssistModule.aimStrength - 0.05F) / 0.45F);
 
         if (rotationModeDropdownOpen) {
-            String[] modes = {"NONE", "SNAP", "STRAFE / MOVEFIX", "RANDOM / NOISE", "PACKET / BLATANT"};
+            String[] modes = {"NONE", "SNAP", "STRAFE / MOVEFIX", "RANDOM / NOISE", "SPIN", "PACKET / BLATANT"};
             int menuX = left + panelW - 206;
             int menuY = top + 350;
             context.fill(menuX, menuY, menuX + 188, menuY + modes.length * 20 + 4, 0xF20D0A18);
@@ -319,7 +331,7 @@ public final class Cart3rCheatScreen extends Screen {
         int modeMenuY = top + 350;
         if (rotationModeDropdownOpen) {
             if (mouseX >= modeMenuX && mouseX <= modeMenuX + 188
-                    && mouseY >= modeMenuY + 4 && mouseY < modeMenuY + 4 + 5 * 20) {
+                    && mouseY >= modeMenuY + 4 && mouseY < modeMenuY + 4 + 6 * 20) {
                 int selected = (int) ((mouseY - modeMenuY - 4) / 20);
                 if (selected >= 0 && selected < KillAuraModule.RotationMode.PACKET_BLATANT.ordinal()) {
                     KillAuraModule.rotationMode = KillAuraModule.RotationMode.values()[selected];
@@ -353,16 +365,17 @@ public final class Cart3rCheatScreen extends Screen {
 
         int reachY = top + 392;
         int smoothingY = top + 416;
-        int strengthY = top + 472;
-        int trapSpeedY = top + 532;
-        int blockModeY = top + 448;
+        int strengthY = top + 488;
+        int trapSpeedY = top + 548;
+        int spinSpeedY = top + 440;
+        int blockModeY = top + 464;
         if (mouseX >= left + 16 && mouseX <= left + panelWidth() - 16
                 && mouseY >= blockModeY - 4 && mouseY <= blockModeY + 18) {
             AutoTrapModule.cycleBlockMode();
             save();
             return true;
         }
-        int trapModeY = top + 514;
+        int trapModeY = top + 530;
         if (mouseX >= left + 16 && mouseX <= left + panelWidth() - 16
                 && mouseY >= trapModeY - 4 && mouseY <= trapModeY + 18) {
             AutoTrapModule.cycleBuildMode();
@@ -381,6 +394,12 @@ public final class Cart3rCheatScreen extends Screen {
         if (mouseY >= smoothingY + 14 && mouseY <= smoothingY + 30 && mouseX >= x0 - 8 && mouseX <= x1 + 8) {
             draggingSmoothing = true;
             updateSmoothing(mouseX, x0, x1);
+            save();
+            return true;
+        }
+        if (mouseY >= spinSpeedY + 14 && mouseY <= spinSpeedY + 30 && mouseX >= x0 - 8 && mouseX <= x1 + 8) {
+            draggingSpinSpeed = true;
+            updateSpinSpeed(mouseX, x0, x1);
             save();
             return true;
         }
@@ -443,6 +462,11 @@ public final class Cart3rCheatScreen extends Screen {
         KillAuraModule.setRotationSmoothing(0.02F + Math.max(0.0F, Math.min(1.0F, amount)) * 0.98F);
     }
 
+    private void updateSpinSpeed(double mouseX, int x0, int x1) {
+        float amount = (float) ((mouseX - x0) / (double) (x1 - x0));
+        KillAuraModule.setSpinSpeed(1.0F + Math.max(0.0F, Math.min(1.0F, amount)) * 44.0F);
+    }
+
     private void updateStrength(double mouseX, int x0, int x1) {
         float amount = (float) ((mouseX - x0) / (double) (x1 - x0));
         CombatAssistModule.setAimStrength(0.05F + Math.max(0.0F, Math.min(1.0F, amount)) * 0.45F);
@@ -456,13 +480,14 @@ public final class Cart3rCheatScreen extends Screen {
 
     @Override
     public boolean mouseDragged(double mouseX, double mouseY, int button, double deltaX, double deltaY) {
-        if (button == 0 && (draggingReach || draggingStrength || draggingSmoothing || draggingTrapSpeed)) {
+        if (button == 0 && (draggingReach || draggingStrength || draggingSmoothing || draggingSpinSpeed || draggingTrapSpeed)) {
             int left = panelLeft();
             int x0 = left + 170;
             int x1 = left + panelWidth() - 32;
             if (draggingReach) updateReach(mouseX, x0, x1);
             if (draggingStrength) updateStrength(mouseX, x0, x1);
             if (draggingSmoothing) updateSmoothing(mouseX, x0, x1);
+            if (draggingSpinSpeed) updateSpinSpeed(mouseX, x0, x1);
             if (draggingTrapSpeed) updateTrapSpeed(mouseX, x0, x1);
             return true;
         }
@@ -475,6 +500,7 @@ public final class Cart3rCheatScreen extends Screen {
             draggingReach = false;
             draggingStrength = false;
             draggingSmoothing = false;
+            draggingSpinSpeed = false;
             draggingTrapSpeed = false;
             save();
             return true;
