@@ -17,6 +17,8 @@ public final class Cart3rHUD {
     public static boolean showCoordinates = true;
     public static boolean showDirection = true;
     public static boolean showDimension = true;
+    public static boolean showBiome = true;
+    public static boolean showSpeed = true;
     public static boolean showKeystrokes = true;
     public static boolean showPing = true;
     public static boolean showCPS = true;
@@ -65,6 +67,20 @@ public final class Cart3rHUD {
             String dimension = client.world.getRegistryKey().getValue().getPath().toUpperCase(java.util.Locale.ROOT);
             lines.add("WORLD  " + dimension.replace('_', ' '));
             colors.add(MUTED);
+        }
+
+        if (showBiome && client.world != null) {
+            String biome = client.world.getBiome(client.player.getBlockPos()).getKey()
+                    .map(key -> key.getValue().getPath().toUpperCase(java.util.Locale.ROOT).replace('_', ' '))
+                    .orElse("UNKNOWN");
+            lines.add("BIOME  " + biome);
+            colors.add(0xFFD8B8FF);
+        }
+
+        if (showSpeed) {
+            double horizontalSpeed = Math.sqrt(client.player.getVelocity().horizontalLengthSquared()) * 20.0;
+            lines.add(String.format(java.util.Locale.ROOT, "SPEED  %.1f m/s", horizontalSpeed));
+            colors.add(0xFFB6E8D0);
         }
 
         if (showPing) {
