@@ -95,7 +95,7 @@ public final class VisualEffectsRenderer {
             boolean grounded = player.isOnGround();
             if (nearby && jumpEnabled && track.wasGrounded && !grounded && player.getVelocity().y > 0.08) {
                 track.jumpTicks = 12;
-                spawnBurst(pos, 3 + particleAmount / 12, 0.035);
+                spawnJumpBurst(pos, 12 + particleAmount / 3);
             }
             if (nearby && landingEnabled && !track.wasGrounded && grounded) {
                 track.landTicks = 12;
@@ -131,6 +131,26 @@ public final class VisualEffectsRenderer {
             double y = ((i % 5) - 2) * 0.45;
             Vec3d velocity = new Vec3d(Math.cos(a) * speed, y * speed, Math.sin(a) * speed);
             PARTICLES.add(new Particle(origin, velocity, 18 + (i % 9)));
+        }
+    }
+
+    /** Neon pink/purple sparks emitted specifically by the jump-circle effect. */
+    private static void spawnJumpBurst(Vec3d origin, int count) {
+        if (particleAmount <= 0 || effectIntensity <= 0) return;
+        int remaining = Math.max(0, MAX_PARTICLES - PARTICLES.size());
+        int bounded = Math.max(0, Math.min(42, Math.min(count, remaining)));
+        if (bounded == 0) return;
+        for (int i = 0; i < bounded; i++) {
+            double angle = Math.PI * 2.0 * i / bounded;
+            double speed = 0.045 + (i % 4) * 0.012;
+            double lift = 0.018 + (i % 5) * 0.009;
+            Vec3d velocity = new Vec3d(Math.cos(angle) * speed, lift, Math.sin(angle) * speed);
+            int palette = i % 3;
+            int red = palette == 0 ? 255 : palette == 1 ? 190 : 255;
+            int green = palette == 0 ? 70 : palette == 1 ? 95 : 205;
+            int blue = palette == 0 ? 220 : palette == 1 ? 255 : 255;
+            PARTICLES.add(new Particle(origin.add(0, 0.035, 0), velocity,
+                    24 + (i % 13), red, green, blue));
         }
     }
 
@@ -184,11 +204,11 @@ public final class VisualEffectsRenderer {
                 double expansion = 0.28 + progress * 1.15;
                 int alpha = (int)(235 * (1.0 - progress) * intensity);
                 drawRing(out, matrix, expansion, 0.12, phase * 0.7,
-                        205, 158, 255, alpha, 1.7);
+                        255, 55, 205, alpha, 2.0);
                 drawRing(out, matrix, expansion * 0.72, 0.145, -phase * 0.9,
-                        130, 88, 225, alpha * 3 / 4, 1.0);
+                        155, 65, 255, alpha * 4 / 5, 1.35);
                 drawRing(out, matrix, expansion * 0.48, 0.17, phase * 1.25,
-                        238, 210, 255, alpha / 2, 0.7);
+                        255, 155, 245, alpha * 3 / 5, 0.9);
                 for (int ray = 0; ray < 8; ray++) {
                     double angle = phase + ray * Math.PI / 4.0;
                     double radius = 0.35 + progress * 0.65;
@@ -220,7 +240,7 @@ public final class VisualEffectsRenderer {
             int alpha = (int)(230 * (1.0 - p.age / (double)p.life) * effectIntensity / 100.0);
             float size = 0.018f + 0.018f * (1.0f - p.age / (float)p.life);
             quad(out, context.matrixStack().peek().getPositionMatrix(), x-size,y-size,z, x+size,y-size,z,
-                    x+size,y+size,z, x-size,y+size,z, 190,135,255,alpha);
+                    x+size,y+size,z, x-size,y+size,z, p.red,p.green,p.blue,alpha);
         }
     }
 
@@ -328,7 +348,12 @@ public final class VisualEffectsRenderer {
     private static final class Particle {
         Vec3d position, velocity;
         final int life;
+        final int red, green, blue;
         int age;
-        Particle(Vec3d position, Vec3d velocity, int life) { this.position=position; this.velocity=velocity; this.life=life; }
+        Particle(Vec3d position, Vec3d velocity, int life) { this(position, velocity, life, 190, 135, 255); }
+        Particle(Vec3d position, Vec3d velocity, int life, int red, int green, int blue) {
+            this.position=position; this.velocity=velocity; this.life=life;
+            this.red=red; this.green=green; this.blue=blue;
+        }
     }
 }
