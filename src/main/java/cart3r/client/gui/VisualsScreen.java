@@ -11,7 +11,7 @@ public final class VisualsScreen extends Screen {
             "China Hat", "Wings", "Player Trails", "Speed Effect",
             "Damage Effect", "Circle Effect", "Jump Circles", "Landing Effect",
             "Target Info", "Ender Pearl Trail", "Block Highlight", "Hit Sound",
-            "Custom Crosshair", "Player List", "Target Highlight", "Hand Shader"
+            "Custom Crosshair", "Player List", "Target Highlight", "Hand Shader", "Pink Sky", "Target ESP"
     };
     private static final int PINK = 0xFFFF72B6;
     private static final int TEXT = 0xFFFFEAF3;
@@ -45,6 +45,8 @@ public final class VisualsScreen extends Screen {
             case 13 -> PlayerListVisuals.enabled;
             case 14 -> CombatVisuals.targetHighlightEnabled;
             case 15 -> HandShader.enabled;
+            case 16 -> PinkSkyEffects.enabled;
+            case 17 -> TargetESP.enabled;
             default -> false;
         };
     }
@@ -67,6 +69,8 @@ public final class VisualsScreen extends Screen {
             case 13 -> PlayerListVisuals.enabled = !PlayerListVisuals.enabled;
             case 14 -> CombatVisuals.targetHighlightEnabled = !CombatVisuals.targetHighlightEnabled;
             case 15 -> HandShader.enabled = !HandShader.enabled;
+            case 16 -> PinkSkyEffects.enabled = !PinkSkyEffects.enabled;
+            case 17 -> TargetESP.enabled = !TargetESP.enabled;
         }
         Cart3rClickScreen.saveSettings();
     }
@@ -77,7 +81,7 @@ public final class VisualsScreen extends Screen {
             case 1 -> VisualEffectsRenderer.circleSize;
             case 2 -> VisualEffectsRenderer.animationSpeed;
             case 3 -> VisualEffectsRenderer.effectIntensity;
-            case 4 -> VisualEffectsRenderer.particleAmount;
+            case 4 -> VisualEffectsRenderer.particleAmount;\n            case 5 -> PinkSkyEffects.intensity;
             default -> 0;
         };
     }
@@ -89,7 +93,7 @@ public final class VisualsScreen extends Screen {
             case 1 -> VisualEffectsRenderer.circleSize = v;
             case 2 -> VisualEffectsRenderer.animationSpeed = v;
             case 3 -> VisualEffectsRenderer.effectIntensity = v;
-            case 4 -> VisualEffectsRenderer.particleAmount = v;
+            case 4 -> VisualEffectsRenderer.particleAmount = v;\n            case 5 -> PinkSkyEffects.intensity = v;
         }
     }
 
@@ -127,7 +131,7 @@ public final class VisualsScreen extends Screen {
             }
             case 11 -> ctx.drawTextWithShadow(textRenderer, Text.literal("SOUND STYLE: " + HitSoundEffects.getStyleName() + "  >"), x + 16, y + 104, TEXT);
             case 12 -> ctx.drawTextWithShadow(textRenderer, Text.literal("CROSSHAIR STYLE: " + CrosshairVisuals.getStyleName() + "  >"), x + 16, y + 104, TEXT);
-            default -> ctx.drawTextWithShadow(textRenderer, Text.literal("NO EXTRA SETTINGS"), x + 16, y + 104, MUTED);
+            case 16 -> {\n                ctx.drawTextWithShadow(textRenderer, Text.literal("ROSE MIST / PARTICLES / LIGHT STREAKS"), x + 16, y + 104, MUTED);\n                ctx.drawTextWithShadow(textRenderer, Text.literal("INTENSITY: " + PinkSkyEffects.intensity + "%"), x + 16, y + 124, MUTED);\n                drawSlider(ctx, x + 16, y + 148, w - 32, PinkSkyEffects.intensity);\n                ctx.drawTextWithShadow(textRenderer, Text.literal("Low opacity keeps opponents readable."), x + 16, y + 172, MUTED);\n            }\n            case 17 -> {\n                ctx.drawTextWithShadow(textRenderer, Text.literal("VISIBLE PLAYER OUTLINES • 64 BLOCK RANGE"), x + 16, y + 104, MUTED);\n                ctx.drawTextWithShadow(textRenderer, Text.literal("Invisible and spectator players are excluded."), x + 16, y + 124, MUTED);\n                ctx.drawTextWithShadow(textRenderer, Text.literal("No through-wall rendering."), x + 16, y + 144, MUTED);\n            }\n            default -> ctx.drawTextWithShadow(textRenderer, Text.literal("NO EXTRA SETTINGS"), x + 16, y + 104, MUTED);
         }
     }
 
@@ -195,7 +199,7 @@ public final class VisualsScreen extends Screen {
                 draggingSlider = 3; changeSlider(draggingSlider, mouseX); return true;
             }
             if (selected == 5 && mouseY >= detailY + 112 && mouseY <= detailY + 140) { draggingSlider = 1; changeSlider(1, mouseX); return true; }
-            if (selected == 6 && mouseY >= detailY + 112 && mouseY <= detailY + 140) { draggingSlider = 2; changeSlider(2, mouseX); return true; }
+            if (selected == 6 && mouseY >= detailY + 112 && mouseY <= detailY + 140) { draggingSlider = 2; changeSlider(2, mouseX); return true; }\n            if (selected == 16 && mouseY >= detailY + 132 && mouseY <= detailY + 164) { draggingSlider = 5; changeSlider(5, mouseX); return true; }
         }
         return super.mouseClicked(mouseX, mouseY, button);
     }
