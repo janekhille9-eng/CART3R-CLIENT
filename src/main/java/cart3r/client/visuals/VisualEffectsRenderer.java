@@ -101,8 +101,9 @@ public final class VisualEffectsRenderer {
 
             boolean grounded = player.isOnGround();
             if (nearby && jumpEnabled && track.wasGrounded && !grounded && player.getVelocity().y > 0.08) {
-                track.jumpTicks = 12;
-                spawnBurst(pos, 3 + particleAmount / 12, 0.035);
+                track.jumpTicks = 20;
+                track.jumpOriginY = player.getY();
+                spawnBurst(pos.add(0, 0.035, 0), 8 + particleAmount / 5, 0.065);
             }
             if (nearby && landingEnabled && !track.wasGrounded && grounded) {
                 track.landTicks = 12;
@@ -196,24 +197,31 @@ public final class VisualEffectsRenderer {
                 drawSpeedStreaks(out, matrix, phase, speed, intensity);
             }
             if (jumpEnabled && track.jumpTicks > 0) {
-                double progress = 1.0 - track.jumpTicks / 12.0;
-                double expansion = 0.28 + progress * 1.15;
-                int alpha = (int)(235 * (1.0 - progress) * intensity);
-                drawRing(out, matrix, expansion, 0.12, phase * 0.7,
-                        255, 130, 195, alpha, 1.7);
-                drawRing(out, matrix, expansion * 0.72, 0.145, -phase * 0.9,
-                        220, 65, 155, alpha * 3 / 4, 1.0);
-                drawRing(out, matrix, expansion * 0.48, 0.17, phase * 1.25,
-                        255, 225, 240, alpha / 2, 0.7);
-                for (int ray = 0; ray < 8; ray++) {
-                    double angle = phase + ray * Math.PI / 4.0;
-                    double radius = 0.35 + progress * 0.65;
+                // Anchor the jump halo to the take-off point so it remains visible
+                // beneath the player while they rise, rather than following their feet.
+                double groundY = track.jumpOriginY - renderPos.y + 0.055;
+                double progress = 1.0 - track.jumpTicks / 20.0;
+                double fade = Math.min(1.0, track.jumpTicks / 5.0);
+                double pulse = 0.5 + 0.5 * Math.sin(phase * 3.2);
+                double expansion = 0.48 + progress * 0.82 + pulse * 0.08;
+                int alpha = (int)(245 * fade * intensity);
+                drawRing(out, matrix, expansion, groundY, phase * 0.7,
+                        255, 105, 185, alpha, 2.8);
+                drawRing(out, matrix, expansion * 0.82, groundY + 0.012, -phase * 0.9,
+                        255, 190, 225, (int)(alpha * 0.82), 1.65);
+                drawRing(out, matrix, expansion * 0.56, groundY + 0.024, phase * 1.25,
+                        255, 235, 248, (int)(alpha * 0.65), 1.0);
+                // Bright radial ticks make the jump trigger readable at a glance.
+                for (int ray = 0; ray < 12; ray++) {
+                    double angle = phase * 0.65 + ray * Math.PI / 6.0;
+                    double radius = expansion * 0.78;
                     float x0 = (float)(Math.cos(angle) * radius);
                     float z0 = (float)(Math.sin(angle) * radius);
-                    float x1 = (float)(Math.cos(angle) * (radius + 0.22));
-                    float z1 = (float)(Math.sin(angle) * (radius + 0.22));
-                    quad(out, matrix, x0, 0.04f, z0, x0, 0.075f, z0, x1, 0.075f, z1, x1, 0.04f, z1,
-                            255, 190, 225, alpha * 2 / 3);
+                    float x1 = (float)(Math.cos(angle) * (radius + 0.19));
+                    float z1 = (float)(Math.sin(angle) * (radius + 0.19));
+                    quad(out, matrix, x0, (float)groundY, z0, x0, (float)(groundY + 0.035), z0,
+                            x1, (float)(groundY + 0.035), z1, x1, (float)groundY, z1,
+                            255, 205, 235, (int)(alpha * 0.8));
                 }
             }
             if (landingEnabled && track.landTicks > 0) {
@@ -432,6 +440,7 @@ public final class VisualEffectsRenderer {
         float health;
         boolean wasGrounded;
         int jumpTicks, landTicks, damageTicks;
+        double jumpOriginY;
         Track(PlayerEntity player) { health=player.getHealth(); wasGrounded=player.isOnGround(); }
     }
     private static final class Particle {
