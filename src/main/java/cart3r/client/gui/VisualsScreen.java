@@ -117,6 +117,9 @@ public final class VisualsScreen extends Screen {
             case 1 -> ctx.drawTextWithShadow(textRenderer, Text.literal("WING STYLE: " + ChinaHatRenderer.getWingStyleName() + "  >"), x + 16, y + 104, TEXT);
             case 2 -> {
                 ctx.drawTextWithShadow(textRenderer, Text.literal("TRAIL STYLE: " + VisualEffectsRenderer.getTrailStyleName() + "  >"), x + 16, y + 104, TEXT);
+                if (VisualEffectsRenderer.trailStyle == 4) {
+                    ctx.drawTextWithShadow(textRenderer, Text.literal("GRAPHITE + CHROME + MOVING WHITE HIGHLIGHTS"), x + 16, y + 120, MUTED);
+                }
                 drawSlider(ctx, x + 16, y + 150, w - 32, VisualEffectsRenderer.trailLength);
                 ctx.drawTextWithShadow(textRenderer, Text.literal("TRAIL LENGTH: " + VisualEffectsRenderer.trailLength), x + 16, y + 132, MUTED);
                 drawSlider(ctx, x + 16, y + 198, w - 32, VisualEffectsRenderer.effectIntensity);
