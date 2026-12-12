@@ -24,9 +24,7 @@ public final class KillAuraModule {
     public static boolean throughWalls = false;
     public static float reach = 3.0F;
     public static float rotationSmoothing = 0.18F;
-    public enum RotationMode { NONE, SNAP, STRAFE_MOVEFIX, RANDOM_NOISE, SPIN, PACKET_BLATANT }
-    /** Local third-person body spin speed in degrees per client tick; camera yaw is untouched. */
-    public static float spinSpeed = 12.0F;
+    public enum RotationMode { NONE, SNAP, STRAFE_MOVEFIX, RANDOM_NOISE, PACKET_BLATANT }
     public static RotationMode rotationMode = RotationMode.SNAP;
 
     public static void cycleRotationMode() {
@@ -40,15 +38,12 @@ public final class KillAuraModule {
             case SNAP -> "Snap";
             case STRAFE_MOVEFIX -> "Strafe / MoveFix";
             case RANDOM_NOISE -> "Random / Noise";
-            case SPIN -> "Spin";
             case PACKET_BLATANT -> "Packet / Blatant";
         };
     }
     private static LivingEntity cachedTarget;
     private static int targetScanCooldown;
     private static volatile float movementFixYawDelta;
-    private static float spinAngle;
-    private static boolean wasSpinning;
 
     private KillAuraModule() {}
 
@@ -59,11 +54,6 @@ public final class KillAuraModule {
     private static void tick(MinecraftClient client) {
         if (!enabled || client.player == null || client.world == null
                 || client.interactionManager == null || client.currentScreen != null) {
-            if (client.player != null && wasSpinning) {
-                client.player.bodyYaw = client.player.getYaw();
-                spinAngle = 0.0F;
-                wasSpinning = false;
-            }
             cachedTarget = null;
             targetScanCooldown = 0;
             movementFixYawDelta = 0.0F;
@@ -71,16 +61,6 @@ public final class KillAuraModule {
         }
 
         PlayerEntity self = client.player;
-        if (rotationMode == RotationMode.SPIN) {
-            // Accumulate a visual body angle relative to the camera yaw; never touch yaw/pitch.
-            spinAngle = MathHelper.wrapDegrees(spinAngle + spinSpeed);
-            self.bodyYaw = MathHelper.wrapDegrees(self.getYaw() + spinAngle);
-            wasSpinning = true;
-        } else if (wasSpinning) {
-            self.bodyYaw = self.getYaw();
-            spinAngle = 0.0F;
-            wasSpinning = false;
-        }
         double range = Math.max(3.0, Math.min(6.0, reach));
         Box search = self.getBoundingBox().expand(range);
         LivingEntity target = cachedTarget;
@@ -136,9 +116,6 @@ public final class KillAuraModule {
                 self.setPitch(MathHelper.clamp(MathHelper.lerp(smooth, oldPitch, pitch), -90.0F, 90.0F));
                 movementFixYawDelta = MathHelper.wrapDegrees(nextYaw - oldYaw);
             }
-            case SPIN -> {
-                // Cosmetic body-only spin is applied above; camera rotation remains unchanged.
-            }
             case RANDOM_NOISE -> {
                 double noiseYaw = ThreadLocalRandom.current().nextDouble(-1.0, 1.0);
                 double noisePitch = ThreadLocalRandom.current().nextDouble(-0.75, 0.75);
@@ -152,7 +129,7 @@ public final class KillAuraModule {
         }
 
         boolean aligned;
-        if (rotationMode == RotationMode.NONE || rotationMode == RotationMode.SPIN) {
+        if (rotationMode == RotationMode.NONE) {
             aligned = client.crosshairTarget instanceof net.minecraft.util.hit.EntityHitResult hit
                     && hit.getEntity() == target;
         } else if (rotationMode == RotationMode.PACKET_BLATANT) {
@@ -209,11 +186,6 @@ public final class KillAuraModule {
         reach = Math.max(3.0F, Math.min(6.0F, value));
         cachedTarget = null;
         targetScanCooldown = 0;
-    }
-
-    public static void setSpinSpeed(float value) {
-        if (!Float.isFinite(value)) return;
-        spinSpeed = Math.max(1.0F, Math.min(45.0F, value));
     }
 
     public static void setRotationSmoothing(float value) {
