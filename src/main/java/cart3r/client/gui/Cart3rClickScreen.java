@@ -121,6 +121,7 @@ public final class Cart3rClickScreen extends Screen {
         VisualEffectsRenderer.circleSize = Math.max(0, Math.min(100, readInt(properties, "visual.circleSize", VisualEffectsRenderer.circleSize)));
         VisualEffectsRenderer.animationSpeed = Math.max(0, Math.min(100, readInt(properties, "visual.animationSpeed", VisualEffectsRenderer.animationSpeed)));
         VisualEffectsRenderer.effectIntensity = Math.max(0, Math.min(100, readInt(properties, "visual.intensity", VisualEffectsRenderer.effectIntensity)));
+        VisualEffectsRenderer.motionBlurStrength = Math.max(0, Math.min(100, readInt(properties, "visual.motionBlurStrength", VisualEffectsRenderer.motionBlurStrength)));
     }
 
     private static float readAspectRatio(String value, float fallback) {
@@ -208,6 +209,7 @@ public final class Cart3rClickScreen extends Screen {
         properties.setProperty("visual.circleSize", Integer.toString(VisualEffectsRenderer.circleSize));
         properties.setProperty("visual.animationSpeed", Integer.toString(VisualEffectsRenderer.animationSpeed));
         properties.setProperty("visual.intensity", Integer.toString(VisualEffectsRenderer.effectIntensity));
+        properties.setProperty("visual.motionBlurStrength", Integer.toString(VisualEffectsRenderer.motionBlurStrength));
         Path path = configPath();
         Path temporaryPath = path.resolveSibling(path.getFileName() + ".tmp");
         try {
@@ -314,7 +316,7 @@ public final class Cart3rClickScreen extends Screen {
         drawVisualSlider(context, left, top + 502, tr("TRAIL LENGTH", "DŁUGOŚĆ SMUGI"), VisualEffectsRenderer.trailLength);
         drawVisualSlider(context, left, top + 538, tr("CIRCLE SIZE", "ROZMIAR OKRĘGU"), VisualEffectsRenderer.circleSize);
         drawVisualSlider(context, left, top + 574, tr("ANIMATION SPEED", "SZYBKOŚĆ ANIMACJI"), VisualEffectsRenderer.animationSpeed);
-        drawVisualSlider(context, left, top + 610, tr("EFFECT INTENSITY", "INTENSYWNOŚĆ EFEKTÓW"), VisualEffectsRenderer.effectIntensity);
+        drawVisualSlider(context, left, top + 610, tr("MOTION BLUR STRENGTH", "SIŁA ROZMYCIA RUCHU"), VisualEffectsRenderer.motionBlurStrength);
         context.drawTextWithShadow(textRenderer, menuText(tr("COMBAT & CUSTOMIZATION", "WALKA I PERSONALIZACJA")), left + 18, top + 632, PURPLE);
         drawOption(context, left + 18, top + 644, tr("Target Render", "Podgląd celu"), CombatVisuals.targetRenderEnabled);
         drawOption(context, left + 18, top + 672, tr("Ender Pearl Trail", "Smuga perły kresu"), CombatVisuals.pearlTrailEnabled);
@@ -400,7 +402,7 @@ public final class Cart3rClickScreen extends Screen {
             case 1 -> VisualEffectsRenderer.trailLength = value;
             case 2 -> VisualEffectsRenderer.circleSize = value;
             case 3 -> VisualEffectsRenderer.animationSpeed = value;
-            case 4 -> VisualEffectsRenderer.effectIntensity = value;
+            case 4 -> VisualEffectsRenderer.motionBlurStrength = value;
         }
     }
 
