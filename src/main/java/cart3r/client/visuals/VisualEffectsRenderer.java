@@ -287,8 +287,10 @@ public final class VisualEffectsRenderer {
                     // A translucent full-height sheet follows the same path. The
                     // mirrored pair makes the trail readable from either side, not
                     // just as a thin strip glued to the player's feet.
-                    double sheetWidth = Math.max(0.10, width * 1.65);
-                    double sheetAlpha = Math.max(1, alpha / 7.0);
+                    double sheetWidth = Math.max(0.14, width * 2.0);
+                    // Lift the mirrored sheets above the faint ground ribbon so
+                    // the full-height trail remains visible against bright terrain.
+                    double sheetAlpha = Math.max(2, alpha / 4.0);
                     quad(out, m,
                             (float)(previous.x + (-delta.z / len) * sheetWidth), (float)previous.y,
                             (float)(previous.z + (delta.x / len) * sheetWidth),
