@@ -261,8 +261,8 @@ public final class VisualEffectsRenderer {
                     double sx = -delta.z / len * width;
                     double sz = delta.x / len * width;
                     int alpha = (int)(215 * fade * intensity * (style == 1 || style == 3 ? pulse : 1.0));
-                    // SILVER MIRROR: layered graphite/chrome bands and a moving
-                    // specular strip. Stylized reflection; not a live scene-texture capture.
+                    // SILVER MIRROR: the dedicated render path samples a captured
+                    // world-color framebuffer; these bands add graphite/chrome depth.
                     double shimmer = 0.5 + 0.5 * Math.sin(phase * 2.8 - index * 0.34);
                     double mirrorBand = 0.5 + 0.5 * Math.sin(phase * 1.65 + index * 0.19);
                     int chrome = style == 4 ? (int)(112 + 125 * shimmer) : (int)(150 + 55 * shimmer);
