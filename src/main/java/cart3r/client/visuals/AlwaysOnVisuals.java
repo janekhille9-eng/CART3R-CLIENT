@@ -11,16 +11,9 @@ public final class AlwaysOnVisuals {
     private AlwaysOnVisuals() {}
 
     public static void enforce() {
-        PurpleFog.enabled = true;
-        ChinaHatRenderer.enabled = true;
-        ChinaHatRenderer.wingsEnabled = true;
-
-        VisualEffectsRenderer.trailsEnabled = true;
-        VisualEffectsRenderer.speedEnabled = true;
-        VisualEffectsRenderer.damageEnabled = true;
-        VisualEffectsRenderer.circleEnabled = true;
-        VisualEffectsRenderer.jumpEnabled = true;
-        VisualEffectsRenderer.landingEnabled = true;
+        // Keep cosmetic modules user-controllable. This class only protects
+        // their configured intensity from stale zero-values; it must not
+        // silently turn modules back on after a keybind or GUI toggle.
         // Prevent saved zero-values from silently disabling the always-on profile.
         VisualEffectsRenderer.effectIntensity = Math.max(70, VisualEffectsRenderer.effectIntensity);
         VisualEffectsRenderer.particleAmount = Math.max(35, VisualEffectsRenderer.particleAmount);
@@ -29,13 +22,6 @@ public final class AlwaysOnVisuals {
         VisualEffectsRenderer.animationSpeed = Math.max(45, VisualEffectsRenderer.animationSpeed);
         PurpleFog.strength = Math.max(0.32f, PurpleFog.strength);
 
-        CombatVisuals.targetRenderEnabled = true;
-        CombatVisuals.pearlTrailEnabled = true;
-        CombatVisuals.blockHighlightEnabled = true;
-        CombatVisuals.targetHighlightEnabled = true;
-
-        HandShader.enabled = true;
-        CrosshairVisuals.enabled = true;
-        PlayerListVisuals.enabled = true;
+        // Respect each module's enabled state; renderers own their lifecycle.
     }
 }
