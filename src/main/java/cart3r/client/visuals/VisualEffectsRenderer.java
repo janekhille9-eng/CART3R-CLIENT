@@ -232,8 +232,30 @@ public final class VisualEffectsRenderer {
                         164, 103, 235, (int)(210 * (1.0 - progress) * intensity), 1.0);
             }
             if (damageEnabled && track.damageTicks > 0) {
-                drawRing(out, matrix, 0.43, player.getHeight() * 0.58, phase,
-                        255, 105, 190, (int)(120 * track.damageTicks / 9.0 * intensity), 0.55);
+                double hitFade = track.damageTicks / 9.0;
+                double hitY = player.getHeight() * 0.58;
+                int hitAlpha = (int)(205 * hitFade * intensity);
+                // Layered expanding rings make the damage pulse readable at a glance.
+                drawRing(out, matrix, 0.43 + (1.0 - hitFade) * 0.10, hitY, phase,
+                        255, 105, 190, hitAlpha, 0.9);
+                drawRing(out, matrix, 0.57 + (1.0 - hitFade) * 0.14, hitY + 0.16, -phase * 1.25,
+                        255, 190, 235, hitAlpha * 2 / 3, 0.65);
+                // Eight short vertical shards orbit the hit point, fading with the pulse.
+                for (int shard = 0; shard < 8; shard++) {
+                    double angle = phase * 0.8 + shard * (Math.PI * 2.0 / 8.0);
+                    double radius = 0.48 + (1.0 - hitFade) * 0.16;
+                    double sx = Math.cos(angle) * radius;
+                    double sz = Math.sin(angle) * radius;
+                    double tx = -Math.sin(angle) * 0.025;
+                    double tz = Math.cos(angle) * 0.025;
+                    double lift = 0.10 + (shard % 3) * 0.035;
+                    quad(out, matrix,
+                            (float)(sx - tx), (float)(hitY - lift), (float)(sz - tz),
+                            (float)(sx + tx), (float)(hitY - lift), (float)(sz + tz),
+                            (float)(sx + tx * 0.35), (float)(hitY + lift), (float)(sz + tz * 0.35),
+                            (float)(sx - tx * 0.35), (float)(hitY + lift), (float)(sz - tz * 0.35),
+                            255, 135 + shard * 8, 205, hitAlpha);
+                }
             }
             matrices.pop();
         }
