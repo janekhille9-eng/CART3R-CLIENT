@@ -34,9 +34,9 @@ public final class KillAuraModule {
         return switch (rotationMode) {
             case NONE -> "None";
             case SNAP -> "Snap";
-            case STRAFE_MOVEFIX -> "Strafe / MoveFix";
+            case STRAFE_MOVEFIX -> "Smooth (MoveFix pending)";
             case RANDOM_NOISE -> "Random / Noise";
-            case PACKET_BLATANT -> "Packet / Blatant*";
+            case PACKET_BLATANT -> "Packet / Blatant (Unavailable)";
         };
     }
     private static LivingEntity cachedTarget;
@@ -74,6 +74,15 @@ public final class KillAuraModule {
                 nearest = distance;
             }
             target = cachedTarget;
+        }
+        if (rotationMode == RotationMode.NONE) {
+            if (client.crosshairTarget instanceof net.minecraft.util.hit.EntityHitResult hit
+                    && hit.getEntity() instanceof LivingEntity living
+                    && isValidTarget(client, self, living, range)) {
+                target = living;
+            } else {
+                return;
+            }
         }
         if (target == null) return;
 
