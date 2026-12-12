@@ -247,9 +247,13 @@ public final class VisualEffectsRenderer {
                     double sx = -delta.z / len * width;
                     double sz = delta.x / len * width;
                     int alpha = (int)(215 * fade * intensity * (style == 1 || style == 3 ? pulse : 1.0));
-                    int red = style == 2 ? 145 : style == 1 ? 207 : style == 3 ? (int)(125 + 80 * fade) : 180;
-                    int green = style == 2 ? 92 : style == 1 ? 157 : style == 3 ? (int)(95 + 130 * (1.0 - fade)) : 115;
-                    int blue = 170;
+                    // Silver-mirror finish: cool chrome base with a bright moving
+                    // specular highlight and darker reflective edge. No pink tint.
+                    double shimmer = 0.5 + 0.5 * Math.sin(phase * 2.8 - index * 0.34);
+                    int chrome = (int)(150 + 55 * shimmer);
+                    int red = Math.min(255, chrome + 28);
+                    int green = Math.min(255, chrome + 31);
+                    int blue = Math.min(255, chrome + 38);
                     // Broad low-alpha underglow plus a sharper colored core:
                     // this gives the ribbon a glass/neon edge without changing its path.
                     double glow = width * 3.4;
