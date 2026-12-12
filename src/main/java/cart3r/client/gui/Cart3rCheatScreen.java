@@ -26,9 +26,9 @@ import java.util.Properties;
  * These options are intended for private worlds or servers that permit them.
  */
 public final class Cart3rCheatScreen extends Screen {
-    private static final int PURPLE = 0xFF9B62D5;
+    private static final int PURPLE = 0xFFFF72B6;
     private static final int TEXT = 0xFFF5F0FF;
-    private static final int MUTED = 0xFFB9AFC5;
+    private static final int MUTED = 0xFFE45A9D;
     private static final int PANEL = 0xF20D0A18;
     private static final String[] MODULES = {"Kill Aura", "Aim Assist", "Trigger Bot", "Auto Trap", "Auto Web", "Auto Totem", "Spin"};
     private static final String[] DESCRIPTIONS = {
