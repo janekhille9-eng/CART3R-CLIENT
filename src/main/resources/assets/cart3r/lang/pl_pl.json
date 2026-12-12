@@ -14,7 +14,5 @@
   "key.cart3r.trigger_bot": "Przełącz Trigger Bot",
   "key.cart3r.fake_lag_sim": "Przełącz wizualny symulator Fake Lag",
   "key.cart3r.auto_totem": "Przełącz Auto Totem",
-  "key.cart3r.purple_fog": "Przełącz fioletową mgłę świata (F10)",
-  "key.cart3r.cycle_shaders": "Zmień shader CART3R (Num 1)",
-  "key.cart3r.disable_shaders": "Wyłącz shadery CART3R (Num 2)"
+  "key.cart3r.purple_fog": "Przełącz fioletową mgłę świata (F10)"
 }
