@@ -47,6 +47,8 @@ public final class KillAuraModule {
     private static LivingEntity cachedTarget;
     private static int targetScanCooldown;
     private static volatile float movementFixYawDelta;
+    private static float spinAngle;
+    private static boolean wasSpinning;
 
     private KillAuraModule() {}
 
@@ -57,6 +59,11 @@ public final class KillAuraModule {
     private static void tick(MinecraftClient client) {
         if (!enabled || client.player == null || client.world == null
                 || client.interactionManager == null || client.currentScreen != null) {
+            if (client.player != null && wasSpinning) {
+                client.player.bodyYaw = client.player.getYaw();
+                spinAngle = 0.0F;
+                wasSpinning = false;
+            }
             cachedTarget = null;
             targetScanCooldown = 0;
             movementFixYawDelta = 0.0F;
@@ -65,8 +72,14 @@ public final class KillAuraModule {
 
         PlayerEntity self = client.player;
         if (rotationMode == RotationMode.SPIN) {
-            // Rotate only the rendered player body. Do not modify yaw, pitch, or camera rotation.
-            self.bodyYaw = MathHelper.wrapDegrees(self.bodyYaw + spinSpeed);
+            // Accumulate a visual body angle relative to the camera yaw; never touch yaw/pitch.
+            spinAngle = MathHelper.wrapDegrees(spinAngle + spinSpeed);
+            self.bodyYaw = MathHelper.wrapDegrees(self.getYaw() + spinAngle);
+            wasSpinning = true;
+        } else if (wasSpinning) {
+            self.bodyYaw = self.getYaw();
+            spinAngle = 0.0F;
+            wasSpinning = false;
         }
         double range = Math.max(3.0, Math.min(6.0, reach));
         Box search = self.getBoundingBox().expand(range);
