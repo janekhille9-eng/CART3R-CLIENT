@@ -138,10 +138,15 @@ public final class VisualsScreen extends Screen {
             case 11 -> ctx.drawTextWithShadow(textRenderer, Text.literal("SOUND STYLE: " + HitSoundEffects.getStyleName() + "  >"), x + 16, y + 104, TEXT);
             case 12 -> ctx.drawTextWithShadow(textRenderer, Text.literal("CROSSHAIR STYLE: " + CrosshairVisuals.getStyleName() + "  >"), x + 16, y + 104, TEXT);
             case 16 -> {
-                ctx.drawTextWithShadow(textRenderer, Text.literal("ROSE MIST / PARTICLES / LIGHT STREAKS"), x + 16, y + 104, MUTED);
-                ctx.drawTextWithShadow(textRenderer, Text.literal("INTENSITY: " + PinkSkyEffects.intensity + "%"), x + 16, y + 124, MUTED);
-                drawSlider(ctx, x + 16, y + 148, w - 32, PinkSkyEffects.intensity);
-                ctx.drawTextWithShadow(textRenderer, Text.literal("Low opacity keeps opponents readable."), x + 16, y + 172, MUTED);
+                ctx.drawTextWithShadow(textRenderer, Text.literal("QUALITY: " + new String[]{"LOW", "HIGH", "ULTRA"}[PinkSkyEffects.quality] + "  >"), x + 16, y + 104, TEXT);
+                ctx.drawTextWithShadow(textRenderer, Text.literal("VOLUMETRIC FOG: " + (PinkSkyEffects.volumetricFog ? "ON" : "OFF")), x + 16, y + 130, MUTED);
+                ctx.drawTextWithShadow(textRenderer, Text.literal("GOD RAYS: " + (PinkSkyEffects.godRays ? "ON" : "OFF")), x + 16, y + 150, MUTED);
+                ctx.drawTextWithShadow(textRenderer, Text.literal("NEBULA PARTICLES: " + (PinkSkyEffects.nebulaParticles ? "ON" : "OFF")), x + 16, y + 170, MUTED);
+                ctx.drawTextWithShadow(textRenderer, Text.literal("LIQUID FOG: " + (PinkSkyEffects.liquidFog ? "ON" : "OFF")), x + 16, y + 190, MUTED);
+                ctx.drawTextWithShadow(textRenderer, Text.literal("PINK BLOOM: " + (PinkSkyEffects.pinkBloom ? "ON" : "OFF")), x + 16, y + 210, MUTED);
+                ctx.drawTextWithShadow(textRenderer, Text.literal("INTENSITY: " + PinkSkyEffects.intensity + "%"), x + 16, y + 246, MUTED);
+                drawSlider(ctx, x + 16, y + 270, w - 32, PinkSkyEffects.intensity);
+                ctx.drawTextWithShadow(textRenderer, Text.literal("Depth-tested layers preserve player silhouettes."), x + 16, y + 294, MUTED);
             }
             case 17 -> {
                 ctx.drawTextWithShadow(textRenderer, Text.literal("VISIBLE PLAYER OUTLINES • 64 BLOCK RANGE"), x + 16, y + 104, MUTED);
@@ -182,8 +187,10 @@ public final class VisualsScreen extends Screen {
             case 2 -> VisualEffectsRenderer.nextTrailStyle();
             case 11 -> HitSoundEffects.nextStyle();
             case 12 -> CrosshairVisuals.nextStyle();
+            case 16 -> PinkSkyEffects.quality = (PinkSkyEffects.quality + 1) % 3;
         }
         Cart3rClickScreen.saveSettings();
+        PinkVisualSettings.save();
     }
 
     private void changeSlider(int slider, double mouseX) {
@@ -210,15 +217,27 @@ public final class VisualsScreen extends Screen {
         int detailX = listX + listW + 10, detailY = listY, detailW = l + pw - 12 - detailX;
         if (mouseX >= detailX && mouseX <= detailX + detailW) {
             if (mouseY >= detailY + 44 && mouseY <= detailY + 88) { toggle(selected); return true; }
-            if ((selected == 0 || selected == 1 || selected == 2 || selected == 11 || selected == 12)
+            if ((selected == 0 || selected == 1 || selected == 2 || selected == 11 || selected == 12 || selected == 16)
                     && mouseY >= detailY + 96 && mouseY <= detailY + 126) { cycleSetting(); return true; }
+            if (selected == 16 && mouseY >= detailY + 124 && mouseY <= detailY + 234) {
+                int row = (int)((mouseY - (detailY + 124)) / 20);
+                switch (row) {
+                    case 0 -> PinkSkyEffects.volumetricFog = !PinkSkyEffects.volumetricFog;
+                    case 1 -> PinkSkyEffects.godRays = !PinkSkyEffects.godRays;
+                    case 2 -> PinkSkyEffects.nebulaParticles = !PinkSkyEffects.nebulaParticles;
+                    case 3 -> PinkSkyEffects.liquidFog = !PinkSkyEffects.liquidFog;
+                    case 4 -> PinkSkyEffects.pinkBloom = !PinkSkyEffects.pinkBloom;
+                }
+                PinkVisualSettings.save();
+                return true;
+            }
             if (selected == 2 && mouseY >= detailY + 132 && mouseY <= detailY + 164) { draggingSlider = 0; changeSlider(0, mouseX); return true; }
             if ((selected == 2 || selected == 6) && mouseY >= detailY + 180 && mouseY <= detailY + 210) {
                 draggingSlider = 3; changeSlider(draggingSlider, mouseX); return true;
             }
             if (selected == 5 && mouseY >= detailY + 112 && mouseY <= detailY + 140) { draggingSlider = 1; changeSlider(1, mouseX); return true; }
             if (selected == 6 && mouseY >= detailY + 112 && mouseY <= detailY + 140) { draggingSlider = 2; changeSlider(2, mouseX); return true; }
-            if (selected == 16 && mouseY >= detailY + 132 && mouseY <= detailY + 164) { draggingSlider = 5; changeSlider(5, mouseX); return true; }
+            if (selected == 16 && mouseY >= detailY + 260 && mouseY <= detailY + 286) { draggingSlider = 5; changeSlider(5, mouseX); return true; }
         }
         return super.mouseClicked(mouseX, mouseY, button);
     }
