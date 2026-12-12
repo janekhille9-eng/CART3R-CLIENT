@@ -44,6 +44,10 @@ public final class CombatVisuals {
     private static final Map<Integer, Integer> PEARL_FADE_TICKS = new HashMap<>();
     private static final int MAX_TRACKED_PEARLS = 64;
     private static Object pearlWorld;
+    private static LivingEntity lastTarget;
+    private static Object targetWorld;
+    private static long lastTargetSeenNanos;
+    private static final long TARGET_HOLD_NANOS = 1_800_000_000L;
 
     private CombatVisuals() {}
 
@@ -158,11 +162,32 @@ public final class CombatVisuals {
 
     private static void renderTargetHighlight(WorldRenderContext context) {
         MinecraftClient client = MinecraftClient.getInstance();
+        if (client.world != targetWorld) {
+            targetWorld = client.world;
+            lastTarget = null;
+            lastTargetSeenNanos = 0L;
+        }
         if (!targetHighlightEnabled || client.world == null || client.player == null
-                || client.options.hudHidden || !(client.crosshairTarget instanceof EntityHitResult hit)
                 || context.matrixStack() == null || context.consumers() == null || context.camera() == null) return;
-        Entity entity = hit.getEntity();
-        if (!(entity instanceof LivingEntity) || entity == client.player || !entity.isAlive() || entity.isInvisible()) return;
+
+        // Keep the most recently aimed-at living target briefly, so a tiny camera
+        // movement does not make the ESP flicker on and off every frame.
+        if (client.crosshairTarget instanceof EntityHitResult hit
+                && hit.getEntity() instanceof LivingEntity aimed
+                && aimed != client.player && aimed.isAlive() && !aimed.isInvisible()) {
+            lastTarget = aimed;
+            lastTargetSeenNanos = System.nanoTime();
+        }
+
+        LivingEntity entity = lastTarget;
+        long now = System.nanoTime();
+        if (entity == null || !entity.isAlive() || entity.isInvisible()
+                || entity.getWorld() != client.world
+                || entity.squaredDistanceTo(client.player) > 64.0 * 64.0
+                || now - lastTargetSeenNanos > TARGET_HOLD_NANOS) {
+            lastTarget = null;
+            return;
+        }
 
         Vec3d camera = context.camera().getPos();
         Box worldBox = entity.getBoundingBox();
