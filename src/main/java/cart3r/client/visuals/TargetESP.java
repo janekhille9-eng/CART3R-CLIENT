@@ -43,12 +43,12 @@ public final class TargetESP {
                         24, 12, 22, 190);
                 double healthTop = barBottom + (barTop - barBottom) * health;
                 if (health > 0.0f) {
-                    int green = (int)(90 + 165 * health);
+                    int healthGreen = (int)(90 + 165 * health);
                     int redHealth = (int)(255 * (1.0f - health));
                     fillQuad(quads, context.matrixStack().peek().getPositionMatrix(),
                             barX, barBottom, barZ - 0.002, barX + barWidth, barBottom, barZ - 0.002,
                             barX + barWidth, healthTop, barZ - 0.002, barX, healthTop, barZ - 0.002,
-                            redHealth, green, 105, 235);
+                            redHealth, healthGreen, 105, 235);
                 }
             }
         }
