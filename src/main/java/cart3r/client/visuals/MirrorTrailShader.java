@@ -1,10 +1,11 @@
 package cart3r.client.visuals;
 
 import com.mojang.blaze3d.systems.RenderSystem;
-import net.fabricmc.fabric.api.client.rendering.v1.CoreShaderRegistrationCallback;
+import cart3r.client.mixin.ShaderProgramKeysAccessor;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.gl.Framebuffer;
 import net.minecraft.client.gl.ShaderProgram;
+import net.minecraft.client.gl.ShaderProgramKey;
 import net.minecraft.client.gl.SimpleFramebuffer;
 import net.minecraft.client.render.BufferBuilder;
 import net.minecraft.client.render.BufferRenderer;
@@ -15,25 +16,27 @@ import org.lwjgl.opengl.GL11;
 import org.lwjgl.opengl.GL30;
 
 /**
- * Captures the already-rendered scene and feeds it to the SILVER MIRROR trail shader.
- * The capture is a separate framebuffer to avoid sampling from the framebuffer currently
- * being drawn to (an undefined OpenGL feedback loop).
+ * Captures the rendered scene into a separate texture and samples it on SILVER MIRROR trails.
  */
 public final class MirrorTrailShader {
-    private static ShaderProgram shader;
+    private static ShaderProgramKey shaderKey;
     private static SimpleFramebuffer sceneCapture;
 
     private MirrorTrailShader() {}
 
     public static void register() {
-        CoreShaderRegistrationCallback.EVENT.register(context ->
-                context.register(Identifier.of("cart3r", "mirror_trail"),
-                        VertexFormats.POSITION_COLOR,
-                        program -> shader = program));
+        // Minecraft 1.21.4 moved custom core shaders to ShaderProgramKeys/ShaderLoader.
+        // The invoker calls the same private registry method used by vanilla.
+        if (shaderKey == null) {
+            shaderKey = ShaderProgramKeysAccessor.cart3r$register(
+                    "cart3r:mirror_trail", VertexFormats.POSITION_COLOR);
+        }
     }
 
     /** Copies the current world color buffer into a texture safe to sample while drawing trails. */
     public static boolean capture(MinecraftClient client) {
+        if (shaderKey == null) return false;
+        ShaderProgram shader = client.getShaderLoader().getOrCreateProgram(shaderKey);
         if (shader == null || client.getFramebuffer() == null) return false;
 
         Framebuffer main = client.getFramebuffer();
@@ -54,13 +57,17 @@ public final class MirrorTrailShader {
         GL30.glBindFramebuffer(GL30.GL_DRAW_FRAMEBUFFER, sceneCapture.fbo);
         GL30.glBlitFramebuffer(0, 0, width, height, 0, 0, width, height,
                 GL11.GL_COLOR_BUFFER_BIT, GL11.GL_LINEAR);
-        // Restore Minecraft's main target before any subsequent world rendering.
         main.beginWrite(false);
         return true;
     }
 
-    public static void draw(BufferBuilder builder) {
-        if (shader == null || sceneCapture == null) {
+    public static void draw(BufferBuilder builder, MinecraftClient client) {
+        if (shaderKey == null || sceneCapture == null) {
+            builder.endNullable();
+            return;
+        }
+        ShaderProgram shader = client.getShaderLoader().getOrCreateProgram(shaderKey);
+        if (shader == null) {
             builder.endNullable();
             return;
         }
