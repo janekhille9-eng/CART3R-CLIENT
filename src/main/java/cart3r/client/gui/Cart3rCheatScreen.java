@@ -230,22 +230,6 @@ public final class Cart3rCheatScreen extends Screen {
                 Text.literal("KILL AURA MODE: " + KillAuraModule.getRotationModeName() + "  >"),
                 left + 18, top + 326, PURPLE);
 
-        if (rotationModeDropdownOpen) {
-            String[] modes = {"NONE", "SNAP", "STRAFE / MOVEFIX", "RANDOM / NOISE", "PACKET / BLATANT (UNAVAILABLE)"};
-            int menuX = left + panelW - 206;
-            int menuY = top + 350;
-            context.fill(menuX, menuY, menuX + 188, menuY + modes.length * 20 + 4, 0xF20D0A18);
-            context.fill(menuX, menuY, menuX + 188, menuY + 2, PURPLE);
-            for (int i = 0; i < modes.length; i++) {
-                boolean selected = i == KillAuraModule.rotationMode.ordinal();
-                boolean unavailable = i == KillAuraModule.RotationMode.PACKET_BLATANT.ordinal();
-                int rowY = menuY + 4 + i * 20;
-                if (selected) context.fill(menuX + 2, rowY, menuX + 186, rowY + 19, 0x775F3978);
-                context.drawTextWithShadow(textRenderer, Text.literal(modes[i]),
-                        menuX + 8, rowY + 5, unavailable ? MUTED : (selected ? 0xFFFFB8E8 : TEXT));
-            }
-        }
-
         int mobToggleY = top + 344;
         context.fill(left + 18, mobToggleY, left + 32, mobToggleY + 14,
                 KillAuraModule.hostileMobs ? 0xFF603C7F : 0xFF29242F);
@@ -283,6 +267,22 @@ public final class Cart3rCheatScreen extends Screen {
                 left + panelW - 72, strengthY, TEXT);
         drawSlider(context, left + 170, left + panelW - 32, strengthY + 22,
                 (CombatAssistModule.aimStrength - 0.05F) / 0.45F);
+
+        if (rotationModeDropdownOpen) {
+            String[] modes = {"NONE", "SNAP", "STRAFE / MOVEFIX (BETA)", "RANDOM / NOISE", "PACKET / BLATANT (UNAVAILABLE)"};
+            int menuX = left + panelW - 206;
+            int menuY = top + 350;
+            context.fill(menuX, menuY, menuX + 188, menuY + modes.length * 20 + 4, 0xF20D0A18);
+            context.fill(menuX, menuY, menuX + 188, menuY + 2, PURPLE);
+            for (int i = 0; i < modes.length; i++) {
+                boolean selected = i == KillAuraModule.rotationMode.ordinal();
+                boolean unavailable = i == KillAuraModule.RotationMode.PACKET_BLATANT.ordinal();
+                int rowY = menuY + 4 + i * 20;
+                if (selected) context.fill(menuX + 2, rowY, menuX + 186, rowY + 19, 0x775F3978);
+                context.drawTextWithShadow(textRenderer, Text.literal(modes[i]),
+                        menuX + 8, rowY + 5, unavailable ? MUTED : (selected ? 0xFFFFB8E8 : TEXT));
+            }
+        }
 
         int buttonY = top + panelH - 34;
         context.fill(left + 18, buttonY - 5, left + 112, buttonY + 17, 0xFF392747);
