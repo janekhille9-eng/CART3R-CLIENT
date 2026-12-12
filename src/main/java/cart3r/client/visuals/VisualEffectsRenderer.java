@@ -247,13 +247,14 @@ public final class VisualEffectsRenderer {
                     double sx = -delta.z / len * width;
                     double sz = delta.x / len * width;
                     int alpha = (int)(215 * fade * intensity * (style == 1 || style == 3 ? pulse : 1.0));
-                    // Silver-mirror finish: cool chrome base with a bright moving
-                    // specular highlight and darker reflective edge. No pink tint.
+                    // SILVER MIRROR: layered graphite/chrome bands and a moving
+                    // specular strip. Stylized reflection; not a live scene-texture capture.
                     double shimmer = 0.5 + 0.5 * Math.sin(phase * 2.8 - index * 0.34);
-                    int chrome = (int)(150 + 55 * shimmer);
-                    int red = Math.min(255, chrome + 28);
-                    int green = Math.min(255, chrome + 31);
-                    int blue = Math.min(255, chrome + 38);
+                    double mirrorBand = 0.5 + 0.5 * Math.sin(phase * 1.65 + index * 0.19);
+                    int chrome = style == 4 ? (int)(112 + 125 * shimmer) : (int)(150 + 55 * shimmer);
+                    int red = Math.min(255, chrome + (style == 4 ? 12 : 28));
+                    int green = Math.min(255, chrome + (style == 4 ? 17 : 31));
+                    int blue = Math.min(255, chrome + (style == 4 ? 24 : 38));
                     // Broad low-alpha underglow plus a sharper colored core:
                     // this gives the ribbon a glass/neon edge without changing its path.
                     double glow = width * 3.4;
@@ -265,11 +266,34 @@ public final class VisualEffectsRenderer {
                             (float)(point.z-(delta.x/len)*glow),
                             (float)(point.x+(-delta.z/len)*glow),(float)point.y,
                             (float)(point.z+(delta.x/len)*glow),red,green,blue,Math.max(1, alpha / 4));
+                    if (style == 4) {
+                        // Dark graphite backing makes the chrome highlights read as metal.
+                        double back = width * 0.92;
+                        double nx = -delta.z / len, nz = delta.x / len;
+                        quad(out,m,(float)(previous.x+nx*back),(float)previous.y,(float)(previous.z+nz*back),
+                                (float)(previous.x-nx*back),(float)previous.y,(float)(previous.z-nz*back),
+                                (float)(point.x-nx*back),(float)point.y,(float)(point.z-nz*back),
+                                (float)(point.x+nx*back),(float)point.y,(float)(point.z+nz*back),
+                                38,43,52,(int)(alpha * 0.82));
+                    }
                     quad(out,m,(float)(previous.x+sx),(float)previous.y,(float)(previous.z+sz),
                             (float)(previous.x-sx),(float)previous.y,(float)(previous.z-sz),
                             (float)(point.x-sx),(float)point.y,(float)(point.z-sz),
                             (float)(point.x+sx),(float)point.y,(float)(point.z+sz),
                             Math.min(255, red + 22),Math.min(255, green + 22),blue,alpha);
+                    if (style == 4) {
+                        // Thin animated white reflection band travelling over the ribbon.
+                        double highlight = width * (0.10 + mirrorBand * 0.24);
+                        double offset = (mirrorBand - 0.5) * width * 0.72;
+                        double nx = -delta.z / len, nz = delta.x / len;
+                        double ox = nx * offset, oz = nz * offset;
+                        quad(out,m,
+                                (float)(previous.x+ox+nx*highlight),(float)(previous.y+0.006),(float)(previous.z+oz+nz*highlight),
+                                (float)(previous.x+ox-nx*highlight),(float)(previous.y+0.006),(float)(previous.z+oz-nz*highlight),
+                                (float)(point.x+ox-nx*highlight),(float)(point.y+0.006),(float)(point.z+oz-nz*highlight),
+                                (float)(point.x+ox+nx*highlight),(float)(point.y+0.006),(float)(point.z+oz+nz*highlight),
+                                250,253,255,(int)(alpha * (0.34 + shimmer * 0.42)));
+                    }
                 }
             }
             previous = point;
@@ -317,10 +341,10 @@ public final class VisualEffectsRenderer {
     }
 
     public static String getTrailStyleName() {
-        return switch (trailStyle) { case 1 -> "PULSE"; case 2 -> "DASH"; case 3 -> "AURORA"; default -> "RIBBON"; };
+        return switch (trailStyle) { case 1 -> "PULSE"; case 2 -> "DASH"; case 3 -> "AURORA"; case 4 -> "SILVER MIRROR"; default -> "RIBBON"; };
     }
 
-    public static void nextTrailStyle() { trailStyle = (trailStyle + 1) % 4; }
+    public static void nextTrailStyle() { trailStyle = (trailStyle + 1) % 5; }
 
     private static final class Track {
         final Deque<Vec3d> positions = new ArrayDeque<>();
