@@ -11,7 +11,9 @@ import org.joml.Matrix4f;
 /** Subtle client-side rose mist, drifting motes and thin light ribbons. */
 public final class PinkSkyEffects {
     public static boolean enabled = true;
-    public static int intensity = 42;
+    public static int intensity = 58;
+    public static boolean volumetricFog = true, godRays = true, nebulaParticles = true, liquidFog = true, pinkBloom = true;
+    public static int quality = 1;
     private PinkSkyEffects() {}
 
     public static void register() {
@@ -41,6 +43,30 @@ public final class PinkSkyEffects {
                     x+half-camera.x,y-camera.y,z-0.42-camera.z,
                     x+half-camera.x,y+0.12-camera.y,z+0.42-camera.z,
                     x-half-camera.x,y+0.12-camera.y,z+0.42-camera.z,255,92,166,alpha);
+        }
+
+
+        // Additional rose-nebula layers; translucent and depth-tested to preserve player visibility.
+        int layers = quality == 0 ? 2 : quality == 1 ? 4 : 7;
+        if (volumetricFog) for (int i=0;i<layers;i++) {
+            double p=time*0.09+i*1.37, x=Math.cos(p)* (4+i), z=Math.sin(p*0.8)*(5+i), y=-2+i*0.7+Math.sin(p)*0.25, w=6+i*0.5;
+            quad(out,matrix,x-w,y,z-0.6,x+w,y,z-0.6,x+w,y+0.16,z+0.6,x-w,y+0.16,z+0.6,255,100,182,(int)(9*strength));
+        }
+        if (liquidFog) for (int i=0;i<(quality==2?7:quality==1?4:2);i++) {
+            double p=time*0.2+i*2.4,x=Math.cos(p)*(3+i*0.7),z=Math.sin(p*0.8)*(4+i*0.6),y=-1+i*0.45+Math.sin(p*1.7)*0.2,w=3+i%3;
+            quad(out,matrix,x-w,y,z,x,y+0.1,z+0.12,x+w,y+0.04,z+0.24,x+w*0.7,y-0.1,z-0.1,255,137,202,(int)(15*strength));
+        }
+        if (godRays) for (int i=0;i<(quality==2?7:quality==1?4:2);i++) {
+            double p=time*0.11+i*1.7,x=Math.cos(p)*(4+i*0.6),z=Math.sin(p*0.7)*(5+i*0.5),w=0.13,h=4+i%3;
+            quad(out,matrix,x-w,-h,z,x+w,-h,z,x+w*0.4,h,z+0.18,x-w*0.4,h,z+0.18,255,224,242,(int)(9*strength));
+        }
+        if (nebulaParticles) for (int i=0;i<(quality==2?38:quality==1?22:10);i++) {
+            double p=time*0.16+i*2.39,r=3+(i%8)*1.1,x=Math.cos(p)*r,z=Math.sin(p*0.82)*r,y=-1.5+(i%9)*0.4+Math.sin(p)*0.3,w=0.02+(i%3)*0.01;
+            quad(out,matrix,x-w,y-w,z,x+w,y-w,z,x+w,y+w,z,x-w,y+w,z,255,190,228,(int)(48*strength));
+        }
+        if (pinkBloom) for (int i=0;i<(quality==2?10:quality==1?6:3);i++) {
+            double p=time*0.3+i*2.1,x=Math.cos(p)*(3+i%3),z=Math.sin(p)*(3+i%4),y=-0.5+(i%5)*0.55,w=0.03;
+            quad(out,matrix,x-w,y-w,z,x+w,y-w,z,x+w,y+w,z,x-w,y+w,z,255,239,250,(int)(48*strength));
         }
 
         // Floating motes and fine streaks are spatially sparse and remain
