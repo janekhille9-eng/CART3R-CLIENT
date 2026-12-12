@@ -311,7 +311,8 @@ public final class VisualsScreen extends Screen {
         }
         int detailX = listX + listW + 10, detailY = listY, detailW = l + pw - 12 - detailX;
         if (mouseX >= detailX && mouseX <= detailX + detailW) {
-            if (mouseY >= detailY + 44 && mouseY <= detailY + 88) { toggle(selected); return true; }
+            if (mouseY >= detailY + 78 && mouseY <= detailY + 94) { applyNextPreset(); return true; }
+            if (mouseY >= detailY + 44 && mouseY <= detailY + 76) { toggle(selected); return true; }
             if ((selected == 0 || selected == 1 || selected == 2 || selected == 11 || selected == 12 || selected == 16)
                     && mouseY >= detailY + 96 && mouseY <= detailY + 126) { cycleSetting(); return true; }
             if (selected == 17 && mouseY >= detailY + 156 && mouseY <= detailY + 184) {
