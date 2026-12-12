@@ -341,19 +341,19 @@ public final class Cart3rCheatScreen extends Screen {
 
         int x0 = left + 170;
         int x1 = left + panelW - 32;
-        if (mouseY >= reachY - 7 && mouseY <= reachY + 12 && mouseX >= x0 - 8 && mouseX <= x1 + 8) {
+        if (mouseY >= reachY + 14 && mouseY <= reachY + 30 && mouseX >= x0 - 8 && mouseX <= x1 + 8) {
             draggingReach = true;
             updateReach(mouseX, x0, x1);
             save();
             return true;
         }
-        if (mouseY >= smoothingY - 7 && mouseY <= smoothingY + 12 && mouseX >= x0 - 8 && mouseX <= x1 + 8) {
+        if (mouseY >= smoothingY + 14 && mouseY <= smoothingY + 30 && mouseX >= x0 - 8 && mouseX <= x1 + 8) {
             draggingSmoothing = true;
             updateSmoothing(mouseX, x0, x1);
             save();
             return true;
         }
-        if (mouseY >= strengthY - 7 && mouseY <= strengthY + 12 && mouseX >= x0 - 8 && mouseX <= x1 + 8) {
+        if (mouseY >= strengthY + 14 && mouseY <= strengthY + 30 && mouseX >= x0 - 8 && mouseX <= x1 + 8) {
             draggingStrength = true;
             updateStrength(mouseX, x0, x1);
             save();
