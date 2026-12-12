@@ -14,7 +14,5 @@
   "key.cart3r.trigger_bot": "Toggle Trigger Bot",
   "key.cart3r.fake_lag_sim": "Toggle Fake Lag Visual Simulator",
   "key.cart3r.auto_totem": "Toggle Auto Totem",
-  "key.cart3r.purple_fog": "Toggle Purple World Fog (F10)",
-  "key.cart3r.cycle_shaders": "Cycle CART3R shaders (Numpad 1)",
-  "key.cart3r.disable_shaders": "Disable CART3R shaders (Numpad 2)"
+  "key.cart3r.purple_fog": "Toggle Purple World Fog (F10)"
 }
