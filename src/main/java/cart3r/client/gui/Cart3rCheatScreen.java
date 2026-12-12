@@ -32,16 +32,6 @@ public final class Cart3rCheatScreen extends Screen {
     private static final int MUTED = 0xFFE45A9D;
     private static final int PANEL = 0xF20D0A18;
     private static final String[] MODULES = {"Kill Aura", "Aim Assist", "Trigger Bot", "Auto Trap", "Auto Web", "Auto Totem", "Spin", "No Slowdown"};
-    private static final String[] DESCRIPTIONS = {
-            "Attacks visible players and hostile mobs in the selected range.",
-            "Gently adjusts your view toward a nearby visible target.",
-            "Attacks a living target already under your crosshair.",
-            "Builds an enclosure using the selected solid block material.",
-            "Places cobwebs around a nearby player.",
-            "Moves a hotbar totem into your offhand when available.",
-            "Removes the vanilla item-use movement slowdown."
-    };
-
     private final boolean[] enabled = new boolean[MODULES.length];
     private boolean draggingReach;
     private boolean draggingStrength;
@@ -297,7 +287,7 @@ public final class Cart3rCheatScreen extends Screen {
             context.fill(menuX, menuY, menuX + 188, menuY + 2, PURPLE);
             for (int i = 0; i < modes.length; i++) {
                 boolean selected = i == KillAuraModule.rotationMode.ordinal();
-                boolean unavailable = i == KillAuraModule.RotationMode.PACKET_BLATANT.ordinal();
+                boolean unavailable = false;
                 int rowY = menuY + 4 + i * 20;
                 if (selected) context.fill(menuX + 2, rowY, menuX + 186, rowY + 19, 0x775F2445);
                 context.drawTextWithShadow(textRenderer, Text.literal(modes[i]),
@@ -342,7 +332,7 @@ public final class Cart3rCheatScreen extends Screen {
             if (mouseX >= modeMenuX && mouseX <= modeMenuX + 188
                     && mouseY >= modeMenuY + 4 && mouseY < modeMenuY + 4 + 5 * 20) {
                 int selected = (int) ((mouseY - modeMenuY - 4) / 20);
-                if (selected >= 0 && selected < KillAuraModule.RotationMode.PACKET_BLATANT.ordinal()) {
+                if (selected >= 0 && selected < KillAuraModule.RotationMode.values().length) {
                     KillAuraModule.rotationMode = KillAuraModule.RotationMode.values()[selected];
                     save();
                 }
