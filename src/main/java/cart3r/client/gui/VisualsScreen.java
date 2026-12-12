@@ -131,7 +131,10 @@ public final class VisualsScreen extends Screen {
         ctx.drawTextWithShadow(textRenderer, Text.literal("VISUAL PRESET: " + presetNames[VisualEffectsRenderer.visualPreset] + "  >"),
                 x + 16, y + 84, 0xFFFFB8D9);
         switch (selected) {
-            case 0 -> ctx.drawTextWithShadow(textRenderer, Text.literal("HAT STYLE: " + ChinaHatRenderer.getStyleName() + "  >"), x + 16, y + 104, TEXT);
+            case 0 -> {
+                ctx.drawTextWithShadow(textRenderer, Text.literal("HAT STYLE: " + ChinaHatRenderer.getStyleName() + "  >"), x + 16, y + 104, TEXT);
+                ctx.drawTextWithShadow(textRenderer, Text.literal("HEAD ACCESSORY: " + (ChinaHatRenderer.style >= 6 ? ChinaHatRenderer.getStyleName() : "OFF") + "  >"), x + 16, y + 128, TEXT);
+            }
             case 1 -> ctx.drawTextWithShadow(textRenderer, Text.literal("WING STYLE: " + ChinaHatRenderer.getWingStyleName() + "  >"), x + 16, y + 104, TEXT);
             case 2 -> {
                 ctx.drawTextWithShadow(textRenderer, Text.literal("TRAIL STYLE: " + VisualEffectsRenderer.getTrailStyleName() + "  >"), x + 16, y + 104, TEXT);
@@ -315,6 +318,12 @@ public final class VisualsScreen extends Screen {
             if (mouseY >= detailY + 44 && mouseY <= detailY + 76) { toggle(selected); return true; }
             if ((selected == 0 || selected == 1 || selected == 2 || selected == 11 || selected == 12 || selected == 16)
                     && mouseY >= detailY + 96 && mouseY <= detailY + 126) { cycleSetting(); return true; }
+            if (selected == 0 && mouseY > detailY + 126 && mouseY <= detailY + 150) {
+                ChinaHatRenderer.nextAccessoryStyle();
+                Cart3rClickScreen.saveSettings();
+                PinkVisualSettings.save();
+                return true;
+            }
             if (selected == 17 && mouseY >= detailY + 156 && mouseY <= detailY + 184) {
                 TargetESP.showHealth = !TargetESP.showHealth;
                 PinkVisualSettings.save();
