@@ -36,6 +36,8 @@ public final class VisualEffectsRenderer {
     public static int circleSize = 50;
     public static int animationSpeed = 55;
     public static int effectIntensity = 70;
+    /** Strength of the movement-streak blur cosmetic, 0-100. */
+    public static int motionBlurStrength = 55;
     /** 0 = smooth ribbon, 1 = animated pulse, 2 = segmented dash. */
     public static int trailStyle = 0;
 
@@ -197,7 +199,7 @@ public final class VisualEffectsRenderer {
                         speedAlpha, 0.75);
                 drawRing(out, matrix, 0.61 * pulse, 0.13, phase * 0.7,
                         130, 91, 220, speedAlpha / 2, 0.55);
-                drawSpeedStreaks(out, matrix, phase, speed, intensity);
+                drawSpeedStreaks(out, matrix, phase, speed, intensity, motionBlurStrength / 100.0);
             }
             if (jumpEnabled && track.jumpTicks > 0) {
                 double progress = 1.0 - track.jumpTicks / 12.0;
@@ -359,14 +361,16 @@ public final class VisualEffectsRenderer {
         }
     }
 
-    private static void drawSpeedStreaks(VertexConsumer out, Matrix4f m, double phase, double speed, double intensity) {
-        for (int i=0;i<8;i++) {
-            double a=phase+i*Math.PI/4;
-            double inner=0.55, outer=inner+Math.min(0.55,speed*3.0);
+    private static void drawSpeedStreaks(VertexConsumer out, Matrix4f m, double phase, double speed, double intensity, double blurStrength) {
+        if (blurStrength <= 0.001) return;
+        int streakCount = 2 + (int)Math.round(6.0 * blurStrength);
+        for (int i=0;i<streakCount;i++) {
+            double a=phase+i*(Math.PI*2.0/streakCount);
+            double inner=0.48, outer=inner+Math.min(0.85,speed*(2.0+blurStrength*5.0));
             float x0=(float)(Math.cos(a)*inner), z0=(float)(Math.sin(a)*inner);
             float x1=(float)(Math.cos(a)*outer), z1=(float)(Math.sin(a)*outer);
             quad(out,m,x0,0.12f,z0,x0,0.145f,z0,x1,0.145f,z1,x1,0.12f,z1,
-                    195,145,255,(int)(130*intensity));
+                    195,145,255,(int)(Math.min(210, 170*blurStrength)*intensity));
         }
     }
 
