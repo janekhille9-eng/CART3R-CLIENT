@@ -136,7 +136,7 @@ public final class VisualsScreen extends Screen {
             case 2 -> {
                 ctx.drawTextWithShadow(textRenderer, Text.literal("TRAIL STYLE: " + VisualEffectsRenderer.getTrailStyleName() + "  >"), x + 16, y + 104, TEXT);
                 if (VisualEffectsRenderer.trailStyle == 4) {
-                    ctx.drawTextWithShadow(textRenderer, Text.literal("GRAPHITE + CHROME + MOVING WHITE HIGHLIGHTS"), x + 16, y + 120, MUTED);
+                    ctx.drawTextWithShadow(textRenderer, Text.literal("GLSL: BLOOM • BLUR • EDGE OUTLINE • PINK GRADE"), x + 16, y + 120, MUTED);
                 }
                 drawSlider(ctx, x + 16, y + 150, w - 32, VisualEffectsRenderer.trailLength);
                 ctx.drawTextWithShadow(textRenderer, Text.literal("TRAIL LENGTH: " + VisualEffectsRenderer.trailLength), x + 16, y + 132, MUTED);
