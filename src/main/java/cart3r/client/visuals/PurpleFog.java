@@ -5,7 +5,7 @@ package cart3r.client.visuals;
  * This changes the vanilla fog colour, not the post-processing pipeline.
  */
 public final class PurpleFog {
-    public static boolean enabled = false;
+    public static boolean enabled = true;
     public static float strength = 0.32f;
 
     private PurpleFog() {}
