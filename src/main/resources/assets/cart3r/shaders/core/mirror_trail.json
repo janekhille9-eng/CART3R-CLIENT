@@ -1,6 +1,7 @@
 {
-  "vertex": "cart3r:mirror_trail",
-  "fragment": "cart3r:mirror_trail",
+  "vertex": "cart3r:core/mirror_trail",
+  "fragment": "cart3r:core/mirror_trail",
+  "blend": { "func": "add", "srcrgb": "srcalpha", "dstrgb": "1-srcalpha" },
   "samplers": [
     { "name": "SceneSampler" }
   ],
