@@ -33,6 +33,8 @@ public final class Cart3rCheatScreen extends Screen {
     private boolean draggingReach;
     private int selectedModule = -1;
     private boolean draggingStrength;
+    private boolean draggingFov;
+    private boolean draggingSmoothing;
 
     public Cart3rCheatScreen() {
         super(Text.literal("CART3R CLIENT - CHEAT"));
@@ -59,6 +61,14 @@ public final class Cart3rCheatScreen extends Screen {
                 AutoTrapModule.blockMode = parseInt(properties.getProperty("autotrap.block_mode"), 0, 0, 3);
                 KillAuraModule.setReach(parseFloat(properties.getProperty("killaura.reach"), 3.0F, 3.0F, 6.0F));
                 KillAuraModule.hostileMobs = Boolean.parseBoolean(properties.getProperty("killaura.hostile_mobs", "true"));
+                KillAuraModule.setFov(parseFloat(properties.getProperty("killaura.fov"), 180.0F, 10.0F, 360.0F));
+                KillAuraModule.setRotationSmoothing(parseFloat(properties.getProperty("killaura.rotation_smoothing"), 0.18F, 0.05F, 0.45F));
+                try {
+                    KillAuraModule.targetPriority = KillAuraModule.TargetPriority.valueOf(
+                            properties.getProperty("killaura.target_priority", "NEAREST"));
+                } catch (IllegalArgumentException ignored) {
+                    KillAuraModule.targetPriority = KillAuraModule.TargetPriority.NEAREST;
+                }
                 CombatAssistModule.setAimStrength(parseFloat(properties.getProperty("aimassist.strength"), 0.22F, 0.05F, 0.5F));
                 try {
                     KillAuraModule.rotationMode = KillAuraModule.RotationMode.valueOf(
@@ -95,6 +105,9 @@ public final class Cart3rCheatScreen extends Screen {
         properties.setProperty("autotrap.block_mode", Integer.toString(AutoTrapModule.blockMode));
         properties.setProperty("killaura.reach", Float.toString(KillAuraModule.reach));
         properties.setProperty("killaura.hostile_mobs", Boolean.toString(KillAuraModule.hostileMobs));
+        properties.setProperty("killaura.fov", Float.toString(KillAuraModule.fovDegrees));
+        properties.setProperty("killaura.rotation_smoothing", Float.toString(KillAuraModule.rotationSmoothing));
+        properties.setProperty("killaura.target_priority", KillAuraModule.targetPriority.name());
         properties.setProperty("killaura.rotation_mode", KillAuraModule.rotationMode.name());
         properties.setProperty("aimassist.strength", Float.toString(CombatAssistModule.aimStrength));
         try {
@@ -200,8 +213,18 @@ public final class Cart3rCheatScreen extends Screen {
                         left + 18, detailY + 96, MUTED);
                 context.drawTextWithShadow(textRenderer, Text.literal("ROTATION MODE: " + KillAuraModule.rotationMode.displayName() + "  >"),
                         left + 18, detailY + 120, TEXT);
-                context.drawTextWithShadow(textRenderer, Text.literal("Visible camera rotation only; normal server-validated attacks."),
-                        left + 18, detailY + 144, MUTED);
+                context.drawTextWithShadow(textRenderer, Text.literal("PRIORITY: " + KillAuraModule.targetPriority.name().replace('_', ' ') + "  >"),
+                        left + 18, detailY + 144, TEXT);
+                context.drawTextWithShadow(textRenderer, Text.literal("FOV: " + Math.round(KillAuraModule.fovDegrees) + "°"),
+                        left + 18, detailY + 166, MUTED);
+                drawSlider(context, left + 18, left + panelW - 24, detailY + 187,
+                        (KillAuraModule.fovDegrees - 10.0F) / 350.0F);
+                context.drawTextWithShadow(textRenderer, Text.literal("ROTATION SMOOTHING: " + Math.round(KillAuraModule.rotationSmoothing * 100) + "%"),
+                        left + 18, detailY + 202, MUTED);
+                drawSlider(context, left + 18, left + panelW - 24, detailY + 223,
+                        (KillAuraModule.rotationSmoothing - 0.05F) / 0.40F);
+                context.drawTextWithShadow(textRenderer, Text.literal("Visible camera rotation; vanilla attack cooldown retained."),
+                        left + 18, detailY + 238, MUTED);
             } else if (selectedModule == 1) {
                 context.drawTextWithShadow(textRenderer, Text.literal("AIM STRENGTH"), left + 18, detailY + 55, MUTED);
                 context.drawTextWithShadow(textRenderer, Text.literal(String.format(java.util.Locale.ROOT, "%.0f%%", CombatAssistModule.aimStrength * 200.0F)),
@@ -271,7 +294,16 @@ public final class Cart3rCheatScreen extends Screen {
                 if (mouseY >= detailY + 115 && mouseY <= detailY + 140) {
                     KillAuraModule.cycleRotationMode(); save(); return true;
                 }
+                if (mouseY >= detailY + 140 && mouseY <= detailY + 163) {
+                    KillAuraModule.cycleTargetPriority(); save(); return true;
+                }
                 int x0 = left + 18, x1 = left + panelW - 24;
+                if (mouseY >= detailY + 178 && mouseY <= detailY + 196 && mouseX >= x0 - 8 && mouseX <= x1 + 8) {
+                    draggingFov = true; updateFov(mouseX, x0, x1); save(); return true;
+                }
+                if (mouseY >= detailY + 214 && mouseY <= detailY + 232 && mouseX >= x0 - 8 && mouseX <= x1 + 8) {
+                    draggingSmoothing = true; updateSmoothing(mouseX, x0, x1); save(); return true;
+                }
                 if (mouseY >= detailY + 70 && mouseY <= detailY + 88 && mouseX >= x0 - 8 && mouseX <= x1 + 8) {
                     draggingReach = true; updateReach(mouseX, x0, x1); save(); return true;
                 }
@@ -287,6 +319,16 @@ public final class Cart3rCheatScreen extends Screen {
         return super.mouseClicked(mouseX, mouseY, button);
     }
 
+    private void updateFov(double mouseX, int x0, int x1) {
+        float amount = (float) ((mouseX - x0) / (double) (x1 - x0));
+        KillAuraModule.setFov(10.0F + Math.max(0.0F, Math.min(1.0F, amount)) * 350.0F);
+    }
+
+    private void updateSmoothing(double mouseX, int x0, int x1) {
+        float amount = (float) ((mouseX - x0) / (double) (x1 - x0));
+        KillAuraModule.setRotationSmoothing(0.05F + Math.max(0.0F, Math.min(1.0F, amount)) * 0.40F);
+    }
+
     private void updateReach(double mouseX, int x0, int x1) {
         float amount = (float) ((mouseX - x0) / (double) (x1 - x0));
         KillAuraModule.setReach(3.0F + Math.max(0.0F, Math.min(1.0F, amount)) * 3.0F);
@@ -299,12 +341,14 @@ public final class Cart3rCheatScreen extends Screen {
 
     @Override
     public boolean mouseDragged(double mouseX, double mouseY, int button, double deltaX, double deltaY) {
-        if (button == 0 && (draggingReach || draggingStrength)) {
+        if (button == 0 && (draggingReach || draggingStrength || draggingFov || draggingSmoothing)) {
             int left = panelLeft();
             int x0 = left + 18;
             int x1 = left + panelWidth() - 24;
             if (draggingReach) updateReach(mouseX, x0, x1);
             if (draggingStrength) updateStrength(mouseX, x0, x1);
+            if (draggingFov) updateFov(mouseX, x0, x1);
+            if (draggingSmoothing) updateSmoothing(mouseX, x0, x1);
             return true;
         }
         return super.mouseDragged(mouseX, mouseY, button, deltaX, deltaY);
@@ -312,9 +356,11 @@ public final class Cart3rCheatScreen extends Screen {
 
     @Override
     public boolean mouseReleased(double mouseX, double mouseY, int button) {
-        if (button == 0 && (draggingReach || draggingStrength)) {
+        if (button == 0 && (draggingReach || draggingStrength || draggingFov || draggingSmoothing)) {
             draggingReach = false;
             draggingStrength = false;
+            draggingFov = false;
+            draggingSmoothing = false;
             save();
             return true;
         }
