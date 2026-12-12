@@ -4,6 +4,9 @@ import cart3r.client.visuals.*;
 import net.minecraft.client.gui.DrawContext;
 import net.minecraft.client.gui.screen.Screen;
 import net.minecraft.text.Text;
+import org.lwjgl.glfw.GLFW;
+import java.util.ArrayList;
+import java.util.List;
 
 /** Compact VISUALS module list with settings shown only for the selected module. */
 public final class VisualsScreen extends Screen {
@@ -19,6 +22,18 @@ public final class VisualsScreen extends Screen {
     private static final int PANEL = 0xE90A0712;
     private int selected = 0;
     private int draggingSlider = -1;
+    private String search = "";
+    private boolean searchActive;
+    private int scrollOffset;
+    private long openedAt = System.currentTimeMillis();
+
+    private List<Integer> filteredModules() {
+        List<Integer> result = new ArrayList<>();
+        for (int i = 0; i < MODULES.length; i++) {
+            if (MODULES[i].toLowerCase(java.util.Locale.ROOT).contains(search.toLowerCase(java.util.Locale.ROOT))) result.add(i);
+        }
+        return result;
+    }
 
     public VisualsScreen() { super(Text.literal("CART3R CLIENT - VISUALS")); }
 
@@ -161,20 +176,40 @@ public final class VisualsScreen extends Screen {
         super.render(ctx, mouseX, mouseY, delta);
         ctx.fill(0, 0, width, height, 0xB9000000);
         int l = left(), t = top(), pw = panelWidth(), ph = panelHeight();
+        float pulse = 0.5f + 0.5f * (float)Math.sin((System.currentTimeMillis() - openedAt) / 520.0);
+        int glow = 0x66 + (int)(0x55 * pulse);
         ctx.fill(l + 3, t, l + pw - 3, t + ph, PANEL);
         ctx.fill(l, t + 3, l + 3, t + ph - 3, PANEL);
         ctx.fill(l + pw - 3, t + 3, l + pw, t + ph - 3, PANEL);
-        ctx.fill(l + 4, t, l + pw - 4, t + 2, PINK);
+        ctx.fill(l + 4, t, l + pw - 4, t + 2, (glow << 24) | 0x00FF72B6);
         ctx.drawTextWithShadow(textRenderer, Text.literal("CART3R CLIENT  /  VISUALS"), l + 18, t + 14, TEXT);
-        int listX = l + 12, listY = t + 42, listW = Math.min(190, pw / 3), rowH = Math.max(12, Math.min(25, (ph - 94) / MODULES.length));
+        ctx.drawTextWithShadow(textRenderer, Text.literal("PINK NEON  •  LIVE VISUAL CONFIG"), l + pw - 210, t + 14, MUTED);
+        int listX = l + 12, listY = t + 42, listW = Math.min(190, pw / 3), rowH = Math.max(19, Math.min(25, (ph - 94) / MODULES.length));
         ctx.fill(listX, listY, listX + listW, t + ph - 42, 0xA50D0913);
-        for (int i = 0; i < MODULES.length; i++) {
-            int yy = listY + i * rowH;
-            if (i == selected) ctx.fill(listX + 3, yy, listX + listW - 3, yy + rowH - 1, 0x66FF72B6);
-            ctx.drawTextWithShadow(textRenderer, Text.literal(MODULES[i]), listX + 9, yy + (rowH - 8) / 2, i == selected ? TEXT : MUTED);
+        ctx.fill(listX + 5, listY + 5, listX + listW - 5, listY + 25, 0xCC211323);
+        String searchLabel = search.isEmpty() ? "SEARCH  /" : "FIND: " + search.toUpperCase(java.util.Locale.ROOT);
+        ctx.drawTextWithShadow(textRenderer, Text.literal(searchLabel + (searchActive ? "  |" : "")), listX + 11, listY + 11, searchActive ? TEXT : MUTED);
+        List<Integer> visible = filteredModules();
+        int listContentY = listY + 31, visibleRows = Math.max(1, (ph - 94 - 36) / rowH);
+        scrollOffset = Math.max(0, Math.min(scrollOffset, Math.max(0, visible.size() - visibleRows)));
+        ctx.drawTextWithShadow(textRenderer, Text.literal("MODULES  " + visible.size() + "/" + MODULES.length), listX + 9, listY + 29, MUTED);
+        for (int row = 0; row < visibleRows && row + scrollOffset < visible.size(); row++) {
+            int moduleIndex = visible.get(row + scrollOffset), yy = listContentY + row * rowH;
+            if (moduleIndex == selected) {
+                int alpha = 0x42 + (int)(0x28 * pulse);
+                ctx.fill(listX + 3, yy, listX + listW - 3, yy + rowH - 1, (alpha << 24) | 0x00FF72B6);
+                ctx.fill(listX + 3, yy + 2, listX + 5, yy + rowH - 3, PINK);
+            }
+            ctx.fill(listX + listW - 15, yy + rowH / 2 - 2, listX + listW - 11, yy + rowH / 2 + 2,
+                    enabled(moduleIndex) ? 0xFFFF72B6 : 0xFF574454);
+            ctx.drawTextWithShadow(textRenderer, Text.literal(MODULES[moduleIndex]), listX + 10, yy + (rowH - 8) / 2,
+                    moduleIndex == selected ? TEXT : MUTED);
         }
+        if (visible.isEmpty()) ctx.drawTextWithShadow(textRenderer, Text.literal("NO MODULES FOUND"), listX + 10, listContentY + 8, MUTED);
         int detailX = listX + listW + 10, detailY = listY, detailW = l + pw - 12 - detailX;
         ctx.fill(detailX, detailY, detailX + detailW, t + ph - 42, 0xA50D0913);
+        int sweepX = detailX + 8 + (int)((System.currentTimeMillis() / 18) % Math.max(1, detailW - 24));
+        ctx.fill(sweepX, detailY + 2, Math.min(detailX + detailW - 8, sweepX + 22), detailY + 3, 0x99FF9ACB);
         drawSettings(ctx, detailX, detailY, detailW);
         ctx.fill(l + 16, t + ph - 32, l + 110, t + ph - 10, 0xFF392747);
         ctx.drawCenteredTextWithShadow(textRenderer, Text.literal("BACK"), l + 63, t + ph - 25, TEXT);
@@ -210,8 +245,14 @@ public final class VisualsScreen extends Screen {
         if (mouseX >= l + 16 && mouseX <= l + 110 && mouseY >= t + ph - 32 && mouseY <= t + ph - 10) {
             client.setScreen(new Cart3rClickScreen()); return true;
         }
-        if (mouseX >= listX && mouseX <= listX + listW && mouseY >= listY && mouseY < listY + rowH * MODULES.length) {
-            selected = Math.max(0, Math.min(MODULES.length - 1, (int)((mouseY - listY) / rowH)));
+        if (mouseX >= listX + 5 && mouseX <= listX + listW - 5 && mouseY >= listY + 5 && mouseY <= listY + 25) {
+            searchActive = true; return true;
+        }
+        if (mouseX >= listX && mouseX <= listX + listW && mouseY >= listY + 31 && mouseY < t + ph - 42) {
+            List<Integer> visible = filteredModules();
+            int row = (int)((mouseY - (listY + 31)) / rowH) + scrollOffset;
+            if (row >= 0 && row < visible.size()) selected = visible.get(row);
+            searchActive = false;
             return true;
         }
         int detailX = listX + listW + 10, detailY = listY, detailW = l + pw - 12 - detailX;
@@ -219,8 +260,8 @@ public final class VisualsScreen extends Screen {
             if (mouseY >= detailY + 44 && mouseY <= detailY + 88) { toggle(selected); return true; }
             if ((selected == 0 || selected == 1 || selected == 2 || selected == 11 || selected == 12 || selected == 16)
                     && mouseY >= detailY + 96 && mouseY <= detailY + 126) { cycleSetting(); return true; }
-            if (selected == 16 && mouseY >= detailY + 124 && mouseY <= detailY + 234) {
-                int row = (int)((mouseY - (detailY + 124)) / 20);
+            if (selected == 16 && mouseY >= detailY + 130 && mouseY <= detailY + 222) {
+                int row = (int)((mouseY - (detailY + 130)) / 20);
                 switch (row) {
                     case 0 -> PinkSkyEffects.volumetricFog = !PinkSkyEffects.volumetricFog;
                     case 1 -> PinkSkyEffects.godRays = !PinkSkyEffects.godRays;
@@ -240,6 +281,35 @@ public final class VisualsScreen extends Screen {
             if (selected == 16 && mouseY >= detailY + 260 && mouseY <= detailY + 286) { draggingSlider = 5; changeSlider(5, mouseX); return true; }
         }
         return super.mouseClicked(mouseX, mouseY, button);
+    }
+
+    @Override public boolean charTyped(char chr, int modifiers) {
+        if (searchActive && !Character.isISOControl(chr) && search.length() < 18) {
+            search += chr; scrollOffset = 0; return true;
+        }
+        return super.charTyped(chr, modifiers);
+    }
+
+    @Override public boolean keyPressed(int keyCode, int scanCode, int modifiers) {
+        if (searchActive) {
+            if (keyCode == GLFW.GLFW_KEY_BACKSPACE && !search.isEmpty()) {
+                search = search.substring(0, search.length() - 1); scrollOffset = 0; return true;
+            }
+            if (keyCode == GLFW.GLFW_KEY_ESCAPE || keyCode == GLFW.GLFW_KEY_ENTER) {
+                searchActive = false; return true;
+            }
+        }
+        if (keyCode == GLFW.GLFW_KEY_SLASH) { searchActive = true; return true; }
+        return super.keyPressed(keyCode, scanCode, modifiers);
+    }
+
+    @Override public boolean mouseScrolled(double mouseX, double mouseY, double horizontalAmount, double verticalAmount) {
+        int l = left(), listX = l + 12, listW = Math.min(190, panelWidth() / 3);
+        if (mouseX >= listX && mouseX <= listX + listW) {
+            scrollOffset = Math.max(0, Math.min(Math.max(0, filteredModules().size() - 1), scrollOffset - (int)Math.signum(verticalAmount)));
+            return true;
+        }
+        return super.mouseScrolled(mouseX, mouseY, horizontalAmount, verticalAmount);
     }
 
     @Override public boolean mouseDragged(double mouseX, double mouseY, int button, double dx, double dy) {
