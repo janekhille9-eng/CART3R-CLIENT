@@ -6,7 +6,8 @@ in vec2 texCoord;
 out vec4 fragColor;
 void main() {
     vec2 radial = texCoord - vec2(0.5);
-    float amount = Strength / max(InSize.x, InSize.y);
+    vec2 dimensions = vec2(textureSize(InSampler, 0));
+    float amount = Strength / max(dimensions.x, dimensions.y);
     vec2 offset = radial * amount;
     float red = texture(InSampler, texCoord + offset).r;
     float green = texture(InSampler, texCoord).g;
