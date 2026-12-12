@@ -75,7 +75,7 @@ public final class KillAuraModule {
         // Standard mode visibly turns the player's view toward the target.
         // None leaves camera rotation untouched; no hidden or packet-level rotation modes exist.
         if (mode == RotationMode.STANDARD) {
-            float smooth = Math.max(0.08F, Math.min(0.45F, rotationSmoothing));
+            float smooth = Math.max(0.05F, Math.min(0.45F, rotationSmoothing));
             self.setYaw(MathHelper.lerpAngleDegrees(smooth, self.getYaw(), yaw));
             self.setPitch(MathHelper.lerp(smooth, self.getPitch(), pitch));
         }
