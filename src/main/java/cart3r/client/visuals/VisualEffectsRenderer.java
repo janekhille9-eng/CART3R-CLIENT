@@ -354,15 +354,9 @@ public final class VisualEffectsRenderer {
                     quad(out, m,
                             (float)(previous.x + nx * width), (float)(previous.y + bottom), (float)(previous.z + nz * width),
                             (float)(previous.x - nx * width), (float)(previous.y + bottom), (float)(previous.z - nz * width),
-                            (float)(point.x - nx * width), (float)(point.y + bottom), (float)(point.z - nz * width),
-                            (float)(point.x + nx * width), (float)(point.y + bottom), (float)(point.z + nz * width),
-                            118, 130, 151, Math.max(1, alpha / 3));
-                    quad(out, m,
-                            (float)(previous.x + nx * width), (float)(previous.y + top), (float)(previous.z + nz * width),
-                            (float)(previous.x - nx * width), (float)(previous.y + top), (float)(previous.z - nz * width),
                             (float)(point.x - nx * width), (float)(point.y + top), (float)(point.z - nz * width),
                             (float)(point.x + nx * width), (float)(point.y + top), (float)(point.z + nz * width),
-                            225, 232, 245, Math.max(1, alpha / 3));
+                            118, 130, 151, Math.max(1, alpha / 3));
                     // Two vertical chrome reflections make the whole ribbon read as a mirror.
                     for (int band = 0; band < 2; band++) {
                         double offset = (band == 0 ? -0.42 : 0.42) * width;
