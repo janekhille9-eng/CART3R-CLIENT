@@ -77,6 +77,10 @@ public final class Cart3rClickScreen extends Screen {
         polishLanguage = readBoolean(properties, "language.polish", polishLanguage);
         Cart3rHUD.enabled = readBoolean(properties, "hud.enabled", Cart3rHUD.enabled);
         Cart3rHUD.showCoordinates = readBoolean(properties, "hud.coordinates", Cart3rHUD.showCoordinates);
+        Cart3rHUD.showDirection = readBoolean(properties, "hud.direction", Cart3rHUD.showDirection);
+        Cart3rHUD.showDimension = readBoolean(properties, "hud.dimension", Cart3rHUD.showDimension);
+        Cart3rHUD.showBiome = readBoolean(properties, "hud.biome", Cart3rHUD.showBiome);
+        Cart3rHUD.showSpeed = readBoolean(properties, "hud.speed", Cart3rHUD.showSpeed);
         Cart3rHUD.showKeystrokes = readBoolean(properties, "hud.keystrokes", Cart3rHUD.showKeystrokes);
         Cart3rHUD.showPing = readBoolean(properties, "hud.ping", Cart3rHUD.showPing);
         Cart3rHUD.showCPS = readBoolean(properties, "hud.cps", Cart3rHUD.showCPS);
@@ -148,6 +152,10 @@ public final class Cart3rClickScreen extends Screen {
         properties.setProperty("language.polish", Boolean.toString(polishLanguage));
         properties.setProperty("hud.enabled", Boolean.toString(Cart3rHUD.enabled));
         properties.setProperty("hud.coordinates", Boolean.toString(Cart3rHUD.showCoordinates));
+        properties.setProperty("hud.direction", Boolean.toString(Cart3rHUD.showDirection));
+        properties.setProperty("hud.dimension", Boolean.toString(Cart3rHUD.showDimension));
+        properties.setProperty("hud.biome", Boolean.toString(Cart3rHUD.showBiome));
+        properties.setProperty("hud.speed", Boolean.toString(Cart3rHUD.showSpeed));
         properties.setProperty("hud.keystrokes", Boolean.toString(Cart3rHUD.showKeystrokes));
         properties.setProperty("hud.ping", Boolean.toString(Cart3rHUD.showPing));
         properties.setProperty("hud.cps", Boolean.toString(Cart3rHUD.showCPS));
