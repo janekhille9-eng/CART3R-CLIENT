@@ -9,6 +9,8 @@ public final class SpinModule {
     public static boolean enabled = false;
     /** Rotation added to the body yaw per client tick, clamped to 1..45 degrees. */
     public static float speed = 12.0F;
+    /** False = clockwise, true = counter-clockwise. */
+    public static boolean reverse = false;
     private static float accumulatedAngle;
     private static boolean wasActive;
 
@@ -30,7 +32,7 @@ public final class SpinModule {
             wasActive = false;
             return;
         }
-        accumulatedAngle = MathHelper.wrapDegrees(accumulatedAngle + speed);
+        accumulatedAngle = MathHelper.wrapDegrees(accumulatedAngle + (reverse ? -speed : speed));
         client.player.bodyYaw = MathHelper.wrapDegrees(client.player.getYaw() + accumulatedAngle);
         wasActive = true;
     }
