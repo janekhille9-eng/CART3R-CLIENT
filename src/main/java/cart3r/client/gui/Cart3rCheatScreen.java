@@ -3,6 +3,7 @@ package cart3r.client.gui;
 import cart3r.client.combat.CombatAssistModule;
 import cart3r.client.combat.KillAuraModule;
 import cart3r.client.combat.SpinModule;
+import cart3r.client.combat.NoSlowdownModule;
 import cart3r.client.combat.AutoTrapModule;
 import cart3r.client.combat.AutoWebModule;
 import cart3r.client.combat.AutoTotemModule;
@@ -30,7 +31,7 @@ public final class Cart3rCheatScreen extends Screen {
     private static final int TEXT = 0xFFF5F0FF;
     private static final int MUTED = 0xFFE45A9D;
     private static final int PANEL = 0xF20D0A18;
-    private static final String[] MODULES = {"Kill Aura", "Aim Assist", "Trigger Bot", "Auto Trap", "Auto Web", "Auto Totem", "Spin"};
+    private static final String[] MODULES = {"Kill Aura", "Aim Assist", "Trigger Bot", "Auto Trap", "Auto Web", "Auto Totem", "Spin", "No Slowdown"};
     private static final String[] DESCRIPTIONS = {
             "Attacks visible players and hostile mobs in the selected range.",
             "Gently adjusts your view toward a nearby visible target.",
@@ -38,7 +39,7 @@ public final class Cart3rCheatScreen extends Screen {
             "Builds an enclosure using the selected solid block material.",
             "Places cobwebs around a nearby player.",
             "Moves a hotbar totem into your offhand when available.",
-            "Rotates your character model without moving the camera."
+            "Removes the vanilla item-use movement slowdown."
     };
 
     private final boolean[] enabled = new boolean[MODULES.length];
@@ -72,6 +73,7 @@ public final class Cart3rCheatScreen extends Screen {
                 enabled[4] = Boolean.parseBoolean(properties.getProperty("module.auto_web", "false"));
                 enabled[5] = Boolean.parseBoolean(properties.getProperty("module.auto_totem", "false"));
                 enabled[6] = Boolean.parseBoolean(properties.getProperty("module.spin", "false"));
+                enabled[7] = Boolean.parseBoolean(properties.getProperty("module.no_slowdown", "false"));
                 AutoTrapModule.blockMode = parseInt(properties.getProperty("autotrap.block_mode"), 0, 0, 3);
                 AutoTrapModule.buildMode = parseInt(properties.getProperty("autotrap.build_mode"), 0, 0, 1);
                 AutoTrapModule.buildDelayTicks = parseInt(properties.getProperty("autotrap.build_delay"), 3, 1, 10);
@@ -102,6 +104,7 @@ public final class Cart3rCheatScreen extends Screen {
         AutoWebModule.enabled = enabled[4];
         AutoTotemModule.enabled = enabled[5];
         SpinModule.enabled = enabled[6];
+        NoSlowdownModule.enabled = enabled[7];
     }
 
     private void save() {
@@ -113,6 +116,7 @@ public final class Cart3rCheatScreen extends Screen {
         properties.setProperty("module.auto_web", Boolean.toString(enabled[4]));
         properties.setProperty("module.auto_totem", Boolean.toString(enabled[5]));
         properties.setProperty("module.spin", Boolean.toString(enabled[6]));
+        properties.setProperty("module.no_slowdown", Boolean.toString(enabled[7]));
         properties.setProperty("autotrap.block_mode", Integer.toString(AutoTrapModule.blockMode));
         properties.setProperty("autotrap.build_mode", Integer.toString(AutoTrapModule.buildMode));
         properties.setProperty("autotrap.build_delay", Integer.toString(AutoTrapModule.buildDelayTicks));
@@ -188,31 +192,29 @@ public final class Cart3rCheatScreen extends Screen {
         context.fill(left, top, left + panelW, top + panelH, PANEL);
         context.fill(left + 3, top + 2, left + panelW - 3, top + 4, PURPLE);
         context.drawTextWithShadow(textRenderer, Text.literal("CART3R CLIENT  /  CHEAT"),
-                left + 18, top + 15, 0xFFD4B2FF);
+                left + 18, top + 15, 0xFFFFB8D8);
         context.drawTextWithShadow(textRenderer, Text.literal("ACTIVE MODULES"),
                 left + 18, top + 43, PURPLE);
 
         for (int i = 0; i < MODULES.length; i++) {
             int x = left + 18;
-            int y = top + 68 + i * 36;
+            int y = top + 68 + i * 30;
             boolean hovered = mouseX >= x && mouseX <= left + panelW - 18
                     && mouseY >= y - 5 && mouseY <= y + 30;
-            if (hovered) context.fill(x - 5, y - 5, left + panelW - 13, y + 31, 0x559B62D5);
-            context.fill(x, y, x + 14, y + 14, enabled[i] ? 0xFF603C7F : 0xFF29242F);
+            if (hovered) context.fill(x - 5, y - 5, left + panelW - 13, y + 31, 0x55B93C7F);
+            context.fill(x, y, x + 14, y + 14, enabled[i] ? 0xFFB83D7E : 0xFF29242F);
             context.drawTextWithShadow(textRenderer, Text.literal(enabled[i] ? "✓" : "×"),
                     x + 2, y + 2, TEXT);
             context.drawTextWithShadow(textRenderer, Text.literal(MODULES[i]),
                     x + 24, y, enabled[i] ? TEXT : MUTED);
-            context.drawTextWithShadow(textRenderer, Text.literal(DESCRIPTIONS[i]),
-                    x + 24, y + 16, MUTED);
             context.drawTextWithShadow(textRenderer, Text.literal(enabled[i] ? "ON" : "OFF"),
-                    left + panelW - 48, y + 2, enabled[i] ? 0xFFB98AE8 : MUTED);
+                    left + panelW - 48, y + 2, enabled[i] ? 0xFFFF9BCB : MUTED);
             var moduleKey = Cart3rClient.getCombatModuleKey(i);
             if (moduleKey != null) {
                 String bindLabel = listeningForBind == i ? "[ PRESS KEY ]"
                         : "[" + moduleKey.getBoundKeyLocalizedText().getString() + "]";
                 context.fill(left + panelW - 116, y - 3, left + panelW - 16, y + 17,
-                        listeningForBind == i ? 0xFF754B8F : 0xAA29212F);
+                        listeningForBind == i ? 0xFF9B3269 : 0xAA29212F);
                 context.drawCenteredTextWithShadow(textRenderer, Text.literal(bindLabel),
                         left + panelW - 66, y + 1, listeningForBind == i ? 0xFFFFFFFF : 0xFFFFB8E8);
             }
@@ -297,7 +299,7 @@ public final class Cart3rCheatScreen extends Screen {
                 boolean selected = i == KillAuraModule.rotationMode.ordinal();
                 boolean unavailable = i == KillAuraModule.RotationMode.PACKET_BLATANT.ordinal();
                 int rowY = menuY + 4 + i * 20;
-                if (selected) context.fill(menuX + 2, rowY, menuX + 186, rowY + 19, 0x775F3978);
+                if (selected) context.fill(menuX + 2, rowY, menuX + 186, rowY + 19, 0x775F2445);
                 context.drawTextWithShadow(textRenderer, Text.literal(modes[i]),
                         menuX + 8, rowY + 5, unavailable ? MUTED : (selected ? 0xFFFFB8E8 : TEXT));
             }
@@ -317,7 +319,7 @@ public final class Cart3rCheatScreen extends Screen {
         int knob = x0 + Math.round((x1 - x0) * clamped);
         context.fill(x0, y, x1, y + 4, 0xFF302638);
         context.fill(x0, y, knob, y + 4, PURPLE);
-        context.fill(knob - 4, y - 4, knob + 5, y + 8, 0xFFD8B8FF);
+        context.fill(knob - 4, y - 4, knob + 5, y + 8, 0xFFFFB8D8);
     }
 
     @Override
