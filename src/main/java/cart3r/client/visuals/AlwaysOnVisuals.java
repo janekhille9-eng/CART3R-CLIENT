@@ -21,6 +21,13 @@ public final class AlwaysOnVisuals {
         VisualEffectsRenderer.circleEnabled = true;
         VisualEffectsRenderer.jumpEnabled = true;
         VisualEffectsRenderer.landingEnabled = true;
+        // Prevent saved zero-values from silently disabling the always-on profile.
+        VisualEffectsRenderer.effectIntensity = Math.max(70, VisualEffectsRenderer.effectIntensity);
+        VisualEffectsRenderer.particleAmount = Math.max(35, VisualEffectsRenderer.particleAmount);
+        VisualEffectsRenderer.trailLength = Math.max(55, VisualEffectsRenderer.trailLength);
+        VisualEffectsRenderer.circleSize = Math.max(50, VisualEffectsRenderer.circleSize);
+        VisualEffectsRenderer.animationSpeed = Math.max(45, VisualEffectsRenderer.animationSpeed);
+        PurpleFog.strength = Math.max(0.32f, PurpleFog.strength);
 
         CombatVisuals.targetRenderEnabled = true;
         CombatVisuals.pearlTrailEnabled = true;
