@@ -159,7 +159,7 @@ public final class VisualEffectsRenderer {
             double phase = renderSeconds * (animationSpeed / 55.0) + player.getId() * 0.53;
             double intensity = effectIntensity / 100.0;
 
-            if (trailsEnabled) drawTrail(out, matrix, track.positions, renderPos, intensity, trailStyle, phase);
+            if (trailsEnabled) drawTrail(out, matrix, track.positions, renderPos, player.getHeight(), intensity, trailStyle, phase);
             if (circleEnabled) {
                 double radius = 0.42 + circleSize / 100.0 * 0.55;
                 // Layered halos give the ground marker depth without filling it as a disc.
@@ -230,7 +230,7 @@ public final class VisualEffectsRenderer {
     }
 
     private static void drawTrail(VertexConsumer out, Matrix4f m, Deque<Vec3d> points, Vec3d origin,
-                                  double intensity, int style, double phase) {
+                                  double playerHeight, double intensity, int style, double phase) {
         if (points.size() < 2) return;
         Vec3d previous = null;
         int index = 0;
@@ -255,6 +255,32 @@ public final class VisualEffectsRenderer {
                     int red = style == 2 ? 145 : style == 1 ? 207 : style == 3 ? (int)(125 + 80 * fade) : 180;
                     int green = style == 2 ? 92 : style == 1 ? 157 : style == 3 ? (int)(95 + 130 * (1.0 - fade)) : 115;
                     int blue = 255;
+                    // A translucent full-height sheet follows the same path. The
+                    // mirrored pair makes the trail readable from either side, not
+                    // just as a thin strip glued to the player's feet.
+                    double sheetWidth = Math.max(0.10, width * 1.65);
+                    double sheetAlpha = Math.max(1, alpha / 7.0);
+                    quad(out, m,
+                            (float)(previous.x + (-delta.z / len) * sheetWidth), (float)previous.y,
+                            (float)(previous.z + (delta.x / len) * sheetWidth),
+                            (float)(previous.x - (-delta.z / len) * sheetWidth), (float)previous.y,
+                            (float)(previous.z - (delta.x / len) * sheetWidth),
+                            (float)(point.x - (-delta.z / len) * sheetWidth), (float)(point.y + playerHeight),
+                            (float)(point.z - (delta.x / len) * sheetWidth),
+                            (float)(point.x + (-delta.z / len) * sheetWidth), (float)(point.y + playerHeight),
+                            (float)(point.z + (delta.x / len) * sheetWidth),
+                            red, green, blue, (int)sheetAlpha);
+                    quad(out, m,
+                            (float)(previous.x - (-delta.z / len) * sheetWidth), (float)(previous.y + playerHeight),
+                            (float)(previous.z - (delta.x / len) * sheetWidth),
+                            (float)(previous.x + (-delta.z / len) * sheetWidth), (float)(previous.y + playerHeight),
+                            (float)(previous.z + (delta.x / len) * sheetWidth),
+                            (float)(point.x + (-delta.z / len) * sheetWidth), (float)(point.y),
+                            (float)(point.z + (delta.x / len) * sheetWidth),
+                            (float)(point.x - (-delta.z / len) * sheetWidth), (float)(point.y),
+                            (float)(point.z - (delta.x / len) * sheetWidth),
+                            red, green, blue, (int)sheetAlpha);
+
                     // Broad low-alpha underglow plus a sharper colored core:
                     // this gives the ribbon a glass/neon edge without changing its path.
                     double glow = width * 3.4;
