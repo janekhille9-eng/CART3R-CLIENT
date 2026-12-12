@@ -1,0 +1,80 @@
+package cart3r.client.visuals;
+
+import net.fabricmc.fabric.api.client.rendering.v1.WorldRenderContext;
+import net.fabricmc.fabric.api.client.rendering.v1.WorldRenderEvents;
+import net.minecraft.client.MinecraftClient;
+import net.minecraft.client.render.RenderLayer;
+import net.minecraft.client.render.VertexConsumer;
+import net.minecraft.util.math.Vec3d;
+import org.joml.Matrix4f;
+
+/** Subtle client-side rose mist, drifting motes and thin light ribbons. */
+public final class PinkSkyEffects {
+    public static boolean enabled = true;
+    public static int intensity = 42;
+    private PinkSkyEffects() {}
+
+    public static void register() {
+        WorldRenderEvents.AFTER_ENTITIES.register(PinkSkyEffects::render);
+    }
+
+    private static void render(WorldRenderContext context) {
+        MinecraftClient client = MinecraftClient.getInstance();
+        if (!enabled || intensity <= 0 || client.player == null || client.world == null
+                || context.matrixStack() == null || context.consumers() == null || context.camera() == null) return;
+        Vec3d camera = context.camera().getPos();
+        double time = System.nanoTime() / 1_000_000_000.0;
+        float strength = intensity / 100.0f;
+        VertexConsumer out = context.consumers().getBuffer(RenderLayer.getDebugQuads());
+        Matrix4f matrix = context.matrixStack().peek().getPositionMatrix();
+
+        // Sparse, low-alpha horizontal mist ribbons drift around the camera,
+        // never forming an opaque screen/world overlay.
+        for (int i = 0; i < 5; i++) {
+            double phase = time * (0.10 + i * 0.018) + i * 1.7;
+            double y = camera.y - 1.8 + i * 0.92 + Math.sin(phase) * 0.22;
+            double z = camera.z + Math.sin(phase * 0.7) * 5.0;
+            double x = camera.x + Math.cos(phase * 0.55) * 5.0;
+            double half = 5.5 + (i % 3) * 1.8;
+            int alpha = (int)((5 + i % 3 * 2) * strength);
+            quad(out, matrix, x-half-camera.x,y-camera.y,z-0.42-camera.z,
+                    x+half-camera.x,y-camera.y,z-0.42-camera.z,
+                    x+half-camera.x,y+0.12-camera.y,z+0.42-camera.z,
+                    x-half-camera.x,y+0.12-camera.y,z+0.42-camera.z,255,92,166,alpha);
+        }
+
+        // Floating motes and fine streaks are spatially sparse and remain
+        // translucent so silhouettes and nameplates stay readable.
+        for (int i = 0; i < 34; i++) {
+            double phase = time * (0.18 + (i % 5) * 0.035) + i * 2.399;
+            double radius = 3.0 + (i % 7) * 1.45;
+            double x = camera.x + Math.cos(phase) * radius;
+            double z = camera.z + Math.sin(phase * 0.83) * radius;
+            double y = camera.y - 1.4 + (i % 9) * 0.42 + Math.sin(phase * 1.4) * 0.32;
+            double size = 0.018 + (i % 3) * 0.009;
+            int a = (int)((45 + (i % 4) * 13) * strength);
+            quad(out,matrix,x-camera.x-size,y-camera.y-size,z-camera.z,
+                    x-camera.x+size,y-camera.y-size,z-camera.z,
+                    x-camera.x+size,y-camera.y+size,z-camera.z,
+                    x-camera.x-size,y-camera.y+size,z-camera.z,255,178,218,a);
+            if (i % 5 == 0) {
+                double drift = 0.18 + Math.sin(phase) * 0.06;
+                quad(out,matrix,x-camera.x-size,y-camera.y,z-camera.z,
+                        x-camera.x+size,y-camera.y,z-camera.z,
+                        x-camera.x+size,y-camera.y+drift,z-camera.z,
+                        x-camera.x-size,y-camera.y+drift,z-camera.z,255,112,184,a/2);
+            }
+        }
+    }
+
+    private static void quad(VertexConsumer out, Matrix4f m,
+            double x0,double y0,double z0,double x1,double y1,double z1,
+            double x2,double y2,double z2,double x3,double y3,double z3,
+            int r,int g,int b,int a) {
+        vertex(out,m,x0,y0,z0,r,g,b,a); vertex(out,m,x1,y1,z1,r,g,b,a);
+        vertex(out,m,x2,y2,z2,r,g,b,a); vertex(out,m,x3,y3,z3,r,g,b,a);
+    }
+    private static void vertex(VertexConsumer out,Matrix4f m,double x,double y,double z,int r,int g,int b,int a) {
+        out.vertex(m,(float)x,(float)y,(float)z).color(r,g,b,a).normal(0,1,0);
+    }
+}
