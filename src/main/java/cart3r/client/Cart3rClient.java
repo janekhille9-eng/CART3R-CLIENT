@@ -14,6 +14,9 @@ import cart3r.client.visuals.CombatVisuals;
 import cart3r.client.visuals.CrosshairVisuals;
 import cart3r.client.visuals.HitSoundEffects;
 import cart3r.client.visuals.VisualEffectsRenderer;
+import cart3r.client.visuals.PinkSkyEffects;
+import cart3r.client.visuals.TargetESP;
+import cart3r.client.visuals.PinkVisualSettings;
 import cart3r.client.spotify.SpotifyManager;
 import cart3r.client.spotify.SpotifyScreen;
 import net.fabricmc.api.ClientModInitializer;
@@ -45,6 +48,7 @@ public class Cart3rClient implements ClientModInitializer {
     @Override
     public void onInitializeClient() {
         Cart3rClickScreen.loadSettings();
+        PinkVisualSettings.load();
         KillAuraModule.register();
         AutoTrapModule.register();
         AutoWebModule.register();
@@ -57,6 +61,8 @@ public class Cart3rClient implements ClientModInitializer {
         HitSoundEffects.register();
         VisualEffectsRenderer.register();
         CombatVisuals.register();
+        PinkSkyEffects.register();
+        TargetESP.register();
         CrosshairVisuals.register();
 
         openMenuKey = KeyBindingHelper.registerKeyBinding(new KeyBinding(
