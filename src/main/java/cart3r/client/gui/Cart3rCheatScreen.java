@@ -190,7 +190,7 @@ public final class Cart3rCheatScreen extends Screen {
             int x = left + 18;
             int y = top + 68 + i * 30;
             boolean hovered = mouseX >= x && mouseX <= left + panelW - 18
-                    && mouseY >= y - 5 && mouseY <= y + 30;
+                    && mouseY >= y - 5 && mouseY <= y + 25;
             if (hovered) context.fill(x - 5, y - 5, left + panelW - 13, y + 31, 0x55B93C7F);
             context.fill(x, y, x + 14, y + 14, enabled[i] ? 0xFFB83D7E : 0xFF29242F);
             context.drawTextWithShadow(textRenderer, Text.literal(enabled[i] ? "✓" : "×"),
@@ -424,7 +424,7 @@ public final class Cart3rCheatScreen extends Screen {
                 return true;
             }
             if (mouseX >= left + 13 && mouseX < left + panelW - (Cart3rClient.getCombatModuleKey(i) == null ? 12 : 124)
-                    && mouseY >= y - 5 && mouseY <= y + 31) {
+                    && mouseY >= y - 5 && mouseY <= y + 25) {
                 enabled[i] = !enabled[i];
                 applyStates();
                 save();
