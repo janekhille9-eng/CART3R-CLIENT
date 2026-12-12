@@ -62,7 +62,9 @@ public final class ChinaHatRenderer {
             if (enabled) drawHat(vertices, matrices);
             if (wingsEnabled) {
                 matrices.push();
-                matrices.translate(0.0, -player.getHeight() + 0.78, -0.48);
+                // Attach the wing roots to the upper back. Player model front faces -Z,
+                // so +Z places the wings behind the torso instead of beside/in front.
+                matrices.translate(0.0, -player.getHeight() + 0.82, 0.22);
                 matrices.multiply(RotationAxis.POSITIVE_Y.rotationDegrees(-player.getBodyYaw()));
                 drawWings(vertices, matrices, animationPhase + player.getId() * 0.41);
                 matrices.pop();
@@ -206,6 +208,8 @@ public final class ChinaHatRenderer {
         vertex(out, m, x3, y3, z3, r, g, b, a);
     }
     public static void nextWingStyle() { wingStyle = (wingStyle + 1) % 5; }
+    /** Select only the head-accessory variants, without cycling back through hats. */
+    public static void nextAccessoryStyle() { style = style < 6 || style >= 9 ? 6 : style + 1; }
     public static String getWingStyleName() { return switch (wingStyle) {
         case 1 -> "ETHEREAL"; case 2 -> "CYBER"; case 3 -> "VOID"; case 4 -> "SOLAR";
         default -> "ANGEL";
