@@ -47,6 +47,8 @@ public final class Cart3rHUD {
         List<String> lines = new ArrayList<>();
         List<Integer> colors = new ArrayList<>();
         int fps = client.getCurrentFps();
+        lines.add("PLAYER  " + client.player.getGameProfile().getName());
+        colors.add(0xFFFFB8D9);
         lines.add("FPS  " + fps);
         colors.add(fps >= 120 ? 0xFF9FE6C0 : fps >= 60 ? TEXT : 0xFFFFA0B8);
 
