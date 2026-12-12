@@ -50,7 +50,11 @@ public final class KillAuraModule {
 
     private static void tick(MinecraftClient client) {
         if (!enabled || client.player == null || client.world == null
-                || client.interactionManager == null || client.currentScreen != null) return;
+                || client.interactionManager == null || client.currentScreen != null) {
+            cachedTarget = null;
+            targetScanCooldown = 0;
+            return;
+        }
 
         PlayerEntity self = client.player;
         double range = Math.max(3.0, Math.min(6.0, reach));
@@ -82,34 +86,45 @@ public final class KillAuraModule {
         float pitch = (float) (-(MathHelper.atan2(dy, horizontal) * (180.0 / Math.PI)));
         float oldYaw = self.getYaw();
         float oldPitch = self.getPitch();
-        float smooth = Math.max(0.08F, Math.min(0.45F, rotationSmoothing));
+        float smooth = Math.max(0.02F, Math.min(1.0F, rotationSmoothing));
         switch (rotationMode) {
-            case NONE, PACKET_BLATANT -> { /* Keep camera rotation unchanged. */ }
+            case NONE -> {
+                // NONE is deliberately aim-free: only attack the entity already under the crosshair.
+            }
             case SNAP -> {
                 self.setYaw(yaw);
                 self.setPitch(pitch);
             }
             case STRAFE_MOVEFIX -> {
                 self.setYaw(MathHelper.lerpAngleDegrees(smooth, oldYaw, yaw));
-                self.setPitch(MathHelper.lerp(smooth, oldPitch, pitch));
-                // Version-specific input hooks are required for true movement correction.
+                self.setPitch(MathHelper.clamp(MathHelper.lerp(smooth, oldPitch, pitch), -90.0F, 90.0F));
             }
             case RANDOM_NOISE -> {
-                double noiseYaw = ThreadLocalRandom.current().nextDouble(-2.0, 2.0);
-                double noisePitch = ThreadLocalRandom.current().nextDouble(-1.5, 1.5);
+                double noiseYaw = ThreadLocalRandom.current().nextDouble(-1.0, 1.0);
+                double noisePitch = ThreadLocalRandom.current().nextDouble(-0.75, 0.75);
                 self.setYaw(MathHelper.lerpAngleDegrees(smooth, oldYaw, yaw) + (float) noiseYaw);
                 self.setPitch(MathHelper.clamp(MathHelper.lerp(smooth, oldPitch, pitch)
                         + (float) noisePitch, -90.0F, 90.0F));
             }
+            case PACKET_BLATANT -> {
+                // Reserved until a version-specific, server-side rotation packet hook is implemented.
+                return;
+            }
         }
 
-        if (self.getAttackCooldownProgress(0.5F) >= 1.0F) {
+        boolean aligned;
+        if (rotationMode == RotationMode.NONE) {
+            aligned = client.crosshairTarget instanceof net.minecraft.util.hit.EntityHitResult hit
+                    && hit.getEntity() == target;
+        } else {
+            float yawError = Math.abs(MathHelper.wrapDegrees(yaw - self.getYaw()));
+            float pitchError = Math.abs(pitch - self.getPitch());
+            aligned = yawError <= 8.0F && pitchError <= 8.0F;
+        }
+
+        if (aligned && self.getAttackCooldownProgress(0.5F) >= 1.0F) {
             client.interactionManager.attackEntity(self, target);
             self.swingHand(Hand.MAIN_HAND);
-        }
-        if (rotationMode == RotationMode.SNAP) {
-            self.setYaw(oldYaw);
-            self.setPitch(oldPitch);
         }
     }
 
@@ -136,5 +151,10 @@ public final class KillAuraModule {
         reach = Math.max(3.0F, Math.min(6.0F, value));
         cachedTarget = null;
         targetScanCooldown = 0;
+    }
+
+    public static void setRotationSmoothing(float value) {
+        if (!Float.isFinite(value)) return;
+        rotationSmoothing = Math.max(0.02F, Math.min(1.0F, value));
     }
 }
