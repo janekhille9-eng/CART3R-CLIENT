@@ -269,7 +269,7 @@ public final class Cart3rCheatScreen extends Screen {
                 (CombatAssistModule.aimStrength - 0.05F) / 0.45F);
 
         if (rotationModeDropdownOpen) {
-            String[] modes = {"NONE", "SNAP", "STRAFE / MOVEFIX (BETA)", "RANDOM / NOISE", "PACKET / BLATANT (UNAVAILABLE)"};
+            String[] modes = {"NONE", "SNAP", "STRAFE / MOVEFIX", "RANDOM / NOISE", "PACKET / BLATANT"};
             int menuX = left + panelW - 206;
             int menuY = top + 350;
             context.fill(menuX, menuY, menuX + 188, menuY + modes.length * 20 + 4, 0xF20D0A18);
