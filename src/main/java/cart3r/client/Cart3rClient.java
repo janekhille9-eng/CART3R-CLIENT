@@ -48,26 +48,39 @@ public class Cart3rClient implements ClientModInitializer {
     private static KeyBinding autoTotemKey;
     private static KeyBinding autoSpinKey;
 
+    private static void safeInit(String feature, Runnable initializer) {
+        try {
+            initializer.run();
+            System.out.println("[CART3R CLIENT] Initialized: " + feature);
+        } catch (Throwable error) {
+            System.err.println("[CART3R CLIENT] Disabled after initialization error: " + feature);
+            error.printStackTrace();
+        }
+    }
+
     @Override
     public void onInitializeClient() {
-        Cart3rClickScreen.loadSettings();
-        PinkVisualSettings.load();
-        KillAuraModule.register();
-        SpinModule.register();
-        AutoTrapModule.register();
-        AutoWebModule.register();
-        AutoTotemModule.register();
-        CombatAssistModule.register();
-        SpotifyManager.load();
-        Cart3rHUD.register();
-        CPSCounter.register();
-        ChinaHatRenderer.register();
-        HitSoundEffects.register();
-        VisualEffectsRenderer.register();
-        CombatVisuals.register();
-        PinkSkyEffects.register();
-        TargetESP.register();
-        CrosshairVisuals.register();
+        // Keep optional client features from aborting the whole Minecraft startup.
+        // Each stage reports its own failure to latest.log instead of leaving the
+        // Mojang loading screen stuck because one optional renderer failed.
+        safeInit("client settings", Cart3rClickScreen::loadSettings);
+        safeInit("pink visual settings", PinkVisualSettings::load);
+        safeInit("Kill Aura", KillAuraModule::register);
+        safeInit("Auto Spin", SpinModule::register);
+        safeInit("Auto Trap", AutoTrapModule::register);
+        safeInit("Auto Web", AutoWebModule::register);
+        safeInit("Auto Totem", AutoTotemModule::register);
+        safeInit("Combat Assist", CombatAssistModule::register);
+        safeInit("Spotify", SpotifyManager::load);
+        safeInit("HUD", Cart3rHUD::register);
+        safeInit("CPS counter", CPSCounter::register);
+        safeInit("China Hat", ChinaHatRenderer::register);
+        safeInit("hit sounds", HitSoundEffects::register);
+        safeInit("visual effects and SILVER MIRROR shader", VisualEffectsRenderer::register);
+        safeInit("combat visuals", CombatVisuals::register);
+        safeInit("Pink Edition atmosphere", PinkSkyEffects::register);
+        safeInit("Target ESP", TargetESP::register);
+        safeInit("crosshair visuals", CrosshairVisuals::register);
 
         openMenuKey = KeyBindingHelper.registerKeyBinding(new KeyBinding(
                 "key.cart3r.open_menu",
