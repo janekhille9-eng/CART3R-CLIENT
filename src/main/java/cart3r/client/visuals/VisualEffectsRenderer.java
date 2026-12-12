@@ -241,13 +241,20 @@ public final class VisualEffectsRenderer {
             float z = (float)(p.position.z - camera.z);
             int alpha = (int)(230 * (1.0 - p.age / (double)p.life) * effectIntensity / 100.0);
             float size = 0.018f + 0.018f * (1.0f - p.age / (float)p.life);
-            Matrix4f particleMatrix = context.matrixStack().peek().getPositionMatrix();
-            // Soft outer halo and a bright inner mote create a small bloom-like
-            // impression without pretending to be a full-screen post-process.
-            quad(out, particleMatrix, x-size*2.2f,y-size*2.2f,z, x+size*2.2f,y-size*2.2f,z,
-                    x+size*2.2f,y+size*2.2f,z, x-size*2.2f,y+size*2.2f,z, 174,115,255,alpha/5);
-            quad(out, particleMatrix, x-size,y-size,z, x+size,y-size,z,
-                    x+size,y+size,z, x-size,y+size,z, 225,190,255,alpha);
+            // Camera-facing billboards keep motes visible from every viewing angle.
+            MatrixStack billboard = context.matrixStack();
+            billboard.push();
+            billboard.translate(x, y, z);
+            billboard.multiply(context.camera().getRotation());
+            Matrix4f particleMatrix = billboard.peek().getPositionMatrix();
+            // Three soft layers create a brighter, more legible magical mote.
+            quad(out, particleMatrix, -size*2.8f,-size*2.8f,0, size*2.8f,-size*2.8f,0,
+                    size*2.8f,size*2.8f,0, -size*2.8f,size*2.8f,0, 151,92,255,alpha/7);
+            quad(out, particleMatrix, -size*1.65f,-size*1.65f,0, size*1.65f,-size*1.65f,0,
+                    size*1.65f,size*1.65f,0, -size*1.65f,size*1.65f,0, 190,145,255,alpha/3);
+            quad(out, particleMatrix, -size,-size,0, size,-size,0,
+                    size,size,0, -size,size,0, 238,220,255,alpha);
+            billboard.pop();
         }
     }
 
