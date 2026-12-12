@@ -75,12 +75,13 @@ public final class AutoWebModule {
             int previousSlot = client.player.getInventory().selectedSlot;
             client.player.getInventory().selectedSlot = slot;
             try {
-                client.interactionManager.interactBlock(client.player, Hand.MAIN_HAND, result);
-                client.player.swingHand(Hand.MAIN_HAND);
+                if (client.interactionManager.interactBlock(client.player, Hand.MAIN_HAND, result).isAccepted()) {
+                    client.player.swingHand(Hand.MAIN_HAND);
+                    return true;
+                }
             } finally {
                 client.player.getInventory().selectedSlot = previousSlot;
             }
-            return true;
         }
         return false;
     }

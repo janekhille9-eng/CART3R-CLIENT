@@ -3,7 +3,7 @@
   "id": "cart3r",
   "version": "${version}",
   "name": "CART3R CLIENT",
-  "description": "A futuristic black and purple Minecraft client.",
+  "description": "A pink neon and liquid-glass Minecraft client for Fabric 1.21.4.",
   "authors": ["CART3R"],
   "environment": "client",
   "mixins": [

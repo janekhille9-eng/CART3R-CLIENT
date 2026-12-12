@@ -1,6 +1,8 @@
 package cart3r.client.visuals;
 
-import net.fabricmc.fabric.api.client.rendering.v1.HudRenderCallback;
+import net.fabricmc.fabric.api.client.rendering.v1.HudLayerRegistrationCallback;
+import net.fabricmc.fabric.api.client.rendering.v1.IdentifiedLayer;
+import net.minecraft.util.Identifier;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.gui.DrawContext;
 import net.minecraft.text.Text;
@@ -11,11 +13,13 @@ import net.minecraft.text.Text;
 public final class FakeLagSimulator {
     public static boolean enabled = false;
     private static long cycleStartedAt = 0L;
+    private static final Identifier HUD_LAYER = Identifier.of("cart3r", "fake_lag_simulator");
 
     private FakeLagSimulator() {}
 
     public static void register() {
-        HudRenderCallback.EVENT.register((DrawContext context, net.minecraft.client.render.RenderTickCounter tickCounter) -> {
+        HudLayerRegistrationCallback.EVENT.register(drawer -> drawer.attachLayerAfter(IdentifiedLayer.CHAT, HUD_LAYER,
+                (DrawContext context, net.minecraft.client.render.RenderTickCounter tickCounter) -> {
             if (!enabled) return;
             MinecraftClient client = MinecraftClient.getInstance();
             if (client.player == null || client.options.hudHidden) return;
@@ -32,6 +36,6 @@ public final class FakeLagSimulator {
             context.fill(x, y, x + width, y + 18, 0xB0100C18);
             context.fill(x, y, x + 2, y + 18, color);
             context.drawTextWithShadow(client.textRenderer, Text.literal(label), x + 7, y + 5, color);
-        });
+        }));
     }
 }

@@ -2,7 +2,9 @@ package cart3r.client.hud;
 
 import cart3r.client.Cart3rClient;
 import cart3r.client.gui.Cart3rClickScreen;
-import net.fabricmc.fabric.api.client.rendering.v1.HudRenderCallback;
+import net.fabricmc.fabric.api.client.rendering.v1.HudLayerRegistrationCallback;
+import net.fabricmc.fabric.api.client.rendering.v1.IdentifiedLayer;
+import net.minecraft.util.Identifier;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.gui.DrawContext;
 import net.minecraft.client.network.PlayerListEntry;
@@ -23,18 +25,19 @@ public final class Cart3rHUD {
     public static int keysX = 190, keysY = 10;
     public static int armorX = -1, armorY = -1;
 
+    private static final Identifier HUD_LAYER = Identifier.of("cart3r", "cart3r_hud");
     private static final int TEXT = 0xFFF4F0FF;
     private static final int MUTED = 0xFFB7A9C9;
-    private static final int PURPLE = 0xFF8D55C7;
+    private static final int PURPLE = 0xFFFF5FAF;
     private static final int DEEP = 0xE9090810;
-    private static final int EDGE = 0xFF39234F;
+    private static final int EDGE = 0xFF7A234F;
 
     private Cart3rHUD() {}
 
     public static void register() {
-        // Render after the complete vanilla HUD so the CART3R overlay remains visible
-        // above status bars, chat and other vanilla HUD layers on 1.21.4.
-        HudRenderCallback.EVENT.register(Cart3rHUD::render);
+        // Register on the modern 1.21.4 HUD layer API, after vanilla chat.
+        HudLayerRegistrationCallback.EVENT.register(
+                drawer -> drawer.attachLayerAfter(IdentifiedLayer.CHAT, HUD_LAYER, Cart3rHUD::render));
     }
 
     private static void render(DrawContext context, net.minecraft.client.render.RenderTickCounter tickCounter) {
@@ -63,7 +66,7 @@ public final class Cart3rHUD {
 
         if (showCPS) {
             lines.add(Cart3rClickScreen.tr("CPS  L ", "CPS  L ") + CPSCounter.getLeftCps() + Cart3rClickScreen.tr("  /  R ", "  /  P ") + CPSCounter.getRightCps());
-            colors.add(0xFFD4B2FF);
+            colors.add(0xFFFFB8D9);
         }
 
         // Size the card from its actual contents so long coordinates and ping
@@ -78,7 +81,7 @@ public final class Cart3rHUD {
         int y = Math.max(0, Math.min(mainY, client.getWindow().getScaledHeight() - height));
 
         drawPanel(context, x, y, width, height);
-        context.drawTextWithShadow(client.textRenderer, Text.literal("CART3R"), x + 9, y + 7, 0xFFC9A3FF);
+        context.drawTextWithShadow(client.textRenderer, Text.literal("CART3R"), x + 9, y + 7, 0xFFFFA8D0);
         if (width >= 190) {
             context.drawTextWithShadow(client.textRenderer, Text.literal("COSMIC GLASS  /  " + Cart3rClient.VERSION), x + 73, y + 7, MUTED);
         }
@@ -95,7 +98,7 @@ public final class Cart3rHUD {
             int kx = Math.max(0, Math.min(keysX, screenWidth - 64));
             int ky = Math.max(0, Math.min(keysY, client.getWindow().getScaledHeight() - 54));
             context.fill(kx - 3, ky - 3, kx + 63, ky + 53, 0x990B0814);
-            context.fill(kx, ky - 2, kx + 60, ky, 0x66D9B7FF);
+            context.fill(kx, ky - 2, kx + 60, ky, 0x66FF8FC4);
             context.fill(kx + 2, ky + 2, kx + 58, ky + 4, 0x20FFFFFF);
             drawKey(context, client, kx + 18, ky, 24, 16, "W", client.options.forwardKey.isPressed());
             drawKey(context, client, kx, ky + 18, 24, 16, "A", client.options.leftKey.isPressed());
@@ -110,7 +113,7 @@ public final class Cart3rHUD {
 
     private static void drawPanel(DrawContext context, int x, int y, int width, int height) {
         context.fill(x + 3, y, x + width - 3, y + height, 0xB90D0A16);
-        context.fill(x + 5, y + 2, x + width - 5, y + 5, 0x247F6AB0);
+        context.fill(x + 5, y + 2, x + width - 5, y + 5, 0x24FF8FC4);
         context.fill(x + 5, y + 5, x + width - 5, y + 6, 0x16FFFFFF);
         context.fill(x + 1, y + 2, x + 3, y + height - 2, DEEP);
         context.fill(x + width - 3, y + 2, x + width - 1, y + height - 2, DEEP);
@@ -140,10 +143,10 @@ public final class Cart3rHUD {
 
         context.fill(panelX + 3, panelY, panelX + panelWidth - 3, panelY + panelHeight, 0xB90D0A16);
         context.fill(panelX + 6, panelY + 2, panelX + panelWidth - 6, panelY + 5, 0x2EFFFFFF);
-        context.fill(panelX + 6, panelY + 5, panelX + panelWidth - 6, panelY + 6, 0x247F6AB0);
+        context.fill(panelX + 6, panelY + 5, panelX + panelWidth - 6, panelY + 6, 0x24FF8FC4);
         context.fill(panelX, panelY + 3, panelX + 3, panelY + panelHeight - 3, 0xE9090810);
         context.fill(panelX + panelWidth - 3, panelY + 3, panelX + panelWidth, panelY + panelHeight - 3, 0xE9090810);
-        context.fill(panelX + 3, panelY, panelX + panelWidth - 3, panelY + 1, 0xFF8D55C7);
+        context.fill(panelX + 3, panelY, panelX + panelWidth - 3, panelY + 1, 0xFFFF5FAF);
         context.fill(panelX + 3, panelY + panelHeight - 1, panelX + panelWidth - 3, panelY + panelHeight, EDGE);
 
         // Inventory armor order is boots, leggings, chestplate, helmet; display helmet first.
@@ -154,7 +157,7 @@ public final class Cart3rHUD {
             int slotY = panelY + 4;
 
             context.fill(slotX, slotY, slotX + slotWidth, slotY + slotHeight, 0xB51C1426);
-            context.fill(slotX, slotY, slotX + slotWidth, slotY + 1, (glowAlpha << 24) | 0x00A978D8);
+            context.fill(slotX, slotY, slotX + slotWidth, slotY + 1, (glowAlpha << 24) | 0x00FF5FAF);
 
             if (!stack.isEmpty()) {
                 context.drawItem(stack, slotX + 5, slotY + 2);
@@ -180,7 +183,7 @@ public final class Cart3rHUD {
                             slotX + slotWidth / 2, slotY + 28, color);
                 } else {
                     context.drawCenteredTextWithShadow(client.textRenderer, Text.literal("∞"),
-                            slotX + slotWidth / 2, slotY + 28, 0xFFC9A3FF);
+                            slotX + slotWidth / 2, slotY + 28, 0xFFFFA8D0);
                 }
             } else {
                 context.drawCenteredTextWithShadow(client.textRenderer, Text.literal("—"),
@@ -194,9 +197,9 @@ public final class Cart3rHUD {
     private static void drawKey(DrawContext context, MinecraftClient client, int x, int y,
                                 int width, int height, String label, boolean pressed) {
         context.fill(x, y, x + width, y + height, pressed ? 0xC95A347B : 0xA90B0912);
-        context.fill(x + 1, y + 1, x + width - 1, y + 3, pressed ? 0x55F0D8FF : 0x25FFFFFF);
+        context.fill(x + 1, y + 1, x + width - 1, y + 3, pressed ? 0x55FFD1E6 : 0x25FFFFFF);
         context.fill(x, y, x + width, y + 1, pressed ? 0xFFD8B5FF : EDGE);
-        context.fill(x, y + height - 1, x + width, y + height, 0x557E62A7);
+        context.fill(x, y + height - 1, x + width, y + height, 0x557A3158);
         context.drawCenteredTextWithShadow(client.textRenderer, Text.literal(label),
                 x + width / 2, y + (height - 8) / 2, TEXT);
     }

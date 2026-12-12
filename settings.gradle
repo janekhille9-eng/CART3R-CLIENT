@@ -1,5 +1,9 @@
 pluginManagement {
     repositories {
+        // Google-hosted Maven Central mirror reduces transient Maven Central HTTP 429 failures.
+        maven {
+            url = 'https://maven-central.storage-download.googleapis.com/maven2/'
+        }
         maven {
             url = 'https://maven.fabricmc.net/'
         }

@@ -6,6 +6,7 @@ import net.fabricmc.fabric.api.client.rendering.v1.IdentifiedLayer;
 import net.fabricmc.fabric.api.client.rendering.v1.WorldRenderContext;
 import net.fabricmc.fabric.api.client.rendering.v1.WorldRenderEvents;
 import net.minecraft.client.MinecraftClient;
+import net.minecraft.client.network.AbstractClientPlayerEntity;
 import net.minecraft.client.gui.DrawContext;
 import net.minecraft.client.render.RenderLayer;
 import net.minecraft.client.render.VertexRendering;
@@ -37,7 +38,7 @@ public final class CombatVisuals {
     public static boolean blockHighlightEnabled = true;
     public static boolean targetHighlightEnabled = true;
     private static final Identifier HUD_LAYER = Identifier.of("cart3r", "combat_visuals");
-    private static final int PURPLE = 0xFFB98AE8;
+    private static final int PURPLE = 0xFFFF5FAF;
     private static final int PANEL = 0xE90A0712;
     private static final Map<Integer, Deque<Vec3d>> PEARL_PATHS = new HashMap<>();
     private static final Map<Integer, Integer> PEARL_FADE_TICKS = new HashMap<>();
@@ -62,28 +63,62 @@ public final class CombatVisuals {
         Entity entity = hit.getEntity();
         if (!(entity instanceof LivingEntity living) || entity == client.player || !entity.isAlive()) return;
 
-        int width = 154;
+        int width = 220;
+        int height = 58;
         int x = (client.getWindow().getScaledWidth() - width) / 2;
-        int y = client.getWindow().getScaledHeight() - 76;
-        context.fill(x + 3, y, x + width - 3, y + 48, PANEL);
-        context.fill(x, y + 3, x + 3, y + 45, PANEL);
-        context.fill(x + width - 3, y + 3, x + width, y + 45, PANEL);
+        int y = client.getWindow().getScaledHeight() - 112;
+        context.fill(x + 3, y, x + width - 3, y + height, PANEL);
+        context.fill(x, y + 3, x + 3, y + height - 3, PANEL);
+        context.fill(x + width - 3, y + 3, x + width, y + height - 3, PANEL);
         context.fill(x + 3, y, x + width - 3, y + 2, PURPLE);
-        context.fill(x + 3, y + 46, x + width - 3, y + 48, 0xFF49305F);
+        context.fill(x + 3, y + height - 2, x + width - 3, y + height, 0xFF7A234F);
 
         String name = living.getDisplayName().getString();
+        int textX = x + 34;
+        if (living instanceof AbstractClientPlayerEntity targetPlayer) {
+            Identifier skin = targetPlayer.getSkinTextures().texture();
+            context.drawTexture(RenderLayer::getGuiTextured, skin, x + 9, y + 7,
+                    8.0F, 8.0F, 16, 16, 64, 64);
+            context.drawTexture(RenderLayer::getGuiTextured, skin, x + 9, y + 7,
+                    40.0F, 8.0F, 16, 16, 64, 64);
+        } else {
+            textX = x + 9;
+        }
         context.drawTextWithShadow(client.textRenderer,
-                Text.literal(client.textRenderer.trimToWidth(name, width - 18)), x + 9, y + 7, 0xFFF5F0FF);
+                Text.literal(client.textRenderer.trimToWidth(name, x + width - 12 - textX)), textX, y + 7, 0xFFF5F0FF);
         float max = Math.max(1.0f, living.getMaxHealth());
         float health = Math.max(0.0f, Math.min(max, living.getHealth()));
-        int barX = x + 9, barY = y + 24, barW = width - 18;
+        int barX = textX, barY = y + 24, barW = x + 145 - textX;
         context.fill(barX, barY, barX + barW, barY + 6, 0xFF302638);
         context.fill(barX, barY, barX + Math.round(barW * health / max), barY + 6, PURPLE);
         String hp = String.format(java.util.Locale.ROOT, "%.1f / %.1f HP", health, max);
-        context.drawTextWithShadow(client.textRenderer, Text.literal(hp), x + 9, y + 34, 0xFFD8B8FF);
+        context.drawTextWithShadow(client.textRenderer, Text.literal(hp), textX, y + 34, 0xFFFFB8D9);
         context.drawTextWithShadow(client.textRenderer,
                 Text.literal(String.format(java.util.Locale.ROOT, "%.1fm", Math.sqrt(entity.squaredDistanceTo(client.player)))),
-                x + width - 45, y + 34, 0xFFB9AFC5);
+                x + 157, y + 7, 0xFFE7B7CF);
+
+        // Equipment is rendered in its own glass strip beneath the target card.
+        // Every icon comes from the target's live inventory; empty slots stay empty.
+        if (living instanceof PlayerEntity targetPlayer) {
+            int stripY = y + height + 3;
+            int stripX = x + 3;
+            context.fill(stripX, stripY, x + width - 3, stripY + 22, 0xD90A0712);
+            context.fill(stripX + 3, stripY, x + width - 6, stripY + 1, 0x66FFB8D9);
+            var slots = new net.minecraft.entity.EquipmentSlot[]{
+                    net.minecraft.entity.EquipmentSlot.HEAD,
+                    net.minecraft.entity.EquipmentSlot.CHEST,
+                    net.minecraft.entity.EquipmentSlot.LEGS,
+                    net.minecraft.entity.EquipmentSlot.FEET,
+                    net.minecraft.entity.EquipmentSlot.MAINHAND,
+                    net.minecraft.entity.EquipmentSlot.OFFHAND
+            };
+            int itemX = x + 9;
+            for (var slot : slots) {
+                var stack = targetPlayer.getEquippedStack(slot);
+                if (!stack.isEmpty()) context.drawItem(stack, itemX, stripY + 3);
+                itemX += 20;
+            }
+        }
     }
 
     private static void tickPearls(MinecraftClient client) {
@@ -138,7 +173,7 @@ public final class CombatVisuals {
         Vec3d camera = context.camera().getPos();
         Box box = entity.getBoundingBox().expand(0.055).offset(-camera.x, -camera.y, -camera.z);
         VertexConsumer lines = context.consumers().getBuffer(RenderLayer.getLines());
-        VertexRendering.drawBox(context.matrixStack(), lines, box, 0.72f, 0.43f, 1.0f, 0.95f);
+        VertexRendering.drawBox(context.matrixStack(), lines, box, 1.0f, 0.30f, 0.68f, 0.95f);
     }
 
     private static void renderBlockHighlight(WorldRenderContext context) {
@@ -155,7 +190,7 @@ public final class CombatVisuals {
         Vec3d camera = context.camera().getPos();
         Box box = shape.getBoundingBox().offset(pos).offset(-camera.x, -camera.y, -camera.z);
         VertexConsumer lines = context.consumers().getBuffer(RenderLayer.getLines());
-        VertexRendering.drawBox(context.matrixStack(), lines, box, 0.72f, 0.43f, 1.0f, 0.92f);
+        VertexRendering.drawBox(context.matrixStack(), lines, box, 1.0f, 0.30f, 0.68f, 0.92f);
     }
 
     private static void renderPearls(WorldRenderContext context) {
@@ -187,7 +222,7 @@ public final class CombatVisuals {
                                 previous.x - sideX, previous.y, previous.z - sideZ,
                                 point.x - sideX, point.y, point.z - sideZ,
                                 point.x + sideX, point.y, point.z + sideZ,
-                                184, 112, 255, alpha);
+                                255, 90, 175, alpha);
                     }
                 }
                 previous = point;
