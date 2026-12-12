@@ -13,7 +13,7 @@ import net.minecraft.client.render.VertexConsumer;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.projectile.thrown.EnderPearlEntity;
 import net.minecraft.entity.LivingEntity;
-import net.minecraft.entity.player.PlayerEntity;
+import net.minecraft.client.network.AbstractClientPlayerEntity;
 import net.minecraft.text.Text;
 import net.minecraft.util.Identifier;
 import net.minecraft.util.hit.EntityHitResult;
@@ -75,7 +75,7 @@ public final class CombatVisuals {
 
         drawRoundedGlass(context, x, y, width, height);
         int contentX = x + 9;
-        if (living instanceof PlayerEntity targetPlayer) {
+        if (living instanceof AbstractClientPlayerEntity targetPlayer) {
             // Render the actual player's skin face, including the hat layer.
             Identifier skin = targetPlayer.getSkinTextures().texture();
             int headX = x + 8;
