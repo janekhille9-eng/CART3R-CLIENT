@@ -95,6 +95,7 @@ public final class VisualEffectsRenderer {
             boolean grounded = player.isOnGround();
             if (nearby && jumpEnabled && track.wasGrounded && !grounded && player.getVelocity().y > 0.08) {
                 track.jumpTicks = 12;
+                track.jumpOrigin = pos;
                 spawnBurst(pos, 3 + particleAmount / 12, 0.035);
             }
             if (nearby && landingEnabled && !track.wasGrounded && grounded) {
@@ -181,13 +182,17 @@ public final class VisualEffectsRenderer {
             }
             if (jumpEnabled && track.jumpTicks > 0) {
                 double progress = 1.0 - track.jumpTicks / 12.0;
+                Matrix4f jumpMatrix = new Matrix4f(matrix).translate(
+                        (float) (track.jumpOrigin.x - renderPos.x),
+                        (float) (track.jumpOrigin.y - renderPos.y),
+                        (float) (track.jumpOrigin.z - renderPos.z));
                 double expansion = 0.28 + progress * 1.15;
                 int alpha = (int)(235 * (1.0 - progress) * intensity);
-                drawRing(out, matrix, expansion, 0.12, phase * 0.7,
+                drawRing(out, jumpMatrix, expansion, 0.12, phase * 0.7,
                         205, 158, 255, alpha, 1.7);
-                drawRing(out, matrix, expansion * 0.72, 0.145, -phase * 0.9,
+                drawRing(out, jumpMatrix, expansion * 0.72, 0.145, -phase * 0.9,
                         130, 88, 225, alpha * 3 / 4, 1.0);
-                drawRing(out, matrix, expansion * 0.48, 0.17, phase * 1.25,
+                drawRing(out, jumpMatrix, expansion * 0.48, 0.17, phase * 1.25,
                         238, 210, 255, alpha / 2, 0.7);
                 for (int ray = 0; ray < 8; ray++) {
                     double angle = phase + ray * Math.PI / 4.0;
@@ -196,7 +201,7 @@ public final class VisualEffectsRenderer {
                     float z0 = (float)(Math.sin(angle) * radius);
                     float x1 = (float)(Math.cos(angle) * (radius + 0.22));
                     float z1 = (float)(Math.sin(angle) * (radius + 0.22));
-                    quad(out, matrix, x0, 0.04f, z0, x0, 0.075f, z0, x1, 0.075f, z1, x1, 0.04f, z1,
+                    quad(out, jumpMatrix, x0, 0.04f, z0, x0, 0.075f, z0, x1, 0.075f, z1, x1, 0.04f, z1,
                             225, 190, 255, alpha * 2 / 3);
                 }
             }
@@ -323,6 +328,7 @@ public final class VisualEffectsRenderer {
         float health;
         boolean wasGrounded;
         int jumpTicks, landTicks, damageTicks;
+        Vec3d jumpOrigin = Vec3d.ZERO;
         Track(PlayerEntity player) { health=player.getHealth(); wasGrounded=player.isOnGround(); }
     }
     private static final class Particle {
