@@ -119,12 +119,14 @@ public final class VisualEffectsRenderer {
             Vec3d center = client.player.getPos().add(0, 0.65 + Math.random() * 1.15, 0);
             for (int n = 0; n < 2; n++) {
                 double angle = Math.random() * Math.PI * 2.0;
-                double radius = 0.35 + Math.random() * 0.8;
-                Vec3d pos = center.add(Math.cos(angle) * radius, (Math.random() - 0.5) * 0.35,
+                // Spread motes across a wider 3D halo instead of clustering at the feet.
+                double radius = 0.45 + Math.random() * 2.15;
+                double vertical = (Math.random() - 0.35) * 1.35;
+                Vec3d pos = center.add(Math.cos(angle) * radius, vertical,
                         Math.sin(angle) * radius);
-                Vec3d velocity = new Vec3d(-Math.sin(angle) * 0.003, 0.006 + Math.random() * 0.004,
-                        Math.cos(angle) * 0.003);
-                PARTICLES.add(new Particle(pos, velocity, 35 + (int)(Math.random() * 25)));
+                Vec3d velocity = new Vec3d(-Math.sin(angle) * 0.0025, 0.004 + Math.random() * 0.006,
+                        Math.cos(angle) * 0.0025);
+                PARTICLES.add(new Particle(pos, velocity, 48 + (int)(Math.random() * 38)));
             }
         }
 
@@ -240,20 +242,26 @@ public final class VisualEffectsRenderer {
             float y = (float)(p.position.y - camera.y);
             float z = (float)(p.position.z - camera.z);
             int alpha = (int)(230 * (1.0 - p.age / (double)p.life) * effectIntensity / 100.0);
-            float size = 0.018f + 0.018f * (1.0f - p.age / (float)p.life);
+            float lifeProgress = p.age / (float)p.life;
+            float size = 0.020f + 0.024f * (1.0f - lifeProgress);
             // Camera-facing billboards keep motes visible from every viewing angle.
             MatrixStack billboard = context.matrixStack();
             billboard.push();
             billboard.translate(x, y, z);
             billboard.multiply(context.camera().getRotation());
             Matrix4f particleMatrix = billboard.peek().getPositionMatrix();
+            // Slowly alternate lavender and pink to tie the ambient field into the client palette.
+            double huePulse = 0.5 + 0.5 * Math.sin((p.age + ambientTick) * 0.055);
+            int moteRed = (int)(166 + 68 * huePulse);
+            int moteGreen = (int)(105 + 24 * huePulse);
+            int moteBlue = 255;
             // Three soft layers create a brighter, more legible magical mote.
-            quad(out, particleMatrix, -size*2.8f,-size*2.8f,0, size*2.8f,-size*2.8f,0,
-                    size*2.8f,size*2.8f,0, -size*2.8f,size*2.8f,0, 151,92,255,alpha/7);
-            quad(out, particleMatrix, -size*1.65f,-size*1.65f,0, size*1.65f,-size*1.65f,0,
-                    size*1.65f,size*1.65f,0, -size*1.65f,size*1.65f,0, 190,145,255,alpha/3);
+            quad(out, particleMatrix, -size*3.2f,-size*3.2f,0, size*3.2f,-size*3.2f,0,
+                    size*3.2f,size*3.2f,0, -size*3.2f,size*3.2f,0, moteRed, moteGreen, moteBlue,alpha/7);
+            quad(out, particleMatrix, -size*1.75f,-size*1.75f,0, size*1.75f,-size*1.75f,0,
+                    size*1.75f,size*1.75f,0, -size*1.75f,size*1.75f,0, moteRed, moteGreen, moteBlue,alpha/3);
             quad(out, particleMatrix, -size,-size,0, size,-size,0,
-                    size,size,0, -size,size,0, 238,220,255,alpha);
+                    size,size,0, -size,size,0, 245,225,255,alpha);
             billboard.pop();
         }
     }
