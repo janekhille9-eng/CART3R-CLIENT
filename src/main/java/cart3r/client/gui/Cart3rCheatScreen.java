@@ -42,6 +42,7 @@ public final class Cart3rCheatScreen extends Screen {
     private final boolean[] enabled = new boolean[MODULES.length];
     private boolean draggingReach;
     private boolean draggingStrength;
+    private boolean draggingSmoothing;
     private boolean draggingTrapSpeed;
     private int listeningForBind = -1;
 
@@ -347,6 +348,7 @@ public final class Cart3rCheatScreen extends Screen {
             return true;
         }
         if (mouseY >= smoothingY - 7 && mouseY <= smoothingY + 12 && mouseX >= x0 - 8 && mouseX <= x1 + 8) {
+            draggingSmoothing = true;
             updateSmoothing(mouseX, x0, x1);
             save();
             return true;
@@ -423,12 +425,13 @@ public final class Cart3rCheatScreen extends Screen {
 
     @Override
     public boolean mouseDragged(double mouseX, double mouseY, int button, double deltaX, double deltaY) {
-        if (button == 0 && (draggingReach || draggingStrength || draggingTrapSpeed)) {
+        if (button == 0 && (draggingReach || draggingStrength || draggingSmoothing || draggingTrapSpeed)) {
             int left = panelLeft();
             int x0 = left + 170;
             int x1 = left + panelWidth() - 32;
             if (draggingReach) updateReach(mouseX, x0, x1);
             if (draggingStrength) updateStrength(mouseX, x0, x1);
+            if (draggingSmoothing) updateSmoothing(mouseX, x0, x1);
             if (draggingTrapSpeed) updateTrapSpeed(mouseX, x0, x1);
             return true;
         }
@@ -440,6 +443,7 @@ public final class Cart3rCheatScreen extends Screen {
         if (button == 0 && (draggingReach || draggingStrength || draggingTrapSpeed)) {
             draggingReach = false;
             draggingStrength = false;
+            draggingSmoothing = false;
             draggingTrapSpeed = false;
             save();
             return true;
