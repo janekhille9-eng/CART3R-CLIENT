@@ -11,7 +11,7 @@ vec3 bright(vec2 uv) {
     return c * max(l - Threshold, 0.0) / max(l, 0.0001);
 }
 void main() {
-    vec2 px = 1.0 / max(InSize, vec2(1.0));
+    vec2 px = 1.0 / vec2(textureSize(InSampler, 0));
     vec3 glow = vec3(0.0);
     glow += bright(texCoord + px * vec2(-2.0,-2.0));
     glow += bright(texCoord + px * vec2( 0.0,-2.0));
