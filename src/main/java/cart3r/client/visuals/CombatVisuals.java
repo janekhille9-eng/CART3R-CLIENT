@@ -165,9 +165,21 @@ public final class CombatVisuals {
         if (!(entity instanceof LivingEntity) || entity == client.player || !entity.isAlive() || entity.isInvisible()) return;
 
         Vec3d camera = context.camera().getPos();
-        Box box = entity.getBoundingBox().expand(0.055).offset(-camera.x, -camera.y, -camera.z);
+        Box worldBox = entity.getBoundingBox();
+        Box outer = worldBox.expand(0.075).offset(-camera.x, -camera.y, -camera.z);
+        Box inner = worldBox.expand(0.025).offset(-camera.x, -camera.y, -camera.z);
+
+        // A slow pulse keeps the target readable without flashing aggressively.
+        float pulse = 0.82f + 0.18f * (float) Math.sin(
+                (System.nanoTime() / 1_000_000_000.0) * 2.4);
         VertexConsumer lines = context.consumers().getBuffer(RenderLayer.getLines());
-        VertexRendering.drawBox(context.matrixStack(), lines, box, 0.72f, 0.43f, 1.0f, 0.95f);
+
+        // Bright outer silhouette plus a tighter, softer inner edge make the
+        // target outline easier to distinguish against both light and dark scenes.
+        VertexRendering.drawBox(context.matrixStack(), lines, outer,
+                0.78f, 0.38f, 1.0f, 0.72f * pulse);
+        VertexRendering.drawBox(context.matrixStack(), lines, inner,
+                0.98f, 0.76f, 1.0f, 0.98f * pulse);
     }
 
     private static void renderBlockHighlight(WorldRenderContext context) {
