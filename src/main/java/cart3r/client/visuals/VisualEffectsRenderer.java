@@ -40,6 +40,8 @@ public final class VisualEffectsRenderer {
     public static int circleSize = 50;
     public static int animationSpeed = 55;
     public static int effectIntensity = 70;
+    /** 0 = soft, 1 = pink neon, 2 = performance. */
+    public static int visualPreset = 1;
     /** 0 = smooth ribbon, 1 = animated pulse, 2 = segmented dash. */
     public static int trailStyle = 0;
 
