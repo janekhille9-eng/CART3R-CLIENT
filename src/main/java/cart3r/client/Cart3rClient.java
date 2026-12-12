@@ -104,7 +104,9 @@ public class Cart3rClient implements ClientModInitializer {
                 "key.cart3r.trigger_bot", InputUtil.Type.KEYSYM, GLFW.GLFW_KEY_M, "category.cart3r"));
         autoTotemKey = KeyBindingHelper.registerKeyBinding(new KeyBinding(
                 "key.cart3r.auto_totem", InputUtil.Type.KEYSYM, GLFW.GLFW_KEY_F9, "category.cart3r"));
-        togglePurpleFogKey = KeyBindingHelper.registerKeyBinding(new KeyBinding(\n                "key.cart3r.purple_fog", InputUtil.Type.KEYSYM, GLFW.GLFW_KEY_F10, "category.cart3r"));\n        fakeLagSimKey = KeyBindingHelper.registerKeyBinding(new KeyBinding(
+        togglePurpleFogKey = KeyBindingHelper.registerKeyBinding(new KeyBinding(
+                "key.cart3r.purple_fog", InputUtil.Type.KEYSYM, GLFW.GLFW_KEY_F10, "category.cart3r"));
+        fakeLagSimKey = KeyBindingHelper.registerKeyBinding(new KeyBinding(
                 "key.cart3r.fake_lag_sim", InputUtil.Type.KEYSYM, GLFW.GLFW_KEY_F7, "category.cart3r"));
         cart3r.client.visuals.FakeLagSimulator.register();
 
@@ -145,7 +147,8 @@ public class Cart3rClient implements ClientModInitializer {
             while (aimAssistKey.wasPressed()) CombatAssistModule.aimAssistEnabled = !CombatAssistModule.aimAssistEnabled;
             while (triggerBotKey.wasPressed()) CombatAssistModule.triggerBotEnabled = !CombatAssistModule.triggerBotEnabled;
             while (autoTotemKey.wasPressed()) AutoTotemModule.enabled = !AutoTotemModule.enabled;
-            while (fakeLagSimKey.wasPressed()) cart3r.client.visuals.FakeLagSimulator.enabled = !cart3r.client.visuals.FakeLagSimulator.enabled;\n            while (togglePurpleFogKey.wasPressed()) cart3r.client.visuals.PurpleFog.enabled = !cart3r.client.visuals.PurpleFog.enabled;
+            while (fakeLagSimKey.wasPressed()) cart3r.client.visuals.FakeLagSimulator.enabled = !cart3r.client.visuals.FakeLagSimulator.enabled;
+            while (togglePurpleFogKey.wasPressed()) cart3r.client.visuals.PurpleFog.enabled = !cart3r.client.visuals.PurpleFog.enabled;
         });
 
         System.out.println("================================");
