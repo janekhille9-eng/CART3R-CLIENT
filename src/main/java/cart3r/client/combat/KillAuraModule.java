@@ -38,7 +38,7 @@ public final class KillAuraModule {
             case SNAP -> "Snap";
             case STRAFE_MOVEFIX -> "Strafe / MoveFix";
             case RANDOM_NOISE -> "Random / Noise";
-            case PACKET_BLATANT -> "Packet / Blatant (Unavailable)";
+            case PACKET_BLATANT -> "Packet / Blatant";
         };
     }
     private static LivingEntity cachedTarget;
@@ -79,6 +79,7 @@ public final class KillAuraModule {
             }
             target = cachedTarget;
         }
+        movementFixYawDelta = 0.0F;
         if (rotationMode == RotationMode.NONE) {
             if (client.crosshairTarget instanceof net.minecraft.util.hit.EntityHitResult hit
                     && hit.getEntity() instanceof LivingEntity living
