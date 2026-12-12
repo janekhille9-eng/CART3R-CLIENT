@@ -1,8 +1,10 @@
 package cart3r.client;
 
 import cart3r.client.gui.Cart3rClickScreen;
+import cart3r.client.gui.Cart3rCheatScreen;
 import cart3r.client.gui.HudEditorScreen;
 import cart3r.client.combat.KillAuraModule;
+import cart3r.client.combat.SpinModule;
 import cart3r.client.combat.AutoTrapModule;
 import cart3r.client.combat.AutoWebModule;
 import cart3r.client.combat.AutoTotemModule;
@@ -44,26 +46,41 @@ public class Cart3rClient implements ClientModInitializer {
     private static KeyBinding triggerBotKey;
     private static KeyBinding fakeLagSimKey;
     private static KeyBinding autoTotemKey;
+    private static KeyBinding autoSpinKey;
+
+    private static void safeInit(String feature, Runnable initializer) {
+        try {
+            initializer.run();
+            System.out.println("[CART3R CLIENT] Initialized: " + feature);
+        } catch (Throwable error) {
+            System.err.println("[CART3R CLIENT] Disabled after initialization error: " + feature);
+            error.printStackTrace();
+        }
+    }
 
     @Override
     public void onInitializeClient() {
-        Cart3rClickScreen.loadSettings();
-        PinkVisualSettings.load();
-        KillAuraModule.register();
-        AutoTrapModule.register();
-        AutoWebModule.register();
-        AutoTotemModule.register();
-        CombatAssistModule.register();
-        SpotifyManager.load();
-        Cart3rHUD.register();
-        CPSCounter.register();
-        ChinaHatRenderer.register();
-        HitSoundEffects.register();
-        VisualEffectsRenderer.register();
-        CombatVisuals.register();
-        PinkSkyEffects.register();
-        TargetESP.register();
-        CrosshairVisuals.register();
+        // Keep optional client features from aborting the whole Minecraft startup.
+        // Each stage reports its own failure to latest.log instead of leaving the
+        // Mojang loading screen stuck because one optional renderer failed.
+        safeInit("client settings", Cart3rClickScreen::loadSettings);
+        safeInit("pink visual settings", PinkVisualSettings::load);
+        safeInit("Kill Aura", KillAuraModule::register);
+        safeInit("Auto Spin", SpinModule::register);
+        safeInit("Auto Trap", AutoTrapModule::register);
+        safeInit("Auto Web", AutoWebModule::register);
+        safeInit("Auto Totem", AutoTotemModule::register);
+        safeInit("Combat Assist", CombatAssistModule::register);
+        safeInit("Spotify", SpotifyManager::load);
+        safeInit("HUD", Cart3rHUD::register);
+        safeInit("CPS counter", CPSCounter::register);
+        safeInit("China Hat", ChinaHatRenderer::register);
+        safeInit("hit sounds", HitSoundEffects::register);
+        safeInit("visual effects and SILVER MIRROR shader", VisualEffectsRenderer::register);
+        safeInit("combat visuals", CombatVisuals::register);
+        safeInit("Pink Edition atmosphere", PinkSkyEffects::register);
+        safeInit("Target ESP", TargetESP::register);
+        safeInit("crosshair visuals", CrosshairVisuals::register);
 
         openMenuKey = KeyBindingHelper.registerKeyBinding(new KeyBinding(
                 "key.cart3r.open_menu",
@@ -109,12 +126,15 @@ public class Cart3rClient implements ClientModInitializer {
                 "key.cart3r.trigger_bot", InputUtil.Type.KEYSYM, GLFW.GLFW_KEY_M, "category.cart3r"));
         autoTotemKey = KeyBindingHelper.registerKeyBinding(new KeyBinding(
                 "key.cart3r.auto_totem", InputUtil.Type.KEYSYM, GLFW.GLFW_KEY_F9, "category.cart3r"));
+        autoSpinKey = KeyBindingHelper.registerKeyBinding(new KeyBinding(
+                "key.cart3r.auto_spin", InputUtil.Type.KEYSYM, GLFW.GLFW_KEY_O, "category.cart3r"));
         fakeLagSimKey = KeyBindingHelper.registerKeyBinding(new KeyBinding(
                 "key.cart3r.fake_lag_sim", InputUtil.Type.KEYSYM, GLFW.GLFW_KEY_F7, "category.cart3r"));
         cart3r.client.visuals.FakeLagSimulator.register();
 
         ClientTickEvents.END_CLIENT_TICK.register(client -> {
             SpotifyManager.tick();
+            boolean combatKeyToggled = false;
             while (openMenuKey.wasPressed()) {
                 if (client.currentScreen == null) {
                     client.setScreen(new Cart3rClickScreen());
@@ -144,13 +164,15 @@ public class Cart3rClient implements ClientModInitializer {
                 Cart3rHUD.showKeystrokes = !Cart3rHUD.showKeystrokes;
                 Cart3rClickScreen.saveSettings();
             }
-            while (killAuraKey.wasPressed()) KillAuraModule.enabled = !KillAuraModule.enabled;
-            while (autoTrapKey.wasPressed()) AutoTrapModule.enabled = !AutoTrapModule.enabled;
-            while (autoWebKey.wasPressed()) AutoWebModule.enabled = !AutoWebModule.enabled;
-            while (aimAssistKey.wasPressed()) CombatAssistModule.aimAssistEnabled = !CombatAssistModule.aimAssistEnabled;
-            while (triggerBotKey.wasPressed()) CombatAssistModule.triggerBotEnabled = !CombatAssistModule.triggerBotEnabled;
-            while (autoTotemKey.wasPressed()) AutoTotemModule.enabled = !AutoTotemModule.enabled;
+            while (killAuraKey.wasPressed()) { KillAuraModule.enabled = !KillAuraModule.enabled; combatKeyToggled = true; }
+            while (autoTrapKey.wasPressed()) { AutoTrapModule.enabled = !AutoTrapModule.enabled; combatKeyToggled = true; }
+            while (autoWebKey.wasPressed()) { AutoWebModule.enabled = !AutoWebModule.enabled; combatKeyToggled = true; }
+            while (aimAssistKey.wasPressed()) { CombatAssistModule.aimAssistEnabled = !CombatAssistModule.aimAssistEnabled; combatKeyToggled = true; }
+            while (triggerBotKey.wasPressed()) { CombatAssistModule.triggerBotEnabled = !CombatAssistModule.triggerBotEnabled; combatKeyToggled = true; }
+            while (autoTotemKey.wasPressed()) { AutoTotemModule.enabled = !AutoTotemModule.enabled; combatKeyToggled = true; }
+            while (autoSpinKey.wasPressed()) { SpinModule.enabled = !SpinModule.enabled; combatKeyToggled = true; }
             while (fakeLagSimKey.wasPressed()) cart3r.client.visuals.FakeLagSimulator.enabled = !cart3r.client.visuals.FakeLagSimulator.enabled;
+            if (combatKeyToggled) Cart3rCheatScreen.saveRuntimeModuleStates();
         });
 
         System.out.println("================================");

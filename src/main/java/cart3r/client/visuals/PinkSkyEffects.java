@@ -46,32 +46,54 @@ public final class PinkSkyEffects {
         }
 
 
-        // Additional rose-nebula layers; translucent and depth-tested to preserve player visibility.
+        // 3D rose-mist volume: particles occupy a depth-spanning cloud around
+        // the camera instead of a handful of flat screen-facing fog strips.
+        if (volumetricFog) {
+            int volumeParticles = quality == 0 ? 36 : quality == 1 ? 72 : 120;
+            for (int i = 0; i < volumeParticles; i++) {
+                double seed = i * 2.399963229728653;
+                double orbit = 2.2 + (i % 11) * 0.72;
+                double drift = time * (0.035 + (i % 5) * 0.009);
+                double px = Math.cos(seed + drift) * orbit;
+                double pz = Math.sin(seed * 0.73 + drift * 0.8) * (2.5 + (i % 9) * 0.68);
+                double py = -2.4 + (i % 13) * 0.39 + Math.sin(seed + drift * 1.4) * 0.48;
+                double size = 0.22 + (i % 4) * 0.075;
+                int alpha = (int)((5 + (i % 4) * 2) * strength);
+                // Several depth-separated, low-opacity sprites form a soft 3D
+                // density field while retaining ordinary world depth testing.
+                quad(out,matrix,px-size,py-size,pz,
+                        px+size,py-size,pz,
+                        px+size,py+size,pz,
+                        px-size,py+size,pz,255,104,181,alpha);
+                quad(out,matrix,px,py-size,pz-size,
+                        px,py-size,pz+size,
+                        px,py+size,pz+size,
+                        px,py+size,pz-size,255,133,197,alpha / 2);
+            }
+        }
+
+        // Supplemental drifting ribbons keep the cloud's outer edge gently visible.
         int layers = quality == 0 ? 2 : quality == 1 ? 4 : 7;
         if (volumetricFog) for (int i=0;i<layers;i++) {
             double p=time*0.09+i*1.37, x=Math.cos(p)* (4+i), z=Math.sin(p*0.8)*(5+i), y=-2+i*0.7+Math.sin(p)*0.25, w=6+i*0.5;
-            quad(out,matrix,x-w,y,z-0.6,x+w,y,z-0.6,x+w,y+0.16,z+0.6,x-w,y+0.16,z+0.6,255,100,182,(int)(9*strength));
+            quad(out,matrix,x-w-camera.x,y-camera.y,z-0.6-camera.z,x+w-camera.x,y-camera.y,z-0.6-camera.z,x+w-camera.x,y+0.16-camera.y,z+0.6-camera.z,x-w-camera.x,y+0.16-camera.y,z+0.6-camera.z,255,100,182,(int)(9*strength));
         }
         if (liquidFog) for (int i=0;i<(quality==2?7:quality==1?4:2);i++) {
             double p=time*0.2+i*2.4,x=Math.cos(p)*(3+i*0.7),z=Math.sin(p*0.8)*(4+i*0.6),y=-1+i*0.45+Math.sin(p*1.7)*0.2,w=3+i%3;
-            quad(out,matrix,x-w,y,z,x,y+0.1,z+0.12,x+w,y+0.04,z+0.24,x+w*0.7,y-0.1,z-0.1,255,137,202,(int)(15*strength));
+            quad(out,matrix,x-w-camera.x,y-camera.y,z-camera.z,x-camera.x,y+0.1-camera.y,z+0.12-camera.z,x+w-camera.x,y+0.04-camera.y,z+0.24-camera.z,x+w*0.7-camera.x,y-0.1-camera.y,z-0.1-camera.z,255,137,202,(int)(15*strength));
         }
         if (godRays) for (int i=0;i<(quality==2?7:quality==1?4:2);i++) {
             double p=time*0.11+i*1.7,x=Math.cos(p)*(4+i*0.6),z=Math.sin(p*0.7)*(5+i*0.5),w=0.13,h=4+i%3;
-            quad(out,matrix,x-w,-h,z,x+w,-h,z,x+w*0.4,h,z+0.18,x-w*0.4,h,z+0.18,255,224,242,(int)(9*strength));
-        }
-        if (nebulaParticles) for (int i=0;i<(quality==2?38:quality==1?22:10);i++) {
-            double p=time*0.16+i*2.39,r=3+(i%8)*1.1,x=Math.cos(p)*r,z=Math.sin(p*0.82)*r,y=-1.5+(i%9)*0.4+Math.sin(p)*0.3,w=0.02+(i%3)*0.01;
-            quad(out,matrix,x-w,y-w,z,x+w,y-w,z,x+w,y+w,z,x-w,y+w,z,255,190,228,(int)(48*strength));
+            quad(out,matrix,x-w-camera.x,camera.y-h-camera.y,z-camera.z,x+w-camera.x,camera.y-h-camera.y,z-camera.z,x+w*0.4-camera.x,camera.y+h-camera.y,z+0.18-camera.z,x-w*0.4-camera.x,camera.y+h-camera.y,z+0.18-camera.z,255,224,242,(int)(9*strength));
         }
         if (pinkBloom) for (int i=0;i<(quality==2?10:quality==1?6:3);i++) {
             double p=time*0.3+i*2.1,x=Math.cos(p)*(3+i%3),z=Math.sin(p)*(3+i%4),y=-0.5+(i%5)*0.55,w=0.03;
-            quad(out,matrix,x-w,y-w,z,x+w,y-w,z,x+w,y+w,z,x-w,y+w,z,255,239,250,(int)(48*strength));
+            quad(out,matrix,x-w-camera.x,y-w-camera.y,z-camera.z,x+w-camera.x,y-w-camera.y,z-camera.z,x+w-camera.x,y+w-camera.y,z-camera.z,x-w-camera.x,y+w-camera.y,z-camera.z,255,239,250,(int)(48*strength));
         }
 
         // Floating motes and fine streaks are spatially sparse and remain
         // translucent so silhouettes and nameplates stay readable.
-        for (int i = 0; i < 34; i++) {
+        if (nebulaParticles) for (int i = 0; i < (quality == 2 ? 34 : quality == 1 ? 22 : 10); i++) {
             double phase = time * (0.18 + (i % 5) * 0.035) + i * 2.399;
             double radius = 3.0 + (i % 7) * 1.45;
             double x = camera.x + Math.cos(phase) * radius;

@@ -5,8 +5,7 @@
   "client": [
     "InGameHudMixin",
     "HeldItemRendererMixin",
-    "NoHurtSlowdownMixin",
-    "ShaderProgramKeysAccessor"
+    "NoHurtSlowdownMixin"
   ],
   "injectors": {
     "defaultRequire": 1

@@ -47,6 +47,8 @@ public final class Cart3rHUD {
         List<String> lines = new ArrayList<>();
         List<Integer> colors = new ArrayList<>();
         int fps = client.getCurrentFps();
+        lines.add("PLAYER  " + client.player.getGameProfile().getName());
+        colors.add(0xFFFFB8D9);
         lines.add("FPS  " + fps);
         colors.add(fps >= 120 ? 0xFF9FE6C0 : fps >= 60 ? TEXT : 0xFFFFA0B8);
 
@@ -95,17 +97,17 @@ public final class Cart3rHUD {
         }
 
         if (showKeystrokes) {
-            int kx = Math.max(0, Math.min(keysX, screenWidth - 64));
-            int ky = Math.max(0, Math.min(keysY, client.getWindow().getScaledHeight() - 54));
-            context.fill(kx - 3, ky - 3, kx + 63, ky + 53, 0x990B0814);
-            context.fill(kx, ky - 2, kx + 60, ky, 0x66FF8FC4);
-            context.fill(kx + 2, ky + 2, kx + 58, ky + 4, 0x20FFFFFF);
-            drawKey(context, client, kx + 18, ky, 24, 16, "W", client.options.forwardKey.isPressed());
-            drawKey(context, client, kx, ky + 18, 24, 16, "A", client.options.leftKey.isPressed());
-            drawKey(context, client, kx + 18, ky + 18, 24, 16, "S", client.options.backKey.isPressed());
-            drawKey(context, client, kx + 36, ky + 18, 24, 16, "D", client.options.rightKey.isPressed());
-            drawKey(context, client, kx, ky + 36, 34, 14, "SHIFT", client.options.sneakKey.isPressed());
-            drawKey(context, client, kx + 36, ky + 36, 24, 14, "JUMP", client.options.jumpKey.isPressed());
+            int kx = Math.max(0, Math.min(keysX, screenWidth - 84));
+            int ky = Math.max(0, Math.min(keysY, client.getWindow().getScaledHeight() - 72));
+            context.fill(kx - 3, ky - 3, kx + 83, ky + 71, 0x990B0814);
+            context.fill(kx, ky - 2, kx + 80, ky, 0x66FF8FC4);
+            context.fill(kx + 2, ky + 2, kx + 78, ky + 4, 0x20FFFFFF);
+            drawKey(context, client, kx + 28, ky + 5, 24, 18, "W", client.options.forwardKey.isPressed());
+            drawKey(context, client, kx + 2, ky + 25, 24, 18, "A", client.options.leftKey.isPressed());
+            drawKey(context, client, kx + 28, ky + 25, 24, 18, "S", client.options.backKey.isPressed());
+            drawKey(context, client, kx + 54, ky + 25, 24, 18, "D", client.options.rightKey.isPressed());
+            drawKey(context, client, kx + 2, ky + 49, 38, 17, "SHIFT", client.options.sneakKey.isPressed());
+            drawKey(context, client, kx + 44, ky + 49, 34, 17, "JUMP", client.options.jumpKey.isPressed());
         }
 
         if (showArmor) drawArmor(context, client);

@@ -88,10 +88,11 @@ public final class Cart3rClickScreen extends Screen {
         Cart3rHUD.armorX = readInt(properties, "hud.armorX", Cart3rHUD.armorX);
         Cart3rHUD.armorY = readInt(properties, "hud.armorY", Cart3rHUD.armorY);
         ChinaHatRenderer.enabled = readBoolean(properties, "visual.chinaHat", ChinaHatRenderer.enabled);
-        ChinaHatRenderer.style = Math.max(0, Math.min(5, readInt(properties, "visual.chinaHatStyle", ChinaHatRenderer.style)));
+        ChinaHatRenderer.style = Math.max(0, Math.min(9, readInt(properties, "visual.chinaHatStyle", ChinaHatRenderer.style)));
         ChinaHatRenderer.wingsEnabled = readBoolean(properties, "visual.wings", ChinaHatRenderer.wingsEnabled);
-        ChinaHatRenderer.wingStyle = Math.max(0, Math.min(2, readInt(properties, "visual.wingStyle", ChinaHatRenderer.wingStyle)));
-        VisualEffectsRenderer.trailStyle = Math.max(0, Math.min(4, readInt(properties, "visual.trailStyle", VisualEffectsRenderer.trailStyle)));
+        ChinaHatRenderer.wingStyle = Math.max(0, Math.min(4, readInt(properties, "visual.wingStyle", ChinaHatRenderer.wingStyle)));
+        VisualEffectsRenderer.trailStyle = Math.max(0, Math.min(6, readInt(properties, "visual.trailStyle", VisualEffectsRenderer.trailStyle)));
+        VisualEffectsRenderer.visualPreset = Math.max(0, Math.min(2, readInt(properties, "visual.preset", VisualEffectsRenderer.visualPreset)));
         CombatVisuals.targetRenderEnabled = readBoolean(properties, "visual.targetRender", CombatVisuals.targetRenderEnabled);
         CombatVisuals.pearlTrailEnabled = readBoolean(properties, "visual.pearlTrail", CombatVisuals.pearlTrailEnabled);
         CombatVisuals.blockHighlightEnabled = readBoolean(properties, "visual.blockHighlight", CombatVisuals.blockHighlightEnabled);
@@ -163,6 +164,7 @@ public final class Cart3rClickScreen extends Screen {
         properties.setProperty("visual.wings", Boolean.toString(ChinaHatRenderer.wingsEnabled));
         properties.setProperty("visual.wingStyle", Integer.toString(ChinaHatRenderer.wingStyle));
         properties.setProperty("visual.trailStyle", Integer.toString(VisualEffectsRenderer.trailStyle));
+        properties.setProperty("visual.preset", Integer.toString(VisualEffectsRenderer.visualPreset));
         properties.setProperty("visual.targetRender", Boolean.toString(CombatVisuals.targetRenderEnabled));
         properties.setProperty("visual.pearlTrail", Boolean.toString(CombatVisuals.pearlTrailEnabled));
         properties.setProperty("visual.blockHighlight", Boolean.toString(CombatVisuals.blockHighlightEnabled));

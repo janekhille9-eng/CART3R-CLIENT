@@ -16,16 +16,17 @@ import net.minecraft.util.math.Vec3d;
  */
 public final class KillAuraModule {
     public static boolean enabled = false;
+    public static boolean targetPlayers = true;
     public static boolean hostileMobs = true;
     public static float reach = 3.0F;
-    public static float rotationSmoothing = 0.18F;
+    public static float rotationSmoothing = 0.35F;
     /** Minimum vanilla attack cooldown progress required before an attack is sent. */
     public static float attackCooldownThreshold = 1.0F;
     public static float fovDegrees = 180.0F;
     public enum TargetPriority { NEAREST, LOWEST_HEALTH, SMALLEST_ANGLE }
-    public static TargetPriority targetPriority = TargetPriority.NEAREST;
+    public static TargetPriority targetPriority = TargetPriority.SMALLEST_ANGLE;
     public enum RotationMode {
-        STANDARD("Standard"), NONE("None");
+        STANDARD("Smooth"), INSTANT("Instant"), NONE("None");
         private final String displayName;
         RotationMode(String displayName) { this.displayName = displayName; }
         public String displayName() { return displayName; }
@@ -50,7 +51,7 @@ public final class KillAuraModule {
         LivingEntity target = cachedTarget;
         boolean rescan = targetScanCooldown-- <= 0 || !isValidTarget(client, self, target, range);
         if (rescan) {
-            targetScanCooldown = 2; // Refresh target selection every third tick to reduce entity scans.
+            targetScanCooldown = 1; // Refresh target selection every other tick for more responsive switching.
             cachedTarget = null;
             double bestScore = Double.POSITIVE_INFINITY;
             for (LivingEntity candidate : client.world.getEntitiesByClass(
@@ -80,6 +81,9 @@ public final class KillAuraModule {
             float smooth = Math.max(0.05F, Math.min(0.45F, rotationSmoothing));
             self.setYaw(MathHelper.lerpAngleDegrees(smooth, self.getYaw(), yaw));
             self.setPitch(MathHelper.lerp(smooth, self.getPitch(), pitch));
+        } else if (mode == RotationMode.INSTANT) {
+            self.setYaw(yaw);
+            self.setPitch(pitch);
         }
 
         if (attackReady) {
@@ -123,11 +127,17 @@ public final class KillAuraModule {
     private static boolean isEligibleTarget(PlayerEntity self, LivingEntity candidate) {
         if (candidate == null || !candidate.isAlive() || candidate.isSpectator()
                 || !self.canSee(candidate)) return false;
-        boolean isPlayer = candidate instanceof PlayerEntity;
+        boolean isPlayer = targetPlayers && candidate instanceof PlayerEntity;
         boolean isHostileMob = hostileMobs && candidate instanceof HostileEntity;
         if (!isPlayer && !isHostileMob) return false;
         return !(candidate instanceof PlayerEntity player
                 && (player.isSpectator() || player.isCreative() || player.isTeammate(self)));
+    }
+
+    public static void setTargetPlayers(boolean value) {
+        targetPlayers = value;
+        cachedTarget = null;
+        targetScanCooldown = 0;
     }
 
     public static void cycleRotationMode() {

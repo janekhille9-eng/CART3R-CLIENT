@@ -63,10 +63,10 @@ public final class CombatVisuals {
         Entity entity = hit.getEntity();
         if (!(entity instanceof LivingEntity living) || entity == client.player || !entity.isAlive()) return;
 
-        int width = 220;
-        int height = 58;
+        int width = 246;
+        int height = 64;
         int x = (client.getWindow().getScaledWidth() - width) / 2;
-        int y = client.getWindow().getScaledHeight() - 112;
+        int y = client.getWindow().getScaledHeight() - 124;
         context.fill(x + 3, y, x + width - 3, y + height, PANEL);
         context.fill(x, y + 3, x + 3, y + height - 3, PANEL);
         context.fill(x + width - 3, y + 3, x + width, y + height - 3, PANEL);
@@ -93,9 +93,16 @@ public final class CombatVisuals {
         context.fill(barX, barY, barX + Math.round(barW * health / max), barY + 6, PURPLE);
         String hp = String.format(java.util.Locale.ROOT, "%.1f / %.1f HP", health, max);
         context.drawTextWithShadow(client.textRenderer, Text.literal(hp), textX, y + 34, 0xFFFFB8D9);
-        context.drawTextWithShadow(client.textRenderer,
-                Text.literal(String.format(java.util.Locale.ROOT, "%.1fm", Math.sqrt(entity.squaredDistanceTo(client.player)))),
-                x + 157, y + 7, 0xFFE7B7CF);
+        String distance = String.format(java.util.Locale.ROOT, "%.1fm", Math.sqrt(entity.squaredDistanceTo(client.player)));
+        context.drawTextWithShadow(client.textRenderer, Text.literal(distance), x + 157, y + 7, 0xFFE7B7CF);
+        if (living instanceof PlayerEntity targetPlayer && client.getNetworkHandler() != null) {
+            var entry = client.getNetworkHandler().getPlayerListEntry(targetPlayer.getUuid());
+            String ping = entry == null ? "PING --" : "PING " + entry.getLatency() + "ms";
+            context.drawTextWithShadow(client.textRenderer, Text.literal(ping), x + 157, y + 34,
+                    entry == null ? 0xFFB9AFC5 : entry.getLatency() < 100 ? 0xFF9FE6C0 : 0xFFFFA0B8);
+        } else {
+            context.drawTextWithShadow(client.textRenderer, Text.literal("TARGET"), x + 157, y + 34, 0xFFB9AFC5);
+        }
 
         // Equipment is rendered in its own glass strip beneath the target card.
         // Every icon comes from the target's live inventory; empty slots stay empty.

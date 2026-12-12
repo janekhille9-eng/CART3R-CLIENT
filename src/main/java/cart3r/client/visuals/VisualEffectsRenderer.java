@@ -40,6 +40,8 @@ public final class VisualEffectsRenderer {
     public static int circleSize = 50;
     public static int animationSpeed = 55;
     public static int effectIntensity = 70;
+    /** 0 = soft, 1 = pink neon, 2 = performance. */
+    public static int visualPreset = 1;
     /** 0 = smooth ribbon, 1 = animated pulse, 2 = segmented dash. */
     public static int trailStyle = 0;
 
@@ -99,8 +101,9 @@ public final class VisualEffectsRenderer {
 
             boolean grounded = player.isOnGround();
             if (nearby && jumpEnabled && track.wasGrounded && !grounded && player.getVelocity().y > 0.08) {
-                track.jumpTicks = 12;
-                spawnBurst(pos, 3 + particleAmount / 12, 0.035);
+                track.jumpTicks = 20;
+                track.jumpOriginY = player.getY();
+                spawnBurst(pos.add(0, 0.035, 0), 8 + particleAmount / 5, 0.065);
             }
             if (nearby && landingEnabled && !track.wasGrounded && grounded) {
                 track.landTicks = 12;
@@ -170,6 +173,8 @@ public final class VisualEffectsRenderer {
             if (trailsEnabled) {
                 if (mirrorBuffer != null) drawTrail(mirrorBuffer, matrix, track.positions, renderPos, intensity, trailStyle, phase);
                 else drawTrail(out, matrix, track.positions, renderPos, intensity, trailStyle, phase);
+                if (trailStyle == 4) drawFullBodyMirrorTrail(out, matrix, track.positions, renderPos,
+                        player.getHeight(), intensity, phase);
             }
             if (circleEnabled) {
                 double radius = 0.42 + circleSize / 100.0 * 0.55;
@@ -192,24 +197,31 @@ public final class VisualEffectsRenderer {
                 drawSpeedStreaks(out, matrix, phase, speed, intensity);
             }
             if (jumpEnabled && track.jumpTicks > 0) {
-                double progress = 1.0 - track.jumpTicks / 12.0;
-                double expansion = 0.28 + progress * 1.15;
-                int alpha = (int)(235 * (1.0 - progress) * intensity);
-                drawRing(out, matrix, expansion, 0.12, phase * 0.7,
-                        255, 130, 195, alpha, 1.7);
-                drawRing(out, matrix, expansion * 0.72, 0.145, -phase * 0.9,
-                        220, 65, 155, alpha * 3 / 4, 1.0);
-                drawRing(out, matrix, expansion * 0.48, 0.17, phase * 1.25,
-                        255, 225, 240, alpha / 2, 0.7);
-                for (int ray = 0; ray < 8; ray++) {
-                    double angle = phase + ray * Math.PI / 4.0;
-                    double radius = 0.35 + progress * 0.65;
+                // Anchor the jump halo to the take-off point so it remains visible
+                // beneath the player while they rise, rather than following their feet.
+                double groundY = track.jumpOriginY - renderPos.y + 0.055;
+                double progress = 1.0 - track.jumpTicks / 20.0;
+                double fade = Math.min(1.0, track.jumpTicks / 5.0);
+                double pulse = 0.5 + 0.5 * Math.sin(phase * 3.2);
+                double expansion = 0.48 + progress * 0.82 + pulse * 0.08;
+                int alpha = (int)(245 * fade * intensity);
+                drawRing(out, matrix, expansion, groundY, phase * 0.7,
+                        255, 105, 185, alpha, 2.8);
+                drawRing(out, matrix, expansion * 0.82, groundY + 0.012, -phase * 0.9,
+                        255, 190, 225, (int)(alpha * 0.82), 1.65);
+                drawRing(out, matrix, expansion * 0.56, groundY + 0.024, phase * 1.25,
+                        255, 235, 248, (int)(alpha * 0.65), 1.0);
+                // Bright radial ticks make the jump trigger readable at a glance.
+                for (int ray = 0; ray < 12; ray++) {
+                    double angle = phase * 0.65 + ray * Math.PI / 6.0;
+                    double radius = expansion * 0.78;
                     float x0 = (float)(Math.cos(angle) * radius);
                     float z0 = (float)(Math.sin(angle) * radius);
-                    float x1 = (float)(Math.cos(angle) * (radius + 0.22));
-                    float z1 = (float)(Math.sin(angle) * (radius + 0.22));
-                    quad(out, matrix, x0, 0.04f, z0, x0, 0.075f, z0, x1, 0.075f, z1, x1, 0.04f, z1,
-                            255, 190, 225, alpha * 2 / 3);
+                    float x1 = (float)(Math.cos(angle) * (radius + 0.19));
+                    float z1 = (float)(Math.sin(angle) * (radius + 0.19));
+                    quad(out, matrix, x0, (float)groundY, z0, x0, (float)(groundY + 0.035), z0,
+                            x1, (float)(groundY + 0.035), z1, x1, (float)groundY, z1,
+                            255, 205, 235, (int)(alpha * 0.8));
                 }
             }
             if (landingEnabled && track.landTicks > 0) {
@@ -269,9 +281,21 @@ public final class VisualEffectsRenderer {
                     int red = Math.min(255, chrome + (style == 4 ? 12 : 28));
                     int green = Math.min(255, chrome + (style == 4 ? 17 : 31));
                     int blue = Math.min(255, chrome + (style == 4 ? 24 : 38));
+                    if (style == 5) {
+                        // Pink Neon: saturated rose core with a brighter travelling pulse.
+                        red = 255;
+                        green = (int)(48 + 62 * pulse);
+                        blue = (int)(166 + 78 * shimmer);
+                    } else if (style == 6) {
+                        // Galaxy: cycle between violet, electric blue and magenta along the trail.
+                        double hue = phase * 0.42 - index * 0.085;
+                        red = (int)(145 + 105 * (0.5 + 0.5 * Math.sin(hue)));
+                        green = (int)(72 + 115 * (0.5 + 0.5 * Math.sin(hue + 2.1)));
+                        blue = (int)(185 + 70 * (0.5 + 0.5 * Math.sin(hue + 4.2)));
+                    }
                     // Broad low-alpha underglow plus a sharper colored core:
                     // this gives the ribbon a glass/neon edge without changing its path.
-                    double glow = width * 3.4;
+                    double glow = width * (style == 5 ? 4.8 : style == 6 ? 4.1 : 3.4);
                     quad(out,m,(float)(previous.x+(-delta.z/len)*glow),(float)previous.y,
                             (float)(previous.z+(delta.x/len)*glow),
                             (float)(previous.x-(-delta.z/len)*glow),(float)previous.y,
@@ -307,6 +331,53 @@ public final class VisualEffectsRenderer {
                                 (float)(point.x+ox-nx*highlight),(float)(point.y+0.006),(float)(point.z+oz-nz*highlight),
                                 (float)(point.x+ox+nx*highlight),(float)(point.y+0.006),(float)(point.z+oz+nz*highlight),
                                 250,253,255,(int)(alpha * (0.34 + shimmer * 0.42)));
+                    }
+                }
+            }
+            previous = point;
+            index++;
+        }
+    }
+
+    /** Broad vertical mirror ribbon spanning the player's full height, not just the ground line. */
+    private static void drawFullBodyMirrorTrail(VertexConsumer out, Matrix4f m, Deque<Vec3d> points,
+                                                 Vec3d origin, float playerHeight, double intensity, double phase) {
+        if (points.size() < 2) return;
+        Vec3d previous = null;
+        int index = 0;
+        int count = points.size();
+        double height = Math.max(1.0, Math.min(2.5, playerHeight));
+        for (Vec3d worldPoint : points) {
+            Vec3d point = worldPoint.subtract(origin);
+            if (previous != null) {
+                Vec3d delta = point.subtract(previous);
+                double len = Math.sqrt(delta.x * delta.x + delta.z * delta.z);
+                if (len > 0.0001) {
+                    double fade = 1.0 - index / (double) count;
+                    double width = (0.18 + trailLength / 100.0 * 0.13) * fade;
+                    double nx = -delta.z / len, nz = delta.x / len;
+                    double bottom = -height * 0.48, top = height * 0.52;
+                    int alpha = (int)(150 * fade * intensity);
+                    // Translucent wide glass body, extending from ankle level to above the head.
+                    quad(out, m,
+                            (float)(previous.x + nx * width), (float)(previous.y + bottom), (float)(previous.z + nz * width),
+                            (float)(previous.x - nx * width), (float)(previous.y + bottom), (float)(previous.z - nz * width),
+                            (float)(point.x - nx * width), (float)(point.y + top), (float)(point.z - nz * width),
+                            (float)(point.x + nx * width), (float)(point.y + top), (float)(point.z + nz * width),
+                            118, 130, 151, Math.max(1, alpha / 3));
+                    // Two vertical chrome reflections make the whole ribbon read as a mirror.
+                    for (int band = 0; band < 2; band++) {
+                        double offset = (band == 0 ? -0.42 : 0.42) * width;
+                        double bx = nx * offset, bz = nz * offset;
+                        double shimmer = 0.5 + 0.5 * Math.sin(phase * 2.2 - index * 0.31 + band);
+                        double bw = width * (0.035 + shimmer * 0.055);
+                        double lx = nx * bw, lz = nz * bw;
+                        quad(out, m,
+                                (float)(previous.x + bx + lx), (float)(previous.y + bottom), (float)(previous.z + bz + lz),
+                                (float)(previous.x + bx - lx), (float)(previous.y + bottom), (float)(previous.z + bz - lz),
+                                (float)(point.x + bx - lx), (float)(point.y + top), (float)(point.z + bz - lz),
+                                (float)(point.x + bx + lx), (float)(point.y + top), (float)(point.z + bz + lz),
+                                245, 249, 255, (int)(alpha * (0.42 + shimmer * 0.5)));
                     }
                 }
             }
@@ -355,16 +426,21 @@ public final class VisualEffectsRenderer {
     }
 
     public static String getTrailStyleName() {
-        return switch (trailStyle) { case 1 -> "PULSE"; case 2 -> "DASH"; case 3 -> "AURORA"; case 4 -> "SILVER MIRROR"; default -> "RIBBON"; };
+        return switch (trailStyle) {
+            case 1 -> "PULSE"; case 2 -> "DASH"; case 3 -> "AURORA";
+            case 4 -> "SILVER MIRROR"; case 5 -> "PINK NEON";
+            case 6 -> "GALAXY"; default -> "RIBBON";
+        };
     }
 
-    public static void nextTrailStyle() { trailStyle = (trailStyle + 1) % 5; }
+    public static void nextTrailStyle() { trailStyle = (trailStyle + 1) % 7; }
 
     private static final class Track {
         final Deque<Vec3d> positions = new ArrayDeque<>();
         float health;
         boolean wasGrounded;
         int jumpTicks, landTicks, damageTicks;
+        double jumpOriginY;
         Track(PlayerEntity player) { health=player.getHealth(); wasGrounded=player.isOnGround(); }
     }
     private static final class Particle {

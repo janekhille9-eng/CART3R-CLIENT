@@ -127,13 +127,19 @@ public final class VisualsScreen extends Screen {
         ctx.fill(x + 14, y + 34, x + w - 14, y + 35, 0x66FF72B6);
         ctx.drawTextWithShadow(textRenderer, Text.literal(enabled(selected) ? "ENABLED" : "DISABLED"), x + 16, y + 48, enabled(selected) ? TEXT : MUTED);
         ctx.drawTextWithShadow(textRenderer, Text.literal("[ CLICK TO TOGGLE ]"), x + 16, y + 66, MUTED);
+        String[] presetNames = {"SOFT", "PINK NEON", "PERFORMANCE"};
+        ctx.drawTextWithShadow(textRenderer, Text.literal("VISUAL PRESET: " + presetNames[VisualEffectsRenderer.visualPreset] + "  >"),
+                x + 16, y + 84, 0xFFFFB8D9);
         switch (selected) {
-            case 0 -> ctx.drawTextWithShadow(textRenderer, Text.literal("HAT STYLE: " + ChinaHatRenderer.getStyleName() + "  >"), x + 16, y + 104, TEXT);
+            case 0 -> {
+                ctx.drawTextWithShadow(textRenderer, Text.literal("HAT STYLE: " + ChinaHatRenderer.getStyleName() + "  >"), x + 16, y + 104, TEXT);
+                ctx.drawTextWithShadow(textRenderer, Text.literal("HEAD ACCESSORY: " + (ChinaHatRenderer.style >= 6 ? ChinaHatRenderer.getStyleName() : "OFF") + "  >"), x + 16, y + 128, TEXT);
+            }
             case 1 -> ctx.drawTextWithShadow(textRenderer, Text.literal("WING STYLE: " + ChinaHatRenderer.getWingStyleName() + "  >"), x + 16, y + 104, TEXT);
             case 2 -> {
                 ctx.drawTextWithShadow(textRenderer, Text.literal("TRAIL STYLE: " + VisualEffectsRenderer.getTrailStyleName() + "  >"), x + 16, y + 104, TEXT);
                 if (VisualEffectsRenderer.trailStyle == 4) {
-                    ctx.drawTextWithShadow(textRenderer, Text.literal("GRAPHITE + CHROME + MOVING WHITE HIGHLIGHTS"), x + 16, y + 120, MUTED);
+                    ctx.drawTextWithShadow(textRenderer, Text.literal("GLSL: BLOOM • BLUR • EDGE OUTLINE • PINK GRADE"), x + 16, y + 120, MUTED);
                 }
                 drawSlider(ctx, x + 16, y + 150, w - 32, VisualEffectsRenderer.trailLength);
                 ctx.drawTextWithShadow(textRenderer, Text.literal("TRAIL LENGTH: " + VisualEffectsRenderer.trailLength), x + 16, y + 132, MUTED);
@@ -216,6 +222,56 @@ public final class VisualsScreen extends Screen {
         ctx.drawCenteredTextWithShadow(textRenderer, Text.literal("BACK"), l + 63, t + ph - 25, TEXT);
     }
 
+    private void applyNextPreset() {
+        VisualEffectsRenderer.visualPreset = (VisualEffectsRenderer.visualPreset + 1) % 3;
+        switch (VisualEffectsRenderer.visualPreset) {
+            case 0 -> {
+                VisualEffectsRenderer.trailLength = 35;
+                VisualEffectsRenderer.circleSize = 42;
+                VisualEffectsRenderer.animationSpeed = 40;
+                VisualEffectsRenderer.effectIntensity = 48;
+                VisualEffectsRenderer.particleAmount = 28;
+                PinkSkyEffects.intensity = 35;
+                PinkSkyEffects.quality = 0;
+                PinkSkyEffects.volumetricFog = true;
+                PinkSkyEffects.godRays = false;
+                PinkSkyEffects.nebulaParticles = false;
+                PinkSkyEffects.liquidFog = false;
+                PinkSkyEffects.pinkBloom = true;
+            }
+            case 1 -> {
+                VisualEffectsRenderer.trailLength = 80;
+                VisualEffectsRenderer.circleSize = 72;
+                VisualEffectsRenderer.animationSpeed = 80;
+                VisualEffectsRenderer.effectIntensity = 85;
+                VisualEffectsRenderer.particleAmount = 80;
+                PinkSkyEffects.intensity = 80;
+                PinkSkyEffects.quality = 2;
+                PinkSkyEffects.volumetricFog = true;
+                PinkSkyEffects.godRays = true;
+                PinkSkyEffects.nebulaParticles = true;
+                PinkSkyEffects.liquidFog = true;
+                PinkSkyEffects.pinkBloom = true;
+            }
+            case 2 -> {
+                VisualEffectsRenderer.trailLength = 25;
+                VisualEffectsRenderer.circleSize = 35;
+                VisualEffectsRenderer.animationSpeed = 45;
+                VisualEffectsRenderer.effectIntensity = 38;
+                VisualEffectsRenderer.particleAmount = 12;
+                PinkSkyEffects.intensity = 20;
+                PinkSkyEffects.quality = 0;
+                PinkSkyEffects.volumetricFog = false;
+                PinkSkyEffects.godRays = false;
+                PinkSkyEffects.nebulaParticles = false;
+                PinkSkyEffects.liquidFog = false;
+                PinkSkyEffects.pinkBloom = false;
+            }
+        }
+        Cart3rClickScreen.saveSettings();
+        PinkVisualSettings.save();
+    }
+
     private void cycleSetting() {
         switch (selected) {
             case 0 -> ChinaHatRenderer.nextStyle();
@@ -258,9 +314,16 @@ public final class VisualsScreen extends Screen {
         }
         int detailX = listX + listW + 10, detailY = listY, detailW = l + pw - 12 - detailX;
         if (mouseX >= detailX && mouseX <= detailX + detailW) {
-            if (mouseY >= detailY + 44 && mouseY <= detailY + 88) { toggle(selected); return true; }
+            if (mouseY >= detailY + 78 && mouseY <= detailY + 94) { applyNextPreset(); return true; }
+            if (mouseY >= detailY + 44 && mouseY <= detailY + 76) { toggle(selected); return true; }
             if ((selected == 0 || selected == 1 || selected == 2 || selected == 11 || selected == 12 || selected == 16)
                     && mouseY >= detailY + 96 && mouseY <= detailY + 126) { cycleSetting(); return true; }
+            if (selected == 0 && mouseY > detailY + 126 && mouseY <= detailY + 150) {
+                ChinaHatRenderer.nextAccessoryStyle();
+                Cart3rClickScreen.saveSettings();
+                PinkVisualSettings.save();
+                return true;
+            }
             if (selected == 17 && mouseY >= detailY + 156 && mouseY <= detailY + 184) {
                 TargetESP.showHealth = !TargetESP.showHealth;
                 PinkVisualSettings.save();
