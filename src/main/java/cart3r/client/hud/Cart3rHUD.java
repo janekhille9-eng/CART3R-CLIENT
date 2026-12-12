@@ -37,9 +37,9 @@ public final class Cart3rHUD {
 
     private static final int TEXT = 0xFFF4F0FF;
     private static final int MUTED = 0xFFB7A9C9;
-    private static final int PURPLE = 0xFF8D55C7;
+    private static final int PURPLE = 0xFFFF72B6;
     private static final int DEEP = 0xE9090810;
-    private static final int EDGE = 0xFF39234F;
+    private static final int EDGE = 0xFF5A2442;
 
     private Cart3rHUD() {}
 
@@ -75,7 +75,7 @@ public final class Cart3rHUD {
 
         if (showCPS) {
             lines.add(Cart3rClickScreen.tr("CPS  L ", "CPS  L ") + CPSCounter.getLeftCps() + Cart3rClickScreen.tr("  /  R ", "  /  P ") + CPSCounter.getRightCps());
-            colors.add(0xFFD4B2FF);
+            colors.add(0xFFFFA9D0);
         }
 
         // Size the card from its actual contents so long coordinates and ping
@@ -90,7 +90,7 @@ public final class Cart3rHUD {
         int y = Math.max(0, Math.min(mainY, client.getWindow().getScaledHeight() - height));
 
         drawPanel(context, x, y, width, height);
-        context.drawTextWithShadow(client.textRenderer, Text.literal("CART3R"), x + 9, y + 7, 0xFFC9A3FF);
+        context.drawTextWithShadow(client.textRenderer, Text.literal("CART3R"), x + 9, y + 7, 0xFFFFB8D8);
         if (width >= 190) {
             context.drawTextWithShadow(client.textRenderer, Text.literal("COSMIC GLASS  /  " + Cart3rClient.VERSION), x + 73, y + 7, MUTED);
         }
@@ -252,7 +252,7 @@ public final class Cart3rHUD {
         context.fill(panelX + 6, panelY + 5, panelX + panelWidth - 6, panelY + 6, 0x247F6AB0);
         context.fill(panelX, panelY + 3, panelX + 3, panelY + panelHeight - 3, 0xE9090810);
         context.fill(panelX + panelWidth - 3, panelY + 3, panelX + panelWidth, panelY + panelHeight - 3, 0xE9090810);
-        context.fill(panelX + 3, panelY, panelX + panelWidth - 3, panelY + 1, 0xFF8D55C7);
+        context.fill(panelX + 3, panelY, panelX + panelWidth - 3, panelY + 1, 0xFFFF72B6);
         context.fill(panelX + 3, panelY + panelHeight - 1, panelX + panelWidth - 3, panelY + panelHeight, EDGE);
 
         // Inventory armor order is boots, leggings, chestplate, helmet; display helmet first.
@@ -289,13 +289,13 @@ public final class Cart3rHUD {
                             slotX + slotWidth / 2, slotY + 28, color);
                 } else {
                     context.drawCenteredTextWithShadow(client.textRenderer, Text.literal("∞"),
-                            slotX + slotWidth / 2, slotY + 28, 0xFFC9A3FF);
+                            slotX + slotWidth / 2, slotY + 28, 0xFFFFB8D8);
                 }
             } else {
                 context.drawCenteredTextWithShadow(client.textRenderer, Text.literal("—"),
-                        slotX + slotWidth / 2, slotY + 12, 0xFF756782);
+                        slotX + slotWidth / 2, slotY + 12, 0xFFB65A88);
                 context.drawCenteredTextWithShadow(client.textRenderer, Text.literal(Cart3rClickScreen.tr("EMPTY", "PUSTE")),
-                        slotX + slotWidth / 2, slotY + 28, 0xFF756782);
+                        slotX + slotWidth / 2, slotY + 28, 0xFFB65A88);
             }
         }
     }
