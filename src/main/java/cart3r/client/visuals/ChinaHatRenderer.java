@@ -132,24 +132,66 @@ public final class ChinaHatRenderer {
 
     private static void drawWings(VertexConsumer out, MatrixStack matrices, double phase) {
         Matrix4f matrix = matrices.peek().getPositionMatrix();
-        double flap = Math.sin(phase * 1.35) * 0.10;
+        // Two-frequency motion gives the outer primaries a softer delayed flap.
+        double flap = Math.sin(phase * 1.35) * 0.16;
+        double secondaryFlap = Math.sin(phase * 1.35 - 0.55) * 0.075;
+
+        // A translucent inner membrane ties the feather layers into one readable wing.
+        int membraneGreen = wingStyle == 1 ? 174 : wingStyle == 2 ? 92 : 142;
+        int membraneBlue = wingStyle == 1 ? 255 : wingStyle == 2 ? 255 : 220;
         for (int side : new int[]{-1, 1}) {
-            for (int feather = 0; feather < 7; feather++) {
-                double t = feather / 6.0;
-                double rootX = side * (0.14 + t * 0.07);
-                double tipX = side * (0.42 + t * 0.58);
-                double rootY = 0.19 - t * 0.035;
-                double tipY = 0.58 + Math.sin(t * Math.PI) * 0.22 + flap * (1.0 - t);
-                double rootZ = -0.015 - t * 0.018;
-                double tipZ = -0.24 - t * 0.055;
-                int r = 255;
-                int g = wingStyle == 1 ? 190 : 125;
-                int b = wingStyle == 1 ? 230 : 190;
-                int alpha = 205 - feather * 13;
-                vertex(out, matrix, rootX, rootY, rootZ, r, g, b, alpha);
+            double lift = flap * 0.32;
+            vertex(out, matrix, side * 0.105, 0.18 + lift, -0.015, 255, membraneGreen, membraneBlue, 118);
+            vertex(out, matrix, side * 0.53, 0.43 + flap, -0.20, 255, membraneGreen, membraneBlue, 82);
+            vertex(out, matrix, side * 0.43, -0.015 + secondaryFlap, -0.13, 205, 105, 190, 68);
+            vertex(out, matrix, side * 0.13, 0.035, -0.025, 255, 220, 244, 95);
+
+            // Nine overlapping primaries create a layered feather silhouette.
+            for (int feather = 0; feather < 9; feather++) {
+                double t = feather / 8.0;
+                double rootX = side * (0.12 + t * 0.10);
+                double tipX = side * (0.34 + t * 0.72);
+                double rootY = 0.20 - t * 0.075 + secondaryFlap * (1.0 - t);
+                double tipY = 0.43 + Math.sin(t * Math.PI * 0.92) * 0.31
+                        + flap * (0.45 + t * 0.55) - t * 0.12;
+                double rootZ = -0.025 - t * 0.018;
+                double tipZ = -0.18 - t * 0.075;
+                int r = wingStyle == 2 ? 115 : 255;
+                int g = wingStyle == 1 ? 205 : wingStyle == 2 ? 105 : 145;
+                int b = wingStyle == 2 ? 255 : wingStyle == 1 ? 255 : 220;
+                int alpha = 218 - feather * 11;
+
+                // Main feather blade.
+                vertex(out, matrix, rootX, rootY, rootZ, 255, 230, 248, alpha);
                 vertex(out, matrix, tipX, tipY, tipZ, r, g, b, alpha);
-                vertex(out, matrix, side * (0.20 + t * 0.12), rootY - 0.13, rootZ + 0.025, r / 2 + 90, g / 2 + 80, b, alpha);
-                vertex(out, matrix, side * (0.18 + t * 0.12), rootY - 0.13, rootZ + 0.025, r, g, b, alpha / 2);
+                vertex(out, matrix, side * (0.22 + t * 0.12), rootY - 0.14, rootZ + 0.035,
+                        wingStyle == 2 ? 80 : 225, wingStyle == 2 ? 170 : 130, 215, alpha / 2);
+                vertex(out, matrix, side * (0.18 + t * 0.11), rootY - 0.12, rootZ + 0.025,
+                        r, g, b, alpha / 2);
+
+                // Narrow luminous quill catches the light along the feather.
+                if (feather % 2 == 0) {
+                    double midX = (rootX + tipX) * 0.5;
+                    double midY = (rootY + tipY) * 0.5;
+                    double quill = 0.009;
+                    vertex(out, matrix, midX - side * quill, midY, tipZ * 0.55, 255, 245, 255, alpha / 2);
+                    vertex(out, matrix, midX + side * quill, midY + 0.025, tipZ * 0.55, 255, 210, 238, alpha / 2);
+                    vertex(out, matrix, tipX, tipY, tipZ, 255, 245, 255, alpha / 3);
+                    vertex(out, matrix, rootX, rootY, rootZ, 255, 245, 255, alpha / 3);
+                }
+            }
+
+            // Short covert feathers fill the shoulder gap so the wings do not look
+            // like disconnected spikes when viewed from behind or at an angle.
+            for (int feather = 0; feather < 5; feather++) {
+                double t = feather / 4.0;
+                double x = side * (0.15 + t * 0.17);
+                double y = 0.12 + Math.sin(t * Math.PI) * 0.11 + secondaryFlap;
+                vertex(out, matrix, x, y, -0.01, 255, 220, 245, 165);
+                vertex(out, matrix, side * (0.30 + t * 0.16), y + 0.19 + flap * 0.35, -0.11,
+                        255, wingStyle == 2 ? 115 : 165, wingStyle == 2 ? 255 : 225, 175);
+                vertex(out, matrix, side * (0.25 + t * 0.12), y - 0.045, 0.015, 225, 115, 190, 125);
+                vertex(out, matrix, x, y, -0.01, 255, 220, 245, 125);
             }
         }
     }
