@@ -205,8 +205,11 @@ public final class ChinaHatRenderer {
         vertex(out, m, x2, y2, z2, r, g, b, a);
         vertex(out, m, x3, y3, z3, r, g, b, a);
     }
-    public static void nextWingStyle() { wingStyle = (wingStyle + 1) % 3; }
-    public static String getWingStyleName() { return switch (wingStyle) { case 1 -> "ETHEREAL"; case 2 -> "CYBER"; default -> "ANGEL"; }; }
+    public static void nextWingStyle() { wingStyle = (wingStyle + 1) % 5; }
+    public static String getWingStyleName() { return switch (wingStyle) {
+        case 1 -> "ETHEREAL"; case 2 -> "CYBER"; case 3 -> "VOID"; case 4 -> "SOLAR";
+        default -> "ANGEL";
+    }; }
 
     private static void drawWings(VertexConsumer out, MatrixStack matrices, double phase) {
         Matrix4f matrix = matrices.peek().getPositionMatrix();
@@ -228,22 +231,25 @@ public final class ChinaHatRenderer {
             for (int feather = 0; feather < 9; feather++) {
                 double t = feather / 8.0;
                 double rootX = side * (0.12 + t * 0.10);
-                double tipX = side * (0.34 + t * 0.72);
-                double rootY = 0.20 - t * 0.075 + secondaryFlap * (1.0 - t);
-                double tipY = 0.43 + Math.sin(t * Math.PI * 0.92) * 0.31
-                        + flap * (0.45 + t * 0.55) - t * 0.12;
+                double spread = wingStyle == 3 ? 0.62 : wingStyle == 4 ? 0.88 : 0.72;
+                double tipX = side * (0.34 + t * spread);
+                double rootY = 0.20 - t * (wingStyle == 3 ? 0.11 : 0.075) + secondaryFlap * (1.0 - t);
+                double tipY = 0.43 + Math.sin(t * Math.PI * (wingStyle == 4 ? 1.15 : 0.92)) * (wingStyle == 3 ? 0.22 : 0.31)
+                        + flap * (0.45 + t * 0.55) - t * (wingStyle == 3 ? 0.19 : 0.12);
                 double rootZ = -0.025 - t * 0.018;
                 double tipZ = -0.18 - t * 0.075;
-                int r = wingStyle == 2 ? 115 : 255;
-                int g = wingStyle == 1 ? 205 : wingStyle == 2 ? 105 : 145;
-                int b = wingStyle == 2 ? 255 : wingStyle == 1 ? 255 : 220;
+                int r = wingStyle == 2 ? 115 : wingStyle == 3 ? 155 : wingStyle == 4 ? 255 : 255;
+                int g = wingStyle == 1 ? 205 : wingStyle == 2 ? 105 : wingStyle == 3 ? 90 : wingStyle == 4 ? 195 : 145;
+                int b = wingStyle == 2 || wingStyle == 3 ? 255 : wingStyle == 4 ? 85 : 220;
                 int alpha = 218 - feather * 11;
 
                 // Main feather blade.
                 vertex(out, matrix, rootX, rootY, rootZ, 255, 230, 248, alpha);
                 vertex(out, matrix, tipX, tipY, tipZ, r, g, b, alpha);
                 vertex(out, matrix, side * (0.22 + t * 0.12), rootY - 0.14, rootZ + 0.035,
-                        wingStyle == 2 ? 80 : 225, wingStyle == 2 ? 170 : 130, 215, alpha / 2);
+                        wingStyle == 2 ? 80 : wingStyle == 3 ? 80 : 225,
+                        wingStyle == 2 ? 170 : wingStyle == 3 ? 70 : wingStyle == 4 ? 170 : 130,
+                        wingStyle == 4 ? 65 : 215, alpha / 2);
                 vertex(out, matrix, side * (0.18 + t * 0.11), rootY - 0.12, rootZ + 0.025,
                         r, g, b, alpha / 2);
 
@@ -267,7 +273,9 @@ public final class ChinaHatRenderer {
                 double y = 0.12 + Math.sin(t * Math.PI) * 0.11 + secondaryFlap;
                 vertex(out, matrix, x, y, -0.01, 255, 220, 245, 165);
                 vertex(out, matrix, side * (0.30 + t * 0.16), y + 0.19 + flap * 0.35, -0.11,
-                        255, wingStyle == 2 ? 115 : 165, wingStyle == 2 ? 255 : 225, 175);
+                        wingStyle == 2 || wingStyle == 3 ? 155 : 255,
+                        wingStyle == 2 ? 115 : wingStyle == 3 ? 80 : wingStyle == 4 ? 205 : 165,
+                        wingStyle == 4 ? 75 : 255, 175);
                 vertex(out, matrix, side * (0.25 + t * 0.12), y - 0.045, 0.015, 225, 115, 190, 125);
                 vertex(out, matrix, x, y, -0.01, 255, 220, 245, 125);
             }
