@@ -1,6 +1,6 @@
-# CART3R CLIENT
+# CART3R CLIENT — PINK EDITION
 
-A client-side Fabric mod for **Minecraft Java 1.21.4**.
+A client-side Fabric mod for **Minecraft Java 1.21.4**, styled with pink-neon accents and translucent liquid-glass menus.
 
 ## Current features
 
@@ -57,7 +57,7 @@ The GitHub Actions workflow builds the mod with Java 21 and Gradle 8.11.1 on pus
 Client-side hit feedback with selectable POP, PLING, CHIME, SLIME, and CLICK sounds. Configure the effect and sound style in the CART3R Click GUI. This is cosmetic only and does not change combat mechanics.
 
 
-## CART3R Visual & Combat Suite 2.4.0
+## CART3R Visual & Combat Suite 2.5.2
 
 - Player Trails: fading purple movement ribbons that smoothly disappear after movement stops; choose RIBBON, PULSE, DASH or AURORA rendering styles in the Click GUI.
 - Speed Effect: layered animated speed rings and motion streaks.
@@ -95,3 +95,14 @@ CART3R includes an in-game Spotify player opened with **F8**. It supports curren
 5. Approve access in the browser. Return to Minecraft; the refresh token is stored locally in `.minecraft/config/cart3r-spotify.properties`.
 
 CART3R uses Authorization Code with PKCE and does not ask for or store a Spotify client secret. Keep the local config file private because it contains an account refresh token. The Spotify app and account must be eligible to use Spotify's Web API. If Spotify reports no active device, start playback in the Spotify app and press **REFRESH** in CART3R.
+
+
+## Pink Edition additions
+
+- Pink Sky atmosphere controls: LOW, HIGH and ULTRA density, intensity, fog layers, god-ray ribbons, nebula particles, liquid-fog accents and pink motes. These are translucent, depth-tested world-space effects; they are not a full-screen volumetric post-processing shader.
+- Target ESP: pink outlines for visible, non-spectator players within 64 blocks. It does not render through walls.
+- Visuals menu: searchable compact module list, ON/OFF status indicators, scrolling, animated selection accents and per-module controls.
+- Combat menu: Kill Aura reach, hostile-mob toggle and visible rotation mode; Aim Assist strength; Auto Trap block mode; Auto Web and Auto Totem toggles. No Hurt Slowdown is implemented through the included client mixin.
+- Player Trails includes RIBBON, PULSE, DASH, AURORA and SILVER MIRROR styling. SILVER MIRROR uses a dedicated framebuffer capture of the rendered world and samples that scene texture across the trail ribbon, with animated chrome highlights. The reflection is screen-space and reflects the captured view rather than a physically correct ray-traced surface.
+
+Pink visual settings are stored in `config/cart3r-pink-visuals.properties`; combat settings are stored in `config/cart3r-cheat.properties`.
