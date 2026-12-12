@@ -19,6 +19,9 @@ public final class KillAuraModule {
     public static boolean hostileMobs = true;
     public static float reach = 3.0F;
     public static float rotationSmoothing = 0.18F;
+    public static float fovDegrees = 180.0F;
+    public enum TargetPriority { NEAREST, LOWEST_HEALTH, SMALLEST_ANGLE }
+    public static TargetPriority targetPriority = TargetPriority.NEAREST;
     public enum RotationMode {
         STANDARD("Standard"), NONE("None");
         private final String displayName;
@@ -47,14 +50,14 @@ public final class KillAuraModule {
         if (rescan) {
             targetScanCooldown = 2; // Refresh target selection every third tick to reduce entity scans.
             cachedTarget = null;
-            double nearest = range * range;
+            double bestScore = Double.POSITIVE_INFINITY;
             for (LivingEntity candidate : client.world.getEntitiesByClass(
                     LivingEntity.class, search, entity -> entity != self && entity.isAlive())) {
-                if (!isEligibleTarget(self, candidate)) continue;
-                double distance = self.squaredDistanceTo(candidate);
-                if (distance > nearest) continue;
+                if (!isEligibleTarget(self, candidate) || !isInsideFov(self, candidate)) continue;
+                double score = targetScore(self, candidate);
+                if (score >= bestScore) continue;
                 cachedTarget = candidate;
-                nearest = distance;
+                bestScore = score;
             }
             target = cachedTarget;
         }
@@ -89,7 +92,30 @@ public final class KillAuraModule {
         return target != null && target.isAlive()
                 && client.world.getEntityById(target.getId()) == target
                 && self.squaredDistanceTo(target) <= range * range
-                && isEligibleTarget(self, target);
+                && isEligibleTarget(self, target) && isInsideFov(self, target);
+    }
+
+    private static boolean isInsideFov(PlayerEntity self, LivingEntity target) {
+        Vec3d point = target.getBoundingBox().getCenter();
+        double dx = point.x - self.getX();
+        double dz = point.z - self.getZ();
+        float targetYaw = (float) (MathHelper.atan2(dz, dx) * (180.0 / Math.PI)) - 90.0F;
+        return Math.abs(MathHelper.wrapDegrees(targetYaw - self.getYaw())) <= Math.max(5.0F, Math.min(360.0F, fovDegrees)) * 0.5F;
+    }
+
+    private static double targetScore(PlayerEntity self, LivingEntity target) {
+        TargetPriority priority = targetPriority == null ? TargetPriority.NEAREST : targetPriority;
+        double distance = self.squaredDistanceTo(target);
+        return switch (priority) {
+            case LOWEST_HEALTH -> target.getHealth() * 1000.0 + distance;
+            case SMALLEST_ANGLE -> {
+                Vec3d point = target.getBoundingBox().getCenter();
+                double dx = point.x - self.getX(), dz = point.z - self.getZ();
+                float yaw = (float) (MathHelper.atan2(dz, dx) * (180.0 / Math.PI)) - 90.0F;
+                yield Math.abs(MathHelper.wrapDegrees(yaw - self.getYaw())) * 1000.0 + distance;
+            }
+            default -> distance;
+        };
     }
 
     private static boolean isEligibleTarget(PlayerEntity self, LivingEntity candidate) {
@@ -106,6 +132,26 @@ public final class KillAuraModule {
         RotationMode[] modes = RotationMode.values();
         int next = ((rotationMode == null ? 0 : rotationMode.ordinal()) + 1) % modes.length;
         rotationMode = modes[next];
+    }
+
+    public static void cycleTargetPriority() {
+        TargetPriority[] values = TargetPriority.values();
+        int next = ((targetPriority == null ? 0 : targetPriority.ordinal()) + 1) % values.length;
+        targetPriority = values[next];
+        cachedTarget = null;
+        targetScanCooldown = 0;
+    }
+
+    public static void setFov(float value) {
+        if (!Float.isFinite(value)) return;
+        fovDegrees = Math.max(10.0F, Math.min(360.0F, value));
+        cachedTarget = null;
+        targetScanCooldown = 0;
+    }
+
+    public static void setRotationSmoothing(float value) {
+        if (!Float.isFinite(value)) return;
+        rotationSmoothing = Math.max(0.05F, Math.min(0.45F, value));
     }
 
     public static void setReach(float value) {
