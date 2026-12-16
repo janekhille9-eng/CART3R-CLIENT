@@ -177,7 +177,7 @@ public final class Cart3rCheatScreen extends Screen {
 
         for (int i = 0; i < MODULES.length; i++) {
             int x = left + 18;
-            int y = top + 68 + i * 38;
+            int y = top + 68 + i * 34;
             boolean hovered = mouseX >= x && mouseX <= left + panelW - 18
                     && mouseY >= y - 5 && mouseY <= y + 32;
             if (hovered) context.fill(x - 5, y - 5, left + panelW - 13, y + 33, 0x559B62D5);
@@ -192,7 +192,7 @@ public final class Cart3rCheatScreen extends Screen {
                     left + panelW - 48, y + 2, enabled[i] ? 0xFFB98AE8 : MUTED);
         }
 
-        int spinY = top + 338;
+        int spinY = top + 340;
         context.drawTextWithShadow(textRenderer, Text.literal("AUTO SPIN SPEED"), left + 18, spinY, PURPLE);
         context.drawTextWithShadow(textRenderer, Text.literal(String.format(java.util.Locale.ROOT, "%.0f deg/tick", CombatAssistModule.autoSpinSpeed)), left + panelW - 112, spinY, TEXT);
         drawSlider(context, left + 170, left + panelW - 32, spinY + 20,
@@ -305,7 +305,7 @@ public final class Cart3rCheatScreen extends Screen {
             return true;
         }
 
-        int spinY = top + 338;
+        int spinY = top + 340;
         if (mouseY >= spinY - 7 && mouseY <= spinY + 12 && mouseX >= x0 - 8 && mouseX <= x1 + 8) {
             draggingSpinSpeed = true;
             updateSpinSpeed(mouseX, x0, x1);
@@ -314,7 +314,7 @@ public final class Cart3rCheatScreen extends Screen {
         }
 
         for (int i = 0; i < MODULES.length; i++) {
-            int y = top + 68 + i * 38;
+            int y = top + 68 + i * 34;
             if (mouseX >= left + 13 && mouseX <= left + panelW - 13
                     && mouseY >= y - 5 && mouseY <= y + 35) {
                 enabled[i] = !enabled[i];
