@@ -62,7 +62,10 @@ public final class ChinaHatRenderer {
             if (enabled) drawHat(vertices, matrices);
             if (wingsEnabled) {
                 matrices.push();
-                matrices.translate(0.0, -player.getHeight() + 0.78, -0.48);
+                // Anchor at the shoulder blades (the player's model origin is at the feet).
+                // Negative local Z is behind a player facing south; body yaw keeps
+                // the wings aligned while turning, rather than floating beside them.
+                matrices.translate(0.0, -player.getHeight() + 1.16, -0.20);
                 matrices.multiply(RotationAxis.POSITIVE_Y.rotationDegrees(-player.getBodyYaw()));
                 drawWings(vertices, matrices, animationPhase + player.getId() * 0.41);
                 matrices.pop();
@@ -132,24 +135,51 @@ public final class ChinaHatRenderer {
 
     private static void drawWings(VertexConsumer out, MatrixStack matrices, double phase) {
         Matrix4f matrix = matrices.peek().getPositionMatrix();
-        double flap = Math.sin(phase * 1.35) * 0.10;
+        double flap = Math.sin(phase * 1.35) * 0.13;
+        double shimmer = 0.5 + 0.5 * Math.sin(phase * 1.8);
+        int baseR = wingStyle == 2 ? 80 : wingStyle == 1 ? 155 : 225;
+        int baseG = wingStyle == 2 ? 190 : wingStyle == 1 ? 125 : 215;
+        int baseB = 255;
+        int highlightR = (int)(235 + shimmer * 20);
+        int highlightG = (int)(190 + shimmer * 35);
+        int highlightB = 255;
+
+        // A broad translucent membrane gives each wing a continuous silhouette;
+        // the individual feather quads sit on top to retain a layered 3D look.
         for (int side : new int[]{-1, 1}) {
-            for (int feather = 0; feather < 7; feather++) {
-                double t = feather / 6.0;
-                double rootX = side * (0.14 + t * 0.07);
-                double tipX = side * (0.42 + t * 0.58);
-                double rootY = 0.19 - t * 0.035;
-                double tipY = 0.58 + Math.sin(t * Math.PI) * 0.22 + flap * (1.0 - t);
-                double rootZ = -0.015 - t * 0.018;
-                double tipZ = -0.24 - t * 0.055;
-                int r = wingStyle == 2 ? 100 : wingStyle == 1 ? 165 : 221;
-                int g = wingStyle == 2 ? 195 : wingStyle == 1 ? 130 : 211;
-                int b = wingStyle == 2 ? 255 : wingStyle == 1 ? 255 : 255;
-                int alpha = 205 - feather * 13;
-                vertex(out, matrix, rootX, rootY, rootZ, r, g, b, alpha);
-                vertex(out, matrix, tipX, tipY, tipZ, r, g, b, alpha);
-                vertex(out, matrix, side * (0.20 + t * 0.12), rootY - 0.13, rootZ + 0.025, r / 2 + 90, g / 2 + 80, b, alpha);
-                vertex(out, matrix, side * (0.18 + t * 0.12), rootY - 0.13, rootZ + 0.025, r, g, b, alpha / 2);
+            double rootX = side * 0.13;
+            double outerX = side * (1.02 + shimmer * 0.035);
+            double tipY = 0.72 + flap;
+            vertex(out, matrix, rootX, 0.08, 0.02, baseR, baseG, baseB, 92);
+            vertex(out, matrix, side * 0.40, 0.46 + flap * 0.55, -0.015, baseR, baseG, baseB, 118);
+            vertex(out, matrix, outerX, tipY, -0.12, baseR, baseG, baseB, 35);
+            vertex(out, matrix, side * 0.48, -0.12, 0.035, baseR, baseG, baseB, 72);
+
+            for (int feather = 0; feather < 10; feather++) {
+                double t = feather / 9.0;
+                double x0 = side * (0.12 + t * 0.12);
+                double x1 = side * (0.38 + t * 0.64);
+                double y0 = 0.10 - t * 0.025;
+                double y1 = 0.38 + Math.sin(t * Math.PI * 0.85) * 0.30 + flap * (1.0 - t);
+                double z0 = -0.005 - t * 0.014;
+                double z1 = -0.16 - t * 0.045;
+                int alpha = 224 - feather * 15;
+                // Four distinct corners form a real feather quad (not a line).
+                vertex(out, matrix, x0, y0, z0, baseR, baseG, baseB, alpha);
+                vertex(out, matrix, x1, y1, z1, highlightR, highlightG, highlightB, alpha);
+                vertex(out, matrix, side * (0.76 + t * 0.22), y1 - 0.20, z1 + 0.025,
+                        baseR, baseG, baseB, alpha / 2);
+                vertex(out, matrix, side * (0.19 + t * 0.16), y0 - 0.12, z0 + 0.025,
+                        baseR, baseG, baseB, alpha / 2);
+                // Inner pearlescent highlight adds depth as the feathers flap.
+                vertex(out, matrix, x0, y0 + 0.018, z0 - 0.008,
+                        255, 226, 255, (int)(alpha * (0.20 + shimmer * 0.16)));
+                vertex(out, matrix, x1, y1 + 0.012, z1 - 0.008,
+                        highlightR, highlightG, highlightB, (int)(alpha * (0.20 + shimmer * 0.16)));
+                vertex(out, matrix, side * (0.76 + t * 0.22), y1 - 0.20, z1 + 0.025,
+                        baseR, baseG, baseB, alpha / 2);
+                vertex(out, matrix, side * (0.19 + t * 0.16), y0 - 0.12, z0 + 0.025,
+                        baseR, baseG, baseB, alpha / 2);
             }
         }
     }

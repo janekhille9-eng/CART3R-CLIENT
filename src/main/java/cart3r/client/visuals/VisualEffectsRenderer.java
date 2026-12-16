@@ -36,6 +36,8 @@ public final class VisualEffectsRenderer {
     public static int circleSize = 50;
     public static int animationSpeed = 55;
     public static int effectIntensity = 70;
+    /** Strength of the movement-streak blur cosmetic, 0-100. */
+    public static int motionBlurStrength = 55;
     /** 0 = smooth ribbon, 1 = animated pulse, 2 = segmented dash. */
     public static int trailStyle = 0;
 
@@ -44,6 +46,7 @@ public final class VisualEffectsRenderer {
     private static final List<Particle> PARTICLES = new ArrayList<>();
     private static final int SEGMENTS = 40;
     private static final int MAX_PARTICLES = 900;
+    private static int ambientTick;
 
     private VisualEffectsRenderer() {}
 
@@ -95,6 +98,7 @@ public final class VisualEffectsRenderer {
             boolean grounded = player.isOnGround();
             if (nearby && jumpEnabled && track.wasGrounded && !grounded && player.getVelocity().y > 0.08) {
                 track.jumpTicks = 12;
+                track.jumpOrigin = pos;
                 spawnBurst(pos, 3 + particleAmount / 12, 0.035);
             }
             if (nearby && landingEnabled && !track.wasGrounded && grounded) {
@@ -109,6 +113,24 @@ public final class VisualEffectsRenderer {
         // Drop departed players immediately; otherwise UUID tracks accumulate
         // across dimension changes and long sessions.
         TRACKS.keySet().removeIf(id -> !activePlayers.contains(id));
+
+        // Soft ambient motes around the local player add a subtle magical
+        // atmosphere even when no jump/damage burst is happening.
+        if (client.player != null && effectIntensity > 0 && particleAmount > 0
+                && (++ambientTick % 4 == 0) && PARTICLES.size() < MAX_PARTICLES - 2) {
+            Vec3d center = client.player.getPos().add(0, 0.65 + Math.random() * 1.15, 0);
+            for (int n = 0; n < 2; n++) {
+                double angle = Math.random() * Math.PI * 2.0;
+                // Spread motes across a wider 3D halo instead of clustering at the feet.
+                double radius = 0.45 + Math.random() * 2.15;
+                double vertical = (Math.random() - 0.35) * 1.35;
+                Vec3d pos = center.add(Math.cos(angle) * radius, vertical,
+                        Math.sin(angle) * radius);
+                Vec3d velocity = new Vec3d(-Math.sin(angle) * 0.0025, 0.004 + Math.random() * 0.006,
+                        Math.cos(angle) * 0.0025);
+                PARTICLES.add(new Particle(pos, velocity, 48 + (int)(Math.random() * 38)));
+            }
+        }
 
         Iterator<Particle> iterator = PARTICLES.iterator();
         while (iterator.hasNext()) {
@@ -158,7 +180,7 @@ public final class VisualEffectsRenderer {
             double phase = renderSeconds * (animationSpeed / 55.0) + player.getId() * 0.53;
             double intensity = effectIntensity / 100.0;
 
-            if (trailsEnabled) drawTrail(out, matrix, track.positions, renderPos, intensity, trailStyle, phase);
+            if (trailsEnabled) drawTrail(out, matrix, track.positions, renderPos, player.getHeight(), intensity, trailStyle, phase);
             if (circleEnabled) {
                 double radius = 0.42 + circleSize / 100.0 * 0.55;
                 // Layered halos give the ground marker depth without filling it as a disc.
@@ -177,17 +199,21 @@ public final class VisualEffectsRenderer {
                         speedAlpha, 0.75);
                 drawRing(out, matrix, 0.61 * pulse, 0.13, phase * 0.7,
                         130, 91, 220, speedAlpha / 2, 0.55);
-                drawSpeedStreaks(out, matrix, phase, speed, intensity);
+                drawSpeedStreaks(out, matrix, phase, speed, intensity, motionBlurStrength / 100.0);
             }
             if (jumpEnabled && track.jumpTicks > 0) {
                 double progress = 1.0 - track.jumpTicks / 12.0;
+                Matrix4f jumpMatrix = new Matrix4f(matrix).translate(
+                        (float) (track.jumpOrigin.x - renderPos.x),
+                        (float) (track.jumpOrigin.y - renderPos.y),
+                        (float) (track.jumpOrigin.z - renderPos.z));
                 double expansion = 0.28 + progress * 1.15;
                 int alpha = (int)(235 * (1.0 - progress) * intensity);
-                drawRing(out, matrix, expansion, 0.12, phase * 0.7,
+                drawRing(out, jumpMatrix, expansion, 0.12, phase * 0.7,
                         205, 158, 255, alpha, 1.7);
-                drawRing(out, matrix, expansion * 0.72, 0.145, -phase * 0.9,
+                drawRing(out, jumpMatrix, expansion * 0.72, 0.145, -phase * 0.9,
                         130, 88, 225, alpha * 3 / 4, 1.0);
-                drawRing(out, matrix, expansion * 0.48, 0.17, phase * 1.25,
+                drawRing(out, jumpMatrix, expansion * 0.48, 0.17, phase * 1.25,
                         238, 210, 255, alpha / 2, 0.7);
                 for (int ray = 0; ray < 8; ray++) {
                     double angle = phase + ray * Math.PI / 4.0;
@@ -196,7 +222,7 @@ public final class VisualEffectsRenderer {
                     float z0 = (float)(Math.sin(angle) * radius);
                     float x1 = (float)(Math.cos(angle) * (radius + 0.22));
                     float z1 = (float)(Math.sin(angle) * (radius + 0.22));
-                    quad(out, matrix, x0, 0.04f, z0, x0, 0.075f, z0, x1, 0.075f, z1, x1, 0.04f, z1,
+                    quad(out, jumpMatrix, x0, 0.04f, z0, x0, 0.075f, z0, x1, 0.075f, z1, x1, 0.04f, z1,
                             225, 190, 255, alpha * 2 / 3);
                 }
             }
@@ -206,8 +232,30 @@ public final class VisualEffectsRenderer {
                         164, 103, 235, (int)(210 * (1.0 - progress) * intensity), 1.0);
             }
             if (damageEnabled && track.damageTicks > 0) {
-                drawRing(out, matrix, 0.43, player.getHeight() * 0.58, phase,
-                        255, 105, 190, (int)(120 * track.damageTicks / 9.0 * intensity), 0.55);
+                double hitFade = track.damageTicks / 9.0;
+                double hitY = player.getHeight() * 0.58;
+                int hitAlpha = (int)(205 * hitFade * intensity);
+                // Layered expanding rings make the damage pulse readable at a glance.
+                drawRing(out, matrix, 0.43 + (1.0 - hitFade) * 0.10, hitY, phase,
+                        255, 105, 190, hitAlpha, 0.9);
+                drawRing(out, matrix, 0.57 + (1.0 - hitFade) * 0.14, hitY + 0.16, -phase * 1.25,
+                        255, 190, 235, hitAlpha * 2 / 3, 0.65);
+                // Eight short vertical shards orbit the hit point, fading with the pulse.
+                for (int shard = 0; shard < 8; shard++) {
+                    double angle = phase * 0.8 + shard * (Math.PI * 2.0 / 8.0);
+                    double radius = 0.48 + (1.0 - hitFade) * 0.16;
+                    double sx = Math.cos(angle) * radius;
+                    double sz = Math.sin(angle) * radius;
+                    double tx = -Math.sin(angle) * 0.025;
+                    double tz = Math.cos(angle) * 0.025;
+                    double lift = 0.10 + (shard % 3) * 0.035;
+                    quad(out, matrix,
+                            (float)(sx - tx), (float)(hitY - lift), (float)(sz - tz),
+                            (float)(sx + tx), (float)(hitY - lift), (float)(sz + tz),
+                            (float)(sx + tx * 0.35), (float)(hitY + lift), (float)(sz + tz * 0.35),
+                            (float)(sx - tx * 0.35), (float)(hitY + lift), (float)(sz - tz * 0.35),
+                            255, 135 + shard * 8, 205, hitAlpha);
+                }
             }
             matrices.pop();
         }
@@ -218,14 +266,32 @@ public final class VisualEffectsRenderer {
             float y = (float)(p.position.y - camera.y);
             float z = (float)(p.position.z - camera.z);
             int alpha = (int)(230 * (1.0 - p.age / (double)p.life) * effectIntensity / 100.0);
-            float size = 0.018f + 0.018f * (1.0f - p.age / (float)p.life);
-            quad(out, context.matrixStack().peek().getPositionMatrix(), x-size,y-size,z, x+size,y-size,z,
-                    x+size,y+size,z, x-size,y+size,z, 190,135,255,alpha);
+            float lifeProgress = p.age / (float)p.life;
+            float size = 0.020f + 0.024f * (1.0f - lifeProgress);
+            // Camera-facing billboards keep motes visible from every viewing angle.
+            MatrixStack billboard = context.matrixStack();
+            billboard.push();
+            billboard.translate(x, y, z);
+            billboard.multiply(context.camera().getRotation());
+            Matrix4f particleMatrix = billboard.peek().getPositionMatrix();
+            // Slowly alternate lavender and pink to tie the ambient field into the client palette.
+            double huePulse = 0.5 + 0.5 * Math.sin((p.age + ambientTick) * 0.055);
+            int moteRed = (int)(166 + 68 * huePulse);
+            int moteGreen = (int)(105 + 24 * huePulse);
+            int moteBlue = 255;
+            // Three soft layers create a brighter, more legible magical mote.
+            quad(out, particleMatrix, -size*3.2f,-size*3.2f,0, size*3.2f,-size*3.2f,0,
+                    size*3.2f,size*3.2f,0, -size*3.2f,size*3.2f,0, moteRed, moteGreen, moteBlue,alpha/7);
+            quad(out, particleMatrix, -size*1.75f,-size*1.75f,0, size*1.75f,-size*1.75f,0,
+                    size*1.75f,size*1.75f,0, -size*1.75f,size*1.75f,0, moteRed, moteGreen, moteBlue,alpha/3);
+            quad(out, particleMatrix, -size,-size,0, size,-size,0,
+                    size,size,0, -size,size,0, 245,225,255,alpha);
+            billboard.pop();
         }
     }
 
     private static void drawTrail(VertexConsumer out, Matrix4f m, Deque<Vec3d> points, Vec3d origin,
-                                  double intensity, int style, double phase) {
+                                  double playerHeight, double intensity, int style, double phase) {
         if (points.size() < 2) return;
         Vec3d previous = null;
         int index = 0;
@@ -250,6 +316,50 @@ public final class VisualEffectsRenderer {
                     int red = style == 2 ? 145 : style == 1 ? 207 : style == 3 ? (int)(125 + 80 * fade) : 180;
                     int green = style == 2 ? 92 : style == 1 ? 157 : style == 3 ? (int)(95 + 130 * (1.0 - fade)) : 115;
                     int blue = 255;
+                    // A translucent full-height sheet follows the same path. The
+                    // mirrored pair makes the trail readable from either side, not
+                    // just as a thin strip glued to the player's feet.
+                    // Broad vertical glass panels make the trail read as a reflective
+                    // mirror ribbon from the player's feet to the full head height.
+                    double sheetWidth = Math.max(0.34, width * 3.8);
+                    // Keep the sheet translucent so terrain remains visible through it.
+                    double sheetAlpha = Math.max(5, alpha * 0.38);
+                    quad(out, m,
+                            (float)(previous.x + (-delta.z / len) * sheetWidth), (float)previous.y,
+                            (float)(previous.z + (delta.x / len) * sheetWidth),
+                            (float)(previous.x - (-delta.z / len) * sheetWidth), (float)previous.y,
+                            (float)(previous.z - (delta.x / len) * sheetWidth),
+                            (float)(point.x - (-delta.z / len) * sheetWidth), (float)(point.y + playerHeight),
+                            (float)(point.z - (delta.x / len) * sheetWidth),
+                            (float)(point.x + (-delta.z / len) * sheetWidth), (float)(point.y + playerHeight),
+                            (float)(point.z + (delta.x / len) * sheetWidth),
+                            red, green, blue, (int)sheetAlpha);
+                    quad(out, m,
+                            (float)(previous.x - (-delta.z / len) * sheetWidth), (float)(previous.y + playerHeight),
+                            (float)(previous.z - (delta.x / len) * sheetWidth),
+                            (float)(previous.x + (-delta.z / len) * sheetWidth), (float)(previous.y + playerHeight),
+                            (float)(previous.z + (delta.x / len) * sheetWidth),
+                            (float)(point.x + (-delta.z / len) * sheetWidth), (float)(point.y),
+                            (float)(point.z + (delta.x / len) * sheetWidth),
+                            (float)(point.x - (-delta.z / len) * sheetWidth), (float)(point.y),
+                            (float)(point.z - (delta.x / len) * sheetWidth),
+                            red, green, blue, (int)sheetAlpha);
+
+                    // A narrow pearlescent reflection runs through the centre of
+                    // both faces, giving the wide panel a glass/mirror highlight.
+                    double reflectionWidth = sheetWidth * 0.22;
+                    int reflectionAlpha = Math.max(2, (int)(sheetAlpha * 0.62));
+                    quad(out, m,
+                            (float)(previous.x + (-delta.z / len) * reflectionWidth), (float)previous.y,
+                            (float)(previous.z + (delta.x / len) * reflectionWidth),
+                            (float)(previous.x - (-delta.z / len) * reflectionWidth), (float)previous.y,
+                            (float)(previous.z - (delta.x / len) * reflectionWidth),
+                            (float)(point.x - (-delta.z / len) * reflectionWidth), (float)(point.y + playerHeight),
+                            (float)(point.z - (delta.x / len) * reflectionWidth),
+                            (float)(point.x + (-delta.z / len) * reflectionWidth), (float)(point.y + playerHeight),
+                            (float)(point.z + (delta.x / len) * reflectionWidth),
+                            238, 220, 255, reflectionAlpha);
+
                     // Broad low-alpha underglow plus a sharper colored core:
                     // this gives the ribbon a glass/neon edge without changing its path.
                     double glow = width * 3.4;
@@ -289,14 +399,16 @@ public final class VisualEffectsRenderer {
         }
     }
 
-    private static void drawSpeedStreaks(VertexConsumer out, Matrix4f m, double phase, double speed, double intensity) {
-        for (int i=0;i<8;i++) {
-            double a=phase+i*Math.PI/4;
-            double inner=0.55, outer=inner+Math.min(0.55,speed*3.0);
+    private static void drawSpeedStreaks(VertexConsumer out, Matrix4f m, double phase, double speed, double intensity, double blurStrength) {
+        if (blurStrength <= 0.001) return;
+        int streakCount = 2 + (int)Math.round(6.0 * blurStrength);
+        for (int i=0;i<streakCount;i++) {
+            double a=phase+i*(Math.PI*2.0/streakCount);
+            double inner=0.48, outer=inner+Math.min(0.85,speed*(2.0+blurStrength*5.0));
             float x0=(float)(Math.cos(a)*inner), z0=(float)(Math.sin(a)*inner);
             float x1=(float)(Math.cos(a)*outer), z1=(float)(Math.sin(a)*outer);
             quad(out,m,x0,0.12f,z0,x0,0.145f,z0,x1,0.145f,z1,x1,0.12f,z1,
-                    195,145,255,(int)(130*intensity));
+                    195,145,255,(int)(Math.min(210, 170*blurStrength)*intensity));
         }
     }
 
@@ -323,6 +435,7 @@ public final class VisualEffectsRenderer {
         float health;
         boolean wasGrounded;
         int jumpTicks, landTicks, damageTicks;
+        Vec3d jumpOrigin = Vec3d.ZERO;
         Track(PlayerEntity player) { health=player.getHealth(); wasGrounded=player.isOnGround(); }
     }
     private static final class Particle {

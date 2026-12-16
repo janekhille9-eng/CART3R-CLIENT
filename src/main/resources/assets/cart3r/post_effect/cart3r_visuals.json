@@ -1,0 +1,85 @@
+{
+  "targets": {
+    "purple": {},
+    "bloom": {},
+    "chromatic": {}
+  },
+  "passes": [
+    {
+      "program": "cart3r:post/purple_grade",
+      "inputs": [
+        {
+          "sampler_name": "In",
+          "target": "minecraft:main"
+        }
+      ],
+      "output": "purple",
+      "uniforms": [
+        {
+          "name": "Intensity",
+          "values": [
+            0.32
+          ]
+        },
+        {
+          "name": "Vignette",
+          "values": [
+            0.12
+          ]
+        }
+      ]
+    },
+    {
+      "program": "cart3r:post/bloom",
+      "inputs": [
+        {
+          "sampler_name": "In",
+          "target": "purple"
+        }
+      ],
+      "output": "bloom",
+      "uniforms": [
+        {
+          "name": "Threshold",
+          "values": [
+            0.72
+          ]
+        },
+        {
+          "name": "Intensity",
+          "values": [
+            0.65
+          ]
+        }
+      ]
+    },
+    {
+      "program": "cart3r:post/chromatic",
+      "inputs": [
+        {
+          "sampler_name": "In",
+          "target": "bloom"
+        }
+      ],
+      "output": "chromatic",
+      "uniforms": [
+        {
+          "name": "Strength",
+          "values": [
+            1.6
+          ]
+        }
+      ]
+    },
+    {
+      "program": "minecraft:post/blit",
+      "inputs": [
+        {
+          "sampler_name": "In",
+          "target": "chromatic"
+        }
+      ],
+      "output": "minecraft:main"
+    }
+  ]
+}

@@ -6,6 +6,7 @@ import net.fabricmc.fabric.api.client.rendering.v1.IdentifiedLayer;
 import net.fabricmc.fabric.api.client.rendering.v1.WorldRenderContext;
 import net.fabricmc.fabric.api.client.rendering.v1.WorldRenderEvents;
 import net.minecraft.client.MinecraftClient;
+import net.minecraft.client.network.PlayerListEntry;
 import net.minecraft.client.gui.DrawContext;
 import net.minecraft.client.render.RenderLayer;
 import net.minecraft.client.render.VertexRendering;
@@ -43,6 +44,10 @@ public final class CombatVisuals {
     private static final Map<Integer, Integer> PEARL_FADE_TICKS = new HashMap<>();
     private static final int MAX_TRACKED_PEARLS = 64;
     private static Object pearlWorld;
+    private static LivingEntity lastTarget;
+    private static Object targetWorld;
+    private static long lastTargetSeenNanos;
+    private static final long TARGET_HOLD_NANOS = 1_800_000_000L;
 
     private CombatVisuals() {}
 
@@ -52,7 +57,7 @@ public final class CombatVisuals {
         WorldRenderEvents.AFTER_ENTITIES.register(CombatVisuals::renderPearls);
         ClientTickEvents.END_CLIENT_TICK.register(CombatVisuals::tickPearls);
         WorldRenderEvents.BEFORE_DEBUG_RENDER.register(CombatVisuals::renderBlockHighlight);
-        WorldRenderEvents.BEFORE_DEBUG_RENDER.register(CombatVisuals::renderTargetHighlight);
+        WorldRenderEvents.AFTER_ENTITIES.register(CombatVisuals::renderTargetHighlight);
     }
 
     private static void renderHud(DrawContext context, net.minecraft.client.render.RenderTickCounter tickCounter) {
@@ -62,28 +67,56 @@ public final class CombatVisuals {
         Entity entity = hit.getEntity();
         if (!(entity instanceof LivingEntity living) || entity == client.player || !entity.isAlive()) return;
 
-        int width = 154;
-        int x = (client.getWindow().getScaledWidth() - width) / 2;
-        int y = client.getWindow().getScaledHeight() - 76;
-        context.fill(x + 3, y, x + width - 3, y + 48, PANEL);
-        context.fill(x, y + 3, x + 3, y + 45, PANEL);
-        context.fill(x + width - 3, y + 3, x + width, y + 45, PANEL);
-        context.fill(x + 3, y, x + width - 3, y + 2, PURPLE);
-        context.fill(x + 3, y + 46, x + width - 3, y + 48, 0xFF49305F);
+        // Keep the compact target card beside the crosshair rather than at the bottom
+        // of the screen, and clamp it so it remains visible at small GUI scales.
+        int width = 178;
+        int height = 56;
+        int screenW = client.getWindow().getScaledWidth();
+        int screenH = client.getWindow().getScaledHeight();
+        int x = Math.min(screenW - width - 6, screenW / 2 + 20);
+        int y = Math.max(6, Math.min(screenH - height - 6, screenH / 2 - height / 2));
 
+        context.fill(x + 3, y, x + width - 3, y + height, 0xD90B0D13);
+        context.fill(x, y + 3, x + 3, y + height - 3, 0xD90B0D13);
+        context.fill(x + width - 3, y + 3, x + width, y + height - 3, 0xD90B0D13);
+        context.fill(x + 5, y, x + width - 5, y + 1, 0xAFFFFFFF);
+        context.fill(x + 5, y + height - 1, x + width - 5, y + height, 0x667F8794);
+
+        int headX = x + 8;
+        int headY = y + 8;
+        context.fill(headX - 1, headY - 1, headX + 17, headY + 17, 0xFF353943);
+        PlayerListEntry playerEntry = entity instanceof PlayerEntity player && client.getNetworkHandler() != null
+                ? client.getNetworkHandler().getPlayerListEntry(player.getUuid()) : null;
+        if (playerEntry != null) {
+            Identifier skin = playerEntry.getSkinTextures().texture();
+            context.drawTexture(RenderLayer::getGuiTextured, skin,
+                    headX, headY, 8.0f, 8.0f, 16, 16, 64, 64);
+            context.drawTexture(RenderLayer::getGuiTextured, skin,
+                    headX, headY, 40.0f, 8.0f, 16, 16, 64, 64);
+        } else {
+            context.fill(headX + 4, headY + 4, headX + 12, headY + 12, 0xFFE6EAF0);
+        }
+
+        int textX = x + 32;
         String name = living.getDisplayName().getString();
         context.drawTextWithShadow(client.textRenderer,
-                Text.literal(client.textRenderer.trimToWidth(name, width - 18)), x + 9, y + 7, 0xFFF5F0FF);
+                Text.literal(client.textRenderer.trimToWidth(name, width - 43)), textX, y + 7, 0xFFF4F4F7);
+
         float max = Math.max(1.0f, living.getMaxHealth());
         float health = Math.max(0.0f, Math.min(max, living.getHealth()));
-        int barX = x + 9, barY = y + 24, barW = width - 18;
-        context.fill(barX, barY, barX + barW, barY + 6, 0xFF302638);
-        context.fill(barX, barY, barX + Math.round(barW * health / max), barY + 6, PURPLE);
-        String hp = String.format(java.util.Locale.ROOT, "%.1f / %.1f HP", health, max);
-        context.drawTextWithShadow(client.textRenderer, Text.literal(hp), x + 9, y + 34, 0xFFD8B8FF);
+        int barX = textX, barY = y + 23, barW = width - 42;
+        context.fill(barX, barY, barX + barW, barY + 5, 0xFF30343D);
+        int healthColor = health / max > 0.6f ? 0xFF83D6A4 : health / max > 0.3f ? 0xFFFFC875 : 0xFFFF718A;
+        context.fill(barX, barY, barX + Math.round(barW * health / max), barY + 5, healthColor);
+
+        double distance = Math.sqrt(entity.squaredDistanceTo(client.player));
+        String ping = playerEntry == null ? "--" : playerEntry.getLatency() + " ms";
         context.drawTextWithShadow(client.textRenderer,
-                Text.literal(String.format(java.util.Locale.ROOT, "%.1fm", Math.sqrt(entity.squaredDistanceTo(client.player)))),
-                x + width - 45, y + 34, 0xFFB9AFC5);
+                Text.literal(String.format(java.util.Locale.ROOT, "%.1f HP", health)), textX, y + 34, 0xFFD9DDE5);
+        context.drawTextWithShadow(client.textRenderer,
+                Text.literal(String.format(java.util.Locale.ROOT, "%.1fm", distance)), x + 8, y + 43, 0xFFB8C0CC);
+        context.drawTextWithShadow(client.textRenderer,
+                Text.literal("PING " + ping), x + 88, y + 43, 0xFFB8C0CC);
     }
 
     private static void tickPearls(MinecraftClient client) {
@@ -129,16 +162,49 @@ public final class CombatVisuals {
 
     private static void renderTargetHighlight(WorldRenderContext context) {
         MinecraftClient client = MinecraftClient.getInstance();
+        if (client.world != targetWorld) {
+            targetWorld = client.world;
+            lastTarget = null;
+            lastTargetSeenNanos = 0L;
+        }
         if (!targetHighlightEnabled || client.world == null || client.player == null
-                || client.options.hudHidden || !(client.crosshairTarget instanceof EntityHitResult hit)
                 || context.matrixStack() == null || context.consumers() == null || context.camera() == null) return;
-        Entity entity = hit.getEntity();
-        if (!(entity instanceof LivingEntity) || entity == client.player || !entity.isAlive() || entity.isInvisible()) return;
+
+        // Keep the most recently aimed-at living target briefly, so a tiny camera
+        // movement does not make the ESP flicker on and off every frame.
+        if (client.crosshairTarget instanceof EntityHitResult hit
+                && hit.getEntity() instanceof LivingEntity aimed
+                && aimed != client.player && aimed.isAlive() && !aimed.isInvisible()) {
+            lastTarget = aimed;
+            lastTargetSeenNanos = System.nanoTime();
+        }
+
+        LivingEntity entity = lastTarget;
+        long now = System.nanoTime();
+        if (entity == null || !entity.isAlive() || entity.isInvisible()
+                || entity.getWorld() != client.world
+                || entity.squaredDistanceTo(client.player) > 64.0 * 64.0
+                || now - lastTargetSeenNanos > TARGET_HOLD_NANOS) {
+            lastTarget = null;
+            return;
+        }
 
         Vec3d camera = context.camera().getPos();
-        Box box = entity.getBoundingBox().expand(0.055).offset(-camera.x, -camera.y, -camera.z);
+        Box worldBox = entity.getBoundingBox();
+        Box outer = worldBox.expand(0.075).offset(-camera.x, -camera.y, -camera.z);
+        Box inner = worldBox.expand(0.025).offset(-camera.x, -camera.y, -camera.z);
+
+        // A slow pulse keeps the target readable without flashing aggressively.
+        float pulse = 0.82f + 0.18f * (float) Math.sin(
+                (System.nanoTime() / 1_000_000_000.0) * 2.4);
         VertexConsumer lines = context.consumers().getBuffer(RenderLayer.getLines());
-        VertexRendering.drawBox(context.matrixStack(), lines, box, 0.72f, 0.43f, 1.0f, 0.95f);
+
+        // Bright outer silhouette plus a tighter, softer inner edge make the
+        // target outline easier to distinguish against both light and dark scenes.
+        VertexRendering.drawBox(context.matrixStack(), lines, outer,
+                0.78f, 0.38f, 1.0f, 0.72f * pulse);
+        VertexRendering.drawBox(context.matrixStack(), lines, inner,
+                0.98f, 0.76f, 1.0f, 0.98f * pulse);
     }
 
     private static void renderBlockHighlight(WorldRenderContext context) {
