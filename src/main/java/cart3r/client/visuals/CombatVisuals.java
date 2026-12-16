@@ -127,18 +127,34 @@ public final class CombatVisuals {
         }
     }
 
+    /**
+     * Target ESP: draws player hitboxes and tracer lines with the debug line layer,
+     * whose depth test is disabled so the outlines remain visible through blocks.
+     */
     private static void renderTargetHighlight(WorldRenderContext context) {
         MinecraftClient client = MinecraftClient.getInstance();
         if (!targetHighlightEnabled || client.world == null || client.player == null
-                || client.options.hudHidden || !(client.crosshairTarget instanceof EntityHitResult hit)
-                || context.matrixStack() == null || context.consumers() == null || context.camera() == null) return;
-        Entity entity = hit.getEntity();
-        if (!(entity instanceof LivingEntity) || entity == client.player || !entity.isAlive() || entity.isInvisible()) return;
+                || client.options.hudHidden || context.matrixStack() == null
+                || context.consumers() == null || context.camera() == null) return;
 
         Vec3d camera = context.camera().getPos();
-        Box box = entity.getBoundingBox().expand(0.055).offset(-camera.x, -camera.y, -camera.z);
-        VertexConsumer lines = context.consumers().getBuffer(RenderLayer.getLines());
-        VertexRendering.drawBox(context.matrixStack(), lines, box, 0.72f, 0.43f, 1.0f, 0.95f);
+        VertexConsumer lines = context.consumers().getBuffer(RenderLayer.getDebugLines());
+        for (PlayerEntity target : client.world.getPlayers()) {
+            if (target == client.player || !target.isAlive() || target.isInvisible()) continue;
+
+            Box box = target.getBoundingBox().expand(0.035)
+                    .offset(-camera.x, -camera.y, -camera.z);
+            VertexRendering.drawBox(context.matrixStack(), lines, box, 0.72f, 0.43f, 1.0f, 0.95f);
+
+            Vec3d feet = target.getPos().subtract(camera);
+            Vec3d eye = client.player.getCameraPosVec(1.0f).subtract(camera);
+            lines.vertex(context.matrixStack().peek().getPositionMatrix(),
+                    (float) eye.x, (float) eye.y, (float) eye.z)
+                    .color(0.72f, 0.43f, 1.0f, 0.82f).normal(0.0f, 1.0f, 0.0f);
+            lines.vertex(context.matrixStack().peek().getPositionMatrix(),
+                    (float) feet.x, (float) (feet.y + target.getHeight() * 0.5), (float) feet.z)
+                    .color(0.72f, 0.43f, 1.0f, 0.82f).normal(0.0f, 1.0f, 0.0f);
+        }
     }
 
     private static void renderBlockHighlight(WorldRenderContext context) {
