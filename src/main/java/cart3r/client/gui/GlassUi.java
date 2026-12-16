@@ -5,28 +5,34 @@ import net.minecraft.client.gui.DrawContext;
 /** Shared purple "glass" drawing helpers used by the HUD and every CART3R screen. */
 public final class GlassUi {
     public static final int ACCENT = 0xFFA66BFF;
-    public static final int TEXT = 0xFFF4F0FF;
-    public static final int MUTED = 0xFFB59CE0;
-    public static final int DIM = 0xFF8A7AA8;
-    public static final int FILL = 0xD0130B24;
-    public static final int TRACK = 0xFF2A1B45;
+    public static final int TEXT = 0xFFF4F6FF;
+    public static final int MUTED = 0xFFC6CBD8;
+    public static final int DIM = 0xFF7E8494;
+    public static final int FILL = 0xA0181A22;
+    public static final int TRACK = 0xFF22242C;
 
     private GlassUi() {}
 
-    /** Glass panel: soft purple glow, dark translucent body, faint top highlight, light rim. */
+    /** Liquid-glass panel: soft shadow, translucent dark body, top sheen and a light rim. */
     public static void glass(DrawContext c, int x, int y, int w, int h, int r) {
-        rounded(c, x - 3, y - 3, w + 6, h + 6, r + 3, 0x0C9B5CFF);
-        rounded(c, x - 2, y - 2, w + 4, h + 4, r + 2, 0x149B5CFF);
-        rounded(c, x - 1, y - 1, w + 2, h + 2, r + 1, 0x289B5CFF);
+        rounded(c, x - 1, y + 1, w + 2, h + 2, r + 1, 0x22000000);
         rounded(c, x, y, w, h, r, FILL);
-        rounded(c, x + 2, y + 2, w - 4, Math.max(2, (h - 4) / 2), Math.max(1, r - 2), 0x12FFFFFF);
-        outline(c, x, y, w, h, r, 0xB0B07BFF);
+        rounded(c, x + 1, y + 1, w - 2, Math.max(2, h / 2), Math.max(1, r - 1), 0x14FFFFFF);
+        outline(c, x, y, w, h, r, 0x4CFFFFFF);
+        outline(c, x + 1, y + 1, w - 2, h - 2, Math.max(1, r - 1), 0x0EFFFFFF);
     }
 
-    /** Smaller inner card (no glow) used to group rows inside a panel. */
+    /** Smaller inner card (no shadow) used to group rows inside a panel. */
     public static void card(DrawContext c, int x, int y, int w, int h, int fill) {
         rounded(c, x, y, w, h, 5, fill);
-        outline(c, x, y, w, h, 5, 0x55A66BFF);
+        outline(c, x, y, w, h, 5, 0x30FFFFFF);
+    }
+
+    /** Pill-shaped chip (module names, key labels). Active chips are brighter. */
+    public static void chip(DrawContext c, int x, int y, int w, int h, boolean active) {
+        int r = Math.min(h / 2, 6);
+        rounded(c, x, y, w, h, r, active ? 0x44FFFFFF : 0x22FFFFFF);
+        outline(c, x, y, w, h, r, active ? 0x70FFFFFF : 0x24FFFFFF);
     }
 
     /** Horizontal slider with gradient fill and a round-ish knob. */
@@ -39,18 +45,9 @@ public final class GlassUi {
         c.fill(knob - 2, y - 2, knob + 3, y + 6, 0xFFE6D4FF);
     }
 
-    /** Dark violet gradient with slowly drifting, twinkling particles. */
+    /** Dark translucent veil so the game world stays visible behind the glass panels. */
     public static void backdrop(DrawContext c, int w, int h, long now) {
-        c.fillGradient(0, 0, w, h, 0xF0160A2A, 0xF005020D);
-        for (int i = 0; i < 64; i++) {
-            int sx = Math.floorMod(i * 97 + 31 + (int) (now / (i % 3 == 0 ? 180L : 320L)), Math.max(1, w));
-            int sy = Math.floorMod(i * 53 + 17 + (int) (now / (i % 4 == 0 ? 520L : 900L)), Math.max(1, h));
-            int size = (i % 9 == 0) ? 2 : 1;
-            double pulse = (Math.sin(now / 420.0 + i * 1.7) + 1.0) * 0.5;
-            int alpha = 45 + (int) (110 * pulse);
-            int rgb = i % 4 == 0 ? 0xC9A3FF : 0x8F5BE0;
-            c.fill(sx, sy, sx + size, sy + size, (alpha << 24) | rgb);
-        }
+        c.fillGradient(0, 0, w, h, 0xA0101018, 0xD0050508);
     }
 
     /** Filled rectangle with rounded corners built from horizontal strips. */

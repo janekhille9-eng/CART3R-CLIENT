@@ -6,7 +6,10 @@ import net.fabricmc.fabric.api.client.rendering.v1.IdentifiedLayer;
 import net.fabricmc.fabric.api.client.rendering.v1.WorldRenderContext;
 import net.fabricmc.fabric.api.client.rendering.v1.WorldRenderEvents;
 import net.minecraft.client.MinecraftClient;
+import cart3r.client.gui.GlassUi;
 import net.minecraft.client.gui.DrawContext;
+import net.minecraft.client.gui.PlayerSkinDrawer;
+import net.minecraft.client.network.AbstractClientPlayerEntity;
 import net.minecraft.client.render.RenderLayer;
 import net.minecraft.client.render.VertexRendering;
 import net.minecraft.client.render.VertexConsumer;
@@ -62,28 +65,48 @@ public final class CombatVisuals {
         Entity entity = hit.getEntity();
         if (!(entity instanceof LivingEntity living) || entity == client.player || !entity.isAlive()) return;
 
-        int width = 154;
-        int x = (client.getWindow().getScaledWidth() - width) / 2;
-        int y = client.getWindow().getScaledHeight() - 76;
-        context.fill(x + 3, y, x + width - 3, y + 48, PANEL);
-        context.fill(x, y + 3, x + 3, y + 45, PANEL);
-        context.fill(x + width - 3, y + 3, x + width, y + 45, PANEL);
-        context.fill(x + 3, y, x + width - 3, y + 2, PURPLE);
-        context.fill(x + 3, y + 46, x + width - 3, y + 48, 0xFF49305F);
+        net.minecraft.client.font.TextRenderer tr = client.textRenderer;
+        int width = 150;
+        int x = client.getWindow().getScaledWidth() / 2 + 28;
+        int y = client.getWindow().getScaledHeight() / 2 + 20;
+        GlassUi.glass(context, x, y, width, 34, 7);
 
-        String name = living.getDisplayName().getString();
-        context.drawTextWithShadow(client.textRenderer,
-                Text.literal(client.textRenderer.trimToWidth(name, width - 18)), x + 9, y + 7, 0xFFF5F0FF);
+        if (entity instanceof AbstractClientPlayerEntity player) {
+            PlayerSkinDrawer.draw(context, player.getSkinTextures(), x + 6, y + 7, 20);
+        } else {
+            GlassUi.chip(context, x + 6, y + 7, 20, 20, false);
+            String initial = living.getDisplayName().getString();
+            context.drawCenteredTextWithShadow(tr, Text.literal(initial.isEmpty() ? "?" : initial.substring(0, 1)),
+                    x + 16, y + 13, GlassUi.TEXT);
+        }
+
         float max = Math.max(1.0f, living.getMaxHealth());
         float health = Math.max(0.0f, Math.min(max, living.getHealth()));
-        int barX = x + 9, barY = y + 24, barW = width - 18;
-        context.fill(barX, barY, barX + barW, barY + 6, 0xFF302638);
-        context.fill(barX, barY, barX + Math.round(barW * health / max), barY + 6, PURPLE);
-        String hp = String.format(java.util.Locale.ROOT, "%.1f / %.1f HP", health, max);
-        context.drawTextWithShadow(client.textRenderer, Text.literal(hp), x + 9, y + 34, 0xFFD8B8FF);
-        context.drawTextWithShadow(client.textRenderer,
-                Text.literal(String.format(java.util.Locale.ROOT, "%.1fm", Math.sqrt(entity.squaredDistanceTo(client.player)))),
-                x + width - 45, y + 34, 0xFFB9AFC5);
+        String hp = String.format(java.util.Locale.ROOT, "%.1f", health);
+        int hpW = tr.getWidth(hp);
+        String name = tr.trimToWidth(living.getDisplayName().getString(), width - 46 - hpW);
+        context.drawTextWithShadow(tr, name, x + 32, y + 7, GlassUi.TEXT);
+        context.drawTextWithShadow(tr, hp, x + width - 8 - hpW, y + 7, GlassUi.TEXT);
+
+        int barX = x + 32, barY = y + 20, barW = width - 40;
+        GlassUi.rounded(context, barX, barY, barW, 5, 2, 0xB0101218);
+        int fw = Math.round(barW * health / max);
+        if (fw > 2) context.fillGradient(barX + 1, barY + 1, barX + fw - 1, barY + 4, 0xFFB9E8FF, 0xFF6AB8E8);
+        GlassUi.outline(context, barX, barY, barW, 5, 2, 0x40FFFFFF);
+
+        // Equipment row: helmet, chestplate, leggings, boots, main hand.
+        net.minecraft.entity.EquipmentSlot[] slots = {
+                net.minecraft.entity.EquipmentSlot.HEAD, net.minecraft.entity.EquipmentSlot.CHEST,
+                net.minecraft.entity.EquipmentSlot.LEGS, net.minecraft.entity.EquipmentSlot.FEET,
+                net.minecraft.entity.EquipmentSlot.MAINHAND};
+        int rowW = slots.length * 20 + 6;
+        int rowX = x + (width - rowW) / 2;
+        int rowY = y + 38;
+        GlassUi.glass(context, rowX, rowY, rowW, 22, 7);
+        for (int i = 0; i < slots.length; i++) {
+            net.minecraft.item.ItemStack stack = living.getEquippedStack(slots[i]);
+            if (!stack.isEmpty()) context.drawItem(stack, rowX + 5 + i * 20, rowY + 3);
+        }
     }
 
     private static void tickPearls(MinecraftClient client) {
