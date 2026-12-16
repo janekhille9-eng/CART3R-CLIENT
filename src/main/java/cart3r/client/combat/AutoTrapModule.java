@@ -48,43 +48,37 @@ public final class AutoTrapModule {
                 .orElse(null);
         if (target == null) return;
 
-        int blockSlot = findPlaceableBlockSlot(client, self, feetSafeTargetPos(target));
+        BlockPos feet = target.getBlockPos();
+        int blockSlot = findPlaceableBlockSlot(client, self, feet);
         if (blockSlot < 0) return;
 
-        BlockPos feet = target.getBlockPos();
-        java.util.List<BlockPos> placements = new java.util.ArrayList<>();
-        // Two full side layers and a 3x3 roof, leaving the target's occupied space clear.
-        for (int y = 0; y <= 1; y++) {
+        // Build the two side layers first, then close the roof.
+        for (int y = 0; y <= 2; y++) {
             for (int x = -1; x <= 1; x++) {
                 for (int z = -1; z <= 1; z++) {
-                    if (Math.abs(x) == 1 || Math.abs(z) == 1) {
-                        placements.add(feet.add(x, y, z));
+                    if (y < 2 && Math.abs(x) != 1 && Math.abs(z) != 1) continue;
+                    if (y == 2 || Math.abs(x) == 1 || Math.abs(z) == 1) {
+                        BlockPos placement = feet.add(x, y, z);
+                        if (!client.world.getBlockState(placement).isReplaceable()) continue;
+                        if (placeAgainstSupport(client, placement, blockSlot)) {
+                            // One successful placement per tick: avoids flooding interaction packets,
+                            // while removing the old three-tick wait between every block.
+                            tickDelay = 0;
+                            return;
+                        }
                     }
                 }
             }
         }
-        for (int x = -1; x <= 1; x++) {
-            for (int z = -1; z <= 1; z++) placements.add(feet.add(x, 2, z));
-        }
-
-        for (BlockPos placement : placements) {
-            if (!client.world.getBlockState(placement).isReplaceable()) continue;
-            if (placeAgainstSupport(client, placement, blockSlot)) {
-                tickDelay = 3;
-                return;
-            }
-        }
-        tickDelay = 2;
+        // No valid placement this tick. Retry shortly because the target or support blocks may change.
+        tickDelay = 1;
     }
-
-    private static BlockPos feetSafeTargetPos(PlayerEntity target) { return target.getBlockPos(); }
 
     /** Uses any solid placeable block item in the hotbar, not only obsidian. */
     private static int findPlaceableBlockSlot(MinecraftClient client, PlayerEntity player, BlockPos anchor) {
         for (int slot = 0; slot < 9; slot++) {
             ItemStack stack = player.getInventory().getStack(slot);
-            if (!(stack.getItem() instanceof BlockItem blockItem)) continue;
-            if (!matchesBlockMode(stack)) continue;
+            if (!(stack.getItem() instanceof BlockItem blockItem) || !matchesBlockMode(stack)) continue;
             BlockState state = blockItem.getBlock().getDefaultState();
             if (state.isAir() || !state.isSolidBlock(client.world, anchor)) continue;
             return slot;
