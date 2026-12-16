@@ -17,6 +17,12 @@ public final class CombatAssistModule {
     public static boolean aimAssistEnabled;
     public static boolean triggerBotEnabled;
     public static float aimStrength = 0.22F;
+    public static boolean autoSpinEnabled;
+    public static float autoSpinSpeed = 8.0F;
+    public static boolean noSlowOnHitEnabled;
+
+    private static int previousHurtTime;
+    private static Vec3d previousVelocity;
 
     private CombatAssistModule() {}
 
@@ -29,6 +35,23 @@ public final class CombatAssistModule {
                 || client.interactionManager == null || client.currentScreen != null) return;
 
         PlayerEntity self = client.player;
+        if (autoSpinEnabled) {
+            self.bodyYaw = MathHelper.wrapDegrees(self.bodyYaw + autoSpinSpeed);
+        }
+
+        if (noSlowOnHitEnabled) {
+            Vec3d velocity = self.getVelocity();
+            if (self.hurtTime > previousHurtTime && previousVelocity != null) {
+                self.setVelocity(previousVelocity.x, velocity.y, previousVelocity.z);
+                velocity = self.getVelocity();
+            }
+            previousHurtTime = self.hurtTime;
+            previousVelocity = velocity;
+        } else {
+            previousHurtTime = self.hurtTime;
+            previousVelocity = self.getVelocity();
+        }
+
         if (aimAssistEnabled) applyAimAssist(client, self);
         if (triggerBotEnabled) applyTriggerBot(client, self);
     }
@@ -80,6 +103,11 @@ public final class CombatAssistModule {
             client.interactionManager.attackEntity(self, target);
             self.swingHand(Hand.MAIN_HAND);
         }
+    }
+
+    public static void setAutoSpinSpeed(float value) {
+        if (!Float.isFinite(value)) return;
+        autoSpinSpeed = Math.max(1.0F, Math.min(40.0F, value));
     }
 
     public static void setAimStrength(float value) {
