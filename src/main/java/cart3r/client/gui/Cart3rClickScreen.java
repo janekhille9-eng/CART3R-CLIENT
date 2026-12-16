@@ -27,11 +27,11 @@ import java.nio.file.AtomicMoveNotSupportedException;
 import java.util.Properties;
 
 public final class Cart3rClickScreen extends Screen {
-    private static final int PURPLE = 0xFFFF72B6;
-    private static final int TEXT = 0xFFFF72B6;
-    private static final int MUTED = 0xFFE45A9D;
-    private static final int PANEL = 0xF5FFFFFF;
-    private static final int EDGE = 0xFFFFC5DF;
+    private static final int PURPLE = GlassUi.ACCENT;
+    private static final int TEXT = GlassUi.TEXT;
+    private static final int MUTED = GlassUi.MUTED;
+    private static final int PANEL = GlassUi.FILL;
+    private static final int EDGE = 0x4CFFFFFF;
     private static final float MIN_ASPECT = 4.0f / 3.0f;
     private static final float MAX_ASPECT = 21.0f / 9.0f;
     private static float aspectRatio = 16.0f / 9.0f;
@@ -216,8 +216,7 @@ public final class Cart3rClickScreen extends Screen {
         double[] menuMouse = toMenuCoordinates(mouseX, mouseY);
         renderMouseX = (int) menuMouse[0];
         renderMouseY = (int) menuMouse[1];
-        context.fill(0, 0, width, height, 0xDDEEF1F5);
-        drawSakuraBackdrop(context, System.currentTimeMillis());
+        GlassUi.backdrop(context, width, height, System.currentTimeMillis());
 
         // Subtle animated starfield: deterministic positions avoid per-frame
         // allocations while slow drift and twinkle keep the menu feeling alive.
@@ -244,13 +243,7 @@ public final class Cart3rClickScreen extends Screen {
         int left = 10;
         int top = 10;
 
-        context.fill(left + 4, top, left + panelW - 4, top + panelH, PANEL);
-        context.fill(left, top + 5, left + 4, top + panelH - 5, PANEL);
-        context.fill(left + panelW - 4, top + 5, left + panelW, top + panelH - 5, PANEL);
-        context.fill(left + 4, top, left + panelW - 4, top + 2, PURPLE);
-        context.fill(left + 4, top + panelH - 2, left + panelW - 4, top + panelH, EDGE);
-        context.fill(left, top + 5, left + 1, top + panelH - 5, EDGE);
-        context.fill(left + panelW - 1, top + 5, left + panelW, top + panelH - 5, EDGE);
+        GlassUi.glass(context, left, top, panelW, panelH, 9);
 
         context.drawTextWithShadow(textRenderer, menuText("CART3R CLIENT"), left + 18, top + 17, 0xFFFF72B6);
         drawGlassCard(context, left + 252, top + 39, 58, 17, 0xFFE9EDF2);
@@ -395,16 +388,7 @@ public final class Cart3rClickScreen extends Screen {
     }
 
     private void drawGlassCard(DrawContext context, int x, int y, int cardWidth, int cardHeight, int fill) {
-        context.fill(x + 3, y, x + cardWidth - 3, y + cardHeight, fill);
-        context.fill(x, y + 3, x + 3, y + cardHeight - 3, fill);
-        context.fill(x + cardWidth - 3, y + 3, x + cardWidth, y + cardHeight - 3, fill);
-        // Glass specular highlight, soft inner reflection and a crisp lavender rim.
-        context.fill(x + 4, y + 1, x + cardWidth - 4, y + 2, 0x66FFFFFF);
-        context.fill(x + 4, y + 2, x + cardWidth - 4, y + 5, 0x1A000000);
-        context.fill(x + 4, y + 6, x + cardWidth - 4, y + 7, 0x14000000);
-        context.fill(x + 3, y + cardHeight - 2, x + cardWidth - 3, y + cardHeight - 1, 0x223A4652);
-        context.fill(x + 1, y + 4, x + 2, y + cardHeight - 4, 0x223A4652);
-        context.fill(x + cardWidth - 2, y + 4, x + cardWidth - 1, y + cardHeight - 4, 0x223A4652);
+        GlassUi.card(context, x, y, cardWidth, cardHeight, fill);
     }
 
     private float uiScale() {
