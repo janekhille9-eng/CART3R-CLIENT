@@ -21,6 +21,9 @@ public final class KillAuraModule {
     public static boolean throughWalls = false;
     public static float reach = 3.0F;
     public static float rotationSmoothing = 0.18F;
+    /** Available modes: LEGIT, SMOOTH, SNAP. */
+    public enum RotationMode { LEGIT, SMOOTH, SNAP }
+    public static RotationMode rotationMode = RotationMode.SMOOTH;
     private static LivingEntity cachedTarget;
     private static int targetScanCooldown;
 
@@ -62,9 +65,22 @@ public final class KillAuraModule {
         double horizontal = Math.sqrt(dx * dx + dz * dz);
         float yaw = (float) (MathHelper.atan2(dz, dx) * (180.0 / Math.PI)) - 90.0F;
         float pitch = (float) (-(MathHelper.atan2(dy, horizontal) * (180.0 / Math.PI)));
-        float smooth = Math.max(0.08F, Math.min(0.45F, rotationSmoothing));
-        self.setYaw(MathHelper.lerpAngleDegrees(smooth, self.getYaw(), yaw));
-        self.setPitch(MathHelper.lerp(smooth, self.getPitch(), pitch));
+        switch (rotationMode == null ? RotationMode.SMOOTH : rotationMode) {
+            case SNAP -> {
+                self.setYaw(yaw);
+                self.setPitch(pitch);
+            }
+            case LEGIT -> {
+                float step = Math.max(0.03F, Math.min(0.12F, rotationSmoothing * 0.5F));
+                self.setYaw(MathHelper.lerpAngleDegrees(step, self.getYaw(), yaw));
+                self.setPitch(MathHelper.lerp(step, self.getPitch(), pitch));
+            }
+            case SMOOTH -> {
+                float smooth = Math.max(0.08F, Math.min(0.45F, rotationSmoothing));
+                self.setYaw(MathHelper.lerpAngleDegrees(smooth, self.getYaw(), yaw));
+                self.setPitch(MathHelper.lerp(smooth, self.getPitch(), pitch));
+            }
+        }
 
         if (self.getAttackCooldownProgress(0.5F) >= 1.0F) {
             client.interactionManager.attackEntity(self, target);
@@ -88,6 +104,15 @@ public final class KillAuraModule {
         if (!isPlayer && !isHostileMob) return false;
         return !(candidate instanceof PlayerEntity player
                 && (player.isSpectator() || player.isCreative() || player.isTeammate(self)));
+    }
+
+    public static void setRotationMode(RotationMode mode) {
+        if (mode != null) rotationMode = mode;
+    }
+
+    public static void setRotationSmoothing(float value) {
+        if (!Float.isFinite(value)) return;
+        rotationSmoothing = Math.max(0.08F, Math.min(0.45F, value));
     }
 
     public static void setReach(float value) {
