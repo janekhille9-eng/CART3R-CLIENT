@@ -41,6 +41,7 @@ public class Cart3rClient implements ClientModInitializer {
     private static KeyBinding triggerBotKey;
     private static KeyBinding fakeLagSimKey;
     private static KeyBinding autoTotemKey;
+    private static KeyBinding autoSpinKey;
 
     @Override
     public void onInitializeClient() {
@@ -51,6 +52,7 @@ public class Cart3rClient implements ClientModInitializer {
         AutoTotemModule.register();
         CombatAssistModule.register();
         SpotifyManager.load();
+        cart3r.client.gui.Cart3rCheatScreen.loadSettings();
         Cart3rHUD.register();
         CPSCounter.register();
         ChinaHatRenderer.register();
@@ -105,6 +107,8 @@ public class Cart3rClient implements ClientModInitializer {
                 "key.cart3r.auto_totem", InputUtil.Type.KEYSYM, GLFW.GLFW_KEY_F9, "category.cart3r"));
         fakeLagSimKey = KeyBindingHelper.registerKeyBinding(new KeyBinding(
                 "key.cart3r.fake_lag_sim", InputUtil.Type.KEYSYM, GLFW.GLFW_KEY_F7, "category.cart3r"));
+        autoSpinKey = KeyBindingHelper.registerKeyBinding(new KeyBinding(
+                "key.cart3r.auto_spin", InputUtil.Type.KEYSYM, GLFW.GLFW_KEY_G, "category.cart3r"));
         cart3r.client.visuals.FakeLagSimulator.register();
 
         ClientTickEvents.END_CLIENT_TICK.register(client -> {
@@ -144,6 +148,7 @@ public class Cart3rClient implements ClientModInitializer {
             while (aimAssistKey.wasPressed()) CombatAssistModule.aimAssistEnabled = !CombatAssistModule.aimAssistEnabled;
             while (triggerBotKey.wasPressed()) CombatAssistModule.triggerBotEnabled = !CombatAssistModule.triggerBotEnabled;
             while (autoTotemKey.wasPressed()) AutoTotemModule.enabled = !AutoTotemModule.enabled;
+            while (autoSpinKey.wasPressed()) cart3r.client.visuals.AutoSpinModule.enabled = !cart3r.client.visuals.AutoSpinModule.enabled;
             while (fakeLagSimKey.wasPressed()) cart3r.client.visuals.FakeLagSimulator.enabled = !cart3r.client.visuals.FakeLagSimulator.enabled;
         });
 

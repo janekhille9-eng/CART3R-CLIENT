@@ -21,6 +21,8 @@ public final class KillAuraModule {
     public static boolean throughWalls = false;
     public static float reach = 3.0F;
     public static float rotationSmoothing = 0.18F;
+    /** 0 = none (do not aim), 1 = smooth, 2 = snap. */
+    public static int rotationMode = 1;
     private static LivingEntity cachedTarget;
     private static int targetScanCooldown;
 
@@ -62,9 +64,14 @@ public final class KillAuraModule {
         double horizontal = Math.sqrt(dx * dx + dz * dz);
         float yaw = (float) (MathHelper.atan2(dz, dx) * (180.0 / Math.PI)) - 90.0F;
         float pitch = (float) (-(MathHelper.atan2(dy, horizontal) * (180.0 / Math.PI)));
-        float smooth = Math.max(0.08F, Math.min(0.45F, rotationSmoothing));
-        self.setYaw(MathHelper.lerpAngleDegrees(smooth, self.getYaw(), yaw));
-        self.setPitch(MathHelper.lerp(smooth, self.getPitch(), pitch));
+        if (rotationMode == 2) {
+            self.setYaw(yaw);
+            self.setPitch(MathHelper.clamp(pitch, -90.0F, 90.0F));
+        } else if (rotationMode == 1) {
+            float smooth = Math.max(0.08F, Math.min(0.45F, rotationSmoothing));
+            self.setYaw(MathHelper.lerpAngleDegrees(smooth, self.getYaw(), yaw));
+            self.setPitch(MathHelper.lerp(smooth, self.getPitch(), pitch));
+        }
 
         if (self.getAttackCooldownProgress(0.5F) >= 1.0F) {
             client.interactionManager.attackEntity(self, target);
@@ -95,5 +102,20 @@ public final class KillAuraModule {
         reach = Math.max(3.0F, Math.min(6.0F, value));
         cachedTarget = null;
         targetScanCooldown = 0;
+    }
+
+    public static String rotationModeName() {
+        return switch (rotationMode) {
+            case 0 -> "None";
+            case 2 -> "Snap";
+            default -> "Smooth";
+        };
+    }
+
+    public static void cycleRotationMode() { rotationMode = (rotationMode + 1) % 3; }
+
+    public static void setRotationSmoothing(float value) {
+        if (!Float.isFinite(value)) return;
+        rotationSmoothing = Math.max(0.08F, Math.min(0.45F, value));
     }
 }

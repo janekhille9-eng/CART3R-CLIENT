@@ -7,6 +7,7 @@ import cart3r.client.combat.CombatAssistModule;
 import cart3r.client.combat.KillAuraModule;
 import cart3r.client.gui.GlassUi;
 import cart3r.client.spotify.SpotifyManager;
+import cart3r.client.visuals.AutoSpinModule;
 import cart3r.client.visuals.FakeLagSimulator;
 import net.fabricmc.fabric.api.client.rendering.v1.HudRenderCallback;
 import net.minecraft.client.MinecraftClient;
@@ -53,11 +54,11 @@ public final class GlassHud {
     private static final DateTimeFormatter CLOCK = DateTimeFormatter.ofPattern("HH:mm");
 
     private static final String[] MODULE_NAMES = {
-            "KillAura", "AimAssist", "TriggerBot", "AutoTotem", "AutoTrap", "AutoWeb", "FakeLag"};
+            "KillAura", "AimAssist", "TriggerBot", "AutoTotem", "AutoTrap", "AutoWeb", "FakeLag", "AutoSpin"};
     private static final String[] MODULE_KEYS = {
             "key.cart3r.kill_aura", "key.cart3r.aim_assist", "key.cart3r.trigger_bot",
             "key.cart3r.auto_totem", "key.cart3r.auto_trap", "key.cart3r.auto_web",
-            "key.cart3r.fake_lag_sim"};
+            "key.cart3r.fake_lag_sim", "key.cart3r.auto_spin"};
 
     private record Toast(String text, long born) {}
 
@@ -111,7 +112,8 @@ public final class GlassHud {
         return new boolean[]{
                 KillAuraModule.enabled, CombatAssistModule.aimAssistEnabled,
                 CombatAssistModule.triggerBotEnabled, AutoTotemModule.enabled,
-                AutoTrapModule.enabled, AutoWebModule.enabled, FakeLagSimulator.enabled};
+                AutoTrapModule.enabled, AutoWebModule.enabled, FakeLagSimulator.enabled,
+                AutoSpinModule.enabled};
     }
 
     private static void updateSpeed(ClientPlayerEntity p, long now) {
