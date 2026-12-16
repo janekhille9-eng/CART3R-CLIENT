@@ -306,7 +306,7 @@ public final class Cart3rCheatScreen extends Screen {
         }
 
         int spinY = top + 340;
-        if (mouseY >= spinY - 7 && mouseY <= spinY + 12 && mouseX >= x0 - 8 && mouseX <= x1 + 8) {
+        if (mouseY >= spinY + 13 && mouseY <= spinY + 30 && mouseX >= x0 - 8 && mouseX <= x1 + 8) {
             draggingSpinSpeed = true;
             updateSpinSpeed(mouseX, x0, x1);
             save();
@@ -316,7 +316,7 @@ public final class Cart3rCheatScreen extends Screen {
         for (int i = 0; i < MODULES.length; i++) {
             int y = top + 68 + i * 34;
             if (mouseX >= left + 13 && mouseX <= left + panelW - 13
-                    && mouseY >= y - 5 && mouseY <= y + 35) {
+                    && mouseY >= y - 5 && mouseY <= y + 32) {
                 enabled[i] = !enabled[i];
                 applyStates();
                 save();
