@@ -138,7 +138,7 @@ public final class CombatVisuals {
                 || context.consumers() == null || context.camera() == null) return;
 
         Vec3d camera = context.camera().getPos();
-        VertexConsumer lines = context.consumers().getBuffer(RenderLayer.getDebugLines());
+        VertexConsumer lines = context.consumers().getBuffer(RenderLayer.getLines());
         for (PlayerEntity target : client.world.getPlayers()) {
             if (target == client.player || !target.isAlive() || target.isInvisible()) continue;
 
