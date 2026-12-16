@@ -291,7 +291,7 @@ public final class Cart3rClickScreen extends Screen {
         drawOption(context, left + 18, top + 728, tr("Hit Sound", "Dźwięk trafienia"), HitSoundEffects.enabled);
         drawOption(context, left + 18, top + 784, tr("Custom Crosshair", "Własny celownik"), CrosshairVisuals.enabled);
         drawOption(context, left + 18, top + 812, tr("Player List", "Lista graczy"), PlayerListVisuals.enabled);
-        drawOption(context, left + 18, top + 840, tr("Target Highlight", "Podświetlenie celu"), CombatVisuals.targetHighlightEnabled);
+        drawOption(context, left + 18, top + 840, tr("Target ESP (Lines + Hitboxes)", "Target ESP (Linie + Hitboxy)"), CombatVisuals.targetHighlightEnabled);
         drawOption(context, left + 18, top + 868, tr("Hand Shader", "Shader dłoni"), HandShader.enabled);
         context.drawTextWithShadow(textRenderer, menuText(CrosshairVisuals.getStyleName()), left + 285, top + 786, TEXT);
         context.drawTextWithShadow(textRenderer, menuText(tr("SOUND STYLE", "RODZAJ DŹWIĘKU")), left + 18, top + 756, PURPLE);
